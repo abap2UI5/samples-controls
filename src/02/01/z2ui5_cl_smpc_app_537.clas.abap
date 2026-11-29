@@ -286,10 +286,6 @@ CLASS z2ui5_cl_smpc_app_537 IMPLEMENTATION.
 
   METHOD on_event.
 
-    " declared here, not inline at the ASSIGN below, so it can be UNASSIGNed
-    " before each one
-    FIELD-SYMBOLS <person> TYPE ty_s_person.
-
     CASE client->get_event( ).
 
       WHEN `APPT_SELECT`.
@@ -344,16 +340,8 @@ CLASS z2ui5_cl_smpc_app_537 IMPLEMENTATION.
               ENDIF.
             ENDLOOP.
           ENDIF.
-          " the row is addressed through a field symbol, not a table expression:
-          " abaplint's downport leaves an itab[ ] TARGET of INSERT/DELETE in
-          " place, and the 702 parser rejects it
           LOOP AT rows INTO DATA(index).
-            " UNASSIGN first: a failed ASSIGN keeps the previous round's row
-            UNASSIGN <person>.
-            ASSIGN t_people[ index + 1 ] TO <person>.
-            IF <person> IS ASSIGNED.
-              INSERT appointment INTO TABLE <person>-t_appointments.
-            ENDIF.
+            INSERT appointment INTO TABLE t_people[ index + 1 ]-t_appointments.
           ENDLOOP.
         ENDIF.
 

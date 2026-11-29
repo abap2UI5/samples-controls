@@ -3,8 +3,8 @@
  * downport-guard — refuse to start `npm run downport` on a tree with work in it.
  *
  * `npm run downport` REWRITES THE WORKING TREE. It runs `abaplint --fix` over
- * every `src/**` file, rewrites all of them again (`npm run syfixes`), and
- * `cp -f`s the 702 config over the root `abaplint.jsonc`. Nothing about that
+ * every `src/**` file and `cp -f`s the 702 config over the root
+ * `abaplint.jsonc`. Nothing about that
  * is reversible except `git checkout -- .`, which throws away whatever else
  * was in the tree.
  *
