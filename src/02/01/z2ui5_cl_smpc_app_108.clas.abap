@@ -195,11 +195,17 @@ CLASS z2ui5_cl_smpc_app_108 IMPLEMENTATION.
                         |-{ CONV i( client->get_event_arg( 8 ) ) WIDTH = 2 ALIGN = RIGHT PAD = '0' }| &&
                         |T{ CONV i( client->get_event_arg( 9 ) ) WIDTH = 2 ALIGN = RIGHT PAD = '0' }| &&
                         |:{ CONV i( client->get_event_arg( 10 ) ) WIDTH = 2 ALIGN = RIGHT PAD = '0' }:00|.
-        INSERT VALUE #( start_at = iso_start
-                        end_at   = iso_end
-                        title    = `new appointment`
-                        type     = `Type09`
-                        aria     = `None` ) INTO TABLE t_people[ 1 ]-t_appointments.
+        " the row is addressed through a field symbol, not a table expression:
+        " ABAP does not accept itab[ ]-comp as the target of INSERT ... INTO
+        " TABLE: a syntax error on release 8.16 too, not only in the 702 downport
+        ASSIGN t_people[ 1 ] TO FIELD-SYMBOL(<person>).
+        IF <person> IS ASSIGNED.
+          INSERT VALUE #( start_at = iso_start
+                          end_at   = iso_end
+                          title    = `new appointment`
+                          type     = `Type09`
+                          aria     = `None` ) INTO TABLE <person>-t_appointments.
+        ENDIF.
 
     ENDCASE.
 
