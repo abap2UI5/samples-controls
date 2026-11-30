@@ -4521,7 +4521,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
             ` it: submitting that composed text matches no PurchaseID, so the not-found state shows, on both sides. // NOTE: JSON-escaping of the compound filter payload, 2026-08-26. VH_SEARCH splices the`.
     text1 = text1 && ` SelectDialog search term straight into the compound-groups JSON string, and the term is free text: the search wire carries ${$parameters>/value} from the dialog's SearchField. The earlier note here` &&
             ` is right that get_t_arg quotes a [-leading argument as a JS string literal instead of emitting it raw - but that only escapes the JS layer (escape_js_string handles \\ and ' and CR/LF), never the` &&
-            ` JSON layer, and this payload travels the queued follow_up_action path anyway, where get_event_client_ajson tries z2ui5_cl_ajson=>parse and silently falls back to a plain string when the JSON is` &&
+            ` JSON layer, and this payload travels the queued follow_up_action path anyway, where get_event_client_ajson tries z2ui5_cl_ui5_ajs=>parse and silently falls back to a plain string when the JSON is` &&
             ` malformed. Typing a double quote - '15"' against mock descriptions that literally read '15" LCD' - therefore produced [[["PURCHASEID","Contains","15""],...]], buildFilterGroups' JSON.parse threw, and` &&
             ` it does Lib.logError + return WITHOUT calling binding.filter([]) - so the filter was neither applied nor cleared and the previous one silently stayed on. A backslash is worse and fully silent: \b` &&
             ` parses as a backspace character (filter applies, matches nothing, no log line) and \z or a trailing \ throws. Fixed by the app 218/420 precedent - REPLACE ALL OCCURRENCES of backslash then of the`.
@@ -9835,12 +9835,12 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
     text1 = text1 && ` precedent). // IMPROVISED: onTokenDelete loops over EVERY token the event carries. A UI5 expression argument cannot map an array of controls to their keys (the grammar has no function literal), so` &&
             ` the wire transports the FIRST deleted key plus the number of deleted tokens. NOTE the grammar half is true but the conclusion does not follow, and the corpus has already corrected this once: the` &&
             ` array does not have to be MAPPED in the expression, it can travel whole. Lib.js's projectControl/normalizeEventArg marshals a control array into plain objects carrying every public property - and key` &&
-            ` and text are public properties of sap.m.Token - which the backend then stringifies into the event arg. App 103 does exactly that with ${$parameters>/selectedItems} and unmarshals with z2ui5_cl_ajson` &&
-            ` under a named linter waiver, and app 103's own sidecar records this same inference being corrected on 2026-08-23. So the subset leg below is reproducible with a known idiom rather than out of reach:` &&
-            ` Clear All (count = all rows) clears the table and the per-token X (count 1) deletes that key. A multi-select delete of a strict SUBSET therefore removes only the first of the selected tokens - the`.
-    text1 = text1 && ` one leg of the original that is not reproduced. // NOTE: Both delete paths (the per-token X and the Clear All button) are unverified in a running system. The module presses only the per-token X - it` &&
-            ` asserts 19 tokens render and that one click drops it to 18, i.e. the del_count = 1 branch. Clear All is never pressed, so the del_count >= lines( t_tokens ) branch is unexercised and a port with a` &&
-            ` dead Clear-All leg passes it. **e2e-verified 2026-08-22** (nightly e2e interaction, meta/interactions/z2ui5_cl_smpc_app_432.mjs).`.
+            ` and text are public properties of sap.m.Token - which the backend then stringifies into the event arg. App 103 does exactly that with ${$parameters>/selectedItems} and unmarshals with` &&
+            ` z2ui5_cl_ui5_ajs under a named linter waiver, and app 103's own sidecar records this same inference being corrected on 2026-08-23. So the subset leg below is reproducible with a known idiom rather` &&
+            ` than out of reach: Clear All (count = all rows) clears the table and the per-token X (count 1) deletes that key. A multi-select delete of a strict SUBSET therefore removes only the first of the`.
+    text1 = text1 && ` selected tokens - the one leg of the original that is not reproduced. // NOTE: Both delete paths (the per-token X and the Clear All button) are unverified in a running system. The module presses only` &&
+            ` the per-token X - it asserts 19 tokens render and that one click drops it to 18, i.e. the del_count = 1 branch. Clear All is never pressed, so the del_count >= lines( t_tokens ) branch is unexercised` &&
+            ` and a port with a dead Clear-All leg passes it. **e2e-verified 2026-08-22** (nightly e2e interaction, meta/interactions/z2ui5_cl_smpc_app_432.mjs).`.
     text2 = `sap.m.Tokenizer.tokenDelete is @since 1.82; the original wires it, so the port keeps it 1:1. Two more members are newer still and were undeclared until 2026-08-24: multiLine and showClearAll are both` &&
             ` @ui5-experimental-since 1.142 (sap/m/Tokenizer.js) - and they ARE the sample, so the real release floor is >= 1.142, not the >= 1.82 this deviation used to state. No gate could see them:` &&
             ` generate-metadata.mjs parses only @since, so ui5/properties.json carries both with no since key at all and the property gate passes them silently - the AGENTS section 5 'backstop, not a guarantee'` &&
@@ -9955,11 +9955,11 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
     text1 = text1 && ` ``Last node`` child. In the port ``is_last`` can never become true (level is at most 4) and the WHEN 5 branch emits no dummy child, so its deepest node is not expandable and the ``Last node`` string` &&
             ` is unreachable. A faithful depth would need two more nested row types. // NOTE: The toggle wire (path parsing, the appended nodes and the three-value toast) is unverified in a running system.` &&
             ` **e2e-verified 2026-08-25** (nightly e2e interaction, meta/interactions/z2ui5_cl_smpc_app_496.mjs). // NOTE: The client sends a binding path of the shape /T_NODES/1/NODES/0 - the root segment is the` &&
-            ` bound ATTRIBUTE's name and the model is serialized upper-cased by z2ui5_cl_ajson_mapping=>create_upper_case( ). It is not the original sample's /1/nodes/0. The parser therefore keeps the numeric` &&
-            ` segments and ignores the named ones (app 546's index_of does the same); matching a literal lowercase ``nodes`` never fired and drove every segment into CONV i( ). // NOTE: loadData in the original` &&
-            ` only refills when the expanded node still holds its dummy child (bChildIsDummyNode). The port guards on ``expanded`` alone and assigns the children outright, so collapsing an already-expanded node`.
-    text1 = text1 && ` and re-expanding it resets that subtree to the two default nodes where the original leaves it alone. Also: the original's toast passes width: "auto" alongside duration; the port passes duration only,` &&
-            ` so the three-line toast wraps in the default 15em.`.
+            ` bound ATTRIBUTE's name and the model is serialized upper-cased by the framework's JSON writer (z2ui5_cl_ui5_util_json_fl). It is not the original sample's /1/nodes/0. The parser therefore keeps the` &&
+            ` numeric segments and ignores the named ones (app 546's index_of does the same); matching a literal lowercase ``nodes`` never fired and drove every segment into CONV i( ). // NOTE: loadData in the` &&
+            ` original only refills when the expanded node still holds its dummy child (bChildIsDummyNode). The port guards on ``expanded`` alone and assigns the children outright, so collapsing an`.
+    text1 = text1 && ` already-expanded node and re-expanding it resets that subtree to the two default nodes where the original leaves it alone. Also: the original's toast passes width: "auto" alongside duration; the port` &&
+            ` passes duration only, so the three-line toast wraps in the default 15em.`.
     result = VALUE #( BASE result
       ( module = `sap.m`              control = `sap.m.Tree`                            name = `TreeJSONLazyLoading`                                       class = `cl_smpc_app_496` path = `src/01/01/z2ui5_cl_smpc_app_496.clas.abap`
         score = 4

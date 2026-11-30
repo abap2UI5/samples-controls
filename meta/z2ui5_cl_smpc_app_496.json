@@ -29,7 +29,7 @@
     },
     {
       "type": "NOTE",
-      "what": "The client sends a binding path of the shape /T_NODES/1/NODES/0 - the root segment is the bound ATTRIBUTE's name and the model is serialized upper-cased by z2ui5_cl_ajson_mapping=>create_upper_case( ). It is not the original sample's /1/nodes/0. The parser therefore keeps the numeric segments and ignores the named ones (app 546's index_of does the same); matching a literal lowercase `nodes` never fired and drove every segment into CONV i( )."
+      "what": "The client sends a binding path of the shape /T_NODES/1/NODES/0 - the root segment is the bound ATTRIBUTE's name and the model is serialized upper-cased by the framework's JSON writer (z2ui5_cl_ui5_util_json_fl). It is not the original sample's /1/nodes/0. The parser therefore keeps the numeric segments and ignores the named ones (app 546's index_of does the same); matching a literal lowercase `nodes` never fired and drove every segment into CONV i( )."
     },
     {
       "type": "NOTE",
