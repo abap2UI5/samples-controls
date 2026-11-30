@@ -68,8 +68,9 @@ function parenBody(src, open) {
 }
 
 /** audit.event_t_arg, derived: does the class pass ARGUMENTS in ANY client
- *  event wire (backend `_event`, frontend `_event_client` /
- *  `follow_up_action`)? `arg` counts as much as `t_arg`: it is the ONE-VALUE
+ *  event wire (backend `_event`, frontend `follow_up_action` - its
+ *  `_event_client` twin was removed from the framework in abap2UI5 #3101)?
+ *  `arg` counts as much as `t_arg`: it is the ONE-VALUE
  *  spelling of the same parameter (`arg = x` is `t_arg = VALUE #( ( x ) )`,
  *  folded into the same table by the framework), so a wire carries an
  *  argument under either spelling. Reading only `t_arg` would have flipped
@@ -80,7 +81,7 @@ function parenBody(src, open) {
  *  sidecars contradicting every plausible reading — so the fact is now
  *  derived-checked like audit.frontend_action. */
 function usesEventTArg(src) {
-  const re = /client->(?:_event|_event_client|follow_up_action)\(/g;
+  const re = /client->(?:_event|follow_up_action)\(/g;
   let m;
   while ((m = re.exec(src)) !== null) {
     if (/\b(?:t_arg|arg)\s*=/.test(parenBody(src, m.index + m[0].length - 1))) return true;
@@ -312,9 +313,9 @@ for (const sf of sidecars.sort()) {
     if (fs.existsSync(abs)) {
       const src = fs.readFileSync(abs, 'utf8');
       if (typeof m.audit?.frontend_action === 'boolean') {
-        const uses = /_event_client\(|follow_up_action\(/.test(src);
+        const uses = /follow_up_action\(/.test(src);
         if (m.audit.frontend_action !== uses) {
-          err(`${sf}: audit.frontend_action is ${m.audit.frontend_action} but the class ${uses ? 'DOES' : 'does NOT'} call _event_client/follow_up_action`);
+          err(`${sf}: audit.frontend_action is ${m.audit.frontend_action} but the class ${uses ? 'DOES' : 'does NOT'} call follow_up_action`);
         }
       }
       if (typeof m.audit?.event_t_arg === 'boolean') {

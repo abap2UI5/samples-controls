@@ -50,7 +50,7 @@ GROW THIS DIRECTORY — it is the automated close path for the LIVE_TEST backlog
 end, so a green nightly run stands in for the human live check of every
 port that only carries that class. Covered so far (one line per class,
 the per-port modules here):
-  client-composed toast (_event_client MESSAGE_TOAST, $event.*/$source>/
+  client-composed toast (follow_up_action MESSAGE_TOAST, $event.*/$source>/
     $parameters> args, {N} templates, {N?a:b} conditional): 003 005
     049 061 074 076 080 134 156 198 015 023 028 (008's palette squares render a
     zero-height box headless, so its colorSelect toast stays uncovered;

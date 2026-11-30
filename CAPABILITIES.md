@@ -200,7 +200,8 @@ id/method/params — the view is the separate `view` parameter, default
 id/aggregation/method/params), or roundtrip-free by wiring the same call
 where its result is consumed (the interim `control_call*`/`binding_call_by_id`
 wrapper methods were consolidated into `follow_up_action`, 2026-07-19; the
-`_event_client` alias for the view-wired form is obsolete since 2026-08-12).
+`_event_client` alias for the view-wired form was retired 2026-08-12 and
+removed from the framework in abap2UI5 #3101).
 Also available: nested view slots (`nest_view_display`), `popover_display(
 xml = … by_id = … )` anchored to any control — note the XML parameter is
 named **`xml`**, unlike `popup_display( val )`; guessing `val` by analogy

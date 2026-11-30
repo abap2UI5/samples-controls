@@ -423,9 +423,9 @@ re-joins a wrapped `t_arg`.
   the render gate mocks the model (app 171).
 - `client->_bind( var )` — bind an ABAP `DATA` member two-way (the value
   flows back into `var` on the next round-trip), e.g.
-  `)->a( n = `items` v = client->_bind( t_items )`. **`client->_bind_edit( )`
-  is obsolete — `_bind` is two-way; always use `_bind`, including for
-  display-only bindings.**
+  `)->a( n = `items` v = client->_bind( t_items )`. **There is no
+  `client->_bind_edit( )` any more (removed 2026-11-22) — `_bind` is two-way;
+  always use `_bind`, including for display-only bindings.**
 - Inside a bound aggregation, child properties use UI5 binding braces on the
   upper-cased field name: `)->a( n = `text` v = `{TITLE}``.
   **But a field shared by the whole app lives at the model ROOT, and a relative
@@ -460,10 +460,10 @@ re-joins a wrapped `t_arg`.
   the corpus was converted away from it on 2026-08-16. Changed bound data is
   pushed back **automatically** at the end of the round-trip (a before/after
   comparison in the framework) — do **not** write
-  `client->view_model_update( )`: it has been an empty method since abap2UI5
-  1.143.0, and the linter's `obsolete-model-update` fix (`npm run fmt:chains`)
-  silently deletes the call, so a port relying on it would ship a diff you
-  never wrote (batch b31 hit exactly that).
+  `client->view_model_update( )`: it was an empty method from abap2UI5
+  1.143.0 on and was removed from the client 2026-11-22, so the call no
+  longer even activates (batch b31 met it while the linter's
+  `obsolete-model-update` fix still deleted it silently).
 - **Client handle strings (`_event`, `_bind`, `follow_up_action`, …) are
   written inline at each control — never captured in a variable**, even when
   the same call repeats on many controls and even inside expression bindings
