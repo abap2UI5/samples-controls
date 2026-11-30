@@ -6,7 +6,7 @@
  * the abap2UI5 framework (which includes z2ui5_cl_ui5_view_builder in
  * src/02/) + the ai-demokit ports
  * are transpiled to JS by @abaplint/transpiler and served by the framework's
- * express shim (node/srv/express.mjs -> ZCL_SICF -> z2ui5_cl_http_handler),
+ * express shim (node/srv/express.mjs -> ZCL_SICF -> z2ui5_cl_ui5_http_handler),
  * i.e. the same open-abap runtime the framework's own e2e uses. An app is then
  * started in a browser via ?app_start=<class> (see e2e-smoke.mjs).
  *
