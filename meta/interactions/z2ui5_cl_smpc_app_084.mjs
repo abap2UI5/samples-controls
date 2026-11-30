@@ -4,7 +4,7 @@
 //
 // These presses do NOT round-trip. follow_up_action( ) WIRED IN THE VIEW emits
 // the client event `.eF('URLHELPER','TRIGGER_TEL',{ TEL: '+49 6227 747474' })`
-// straight into the press handler (z2ui5_cl_ui5_srv_event=>get_event_client),
+// straight into the press handler (z2ui5_cl_ui5_srv_event->get_event_client),
 // so no POST ever leaves the browser and page.waitForResponse has nothing to
 // wait for. What IS observable is the far end of the chain: sap.m.URLHelper's
 // redirect( ) fires a public `redirect` event carrying the FINISHED URI before

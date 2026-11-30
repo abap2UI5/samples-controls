@@ -77,18 +77,16 @@ for (const mf of fs.readdirSync(META)) {
   // audit flags - which framework wiring the port actually uses, read straight
   // from its ABAP source. They no longer have a column of their own (the Audit
   // column was dropped 2026-07-29); they feed the Rating's test-priority term.
-  // follow_up_action t_arg is detected as a t_arg keyword before
-  // the call's first ")" (val/view args carry no ")", so this is reliable here).
+  // follow_up_action is the one frontend-action call, wired in a view or
+  // queued (its `_event_client` twin was removed from the framework in
+  // abap2UI5 #3101).
   // "literal binding" = a binding path written by name in clear text ({FIELD} or
   // {/Path}, or a path:'name' inside a { } template) instead of via client->_bind,
   // which is what breaks on a variable rename.
   const srcPath = path.join(ROOT, m.file);
   const src = fs.existsSync(srcPath) ? fs.readFileSync(srcPath, 'utf8') : '';
   const srcNoBind = src.replace(/\{\s*client->_bind[\s\S]*?\}/g, '');
-  const useEc      = /_event_client\s*\(/.test(src);
-  const useEcArg   = /_event_client\s*\([^)]*\bt_arg\b/.test(src);
   const useFua     = /follow_up_action\s*\(/.test(src);
-  const useFuaArg  = /follow_up_action\s*\([^)]*\bt_arg\b/.test(src);
   const usePopup   = /popup_display\s*\(/.test(src);
   const usePopover = /popover_display\s*\(/.test(src);
   const useName    = /\{[A-Z][A-Z0-9_]*\}/.test(src)
@@ -121,7 +119,7 @@ for (const mf of fs.readdirSync(META)) {
   const cxDiscussed = discussed ? 0.5 : 0;
   const cxTest =
       0.6 * nLive +
-      ((useEc || useFua) ? 0.4 : 0) +
+      (useFua ? 0.4 : 0) +
       ((usePopup || usePopover) ? 0.3 : 0) +
       (isPost171 ? 0.3 : 0);
   const rawScore = cxComplexity + cxRework + cxDiscussed + cxTest;

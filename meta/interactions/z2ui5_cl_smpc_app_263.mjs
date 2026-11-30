@@ -1,4 +1,4 @@
-// NavContainer.to via _event_client(control_by_id) + the navigate round-trip
+// NavContainer.to via a view-wired follow_up_action(control_by_id) + the navigate round-trip
 export default async (page, expect) => {
   const item = page.getByText('To ObjectPage', { exact: true }).first();
   await expect(item, 'the navigating list item').toBeVisibleEnabled();

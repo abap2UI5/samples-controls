@@ -79,7 +79,8 @@ same cut AGENTS §10 already makes between the rule and the war story._
     FIRING — and the wire is written:
     `${$parameters>/target}.getParent().getSelectedItems()…`, since a tree
     item's parent IS the Tree. Two things stopped it shipping, and both are the
-    same objection from different directions. `_event_client` takes no `s_ctrl`,
+    same objection from different directions. The roundtrip-free wire (a consumed
+    `follow_up_action( )`) takes no `s_ctrl`,
     so this veto only exists on a wire that ALSO round-trips, and nothing on the
     backend wants that event — which `view_gates` then named on its own:
     `event-without-handler` went 4 → 5 and broke the advisory ratchet. Raising
@@ -549,11 +550,16 @@ same cut AGENTS §10 already makes between the rule and the war story._
   - `transpiler-returning-is-supplied` — `IF result IS SUPPLIED` is correct
     ABAP and always false transpiled, so every handler wired into a view
     attribute arrives empty (26 ports red in the nightly of 2026-08-13, and
-    live on the since-removed Pages demo). The e2e build rewrites the 430
-    consumed call sites back to `_event_client( )` **in the build copy**
+    live on the since-removed Pages demo). Not in `OPEN-ABAP.md` any more:
+    the framework deleted its write-up and keeps the fact as a comment above
+    the wired branch of `follow_up_action`. The e2e build rewrites the
+    consumed call sites **in the build copy** to the method that branch
+    calls, `NEW z2ui5_cl_ui5_srv_event( )->get_event_client( … )`
     (`web/ci/patch_follow_up_action.mjs`); the committed corpus keeps
-    `follow_up_action( )`, which is right on a real server. **On merge:** drop
-    the patch script and its two call sites.
+    `follow_up_action( )`, which is right on a real server. (The rewrite
+    target was `_event_client( )` until abap2UI5 removed it in #3101; the
+    e2e build was red from that pin bump until 2026-11-30.) **On merge:**
+    drop the patch script and its call site.
 - [ ] **Property-gate residual limits** (documented in AGENTS §5): enum
   *values* newer than 1.71 are invisible at the attribute-name level; a
   member relocated to a newer base class reads as that base's version; and a

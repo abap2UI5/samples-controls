@@ -181,8 +181,8 @@ const FAMILIES = [
   },
   {
     key: 'payload-unmarshalled',
-    label: 'a control-valued event payload (selectedDates, selectedItems, the confirm payload) unmarshalled with z2ui5_cl_ajson',
-    re: /z2ui5_cl_ajson|unmarshall|JSON payload|parsed (?:in|by) ABAP/i,
+    label: 'a control-valued event payload (selectedDates, selectedItems, the confirm payload) unmarshalled with z2ui5_cl_ui5_ajs',
+    re: /z2ui5_cl_ui5_ajs\b|z2ui5_cl_ajson|unmarshall|JSON payload|parsed (?:in|by) ABAP/i,
   },
   {
     key: 'a11y-tooltip',
