@@ -28,7 +28,7 @@ render harness.
 
 | File | |
 |---|---|
-| `ci/patch_follow_up_action.mjs` | rewrites the demo kit's `FollowUpAction` for the e2e build |
+| `ci/patch_follow_up_action.mjs` | rewrites the view-wired `follow_up_action( )` calls of the e2e build copy (the transpiler does not model `IS SUPPLIED` on a RETURNING parameter) |
 | `ci/patch_open_abap_xml.mjs` | patches open-abap's XML lib at build time (the `ASSERTION_FAILED` in `E2E.md`) |
 
 Both are executed by `scripts/e2e-build.mjs` **and by abap2UI5/mcp-server's

@@ -29,6 +29,18 @@ verdicts below turned out to be harness effects.
   names `e2e-build.mjs` kills your own shell (exit 144, no output). Grep the
   build log for `e2e-build: done`; kill by a PID noted in a SEPARATE, earlier
   command.
+- **Every view-wired handler empty (a control with no `press`/`change` at
+  all, no toast, no client action) is the build, not the corpus.** The
+  transpiler answers `IS SUPPLIED` with false for a RETURNING parameter, so
+  `v = client->follow_up_action( … )` would hand the view an empty string;
+  `e2e-build` rewrites those calls in its COPY to
+  `NEW z2ui5_cl_ui5_srv_event( )->get_event_client( … )`
+  (`web/ci/patch_follow_up_action.mjs`, E2E.md "Rewired `follow_up_action( )`
+  view wires"). Its log line `patch_follow_up_action: rewired N view-wired
+  call(s)` must be there; when the framework renames that method the script
+  fails the build by name. The previous target, `_event_client( )`, was
+  removed in abap2UI5 #3101 and the whole build failed in the transpile
+  validate until the script moved off it (2026-11-30).
 - **Every port failing at boot with `Refused to evaluate a string as
   JavaScript` is the CSP, not the corpus.** The harness serves UI5 from the
   `@openui5` npm packages: sources, no library-preload bundles, so the

@@ -178,3 +178,23 @@ builds** — delete it to pick up a newer open-abap-core. A checkout made before
 the script applies the two edits exactly as it always did. A checkout with
 neither the upstream form nor the old anchor fails the build rather than
 transpiling something nobody has checked.
+
+## Rewired `follow_up_action( )` view wires
+
+Before it downports, `e2e-build` runs `web/ci/patch_follow_up_action.mjs`
+over the copy in `<abap2UI5 checkout>/node/downport` (never over `src/`, and
+never over the framework's own `src/`). `follow_up_action( )` returns the
+roundtrip-free wire only when its result is consumed, which it detects with
+`IF result IS SUPPLIED` - correct ABAP, but the transpiler passes no
+`result` key and the branch is dead, so every handler wired into a view
+attribute would arrive as an empty string. The script rewrites each consumed
+`… = client->follow_up_action( … )` (and each `&&`-continued one) to
+`NEW z2ui5_cl_ui5_srv_event( )->get_event_client( … )` - the public,
+stateless method that branch calls, with the same parameter names - so the
+wire is built without patching the framework. Statement calls are left alone.
+
+Until 2026-11-30 the rewrite target was `client->_event_client( )`; abap2UI5
+removed that method in #3101, and from the pin bump that picked it up every
+e2e build failed in the transpile validate. If the framework ever moves
+`get_event_client`, the script fails the build up front with a message naming
+the method, rather than building a backend whose wires are empty.

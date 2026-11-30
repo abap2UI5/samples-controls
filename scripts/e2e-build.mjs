@@ -120,8 +120,10 @@ function main() {
   // 2b. rewire the view-wired follow_up_action( ) calls ON THE COPY. The
   //     transpiler does not model `IS SUPPLIED` for a RETURNING parameter, so
   //     the branch that returns the roundtrip-free wire is dead and every
-  //     handler written into a view attribute comes out empty.
-  //     web/ci/patch_follow_up_action.mjs is the single source and carries the
+  //     handler written into a view attribute comes out empty. The consumed
+  //     calls become `NEW z2ui5_cl_ui5_srv_event( )->get_event_client( … )`,
+  //     the public method that branch calls - the framework copy itself is not
+  //     patched. web/ci/patch_follow_up_action.mjs is the single source and carries the
   //     full analysis; it sits under web/ because it was written for the Pages
   //     demo, which was removed 2026-08-19 — this is now its only consumer.
   patchFollowUpAction(downport);
