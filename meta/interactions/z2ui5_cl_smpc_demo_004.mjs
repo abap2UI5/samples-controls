@@ -20,7 +20,7 @@
 //     turns red and counts in the footer's message button, the step's Next
 //     button shows only once it passes, and a payment change past the payment
 //     step asks first.
-import { UI5_ALL_SRC, waitForIdle, waitForUi5 } from '../../scripts/lib-e2e.mjs';
+import { UI5_ALL_SRC, appRendered, waitForIdle, waitForUi5 } from '../../scripts/lib-e2e.mjs';
 
 /** a list of the app, by its own id suffix — every page here has several */
 const list = (page, suffix, pick) => page.evaluate(({ s, src }) => {
@@ -266,8 +266,36 @@ export default async (page, expect) => {
   }, '"Add to Shopping Cart" did not put the row back');
 
   /* THE CART SURVIVES A RESTART - the browser's local storage, read back into
-   * the Storage control's two-way bound value. The ROWS, not just the count */
+   * the Storage control's two-way bound value. The ROWS, not just the count.
+   *
+   * This failed now and then (nightly 2026-12-04, PR #321) and the APP was
+   * wrong, not the test: at startup the FCL's STATE_CHANGE and the Storage
+   * control's CART_LOADED both queue (check_queue_last keeps the last one),
+   * and when STATE_CHANGE won, the restored cart rode along with it unread.
+   * on_event( ) restores from the bound value for every event now.
+   *
+   * Two waits keep the test itself from racing:
+   *   - the WRITE lands first. STORE_DATA is a follow-up action of the last
+   *     round-trip; a reload before it ran restores the cart of the step
+   *     before (one row) and the assertion below would be right to fail.
+   *   - the RELOAD is a cold boot. waitForIdle returns at once while no
+   *     component exists yet (it has nothing to wait for), which left
+   *     waitForUi5's 15 s for UI5 from source, the initial round-trip AND the
+   *     queued round-trip together - the first boot gets 60 s (e2e-smoke.mjs)
+   *     for the first two alone */
+  await page.waitForFunction(() => Object.keys(localStorage).some((k) => {
+    if (!/SHOPPING_CART$/.test(k)) return false;
+    try {
+      const cart = JSON.parse(localStorage.getItem(k)).CART;
+      return Array.isArray(cart) && cart.length === 2;
+    } catch { return false; }
+  }), undefined, { timeout: 15000 }).catch(() => {
+    throw new Error('the cart was never written to local storage - STORE_DATA did not run after the last change');
+  });
   await page.reload({ waitUntil: 'domcontentloaded' });
+  await page.waitForFunction(appRendered, undefined, { timeout: 60000 }).catch(() => {
+    throw new Error('the app did not render again after the reload');
+  });
   await waitForIdle(page);
   await waitForUi5(page, () => {
     const l = ui5All().find((c) => c.getMetadata().getName() === 'sap.m.List' && /--entryList$/.test(c.getId()));
