@@ -1587,12 +1587,12 @@ CLASS z2ui5_cl_smpc_demo_004 IMPLEMENTATION.
 
   METHOD page_welcome.
 
-    " the i18n bundle's two-line carousel texts (`\r\n` in the properties file).
-    " A literal line break survives the attribute: the builder writes it as the
-    " character reference `&#xA;`, which XML attribute-value normalization -
-    " it turns a raw LF into a plain space - then leaves alone
-    DATA(line_break) = cl_abap_char_utilities=>newline.
-
+    " the i18n bundle's two-line carousel texts (`\r\n` in the properties file)
+    " carry cl_abap_char_utilities=>newline. A literal line break survives the
+    " attribute: the builder writes it as the character reference `&#xA;`,
+    " which XML attribute-value normalization - it turns a raw LF into a plain
+    " space - then leaves alone.
+    "
     " core:require as the original's view declares it: the tiles' prices are
     " a CurrencyType binding
     DATA(page) = parent->ele( `Page`
@@ -1693,7 +1693,7 @@ CLASS z2ui5_cl_smpc_demo_004 IMPLEMENTATION.
                                 )->a( n = `width`  v = `100%`
                                 )->a( n = `height` v = `100%`
                             )->tag( `Text`
-                                )->a( n = `text`  t = |Enjoy free shipping{ line_break }for orders over 50 Euro|
+                                )->a( n = `text`  t = |Enjoy free shipping{ cl_abap_char_utilities=>newline }for orders over 50 Euro|
                                 )->a( n = `class` v = `welcomeCarouselText`
 
                         )->end(
@@ -1706,7 +1706,7 @@ CLASS z2ui5_cl_smpc_demo_004 IMPLEMENTATION.
                                 )->a( n = `width`  v = `100%`
                                 )->a( n = `height` v = `100%`
                             )->tag( `Text`
-                                )->a( n = `text`  t = |Refer a Friend{ line_break } Get 20 Euro credit!|
+                                )->a( n = `text`  t = |Refer a Friend{ cl_abap_char_utilities=>newline } Get 20 Euro credit!|
                                 )->a( n = `class` v = `welcomeCarouselText`
 
                         )->end(
@@ -1719,7 +1719,7 @@ CLASS z2ui5_cl_smpc_demo_004 IMPLEMENTATION.
                                 )->a( n = `width`  v = `100%`
                                 )->a( n = `height` v = `100%`
                             )->tag( `Text`
-                                )->a( n = `text`  t = |Deal of the Day{ line_break }10% on all tablets!|
+                                )->a( n = `text`  t = |Deal of the Day{ cl_abap_char_utilities=>newline }10% on all tablets!|
                                 )->a( n = `class` v = `welcomeCarouselText`
 
                         )->end(
@@ -1732,7 +1732,7 @@ CLASS z2ui5_cl_smpc_demo_004 IMPLEMENTATION.
                                 )->a( n = `width`  v = `100%`
                                 )->a( n = `height` v = `100%`
                             )->tag( `Text`
-                                )->a( n = `text`  t = |Pay fast and safely{ line_break }with Credit Card|
+                                )->a( n = `text`  t = |Pay fast and safely{ cl_abap_char_utilities=>newline }with Credit Card|
                                 )->a( n = `class` v = `welcomeCarouselText` ).
 
     " Promoted Items. The panel's rows are an aggregation binding on the

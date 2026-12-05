@@ -671,11 +671,10 @@ CLASS z2ui5_cl_smpc_demo_001 IMPLEMENTATION.
     DATA(done) = 0.
     LOOP AT t_rows INTO DATA(row) WHERE selected = abap_true.
       IF client->get_event( ) = `REORDER`.
-        ASSIGN t_products[ productid = row-productid ] TO FIELD-SYMBOL(<product>).
-        IF <product> IS ASSIGNED.
+        " productid is the key: at most one row, and none leaves nothing bound
+        LOOP AT t_products ASSIGNING FIELD-SYMBOL(<product>) WHERE productid = row-productid.
           <product>-unitsinstock = <product>-unitsinstock + 10.
-          UNASSIGN <product>.
-        ENDIF.
+        ENDLOOP.
       ELSE.
         DELETE t_products WHERE productid = row-productid.
       ENDIF.
