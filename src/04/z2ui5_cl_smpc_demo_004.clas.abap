@@ -1,6 +1,6 @@
 " @keywords shopping cart app flexiblecolumnlayout navcontainer viewsettingsfilteritem viewsettingsitem viewsettingscustomitem verticallayout rangeslider messageitem link
 " @summary The classic business process of finding and ordering products. - the UI5 demo app "Shopping Cart", rebuilt as one self-contained abap2UI5 class.
-" @origin demo app Shopping Cart (sap.m/cart) - https://sdk.openui5.org/demoapps (status: checked - verified in a running system)
+" @origin demo app Shopping Cart (sap.m/cart) - https://sdk.openui5.org/demoapps (status: generated - machine-written, not yet reviewed)
 "! <p class="shorttext">demo app - Shopping Cart</p>
 "!
 "! The UI5 demo app Shopping Cart - the demo kit's showcase application -
@@ -2913,6 +2913,22 @@ CLASS z2ui5_cl_smpc_demo_004 IMPLEMENTATION.
 
   METHOD on_event.
 
+    " the browser's cart wins over what this app instance holds, exactly as
+    " the original's model does - the storage IS the model there. It is
+    " restored HERE, for every event, not in the CART_LOADED handler alone:
+    " the Storage control writes what it read into the bound value, and that
+    " value travels with whichever event leaves the browser next. At startup
+    " that is a race - the FCL's STATE_CHANGE and CART_LOADED both fire while
+    " the initial view renders, both queue (check_queue_last), and the queue
+    " keeps the LAST one. When STATE_CHANGE won, the cart arrived with it,
+    " nobody read it, and the control - now holding the same value as the
+    " model - never fired again: the cart was gone after a reload, now and
+    " then (e2e: nightly 2026-12-04, samples-controls#321). A value that
+    " differs from the mirror is a read nobody has handled yet
+    IF s_storage-value <> VALUE ty_s_store( cart = t_cart saved = t_saved ).
+      cart_restore( ).
+    ENDIF.
+
     " three dispatchers, one per area of the original's controllers - each
     " answers whether the event was its own
     IF on_event_shop( ) = abap_false AND on_event_cart( ) = abap_false.
@@ -2929,10 +2945,9 @@ CLASS z2ui5_cl_smpc_demo_004 IMPLEMENTATION.
     CASE client->get_event( ).
 
       WHEN `CART_LOADED`.
-        " the browser had a cart under the key: it wins over what this app
-        " instance holds, exactly as the original's model does - the storage
-        " IS the model there
-        cart_restore( ).
+        " the browser had a cart under the key; on_event( ) has restored it
+        " already, as it does for whichever event carries the read
+        RETURN.
 
       WHEN `STATE_CHANGE`.
         " BaseController.onStateChange: one column means a small screen; with

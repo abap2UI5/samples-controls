@@ -112,7 +112,7 @@
     },
     "z2ui5_cl_smpc_demo_004": {
       "app": "sap.m/cart",
-      "status": "checked"
+      "status": "generated"
     },
     "z2ui5_cl_smpc_demo_005": {
       "app": "sap.m/tutorial/testing",
