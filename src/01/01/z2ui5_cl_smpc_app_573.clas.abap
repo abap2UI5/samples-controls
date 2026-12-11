@@ -452,7 +452,8 @@ CLASS z2ui5_cl_smpc_app_573 IMPLEMENTATION.
       ( productid = `HT-1254` name = `Bending Screen 21HD` suppliername = `Ultrasonic United`
         width = `37` depth = `12` height = `36` dimunit = `cm`
         weightmeasure = `15` weightunit = `KG` weight_state = `Warning` row_type = `Inactive`
-        price = `250` currencycode = `EUR` )
+        price = `250` currencycode = `EUR` ) ).
+    t_products = VALUE #( BASE t_products
       ( productid = `HT-1255` name = `Broad Screen 22HD` suppliername = `Ultrasonic United`
         width = `39` depth = `12` height = `38` dimunit = `cm`
         weightmeasure = `16` weightunit = `KG` weight_state = `Warning` row_type = `Inactive`

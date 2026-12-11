@@ -19,7 +19,9 @@
  *     --fields <spec>      comma list jsonKey[:abapName[:type]] (default: all
  *                          keys of the first row, type inferred). type ∈
  *                          {string,i,abap_bool}
- *     --var <name>         wrap as "<name> = VALUE #( … ).", else bare VALUE
+ *     --var <name>         wrap as "<name> = VALUE #( … ).", else bare VALUE;
+ *                          rows past STATEMENT_CHUNK condensed characters go
+ *                          on in "<name> = VALUE #( BASE <name> … )."
  *     --limit <n>          only the first n rows
  *     --indent <n>         leading spaces for each row (default 6)
  *
@@ -29,6 +31,7 @@
 
 import fs from 'fs';
 import { fileURLToPath } from 'url';
+import { condense } from './lib/abap-condense.mjs';
 
 // ABAP's identifier limit for a structure component
 export const MAX_NAME = 30;
@@ -146,10 +149,33 @@ export function rowsToAbapValue(rows, fields = inferFields(rows), { indent = 6, 
   const width = fields.map((_, j) => Math.max(...grid.map((r) => r[j].length)));
   const line = (cells) => `${pad}( ${cells.join(' ')} )`;
   const padded = grid.map((r) => line(r.map((c, j) => (j === r.length - 1 ? c : c.padEnd(width[j])))));
-  const body = (padded.some((l) => l.length > 255) ? grid.map(line) : padded).join('\n');
-  const value = `VALUE #(\n${body}\n${' '.repeat(Math.max(0, indent - 2))})`;
-  return varName ? `${varName} = ${value}.` : value;
+  const lines = padded.some((l) => l.length > 255) ? grid.map(line) : padded;
+  const close = ' '.repeat(Math.max(0, indent - 2));
+  const value = `VALUE #(\n${lines.join('\n')}\n${close})`;
+  if (!varName) return value;
+  // One statement over 28 KB does not import, and abaplint (2.120.128 on)
+  // reports it at every syntax version and leaves it unparsed, so the 702
+  // downport cannot split it either. With a target to append to, the rows go
+  // out in statements of at most STATEMENT_CHUNK condensed characters, every
+  // one after the first appending with VALUE #( BASE <var> ).
+  const stmt = (rowLines, first) =>
+    `${varName} = VALUE #(${first ? '' : ` BASE ${varName}`}\n${rowLines.join('\n')}\n${close}).`;
+  const chunks = [];
+  let cur = [];
+  for (const l of lines) {
+    if (cur.length && condense(stmt([...cur, l], !chunks.length)).length > STATEMENT_CHUNK) {
+      chunks.push(cur);
+      cur = [];
+    }
+    cur.push(l);
+  }
+  chunks.push(cur);
+  return chunks.map((c, k) => stmt(c, k === 0)).join(`\n${close}`);
 }
+
+// the condensed size of one emitted statement, under the 28,000 of abaplint's
+// STATEMENT_MAX_LENGTH (28,000) with headroom
+export const STATEMENT_CHUNK = 20000;
 
 // TYPES statement matching the fields (handy for the scaffolder / a port's
 // PUBLIC section) in the corpus' two-line layout (AGENTS §8): `TYPES:` alone

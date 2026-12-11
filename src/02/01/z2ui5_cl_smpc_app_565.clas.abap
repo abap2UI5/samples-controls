@@ -378,7 +378,8 @@ CLASS z2ui5_cl_smpc_app_565 IMPLEMENTATION.
         description = `Complete package, 1 User, recommended for internet users, protect your PC against cyber-crime` )
       ( productid = `HT-1107` name = `Smart Money` productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1107.jpg`
         weightmeasure = `0.5` weightunit = `KG` width = `12` depth = `1.5` height = `19` dimunit = `cm`
-        description = `Complete package, 1 User, bring your money in your mind, see what you have and what you want` )
+        description = `Complete package, 1 User, bring your money in your mind, see what you have and what you want` ) ).
+    t_products = VALUE #( BASE t_products
       ( productid = `HT-1110` name = `PC Lock` productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1110.jpg`
         weightmeasure = `0.03` weightunit = `KG` width = `20` depth = `8` height = `4.3` dimunit = `cm`
         description = `Robust 3m anti-burglary protection for your laptop computer` )
@@ -552,7 +553,8 @@ CLASS z2ui5_cl_smpc_app_565 IMPLEMENTATION.
         description = `7 inch 1280x800 HD display (216 ppi), Quad-core processor, 16 GB internal storage (actual formatted capacity will be less), 4325 mAh battery (Up to 8 hours of active use), white or black` )
       ( productid = `HT-9993` name = `Mini Tablet` productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-9993.jpg`
         weightmeasure = `3.8` weightunit = `KG` width = `48` depth = `31` height = `4.5` dimunit = `cm`
-        description = `7 inch 1280x800 HD display (216 ppi), Quad-core processor, 16 GB internal storage, 4325 mAh battery (Up to 8 hours of active use)` )
+        description = `7 inch 1280x800 HD display (216 ppi), Quad-core processor, 16 GB internal storage, 4325 mAh battery (Up to 8 hours of active use)` ) ).
+    t_products = VALUE #( BASE t_products
       ( productid = `HT-9994` name = `Camcorder View` productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-9994.jpg`
         weightmeasure = `3.8` weightunit = `KG` width = `48` depth = `31` height = `27` dimunit = `cm`
         description = `1920x1080 Full HD, image stabilization reduces blur, 27x Optical / 32x Extended Zoom, wide angle Lens, 2.7" wide LCD display` )

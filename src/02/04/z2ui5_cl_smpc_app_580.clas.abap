@@ -959,7 +959,8 @@ CLASS z2ui5_cl_smpc_app_580 IMPLEMENTATION.
       ( productid = `HT-1102` name = `Smart Network` maincategory = `Software` category = `Software` suppliername = `Technocom`
         productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1102.jpg`
         description = `Complete package, 1 User, Network Software Utilities, Useful Applications and Documentation` price = `69`
-        currencycode = `EUR` )
+        currencycode = `EUR` ) ).
+    t_products = VALUE #( BASE t_products
       ( productid = `HT-1103` name = `Smart Multimedia` maincategory = `Software` category = `Software` suppliername = `Technocom`
         productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1103.jpg`
         description = `Complete package, 1 User, different Multimedia applications, playing music, watching DVDs, only with this Smart package` price = `77`
@@ -1171,7 +1172,8 @@ CLASS z2ui5_cl_smpc_app_580 IMPLEMENTATION.
       ( productid = `HT-7000` name = `Copperberry` maincategory = `Computer Components` category = `Accessories` suppliername = `Fasttech`
         productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-7000.jpg`
         description = `Our new multifunctional Handheld with phone function in copper` price = `549`
-        currencycode = `EUR` )
+        currencycode = `EUR` ) ).
+    t_products = VALUE #( BASE t_products
       ( productid = `HT-7010` name = `Silverberry` maincategory = `Computer Components` category = `Accessories` suppliername = `Fasttech`
         productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-7010.jpg`
         description = `Our new multifunctional Handheld with phone function in silver` price = `549`

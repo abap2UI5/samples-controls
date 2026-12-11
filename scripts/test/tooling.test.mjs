@@ -2262,3 +2262,26 @@ test('downport-fixes: strip-ws and pathfix rewrite what the sed did, and nothing
   assert.equal(run('syfixes', 'src').status, 2, 'syfixes is gone (abaplint writes the ASSERT itself)');
   assert.equal(run('strip-ws').status, 2, 'so is a missing target');
 });
+
+/*
+ * One statement over 28 KB does not import, and abaplint 2.120.128 on reports
+ * it and leaves it unparsed (28 mock tables of this corpus were split by hand
+ * on 2026-12-11). With --var the emitter splits by itself: no statement over
+ * STATEMENT_CHUNK condensed characters, every one after the first appending
+ * with BASE, every row written once and in order.
+ */
+test('json-to-abap: rowsToAbapValue splits a long table into VALUE #( BASE ) statements', async () => {
+  const { rowsToAbapValue, STATEMENT_CHUNK } = await import(path.join(REPO, 'scripts', 'json-to-abap.mjs'));
+  const { condense } = await import(path.join(REPO, 'scripts', 'lib', 'abap-condense.mjs'));
+  const rows = Array.from({ length: 400 }, (_, i) => ({ Id: `ID-${i}`, Text: `row ${i} ${'x'.repeat(60)}` }));
+  const out = rowsToAbapValue(rows, undefined, { indent: 6, var: 't_rows' });
+  const stmts = out.split(/(?<=\)\.)\n/);
+  assert.ok(stmts.length > 1, 'split into several statements');
+  assert.match(stmts[0], /^t_rows = VALUE #\(\n/);
+  for (const s of stmts.slice(1)) assert.match(s, /^ {4}t_rows = VALUE #\( BASE t_rows\n/);
+  for (const s of stmts) assert.ok(condense(s).length <= STATEMENT_CHUNK, `statement of ${condense(s).length}`);
+  const ids = [...out.matchAll(/id = `(ID-\d+)`/g)].map((m) => m[1]);
+  assert.deepEqual(ids, rows.map((r) => r.Id));
+  // a short table stays one statement
+  assert.equal(rowsToAbapValue(rows.slice(0, 2), undefined, { var: 't_rows' }).match(/VALUE #\(/g).length, 1);
+});

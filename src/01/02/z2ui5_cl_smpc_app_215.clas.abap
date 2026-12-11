@@ -962,7 +962,8 @@ CLASS z2ui5_cl_smpc_app_215 IMPLEMENTATION.
         weightunit     = `KG`
         price          = `59`
         currencycode   = `EUR`
-        description    = `Wireless DSL Router / Repeater (available in blue, black and silver)` )
+        description    = `Wireless DSL Router / Repeater (available in blue, black and silver)` ) ).
+    t_product_collection = VALUE #( BASE t_product_collection
       ( productid      = `HT-1117`
         name           = `Wireless DSL Router / Repeater and Print Server`
         suppliername   = `Technocom`
@@ -1658,8 +1659,7 @@ CLASS z2ui5_cl_smpc_app_215 IMPLEMENTATION.
         weightunit     = `KG`
         price          = `0`
         currencycode   = `EUR`
-        description    = `Flyer for our product palette` )
-      ).
+        description    = `Flyer for our product palette` ) ).
 
   ENDMETHOD.
 

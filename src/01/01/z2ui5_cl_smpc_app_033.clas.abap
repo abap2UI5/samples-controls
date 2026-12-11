@@ -895,7 +895,8 @@ CLASS z2ui5_cl_smpc_app_033 IMPLEMENTATION.
           weightunit    = `KG`
           price         = `31.00`
           currencycode  = `EUR`
-          productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1114.jpg` )
+          productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1114.jpg` ) ).
+    t_products = VALUE #( BASE t_products
         ( productid     = `HT-1115`
           name          = `Wireless DSL Router`
           suppliername  = `Red Point Stores`
