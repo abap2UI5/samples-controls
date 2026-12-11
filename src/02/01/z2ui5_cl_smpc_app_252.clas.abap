@@ -445,7 +445,8 @@ CLASS z2ui5_cl_smpc_app_252 IMPLEMENTATION.
             width = `19.3` height = `5` weightmeasure = `0.45` )
           ( name = `USB Stick` status = `Available` productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1118.jpg`
             suppliername = `Technocom` maincategory = `Computer Systems` category = `Computer System Accessories`
-            width = `1.5` height = `1.2` weightmeasure = `0.015` )
+            width = `1.5` height = `1.2` weightmeasure = `0.015` ) ).
+    t_products = VALUE #( BASE t_products
           ( name = `Travel Adapter` status = `Discontinued` productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1119.jpg`
             suppliername = `Titanium` maincategory = `Computer Systems` category = `Accessories`
             width = `2` height = `3.9` weightmeasure = `88` )

@@ -561,7 +561,8 @@ CLASS z2ui5_cl_smpc_app_454 IMPLEMENTATION.
         ( name = `Family PC Basic` productid = `HT-1600` suppliername = `Titanium`
           width = `21.4` depth = `29` height = `38` dimunit = `cm`
           weightmeasure = `4.8` weightunit = `KG` weightstate = `Success`
-          price = `600` currencycode = `EUR` )
+          price = `600` currencycode = `EUR` ) ).
+    t_products = VALUE #( BASE t_products
         ( name = `Family PC Pro` productid = `HT-1601` suppliername = `Titanium`
           width = `25` depth = `31.7` height = `40.2` dimunit = `cm`
           weightmeasure = `5.3` weightunit = `KG` weightstate = `Success`
@@ -717,8 +718,7 @@ CLASS z2ui5_cl_smpc_app_454 IMPLEMENTATION.
         ( name = `Flyer` productid = `PF-1000` suppliername = `Titanium`
           width = `46` depth = `30` height = `3` dimunit = `cm`
           weightmeasure = `0.01` weightunit = `KG` weightstate = `Success`
-          price = `0` currencycode = `EUR` )
-    ).
+          price = `0` currencycode = `EUR` ) ).
 
   ENDMETHOD.
 

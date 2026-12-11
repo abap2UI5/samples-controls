@@ -787,7 +787,8 @@ CLASS z2ui5_cl_smpc_app_575 IMPLEMENTATION.
       ( productid = `HT-1100` name = `Smart Office` quantity = `25` maincategory = `Software` category = `Software` suppliername = `Technocom`
         productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1100.jpg`
         description = `Complete package, 1 User, Office Applications (word processing, spreadsheet, presentations)` price = `89.9`
-        currencycode = `EUR` )
+        currencycode = `EUR` ) ).
+    t_products = VALUE #( BASE t_products
       ( productid = `HT-1101` name = `Smart Design` quantity = `26` maincategory = `Software` category = `Software` suppliername = `Technocom`
         productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1101.jpg`
         description = `Complete package, 1 User, Image editing, processing` price = `79.9`
@@ -991,7 +992,8 @@ CLASS z2ui5_cl_smpc_app_575 IMPLEMENTATION.
       ( productid = `HT-6123` name = `Power Pro Player 80` quantity = `13` maincategory = `TV, Video & HiFi` category = `Accessories` suppliername = `Fasttech`
         productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-6123.jpg`
         description = `MP3-Player with 80 GB SSD and Color Display, can play movies` price = `299`
-        currencycode = `EUR` )
+        currencycode = `EUR` ) ).
+    t_products = VALUE #( BASE t_products
       ( productid = `HT-6130` name = `Flat Watch HD32` quantity = `16` maincategory = `TV, Video & HiFi` category = `Flat Screen TVs` suppliername = `Very Best Screens`
         productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-6130.jpg`
         description = `32-inch, 1366x768 Pixel, 16:9, HDTV ready` price = `1459`

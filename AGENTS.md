@@ -1262,6 +1262,13 @@ DSAG Leitfaden, then the samples style. Essentials:
   field, a nested child table) have no column to align and are left alone.
   `scripts/json-to-abap.mjs` emits the padded form; `pattern-lint`'s
   `ragged-value-table` catches a hand-written one that drifted.
+  **No mock table is one statement over 28 KB** (condensed: comments out,
+  whitespace outside literals down to one blank): abaplint reports it from
+  2.120.128 on at every syntax version ("Statement too long") and leaves it
+  unparsed, so the 702 downport cannot split it either. A longer table goes
+  on in `<var> = VALUE #( BASE <var> … ).` statements of at most 20,000
+  condensed characters - `json-to-abap --var` writes that by itself, and
+  the 28 tables that were longer were split so on 2026-12-11.
 - **A call that fits on one line goes on one line** (budget 120 characters).
   Stacking parameters is for calls that do not fit, not for calls that happen
   to have two: `client->popover_display( xml = popup->stringify( ) by_id = by_id ).`

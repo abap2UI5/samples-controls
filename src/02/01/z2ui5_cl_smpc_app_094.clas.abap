@@ -393,7 +393,8 @@ CLASS z2ui5_cl_smpc_app_094 IMPLEMENTATION.
       ( name = `Bending Screen 21HD` productid = `HT-1254` quantity = `23` uom = `PC` weightmeasure = `15` weightunit = `KG`
         price = '250.00' currencycode = `EUR` productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1254.jpg` )
       ( name = `Broad Screen 22HD` productid = `HT-1255` quantity = `5` uom = `PC` weightmeasure = `16` weightunit = `KG`
-        price = '270.00' currencycode = `EUR` productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1255.jpg` )
+        price = '270.00' currencycode = `EUR` productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1255.jpg` ) ).
+    t_products = VALUE #( BASE t_products
       ( name = `Cerdik Phone 7` productid = `HT-1256` quantity = `19` uom = `PC` weightmeasure = `0.75` weightunit = `KG`
         price = '549.00' currencycode = `EUR` productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1256.jpg` )
       ( name = `Cepat Tablet 10.5` productid = `HT-1257` quantity = `17` uom = `PC` weightmeasure = `2.8` weightunit = `KG`

@@ -562,7 +562,8 @@ CLASS z2ui5_cl_smpc_app_362 IMPLEMENTATION.
       ( name = `Family PC Pro` category = `Desktop Computers` productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1601.jpg` quantity = 20
         deliverydatestr = `07/07/2026` deliverydate = 1783382400000 )
       ( name = `Gaming Monster` category = `Desktop Computers` productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1602.jpg` quantity = 24
-        deliverydatestr = `03/07/2026` deliverydate = 1783036800000 )
+        deliverydatestr = `03/07/2026` deliverydate = 1783036800000 ) ).
+    t_products = VALUE #( BASE t_products
       ( name = `Gaming Monster Pro` category = `Desktop Computers` productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1603.jpg` quantity = 25
         deliverydatestr = `29/06/2026` deliverydate = 1782691200000 )
       ( name = `7" Widescreen Portable DVD Player w MP3` category = `Accessories` productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-2000.jpg` quantity = 20

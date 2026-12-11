@@ -720,7 +720,8 @@ CLASS z2ui5_cl_smpc_app_103 IMPLEMENTATION.
       ( name = `Smart Design` productid = `HT-1101` category = `Software` maincategory = `Software` suppliername = `Technocom`
         description = `Complete package, 1 User, Image editing, processing`
         width = `14` depth = `6.7` height = `24` dimunit = `cm` weightmeasure = `0.8` weightunit = `KG`
-        quantity = `26` price = '79.90' currencycode = `EUR` )
+        quantity = `26` price = '79.90' currencycode = `EUR` ) ).
+    t_products = VALUE #( BASE t_products
       ( name = `Smart Network` productid = `HT-1102` category = `Software` maincategory = `Software` suppliername = `Technocom`
         description = `Complete package, 1 User, Network Software Utilities, Useful Applications and Documentation`
         width = `16` depth = `6` height = `27` dimunit = `cm` weightmeasure = `0.8` weightunit = `KG`
@@ -924,7 +925,8 @@ CLASS z2ui5_cl_smpc_app_103 IMPLEMENTATION.
       ( name = `Flat Watch HD32` productid = `HT-6130` category = `Flat Screen TVs` maincategory = `TV, Video & HiFi` suppliername = `Very Best Screens`
         description = `32-inch, 1366x768 Pixel, 16:9, HDTV ready`
         width = `78` depth = `22.1` height = `55` dimunit = `cm` weightmeasure = `2.6` weightunit = `KG`
-        quantity = `16` price = '1459.00' currencycode = `EUR` )
+        quantity = `16` price = '1459.00' currencycode = `EUR` ) ).
+    t_products = VALUE #( BASE t_products
       ( name = `Flat Watch HD37` productid = `HT-6131` category = `Flat Screen TVs` maincategory = `TV, Video & HiFi` suppliername = `Very Best Screens`
         description = `37-inch, 1366x768 Pixel, 16:9, HDTV ready`
         width = `99.1` depth = `26` height = `61` dimunit = `cm` weightmeasure = `2.2` weightunit = `KG`

@@ -505,7 +505,8 @@ CLASS z2ui5_cl_smpc_app_354 IMPLEMENTATION.
       ( name = `Pocket Mouse` category = `Mice` productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1138.jpg` available = abap_true
         availablestate = `Success` status = `Available` price = 23 currencycode = `EUR` quantity = 20 )
       ( name = `PC Power Station` category = `PCs` productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1210.jpg` available = abap_true
-        availablestate = `Success` status = `Available` price = 2399 currencycode = `EUR` quantity = 22 )
+        availablestate = `Success` status = `Available` price = 2399 currencycode = `EUR` quantity = 22 ) ).
+    result = VALUE #( BASE result
       ( name = `Astro Laptop 1516` category = `Laptops` productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1251.jpg` available = abap_true
         availablestate = `Success` status = `Available` price = 989 currencycode = `EUR` quantity = 23 )
       ( name = `Astro Phone 6` category = `Smartphones and Tablets` productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1252.jpg` available = abap_true

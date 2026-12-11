@@ -571,7 +571,8 @@ CLASS z2ui5_cl_smpc_app_358 IMPLEMENTATION.
       ( productid = `HT-1069` typecode = `PR` category = `Computer system accessories` name = `Universal card reader` namelanguage = `E`
         description = `Universal card reader` descriptionlanguage = `E`
         supplierid = `0100000034` suppliername = `Japan Insurance Partner` taxtarifcode = 1 measureunit = `EA` weightmeasure = `45.0` weightunit = `G` currencycode = `JPY` price = `14.0` width = `0.01` depth = `0.01`
-        height = `0.0` dimunit = `M` createdat = `/Date(1414583899000)/` changedat = `/Date(1414583899000)/` )
+        height = `0.0` dimunit = `M` createdat = `/Date(1414583899000)/` changedat = `/Date(1414583899000)/` ) ).
+    t_products = VALUE #( BASE t_products
       ( productid = `HT-1070` typecode = `PR` category = `Graphic cards` name = `Proctra X` namelanguage = `E`
         description = `Proctra X: PCI-E GDDR5 3072MB` descriptionlanguage = `E`
         supplierid = `0100000035` suppliername = `Entertainment Argentinia` taxtarifcode = 1 measureunit = `EA` weightmeasure = `0.255` weightunit = `KG` currencycode = `ARS` price = `70.9` width = `0.22` depth = `0.35`
@@ -723,7 +724,8 @@ CLASS z2ui5_cl_smpc_app_358 IMPLEMENTATION.
       ( productid = `HT-1500` typecode = `PR` category = `Servers` name = `Server Basic` namelanguage = `E`
         description = `Dual socket, quad-core processing server with 1333 MHz Front Side Bus with 10Gb connectivity` descriptionlanguage = `E`
         supplierid = `0100000023` suppliername = `Getränkegroßhandel Janssen` taxtarifcode = 1 measureunit = `EA` weightmeasure = `18.0` weightunit = `KG` currencycode = `EUR` price = `5000.0` width = `0.34` depth = `0.35`
-        height = `0.23` dimunit = `M` createdat = `/Date(1414583899000)/` changedat = `/Date(1414583899000)/` )
+        height = `0.23` dimunit = `M` createdat = `/Date(1414583899000)/` changedat = `/Date(1414583899000)/` ) ).
+    t_products = VALUE #( BASE t_products
       ( productid = `HT-1501` typecode = `PR` category = `Servers` name = `Server Professional` namelanguage = `E`
         description = `Dual socket, quad-core processing server with 1644 MHz Front Side Bus with 10Gb connectivity` descriptionlanguage = `E`
         supplierid = `0100000024` suppliername = `JaTeCo` taxtarifcode = 1 measureunit = `EA` weightmeasure = `25.0` weightunit = `KG` currencycode = `JPY` price = `15000.0` width = `0.29` depth = `0.3`
@@ -871,7 +873,8 @@ CLASS z2ui5_cl_smpc_app_358 IMPLEMENTATION.
       ( productid = `HT-9995` typecode = `PR` category = `Accessories` name = `Smartphone Cover` namelanguage = `E`
         description = `Durable high quality plastic bump-sleeve, lightweight, protects from scratches, rubber coating, multiple colors available, Accurate design and cut-outs for your device, snap-on design` descriptionlanguage = `E`
         supplierid = `0100000020` suppliername = `Russian Electronic Trading Company` taxtarifcode = 1 measureunit = `EA` weightmeasure = `0.02` weightunit = `KG` currencycode = `RUB` price = `15.0` width = `0.48` depth = `0.31`
-        height = `0.05` dimunit = `M` createdat = `/Date(1414583899000)/` changedat = `/Date(1414583899000)/` )
+        height = `0.05` dimunit = `M` createdat = `/Date(1414583899000)/` changedat = `/Date(1414583899000)/` ) ).
+    t_products = VALUE #( BASE t_products
       ( productid = `HT-9996` typecode = `PR` category = `Accessories` name = `Tablet Pouch` namelanguage = `E`
         description = `Stylish tablet pouch, protects from scratches, color: black` descriptionlanguage = `E`
         supplierid = `0100000019` suppliername = `Pateu` taxtarifcode = 1 measureunit = `EA` weightmeasure = `0.03` weightunit = `KG` currencycode = `EUR` price = `20.0` width = `0.25` depth = `0.4`

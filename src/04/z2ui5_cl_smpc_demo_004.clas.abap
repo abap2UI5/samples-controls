@@ -4438,7 +4438,8 @@ CLASS z2ui5_cl_smpc_demo_004 IMPLEMENTATION.
         ( productid = `HT-1092` name = `Sound Booster` category = `SP` suppliername = `Speaker Experts`
           shortdescription = `PC multimedia speakers - optimized for Blutooth/A2DP`
           pictureurl = `sap/ui/demo/mock/images/HT-1092.jpg` price = `45` currencycode = `EUR` status = `A`
-          weight = `2.1` weightunit = `KG` dimensionwidth = `12.4` dimensiondepth = `10.4` dimensionheight = `18.1` dimensionunit = `cm` )
+          weight = `2.1` weightunit = `KG` dimensionwidth = `12.4` dimensiondepth = `10.4` dimensionheight = `18.1` dimensionunit = `cm` ) ).
+    t_all = VALUE #( BASE t_all
         ( productid = `HT-1100` name = `Smart Office` category = `SW` suppliername = `Technocom`
           shortdescription = `Complete package, 1 User, Office Applications (word processing, spreadsheet, presentations)`
           pictureurl = `sap/ui/demo/mock/images/HT-1100.jpg` price = `89.9` currencycode = `EUR` status = `D`
@@ -4634,7 +4635,8 @@ CLASS z2ui5_cl_smpc_demo_004 IMPLEMENTATION.
         ( productid = `HT-2000` name = `7" Widescreen Portable DVD Player w MP3` category = `AC` suppliername = `Titanium`
           shortdescription = `7" LCD Screen, storage battery holds up to 6 hours!`
           pictureurl = `sap/ui/demo/mock/images/HT-2000.jpg` price = `249.99` currencycode = `EUR` status = `O`
-          weight = `0.79` weightunit = `KG` dimensionwidth = `21.4` dimensiondepth = `19` dimensionheight = `27.6` dimensionunit = `cm` )
+          weight = `0.79` weightunit = `KG` dimensionwidth = `21.4` dimensiondepth = `19` dimensionheight = `27.6` dimensionunit = `cm` ) ).
+    t_all = VALUE #( BASE t_all
         ( productid = `HT-1603` name = `Gaming Monster Pro` category = `DC` suppliername = `Titanium`
           shortdescription = `3,4 Ghz quad core, 16 GB DDR3 SDRAM, 4000 GB Hard Disc, Graphic Card: Hurricane GX, Windows 8`
           pictureurl = `sap/ui/demo/mock/images/HT-1603.jpg` price = `1700` currencycode = `EUR` status = `A`
@@ -4742,8 +4744,7 @@ CLASS z2ui5_cl_smpc_demo_004 IMPLEMENTATION.
         ( productid = `HT-1258` name = `Cepat Tablet 8` category = `ST` suppliername = `Ultrasonic United`
           shortdescription = `8-inch Multitouch HD Screen (2000 x 1500) 32GB Internal Memory, Wireless N Wi-Fi, Bluetooth, GPS Enabled, 1.5 GHz Quad-Core Processor`
           pictureurl = `sap/ui/demo/mock/images/HT-1258.jpg` price = `529` currencycode = `EUR` status = `A`
-          weight = `2.5` weightunit = `KG` dimensionwidth = `38` dimensiondepth = `21` dimensionheight = `3.5` dimensionunit = `cm` )
-    ).
+          weight = `2.5` weightunit = `KG` dimensionwidth = `38` dimensiondepth = `21` dimensionheight = `3.5` dimensionunit = `cm` ) ).
 
     " Welcome.controller: the three panels read FeaturedProducts by Type, and
     " _selectPromotedItems keeps TWO of the five Promoted rows, drawn at

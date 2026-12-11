@@ -289,7 +289,8 @@ CLASS z2ui5_cl_smpc_app_218 IMPLEMENTATION.
         ( productid = `HT-1069` category = `Computer System Accessories` maincategory = `Computer Systems` taxtarifcode = `1` suppliername = `Fasttech` weightmeasure = `45` weightunit = `G`
           description = `Universal card reader` name = `Universal card reader`
           dateofsale = `` productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1069.jpg` status = `Available` quantity = 22 uom = `PC` currencycode = `EUR` price = `14` width = `6`
-          depth = `6` height = `3` dimunit = `cm` )
+          depth = `6` height = `3` dimunit = `cm` ) ).
+    t_products = VALUE #( BASE t_products
         ( productid = `HT-1070` category = `Graphic Cards` maincategory = `Computer Components` taxtarifcode = `1` suppliername = `Ultrasonic United` weightmeasure = `0.255` weightunit = `KG`
           description = `Proctra X: PCI-E GDDR5 3072MB` name = `Proctra X`
           dateofsale = `` productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1070.jpg` status = `Out of Stock` quantity = 15 uom = `PC` currencycode = `EUR` price = `70.9` width = `22`
@@ -437,7 +438,8 @@ CLASS z2ui5_cl_smpc_app_218 IMPLEMENTATION.
         ( productid = `HT-1210` category = `PCs` maincategory = `Computer Systems` taxtarifcode = `1` suppliername = `Technocom` weightmeasure = `2.3` weightunit = `KG`
           description = `PC Power Station with 3,4 Ghz quad-core, 32 GB DDR3 SDRAM, feels like Available PC, Windows 8 Pro` name = `PC Power Station`
           dateofsale = `` productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1210.jpg` status = `Available` quantity = 22 uom = `PC` currencycode = `EUR` price = `2399` width = `28`
-          depth = `31` height = `43` dimunit = `cm` )
+          depth = `31` height = `43` dimunit = `cm` ) ).
+    t_products = VALUE #( BASE t_products
         ( productid = `HT-1251` category = `Laptops` maincategory = `Computer Systems` taxtarifcode = `1` suppliername = `Ultrasonic United` weightmeasure = `4.2` weightunit = `KG`
           description = `Flexible Laptop with 2,5 GHz Quad Core, 15" HD TN, 16 GB DDR SDRAM, 256 GB SSD, Windows 10 Pro` name = `Astro Laptop 1516`
           dateofsale = `` productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1251.jpg` status = `Available` quantity = 23 uom = `PC` currencycode = `EUR` price = `989` width = `30`
@@ -581,7 +583,8 @@ CLASS z2ui5_cl_smpc_app_218 IMPLEMENTATION.
         ( productid = `HT-7020` category = `Accessories` maincategory = `Computer Components` taxtarifcode = `1` suppliername = `Fasttech` weightmeasure = `0.5` weightunit = `KG`
           description = `Our new multifunctional Handheld with phone function in gold` name = `Goldberry`
           dateofsale = `` productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-7020.jpg` status = `Available` quantity = 11 uom = `PC` currencycode = `EUR` price = `549` width = `8.1`
-          depth = `13` height = `12.1` dimunit = `cm` )
+          depth = `13` height = `12.1` dimunit = `cm` ) ).
+    t_products = VALUE #( BASE t_products
         ( productid = `HT-7030` category = `Accessories` maincategory = `Computer Components` taxtarifcode = `1` suppliername = `Fasttech` weightmeasure = `0.5` weightunit = `KG`
           description = `Our new multifunctional Handheld with phone function in platinum` name = `Platinberry`
           dateofsale = `` productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-7030.jpg` status = `Available` quantity = 12 uom = `PC` currencycode = `EUR` price = `549` width = `8.1`
