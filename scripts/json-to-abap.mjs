@@ -31,7 +31,7 @@
 
 import fs from 'fs';
 import { fileURLToPath } from 'url';
-import { condense } from './check-statement-size-702.mjs';
+import { condense } from './lib/abap-condense.mjs';
 
 // ABAP's identifier limit for a structure component
 export const MAX_NAME = 30;
@@ -174,7 +174,7 @@ export function rowsToAbapValue(rows, fields = inferFields(rows), { indent = 6, 
 }
 
 // the condensed size of one emitted statement, under the 28,000 of abaplint's
-// STATEMENT_MAX_LENGTH and of check-statement-size-702's BUDGET with headroom
+// STATEMENT_MAX_LENGTH (28,000) with headroom
 export const STATEMENT_CHUNK = 20000;
 
 // TYPES statement matching the fields (handy for the scaffolder / a port's

@@ -2272,7 +2272,7 @@ test('downport-fixes: strip-ws and pathfix rewrite what the sed did, and nothing
  */
 test('json-to-abap: rowsToAbapValue splits a long table into VALUE #( BASE ) statements', async () => {
   const { rowsToAbapValue, STATEMENT_CHUNK } = await import(path.join(REPO, 'scripts', 'json-to-abap.mjs'));
-  const { condense } = await import(path.join(REPO, 'scripts', 'check-statement-size-702.mjs'));
+  const { condense } = await import(path.join(REPO, 'scripts', 'lib', 'abap-condense.mjs'));
   const rows = Array.from({ length: 400 }, (_, i) => ({ Id: `ID-${i}`, Text: `row ${i} ${'x'.repeat(60)}` }));
   const out = rowsToAbapValue(rows, undefined, { indent: 6, var: 't_rows' });
   const stmts = out.split(/(?<=\)\.)\n/);
