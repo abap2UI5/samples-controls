@@ -1,0 +1,85 @@
+" @keywords datepicker date picker sap.m open another title vbox label button link
+" @summary This example shows Date Picker which is opened by another control.
+" @origin sap.m.sample.DatePickerHidden - https://sdk.openui5.org/entity/sap.m.DatePicker/sample/sap.m.sample.DatePickerHidden (status: checked - verified in a running system)
+CLASS /z2ui5/cl_smpc_app_016 DEFINITION PUBLIC.
+
+  PUBLIC SECTION.
+    INTERFACES /z2ui5/if_app.
+
+  PROTECTED SECTION.
+    DATA client TYPE REF TO /z2ui5/if_client.
+
+    METHODS view_display.
+
+  PRIVATE SECTION.
+ENDCLASS.
+
+
+CLASS /z2ui5/cl_smpc_app_016 IMPLEMENTATION.
+
+  METHOD /z2ui5/if_app~main.
+
+    me->client = client.
+    IF client->check_on_navigated( ).
+      view_display( ).
+    ENDIF.
+
+  ENDMETHOD.
+
+
+  METHOD view_display.
+
+    DATA(view) = /z2ui5/cl_ui5_view_builder=>factory( ).
+
+    view->ele( n = `View` ns = `mvc`
+        )->a( n = `xmlns:mvc` v = `sap.ui.core.mvc`
+        )->a( n = `xmlns`     v = `sap.m`
+
+        )->tag( `Title`
+            )->a( n = `class` v = `sapUiSmallMargin`
+            )->a( n = `text`  v = `Open Date Picker by Another Control`
+
+        )->ele( `VBox`
+            )->a( n = `class` v = `sapUiSmallMargin`
+
+            )->tag( `Label`
+                )->a( n = `text` v = `By Button with text`
+            )->tag( `Button`
+                )->a( n = `ariaHasPopup` v = `Dialog`
+                )->a( n = `text`         v = `Open Date Picker`
+                )->a( n = `press`        v = client->follow_up_action( val = client->cs_event-control_by_id t_arg = VALUE #( ( `HiddenDP` ) ( `openBy` ) ( `$event.getSource().getId()` ) ) )
+
+        )->end(
+        )->ele( `VBox`
+            )->a( n = `class` v = `sapUiSmallMargin`
+
+            )->tag( `Label`
+                )->a( n = `text` v = `By Button with icon`
+            )->tag( `Button`
+                )->a( n = `ariaHasPopup` v = `Dialog`
+                )->a( n = `tooltip`      v = `Open Date Picker`
+                )->a( n = `icon`         v = `sap-icon://appointment-2`
+                )->a( n = `press`        v = client->follow_up_action( val = client->cs_event-control_by_id t_arg = VALUE #( ( `HiddenDP` ) ( `openBy` ) ( `$event.getSource().getId()` ) ) )
+
+        )->end(
+        )->ele( `VBox`
+            )->a( n = `class` v = `sapUiSmallMargin`
+
+            )->tag( `Label`
+                )->a( n = `text` v = `By Link`
+            )->tag( `Link`
+                )->a( n = `ariaHasPopup` v = `Dialog`
+                )->a( n = `text`         v = `Open Date Picker`
+                )->a( n = `press`        v = client->follow_up_action( val = client->cs_event-control_by_id t_arg = VALUE #( ( `HiddenDP` ) ( `openBy` ) ( `$event.getSource().getId()` ) ) )
+
+        )->end(
+        )->tag( `DatePicker`
+            )->a( n = `id`        v = `HiddenDP`
+            )->a( n = `hideInput` v = `true`
+            )->a( n = `change`    v = client->follow_up_action( val = client->cs_event-control_global t_arg = VALUE #( ( `MESSAGE_TOAST` ) ( `show` ) ( `Date selected: {0}` ) ( `${$parameters>/value}` ) ) ) ).
+
+    client->view_display( view->stringify( ) ).
+
+  ENDMETHOD.
+
+ENDCLASS.
