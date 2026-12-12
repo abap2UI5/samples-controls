@@ -1,2 +1,0 @@
-{ "class": "z2ui5_cl_smpc_app_154", "sample": "sap.m.sample.FormattedText", "entity": "sap.m.FormattedText", "file": "src/01/01/z2ui5_cl_smpc_app_154.clas.abap", "batch": "b15", "audit": { "frontend_action": false, "event_t_arg": false }, "status": "reviewed", "checked": null,
-  "deviations": [ { "type": "NOTE", "what": "FormattedText.htmlText bound to a model field holding the original controller's demo HTML string (headings, link, list, pre, code, cite, dl) 1:1." } ] }

@@ -1,0 +1,87 @@
+" @keywords icontabbar icon tab bar sap.m icontabbaroverflowselectlist icontabfilter text
+" @summary In this example when there is not enough space for all tab items to fit on the screen, the rest are displayed in an overflow select list for easier selection.
+" @origin sap.m.sample.IconTabBarOverflowSelectList - https://sdk.openui5.org/entity/sap.m.IconTabBar/sample/sap.m.sample.IconTabBarOverflowSelectList (status: checked - verified in a running system)
+CLASS /z2ui5/cl_smpc_app_465 DEFINITION PUBLIC.
+
+  PUBLIC SECTION.
+    INTERFACES /z2ui5/if_app.
+
+    TYPES:
+      BEGIN OF ty_s_tab,
+        key     TYPE i,
+        text    TYPE string,
+        content TYPE string,
+      END OF ty_s_tab.
+    TYPES ty_t_tab TYPE STANDARD TABLE OF ty_s_tab WITH EMPTY KEY.
+
+    DATA t_tabs TYPE ty_t_tab.
+
+
+  PROTECTED SECTION.
+    DATA client TYPE REF TO /z2ui5/if_client.
+
+    METHODS view_display.
+    METHODS model_init.
+
+  PRIVATE SECTION.
+ENDCLASS.
+
+
+CLASS /z2ui5/cl_smpc_app_465 IMPLEMENTATION.
+
+  METHOD /z2ui5/if_app~main.
+
+    me->client = client.
+    IF client->check_on_init( ).
+      model_init( ).
+      view_display( ).
+    ELSEIF client->check_on_navigated( ).
+      view_display( ).
+    ENDIF.
+
+  ENDMETHOD.
+
+
+  METHOD view_display.
+
+    DATA(view) = /z2ui5/cl_ui5_view_builder=>factory( ).
+
+    view->ele( n = `View` ns = `mvc`
+        )->a( n = `xmlns:mvc` v = `sap.ui.core.mvc`
+        )->a( n = `xmlns`     v = `sap.m`
+
+        " onInit adds the 30 IconTabFilters in a loop - a bound items aggregation
+        " over the same 30 rows, which is the abap2UI5 form of addItem( )
+        )->ele( `IconTabBar`
+            )->a( n = `id`    v = `idIconTabBar`
+            )->a( n = `class` v = `sapUiResponsiveContentPadding`
+            )->a( n = `items` v = client->_bind( t_tabs )
+
+            )->ele( `items`
+                )->ele( `IconTabFilter`
+                    )->a( n = `text` v = `{TEXT}`
+                    )->a( n = `key`  v = `{KEY}`
+
+                    )->ele( `content`
+                        )->tag( `Text`
+                            )->a( n = `text` v = `{CONTENT}` ).
+
+    client->view_display( view->stringify( ) ).
+
+  ENDMETHOD.
+
+
+  METHOD model_init.
+
+    " the controller builds Tab 1..30 with Content 1..30 in a loop
+    DO 30 TIMES.
+      DATA(index) = sy-index.
+      INSERT VALUE #( key     = index
+                      text    = |Tab { index }|
+                      content = |Content { index }| )
+             INTO TABLE t_tabs.
+    ENDDO.
+
+  ENDMETHOD.
+
+ENDCLASS.
