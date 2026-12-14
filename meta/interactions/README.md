@@ -122,7 +122,7 @@ the per-port modules here):
     and 557 through the Simple type's per-facet button — tick Accessories
     and close it, measured at 34 of 123 rows and ONE aFilter. Then they
     rebuild the view through the framework's own bookmark restore,
-    `?app_start=<class>#/z2ui5-xapp-state=<draft>`: that request carries no
+    `?app_start=<class>#/app/<CLASS>/<draft>`: that request carries no
     frontend id, so the backend takes factory_first_start -> db_load(draft),
     which sets check_on_navigated( ) while check_on_init( ) stays false —
     exactly the `ELSEIF check_on_navigated( )` branch, and the only way a
@@ -139,7 +139,7 @@ the per-port modules here):
     StepInput up (the badge follows to 2 with no round trip), commits
     minimum 5 — which HIDES the indicator, because 2 is below it — and
     maximum 50, read off the private _badgeMaxValue; then it reloads the
-    saved draft through the app-state hash and re-reads BOTH private fields
+    saved draft through the KEEP route and re-reads BOTH private fields
     on the fresh Button (5/50) plus the badge still being absent. 534 reads
     all NINE nextStep associations off the branching Wizard, not just the
     two branch points: Branching.controller applies path 0

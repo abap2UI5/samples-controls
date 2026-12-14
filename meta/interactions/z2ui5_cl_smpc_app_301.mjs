@@ -94,7 +94,7 @@ export default async (page, expect) => {
    * its own model said "Fired event to load page 7".
    *
    * The rebuild is driven through the framework's own bookmark restore —
-   * `?app_start=<class>#/z2ui5-xapp-state=<draft>`, the URL
+   * `?app_start=<class>#/app/<CLASS>/<draft>`, the URL
    * app_state_get_href( ) hands out. That request carries no frontend
    * id, so the backend takes factory_first_start -> db_load(draft), which sets
    * check_on_navigated( ) while check_on_init( ) stays false: exactly the
@@ -109,7 +109,7 @@ export default async (page, expect) => {
   const before = await state(page);
   if (!before.draft) throw new Error('no draft id on the response — the restore URL cannot be built');
 
-  await boot(page, `${origin}/?app_start=z2ui5_cl_smpc_app_301#/z2ui5-xapp-state=${before.draft}`);
+  await boot(page, `${origin}/?app_start=z2ui5_cl_smpc_app_301#/app/Z2UI5_CL_SMPC_APP_301/${before.draft}`);
   const restored = await state(page);
 
   if (!/page7$/.test(restored.page || '')) {

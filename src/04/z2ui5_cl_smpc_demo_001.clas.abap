@@ -731,7 +731,7 @@ CLASS z2ui5_cl_smpc_demo_001 IMPLEMENTATION.
 
     " the part of the URL hash the app's own routes live in: behind a
     " launchpad's shell hash (`<intent>&/`) and behind abap2UI5's own
-    " segments (`/z2ui5-xapp-state=<id>`, `/app/<class>/<draft>`), without
+    " route segments (`/app/<class>/<draft>`, the KEEP route), without
     " the slashes around it - `#/Products/1` reads `Products/1`
     DATA(get) = client->get( ).
     DATA(hash) = get-s_config-hash.
@@ -748,9 +748,6 @@ CLASS z2ui5_cl_smpc_demo_001 IMPLEMENTATION.
 
     SPLIT hash AT `/` INTO TABLE DATA(segments).
     DELETE segments WHERE table_line IS INITIAL.
-    IF segments IS NOT INITIAL AND segments[ 1 ] CP `z2ui5-xapp-state=*`.
-      DELETE segments INDEX 1.
-    ENDIF.
     IF lines( segments ) >= 2 AND segments[ 1 ] = `app`.
       DELETE segments FROM 1 TO 2.
       IF segments IS NOT INITIAL AND strlen( segments[ 1 ] ) = 32.

@@ -64,7 +64,7 @@ export default async (page, expect) => {
    * the rebuild, 123 rows and zero aFilters after).
    *
    * The rebuild is driven through the framework's own bookmark restore —
-   * `?app_start=<class>#/z2ui5-xapp-state=<draft>`, the URL
+   * `?app_start=<class>#/app/<CLASS>/<draft>`, the URL
    * app_state_get_href( ) hands out. That request carries no frontend
    * id, so the backend takes factory_first_start -> db_load(draft), which sets
    * check_on_navigated( ) while check_on_init( ) stays false (the latch travels
@@ -97,7 +97,7 @@ export default async (page, expect) => {
   const filtered = await state(page);
   if (!filtered.draft) throw new Error('no draft id on the response — the restore URL cannot be built');
 
-  await boot(page, `${origin}/?app_start=z2ui5_cl_smpc_app_557#/z2ui5-xapp-state=${filtered.draft}`);
+  await boot(page, `${origin}/?app_start=z2ui5_cl_smpc_app_557#/app/Z2UI5_CL_SMPC_APP_557/${filtered.draft}`);
   const restored = await state(page);
 
   if (!restored.selected.includes('Accessories')) {

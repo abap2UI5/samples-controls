@@ -70,7 +70,7 @@ export default async (page, expect) => {
   const draft = await draftId(page);
   const origin = new URL(page.url()).origin;
   await page.goto('about:blank');
-  await page.goto(`${origin}/?app_start=z2ui5_cl_smpc_app_535#/z2ui5-xapp-state=${draft}`,
+  await page.goto(`${origin}/?app_start=z2ui5_cl_smpc_app_535#/app/Z2UI5_CL_SMPC_APP_535/${draft}`,
     { waitUntil: 'domcontentloaded', timeout: 30000 });
   await waitForUi5(page, () => {
     const w = ui5All().find((c) => c.getMetadata().getName() === 'sap.m.Wizard');
