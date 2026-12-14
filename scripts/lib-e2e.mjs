@@ -289,7 +289,8 @@ export const FRONTEND_STATE = `((() => {
 })())`;
 
 // the draft id of the last response - what a bookmark-restore URL
-// (`?app_start=<class>#/z2ui5-xapp-state=<draft>`) is built from
+// (`?app_start=<class>#/app/<CLASS>/<draft>`, the KEEP route
+// app_state_get_href( ) hands out) is built from
 export async function draftId(page) {
   return page.evaluate(`(${FRONTEND_STATE} || {}).oResponse?.ID || null`);
 }

@@ -7,9 +7,10 @@
 // sap.m.Button declares), they live in the private _badgeMinValue/
 // _badgeMaxValue that Button.init resets to 1/9999 - so a control call alone
 // does not survive a new Button, while the bound badgemin/badgemax do. The
-// draft is restored through the app-state hash, which is the framework's
-// "come back to this app" path (check_on_navigated -> view_display), and the
-// hidden badge has to stay hidden: current 2 is below the restored minimum 5.
+// draft is restored through the KEEP route (#/app/<CLASS>/<draft>, what
+// app_state_get_href( ) hands out), the framework's "come back to this
+// app" path (check_on_navigated -> view_display), and the hidden badge
+// has to stay hidden: current 2 is below the restored minimum 5.
 import { waitForUi5, ui5All, draftId } from '../../scripts/lib-e2e.mjs';
 
 const badgeOf = (page) => page.evaluate(
@@ -52,13 +53,14 @@ export default async (page, expect) => {
     return !!btn && Number(btn._badgeMaxValue) === 50;
   }, 'MAX_CHANGE did not reach setBadgeMaxValue');
 
-  // come back to the app: the saved draft is restored through the app-state
-  // hash, so the backend takes the check_on_navigated path and rebuilds the view
+  // come back to the app: the saved draft is restored through the KEEP
+  // route (#/app/<CLASS>/<draft>), so the backend takes the
+  // check_on_navigated path and rebuilds the view
   const draft = await draftId(page);
   // the run's own backend, whichever port it listens on (e2e-smoke --port)
   const origin = new URL(page.url()).origin;
   await page.goto('about:blank');
-  await page.goto(`${origin}/?app_start=z2ui5_cl_smpc_app_249#/z2ui5-xapp-state=${draft}`,
+  await page.goto(`${origin}/?app_start=z2ui5_cl_smpc_app_249#/app/Z2UI5_CL_SMPC_APP_249/${draft}`,
     { waitUntil: 'domcontentloaded', timeout: 30000 });
   await waitForUi5(page, () => {
     const btn = ui5All().find((c) => c.getId().endsWith('BadgedButton'));

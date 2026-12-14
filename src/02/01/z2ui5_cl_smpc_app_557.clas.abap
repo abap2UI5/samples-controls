@@ -280,7 +280,7 @@ CLASS z2ui5_cl_smpc_app_557 IMPLEMENTATION.
     " the FacetFilter comes back claiming a selection the table does not show.
     " check_on_navigated( ) takes exactly this path: measured on the
     " framework's own bookmark restore
-    " (?app_start=<class>#/z2ui5-xapp-state=<draft>, the URL
+    " (?app_start=<class>#/app/<CLASS>/<draft>, the URL
     " app_state_get_href( ) hands out) - 34 filtered rows before,
     " 123 unfiltered rows and the facet still reading Accessories after.
     " Re-issuing the SAME payload is the app-000 idiom; statement order does

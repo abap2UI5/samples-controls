@@ -52,7 +52,7 @@ export default async (page, expect) => {
    * restored app highlighted page1 while the main area showed page2.
    *
    * The rebuild is driven through the framework's own bookmark restore —
-   * `?app_start=<class>#/z2ui5-xapp-state=<draft>`, the URL
+   * `?app_start=<class>#/app/<CLASS>/<draft>`, the URL
    * app_state_get_href( ) hands out. That request carries no frontend
    * id, so the backend takes factory_first_start -> db_load(draft), which sets
    * check_on_navigated( ) while check_on_init( ) stays false: exactly the
@@ -68,7 +68,7 @@ export default async (page, expect) => {
   if (before.key !== 'page1') throw new Error(`the itemSelect never wrote the bound selectedkey (got ${before.key})`);
   if (!before.draft) throw new Error('no draft id on the response — the restore URL cannot be built');
 
-  await boot(page, `${origin}/?app_start=z2ui5_cl_smpc_app_167#/z2ui5-xapp-state=${before.draft}`);
+  await boot(page, `${origin}/?app_start=z2ui5_cl_smpc_app_167#/app/Z2UI5_CL_SMPC_APP_167/${before.draft}`);
   const restored = await state(page);
 
   if (restored.key !== 'page1') {
