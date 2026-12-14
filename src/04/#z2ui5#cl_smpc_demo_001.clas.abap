@@ -783,7 +783,7 @@ CLASS /z2ui5/cl_smpc_demo_001 IMPLEMENTATION.
 
     " the part of the URL hash the app's own routes live in: behind a
     " launchpad's shell hash (`<intent>&/`) and behind abap2UI5's own
-    " segments (`/z2ui5-xapp-state=<id>`, `/app/<class>/<draft>`), without
+    " route segments (`/app/<class>/<draft>`, the KEEP route), without
     " the slashes around it - `#/Products/1` reads `Products/1`
     DATA get TYPE /z2ui5/if_client=>ty_s_get.
     DATA hash LIKE get-s_config-hash.
@@ -791,10 +791,8 @@ CLASS /z2ui5/cl_smpc_demo_001 IMPLEMENTATION.
     DATA segments TYPE STANDARD TABLE OF string WITH DEFAULT KEY.
     FIELD-SYMBOLS <temp11> LIKE LINE OF segments.
     DATA temp12 LIKE sy-tabix.
-    FIELD-SYMBOLS <temp13> LIKE LINE OF segments.
-    DATA temp14 LIKE sy-tabix.
-      FIELD-SYMBOLS <temp15> LIKE LINE OF segments.
-      DATA temp16 LIKE sy-tabix.
+      FIELD-SYMBOLS <temp13> LIKE LINE OF segments.
+      DATA temp14 LIKE sy-tabix.
     get = client->get( ).
     hash = get-s_config-hash.
     hash = shift_left( val = hash sub = `#` ).
@@ -810,7 +808,7 @@ CLASS /z2ui5/cl_smpc_demo_001 IMPLEMENTATION.
 
     SPLIT hash AT `/` INTO TABLE segments.
     DELETE segments WHERE table_line IS INITIAL.
-    IF segments IS NOT INITIAL.
+    IF lines( segments ) >= 2.
       temp12 = sy-tabix.
       READ TABLE segments INDEX 1 ASSIGNING <temp11>.
       sy-tabix = temp12.
@@ -818,28 +816,17 @@ CLASS /z2ui5/cl_smpc_demo_001 IMPLEMENTATION.
         ASSERT 1 = 0.
       ENDIF.
     ENDIF.
-    IF segments IS NOT INITIAL AND <temp11> CP `z2ui5-xapp-state=*`.
-      DELETE segments INDEX 1.
-    ENDIF.
-    IF lines( segments ) >= 2.
-      temp14 = sy-tabix.
-      READ TABLE segments INDEX 1 ASSIGNING <temp13>.
-      sy-tabix = temp14.
-      IF sy-subrc <> 0.
-        ASSERT 1 = 0.
-      ENDIF.
-    ENDIF.
-    IF lines( segments ) >= 2 AND <temp13> = `app`.
+    IF lines( segments ) >= 2 AND <temp11> = `app`.
       DELETE segments FROM 1 TO 2.
       IF segments IS NOT INITIAL.
-        temp16 = sy-tabix.
-        READ TABLE segments INDEX 1 ASSIGNING <temp15>.
-        sy-tabix = temp16.
+        temp14 = sy-tabix.
+        READ TABLE segments INDEX 1 ASSIGNING <temp13>.
+        sy-tabix = temp14.
         IF sy-subrc <> 0.
           ASSERT 1 = 0.
         ENDIF.
       ENDIF.
-      IF segments IS NOT INITIAL AND strlen( <temp15> ) = 32.
+      IF segments IS NOT INITIAL AND strlen( <temp13> ) = 32.
         DELETE segments INDEX 1.
       ENDIF.
     ENDIF.
@@ -850,19 +837,19 @@ CLASS /z2ui5/cl_smpc_demo_001 IMPLEMENTATION.
 
 
   METHOD page_to.
-    DATA temp17 TYPE string_table.
+    DATA temp15 TYPE string_table.
 
     " the target's display( ): the App navigates to the target's page
     IF target = page.
       RETURN.
     ENDIF.
     page = target.
-    CLEAR temp17.
-    INSERT `app` INTO TABLE temp17.
-    INSERT `to` INTO TABLE temp17.
-    INSERT target INTO TABLE temp17.
+    CLEAR temp15.
+    INSERT `app` INTO TABLE temp15.
+    INSERT `to` INTO TABLE temp15.
+    INSERT target INTO TABLE temp15.
     client->follow_up_action( val   = client->cs_event-control_by_id
-                              t_arg = temp17 ).
+                              t_arg = temp15 ).
 
   ENDMETHOD.
 
@@ -908,13 +895,13 @@ CLASS /z2ui5/cl_smpc_demo_001 IMPLEMENTATION.
     " _onBindingChange filters the feed list on productID; its sorter orders
     " the date TEXT descending (localeCompare, equal texts in the order they
     " were posted)
-    DATA temp19 LIKE t_comments.
+    DATA temp17 LIKE t_comments.
     DATA comment LIKE LINE OF t_feedback.
-    CLEAR temp19.
+    CLEAR temp17.
     LOOP AT t_feedback INTO comment WHERE productid = product_shown.
-      INSERT comment INTO TABLE temp19.
+      INSERT comment INTO TABLE temp17.
     ENDLOOP.
-    t_comments = temp19.
+    t_comments = temp17.
     SORT t_comments STABLE BY date DESCENDING AS TEXT.
 
   ENDMETHOD.
@@ -929,22 +916,22 @@ CLASS /z2ui5/cl_smpc_demo_001 IMPLEMENTATION.
     " rememberSelections: the rows on show carry the live selection, the
     " rows a filter hid keep theirs
     DATA row LIKE LINE OF t_rows.
-    DATA temp21 LIKE t_rows.
+    DATA temp19 LIKE t_rows.
     DATA product LIKE LINE OF t_products.
-      DATA temp22 TYPE /z2ui5/cl_smpc_demo_001=>ty_s_row.
+      DATA temp20 TYPE /z2ui5/cl_smpc_demo_001=>ty_s_row.
       DATA temp4 TYPE /z2ui5/cl_smpc_demo_001=>ty_s_row-suppliername.
       DATA temp5 LIKE sy-subrc.
       DATA temp1 TYPE xsdboolean.
-    DATA temp23 TYPE string.
-    DATA temp24 TYPE i.
+    DATA temp21 TYPE string.
+    DATA temp22 TYPE i.
     DATA n TYPE i.
     DATA p LIKE LINE OF t_products.
       DATA temp6 TYPE i.
-    DATA temp25 TYPE i.
+    DATA temp23 TYPE i.
     DATA s TYPE i.
     DATA q LIKE LINE OF t_products.
       DATA temp7 TYPE i.
-    DATA temp26 TYPE i.
+    DATA temp24 TYPE i.
     DATA o TYPE i.
     DATA r LIKE LINE OF t_products.
       DATA temp8 TYPE i.
@@ -955,8 +942,8 @@ CLASS /z2ui5/cl_smpc_demo_001 IMPLEMENTATION.
       ENDIF.
     ENDLOOP.
 
-    CLEAR temp21.
-    t_rows = temp21.
+    CLEAR temp19.
+    t_rows = temp19.
     LOOP AT t_products INTO product.
       " the Control filter of the quick filter tab
       CASE filter_key.
@@ -987,24 +974,24 @@ CLASS /z2ui5/cl_smpc_demo_001 IMPLEMENTATION.
       " and IS ASSIGNED would then read TRUE - and print the WRONG supplier
       UNASSIGN <supplier>.
       READ TABLE t_suppliers WITH KEY supplierid = product-supplierid ASSIGNING <supplier>.
-      CLEAR temp22.
-      temp22-productid = product-productid.
-      temp22-productname = product-productname.
+      CLEAR temp20.
+      temp20-productid = product-productid.
+      temp20-productname = product-productname.
       IF <supplier> IS ASSIGNED.
         temp4 = <supplier>-companyname.
       ELSE.
         CLEAR temp4.
       ENDIF.
-      temp22-suppliername = temp4.
-      temp22-unitprice_text = number_unit( product-unitprice ).
-      temp22-unitsonorder_text = number_unit( product-unitsonorder ).
-      temp22-unitsinstock_text = number_unit( product-unitsinstock ).
-      temp22-unitsinstock_state = quantity_state( product-unitsinstock ).
+      temp20-suppliername = temp4.
+      temp20-unitprice_text = number_unit( product-unitprice ).
+      temp20-unitsonorder_text = number_unit( product-unitsonorder ).
+      temp20-unitsinstock_text = number_unit( product-unitsinstock ).
+      temp20-unitsinstock_state = quantity_state( product-unitsinstock ).
       READ TABLE t_selected WITH KEY table_line = product-productid TRANSPORTING NO FIELDS.
       temp5 = sy-subrc.
       temp1 = boolc( temp5 = 0 ).
-      temp22-selected = temp1.
-      INSERT temp22 INTO TABLE t_rows.
+      temp20-selected = temp1.
+      INSERT temp20 INTO TABLE t_rows.
     ENDLOOP.
 
     " the sorter on ProductName ascending - the mock server's $orderby, which
@@ -1014,11 +1001,11 @@ CLASS /z2ui5/cl_smpc_demo_001 IMPLEMENTATION.
     " onUpdateFinished: the title counts the rows on show, the four $count
     " reads count the whole stock
     IF t_rows IS INITIAL.
-      temp23 = `ProductsPlural`.
+      temp21 = `ProductsPlural`.
     ELSE.
-      temp23 = |Products ({ lines( t_rows ) })|.
+      temp21 = |Products ({ lines( t_rows ) })|.
     ENDIF.
-    table_title      = temp23.
+    table_title      = temp21.
     count_all        = |{ lines( t_products ) }|.
     n = 0.
     LOOP AT t_products INTO p.
@@ -1029,8 +1016,8 @@ CLASS /z2ui5/cl_smpc_demo_001 IMPLEMENTATION.
       ENDIF.
       n = temp6.
     ENDLOOP.
-    temp24 = n.
-    count_instock    = |{ temp24 }|.
+    temp22 = n.
+    count_instock    = |{ temp22 }|.
     s = 0.
     LOOP AT t_products INTO q.
       IF q-unitsinstock BETWEEN 1 AND 10.
@@ -1040,8 +1027,8 @@ CLASS /z2ui5/cl_smpc_demo_001 IMPLEMENTATION.
       ENDIF.
       s = temp7.
     ENDLOOP.
-    temp25 = s.
-    count_shortage   = |{ temp25 }|.
+    temp23 = s.
+    count_shortage   = |{ temp23 }|.
     o = 0.
     LOOP AT t_products INTO r.
       IF r-unitsinstock <= 0.
@@ -1051,8 +1038,8 @@ CLASS /z2ui5/cl_smpc_demo_001 IMPLEMENTATION.
       ENDIF.
       o = temp8.
     ENDLOOP.
-    temp26 = o.
-    count_outofstock = |{ temp26 }|.
+    temp24 = o.
+    count_outofstock = |{ temp24 }|.
 
   ENDMETHOD.
 
@@ -1064,16 +1051,16 @@ CLASS /z2ui5/cl_smpc_demo_001 IMPLEMENTATION.
     " URLHELPER action refuses, so a space stands in for it
     DATA config TYPE /z2ui5/if_client=>ty_s_get-s_config.
     DATA href TYPE string.
-    DATA temp27 TYPE string_table.
-    DATA temp9 LIKE LINE OF temp27.
+    DATA temp25 TYPE string_table.
+    DATA temp9 LIKE LINE OF temp25.
     config = client->get( )-s_config.
     href = config-origin && config-pathname && config-search && config-hash.
-    CLEAR temp27.
-    INSERT `TRIGGER_EMAIL` INTO TABLE temp27.
+    CLEAR temp25.
+    INSERT `TRIGGER_EMAIL` INTO TABLE temp25.
     temp9 = |\{"SUBJECT":"{ json_text( subject ) }","BODY":"{ json_text( |{ body } { href }| ) }"\}|.
-    INSERT temp9 INTO TABLE temp27.
+    INSERT temp9 INTO TABLE temp25.
     client->follow_up_action( val   = client->cs_event-urlhelper
-                              t_arg = temp27 ).
+                              t_arg = temp25 ).
 
   ENDMETHOD.
 
@@ -1094,30 +1081,30 @@ CLASS /z2ui5/cl_smpc_demo_001 IMPLEMENTATION.
     " "MMM d, y, h:mm:ss a"
     DATA date LIKE sy-datlo.
     DATA time LIKE sy-timlo.
-    DATA temp29 TYPE i.
-    DATA hour LIKE temp29.
+    DATA temp27 TYPE i.
+    DATA hour LIKE temp27.
     DATA hour12 TYPE i.
-    DATA temp30 TYPE i.
+    DATA temp28 TYPE i.
     DATA month TYPE string.
-    DATA temp31 TYPE i.
+    DATA temp29 TYPE i.
     DATA temp10 TYPE string.
     date = sy-datlo.
     time = sy-timlo.
-    temp29 = time(2).
-    hour = temp29.
+    temp27 = time(2).
+    hour = temp27.
     hour12 = hour MOD 12.
     IF hour12 = 0.
       hour12 = 12.
     ENDIF.
-    temp30 = date+4(2).
-    month = substring( val = `JanFebMarAprMayJunJulAugSepOctNovDec` off = ( temp30 - 1 ) * 3 len = 3 ).
-    temp31 = date+6(2).
+    temp28 = date+4(2).
+    month = substring( val = `JanFebMarAprMayJunJulAugSepOctNovDec` off = ( temp28 - 1 ) * 3 len = 3 ).
+    temp29 = date+6(2).
     IF hour < 12.
       temp10 = `AM`.
     ELSE.
       temp10 = `PM`.
     ENDIF.
-    result = |{ month } { temp31 }, { date(4) }, { hour12 }:{ time+2(2) }:{ time+4(2) } { temp10 }|.
+    result = |{ month } { temp29 }, { date(4) }, { hour12 }:{ time+2(2) }:{ time+4(2) } { temp10 }|.
 
   ENDMETHOD.
 
@@ -1140,15 +1127,15 @@ CLASS /z2ui5/cl_smpc_demo_001 IMPLEMENTATION.
 
     " the original's quantityState formatter: out of stock is an error,
     " ten or fewer a warning, anything above that success
-    DATA temp32 TYPE string.
+    DATA temp30 TYPE string.
     IF val = 0.
-      temp32 = `Error`.
+      temp30 = `Error`.
     ELSEIF val <= 10.
-      temp32 = `Warning`.
+      temp30 = `Warning`.
     ELSE.
-      temp32 = `Success`.
+      temp30 = `Success`.
     ENDIF.
-    result = temp32.
+    result = temp30.
 
   ENDMETHOD.
 
@@ -1156,177 +1143,177 @@ CLASS /z2ui5/cl_smpc_demo_001 IMPLEMENTATION.
   METHOD model_init.
 
     " localService/mockdata/Products.json - the full row set, verbatim
-    DATA temp33 LIKE t_products.
+    DATA temp31 LIKE t_products.
+    DATA temp32 LIKE LINE OF temp31.
+    DATA temp33 LIKE t_suppliers.
     DATA temp34 LIKE LINE OF temp33.
-    DATA temp35 LIKE t_suppliers.
-    DATA temp36 LIKE LINE OF temp35.
-    CLEAR temp33.
-    temp34-productid = 1.
-    temp34-productname = `Chai`.
-    temp34-supplierid = 1.
-    temp34-unitsinstock = 39.
-    temp34-unitsonorder = 10.
-    temp34-unitprice = 8.
-    temp34-discontinued = abap_false.
-    INSERT temp34 INTO TABLE temp33.
-    temp34-productid = 2.
-    temp34-productname = `Chang`.
-    temp34-supplierid = 1.
-    temp34-unitsinstock = 81.
-    temp34-unitsonorder = 7.
-    temp34-unitprice = 6.
-    temp34-discontinued = abap_true.
-    INSERT temp34 INTO TABLE temp33.
-    temp34-productid = 3.
-    temp34-productname = `Aniseed Syrup`.
-    temp34-supplierid = 3.
-    temp34-unitsinstock = 100.
-    temp34-unitsonorder = 6.
-    temp34-unitprice = 3.
-    temp34-discontinued = abap_false.
-    INSERT temp34 INTO TABLE temp33.
-    temp34-productid = 4.
-    temp34-productname = `Schwarzwälder Kirschtorte`.
-    temp34-supplierid = 3.
-    temp34-unitsinstock = 2.
-    temp34-unitsonorder = 3.
-    temp34-unitprice = 19.
-    temp34-discontinued = abap_false.
-    INSERT temp34 INTO TABLE temp33.
-    temp34-productid = 5.
-    temp34-productname = `Chef Anton's Cajun Seasoning`.
-    temp34-supplierid = 3.
-    temp34-unitsinstock = 11.
-    temp34-unitsonorder = 9.
-    temp34-unitprice = 108.
-    temp34-discontinued = abap_false.
-    INSERT temp34 INTO TABLE temp33.
-    temp34-productid = 6.
-    temp34-productname = `Chef Anton's Gumbo Mix`.
-    temp34-supplierid = 4.
-    temp34-unitsinstock = 21.
-    temp34-unitsonorder = 12.
-    temp34-unitprice = 18.
-    temp34-discontinued = abap_false.
-    INSERT temp34 INTO TABLE temp33.
-    temp34-productid = 7.
-    temp34-productname = `Grandma's Boysenberry Spread`.
-    temp34-supplierid = 5.
-    temp34-unitsinstock = 25.
-    temp34-unitsonorder = 25.
-    temp34-unitprice = 18.
-    temp34-discontinued = abap_false.
-    INSERT temp34 INTO TABLE temp33.
-    temp34-productid = 8.
-    temp34-productname = `Uncle Bob's Organic Dried Pears`.
-    temp34-supplierid = 6.
-    temp34-unitsinstock = 29.
-    temp34-unitsonorder = 7.
-    temp34-unitprice = 35.
-    temp34-discontinued = abap_false.
-    INSERT temp34 INTO TABLE temp33.
-    temp34-productid = 9.
-    temp34-productname = `Northwoods Cranberry Sauce`.
-    temp34-supplierid = 6.
-    temp34-unitsinstock = 4.
-    temp34-unitsonorder = 32.
-    temp34-unitprice = 35.
-    temp34-discontinued = abap_false.
-    INSERT temp34 INTO TABLE temp33.
-    temp34-productid = 10.
-    temp34-productname = `Mishi Kobe Niku`.
-    temp34-supplierid = 5.
-    temp34-unitsinstock = 40.
-    temp34-unitsonorder = 5.
-    temp34-unitprice = 130.
-    temp34-discontinued = abap_false.
-    INSERT temp34 INTO TABLE temp33.
-    temp34-productid = 11.
-    temp34-productname = `Ikura`.
-    temp34-supplierid = 4.
-    temp34-unitsinstock = 4.
-    temp34-unitsonorder = 10.
-    temp34-unitprice = 13.
-    temp34-discontinued = abap_false.
-    INSERT temp34 INTO TABLE temp33.
-    temp34-productid = 13.
-    temp34-productname = `Carnarvon Tigers`.
-    temp34-supplierid = 3.
-    temp34-unitsinstock = 36.
-    temp34-unitsonorder = 40.
-    temp34-unitprice = 56.
-    temp34-discontinued = abap_false.
-    INSERT temp34 INTO TABLE temp33.
-    temp34-productid = 14.
-    temp34-productname = `Teatime Chocolate Biscuits`.
-    temp34-supplierid = 2.
-    temp34-unitsinstock = 21.
-    temp34-unitsonorder = 40.
-    temp34-unitprice = 7.
-    temp34-discontinued = abap_false.
-    INSERT temp34 INTO TABLE temp33.
-    temp34-productid = 15.
-    temp34-productname = `Alice Mutton`.
-    temp34-supplierid = 2.
-    temp34-unitsinstock = 90.
-    temp34-unitsonorder = 20.
-    temp34-unitprice = 75.
-    temp34-discontinued = abap_true.
-    INSERT temp34 INTO TABLE temp33.
-    t_products = temp33.
+    CLEAR temp31.
+    temp32-productid = 1.
+    temp32-productname = `Chai`.
+    temp32-supplierid = 1.
+    temp32-unitsinstock = 39.
+    temp32-unitsonorder = 10.
+    temp32-unitprice = 8.
+    temp32-discontinued = abap_false.
+    INSERT temp32 INTO TABLE temp31.
+    temp32-productid = 2.
+    temp32-productname = `Chang`.
+    temp32-supplierid = 1.
+    temp32-unitsinstock = 81.
+    temp32-unitsonorder = 7.
+    temp32-unitprice = 6.
+    temp32-discontinued = abap_true.
+    INSERT temp32 INTO TABLE temp31.
+    temp32-productid = 3.
+    temp32-productname = `Aniseed Syrup`.
+    temp32-supplierid = 3.
+    temp32-unitsinstock = 100.
+    temp32-unitsonorder = 6.
+    temp32-unitprice = 3.
+    temp32-discontinued = abap_false.
+    INSERT temp32 INTO TABLE temp31.
+    temp32-productid = 4.
+    temp32-productname = `Schwarzwälder Kirschtorte`.
+    temp32-supplierid = 3.
+    temp32-unitsinstock = 2.
+    temp32-unitsonorder = 3.
+    temp32-unitprice = 19.
+    temp32-discontinued = abap_false.
+    INSERT temp32 INTO TABLE temp31.
+    temp32-productid = 5.
+    temp32-productname = `Chef Anton's Cajun Seasoning`.
+    temp32-supplierid = 3.
+    temp32-unitsinstock = 11.
+    temp32-unitsonorder = 9.
+    temp32-unitprice = 108.
+    temp32-discontinued = abap_false.
+    INSERT temp32 INTO TABLE temp31.
+    temp32-productid = 6.
+    temp32-productname = `Chef Anton's Gumbo Mix`.
+    temp32-supplierid = 4.
+    temp32-unitsinstock = 21.
+    temp32-unitsonorder = 12.
+    temp32-unitprice = 18.
+    temp32-discontinued = abap_false.
+    INSERT temp32 INTO TABLE temp31.
+    temp32-productid = 7.
+    temp32-productname = `Grandma's Boysenberry Spread`.
+    temp32-supplierid = 5.
+    temp32-unitsinstock = 25.
+    temp32-unitsonorder = 25.
+    temp32-unitprice = 18.
+    temp32-discontinued = abap_false.
+    INSERT temp32 INTO TABLE temp31.
+    temp32-productid = 8.
+    temp32-productname = `Uncle Bob's Organic Dried Pears`.
+    temp32-supplierid = 6.
+    temp32-unitsinstock = 29.
+    temp32-unitsonorder = 7.
+    temp32-unitprice = 35.
+    temp32-discontinued = abap_false.
+    INSERT temp32 INTO TABLE temp31.
+    temp32-productid = 9.
+    temp32-productname = `Northwoods Cranberry Sauce`.
+    temp32-supplierid = 6.
+    temp32-unitsinstock = 4.
+    temp32-unitsonorder = 32.
+    temp32-unitprice = 35.
+    temp32-discontinued = abap_false.
+    INSERT temp32 INTO TABLE temp31.
+    temp32-productid = 10.
+    temp32-productname = `Mishi Kobe Niku`.
+    temp32-supplierid = 5.
+    temp32-unitsinstock = 40.
+    temp32-unitsonorder = 5.
+    temp32-unitprice = 130.
+    temp32-discontinued = abap_false.
+    INSERT temp32 INTO TABLE temp31.
+    temp32-productid = 11.
+    temp32-productname = `Ikura`.
+    temp32-supplierid = 4.
+    temp32-unitsinstock = 4.
+    temp32-unitsonorder = 10.
+    temp32-unitprice = 13.
+    temp32-discontinued = abap_false.
+    INSERT temp32 INTO TABLE temp31.
+    temp32-productid = 13.
+    temp32-productname = `Carnarvon Tigers`.
+    temp32-supplierid = 3.
+    temp32-unitsinstock = 36.
+    temp32-unitsonorder = 40.
+    temp32-unitprice = 56.
+    temp32-discontinued = abap_false.
+    INSERT temp32 INTO TABLE temp31.
+    temp32-productid = 14.
+    temp32-productname = `Teatime Chocolate Biscuits`.
+    temp32-supplierid = 2.
+    temp32-unitsinstock = 21.
+    temp32-unitsonorder = 40.
+    temp32-unitprice = 7.
+    temp32-discontinued = abap_false.
+    INSERT temp32 INTO TABLE temp31.
+    temp32-productid = 15.
+    temp32-productname = `Alice Mutton`.
+    temp32-supplierid = 2.
+    temp32-unitsinstock = 90.
+    temp32-unitsonorder = 20.
+    temp32-unitprice = 75.
+    temp32-discontinued = abap_true.
+    INSERT temp32 INTO TABLE temp31.
+    t_products = temp31.
 
     " localService/mockdata/Suppliers.json - the rows the expand joins in
-    CLEAR temp35.
-    temp36-supplierid = 1.
-    temp36-companyname = `New Orleans Cajun Delights`.
-    temp36-address = `P.O. Box 78934`.
-    temp36-postalcode = `70117`.
-    temp36-city = `New Orleans`.
-    temp36-country = `USA`.
-    INSERT temp36 INTO TABLE temp35.
-    temp36-supplierid = 2.
-    temp36-companyname = `Exotic Liquids`.
-    temp36-address = `49 Gilbert St.`.
-    temp36-postalcode = `EC1 4SD`.
-    temp36-city = `London`.
-    temp36-country = `UK`.
-    INSERT temp36 INTO TABLE temp35.
-    temp36-supplierid = 3.
-    temp36-companyname = `Grandma Kelly's Homestead`.
-    temp36-address = `707 Oxford Rd.`.
-    temp36-postalcode = `48104`.
-    temp36-city = `Ann Arbor`.
-    temp36-country = `USA`.
-    INSERT temp36 INTO TABLE temp35.
-    temp36-supplierid = 4.
-    temp36-companyname = `Forêts d'érables`.
-    temp36-address = `148 rue Chasseur`.
-    temp36-postalcode = `J2S 7S8`.
-    temp36-city = `Ste-Hyacinthe`.
-    temp36-country = `Canada`.
-    INSERT temp36 INTO TABLE temp35.
-    temp36-supplierid = 5.
-    temp36-companyname = `Plutzer Lebensmittelgroßmärkte AG`.
-    temp36-address = `Bogenallee 51`.
-    temp36-postalcode = `60439`.
-    temp36-city = `Frankfurt`.
-    temp36-country = `Germany`.
-    INSERT temp36 INTO TABLE temp35.
-    temp36-supplierid = 6.
-    temp36-companyname = `Lyngbysild`.
-    temp36-address = `Lyngbysild Fiskebakken 10`.
-    temp36-postalcode = `2800`.
-    temp36-city = `Lyngby`.
-    temp36-country = `Denmark`.
-    INSERT temp36 INTO TABLE temp35.
-    temp36-supplierid = 7.
-    temp36-companyname = `Formaggi Fortini s.r.l.`.
-    temp36-address = `Viale Dante, 75`.
-    temp36-postalcode = `48100`.
-    temp36-city = `Ravenna`.
-    temp36-country = `Italy`.
-    INSERT temp36 INTO TABLE temp35.
-    t_suppliers = temp35.
+    CLEAR temp33.
+    temp34-supplierid = 1.
+    temp34-companyname = `New Orleans Cajun Delights`.
+    temp34-address = `P.O. Box 78934`.
+    temp34-postalcode = `70117`.
+    temp34-city = `New Orleans`.
+    temp34-country = `USA`.
+    INSERT temp34 INTO TABLE temp33.
+    temp34-supplierid = 2.
+    temp34-companyname = `Exotic Liquids`.
+    temp34-address = `49 Gilbert St.`.
+    temp34-postalcode = `EC1 4SD`.
+    temp34-city = `London`.
+    temp34-country = `UK`.
+    INSERT temp34 INTO TABLE temp33.
+    temp34-supplierid = 3.
+    temp34-companyname = `Grandma Kelly's Homestead`.
+    temp34-address = `707 Oxford Rd.`.
+    temp34-postalcode = `48104`.
+    temp34-city = `Ann Arbor`.
+    temp34-country = `USA`.
+    INSERT temp34 INTO TABLE temp33.
+    temp34-supplierid = 4.
+    temp34-companyname = `Forêts d'érables`.
+    temp34-address = `148 rue Chasseur`.
+    temp34-postalcode = `J2S 7S8`.
+    temp34-city = `Ste-Hyacinthe`.
+    temp34-country = `Canada`.
+    INSERT temp34 INTO TABLE temp33.
+    temp34-supplierid = 5.
+    temp34-companyname = `Plutzer Lebensmittelgroßmärkte AG`.
+    temp34-address = `Bogenallee 51`.
+    temp34-postalcode = `60439`.
+    temp34-city = `Frankfurt`.
+    temp34-country = `Germany`.
+    INSERT temp34 INTO TABLE temp33.
+    temp34-supplierid = 6.
+    temp34-companyname = `Lyngbysild`.
+    temp34-address = `Lyngbysild Fiskebakken 10`.
+    temp34-postalcode = `2800`.
+    temp34-city = `Lyngby`.
+    temp34-country = `Denmark`.
+    INSERT temp34 INTO TABLE temp33.
+    temp34-supplierid = 7.
+    temp34-companyname = `Formaggi Fortini s.r.l.`.
+    temp34-address = `Viale Dante, 75`.
+    temp34-postalcode = `48100`.
+    temp34-city = `Ravenna`.
+    temp34-country = `Italy`.
+    INSERT temp34 INTO TABLE temp33.
+    t_suppliers = temp33.
 
   ENDMETHOD.
 
