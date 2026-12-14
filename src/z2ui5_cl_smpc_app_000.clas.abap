@@ -2469,7 +2469,10 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
             ` meta/interactions/z2ui5_cl_smpc_app_249.mjs). **measured 2026-08-26** (the wire, not a green leg: the badge bounds were read off the live Button and the re-issue replayed in the page; the interaction` &&
             ` leg that asserts it FAILS against the transpiled backend as it stands and needs an e2e:build before the nightly can confirm it) (meta/interactions/z2ui5_cl_smpc_app_249.mjs): MIN_CHANGE/MAX_CHANGE`.
     text1 = text1 && ` are now exercised - min 5 hides the badge over the current value 2 (proof that setBadgeMinValue landed), max 50 reaches _badgeMaxValue - and the module then restores the saved draft through the KEEP` &&
-            ` route (#/app/<CLASS>/<draft>), the framework's come-back-to-this-app path, and asserts that the rebuilt Button still carries 5/50.`.
+            ` route (#/app/<CLASS>/<draft>), the framework's come-back-to-this-app path, and asserts that the rebuilt Button still carries 5/50. **e2e-verified 2026-12-14** (scripts/e2e-smoke.mjs --strict --only` &&
+            ` 249 / 022,249, Chromium, OpenUI5 1.154): the restore leg now runs and passes - the rebuilt Button carries 5/50 and the badge stays hidden. It had never run before: the module pinned the badge to 2` &&
+            ` after one ArrowUp, but in OpenUI5 1.154 one ArrowUp steps a StepInput by two (the inner NumericInput handles onsapup, then StepInput.onsapup forwards the bubbled event to it again; measured on a bare` &&
+            ` StepInput, 1 -> 3), so the leg died at its first check. The port was right; the module now asserts that the badge equals whatever value the StepInput committed.`.
     result = VALUE #( BASE result
       ( module = `sap.m`              control = `sap.m.Button`                          name = `ButtonWithBadge`                                           class = `cl_smpc_app_249` path = `src/02/01/z2ui5_cl_smpc_app_249.clas.abap`
         score = 5
