@@ -50,8 +50,19 @@ async function boot(page, url) {
 
 export default async (page) => {
   const origin = new URL(page.url()).origin;
-  const before = await state(page);
-  if (before.len !== 123) throw new Error(`expected the unfiltered mock's 123 products, got ${before.len}`);
+  // Wait for the real condition, not a fixed point after boot. The harness hands
+  // over once the port's View has a DOM ref, and the table's items binding and
+  // its 123 rows can still be on the way then. That matters most for the FIRST
+  // app of a run, which pays the cold UI5 / bundle load: a single read 600 ms
+  // after render saw `null` there and passed when the app ran later in the run
+  // (measured 2026-12-14, `--only 022`). Only a wait that times out is a finding.
+  await waitForUi5(page, () => {
+    const t = ui5All().find((c) => c.getId().endsWith('idProductsTable'));
+    const b = t && t.getBinding('items');
+    return !!b && b.getLength() === 123;
+  }, 'the product table never showed the unfiltered mock\'s 123 products').catch(async (e) => {
+    throw new Error(`${e.message} (items binding length: ${(await state(page)).len})`);
+  });
 
   // type="Light": the whole summary bar is the opener (the -add button has no
   // DOM at all in this type). UI5 names an active Toolbar's inner button

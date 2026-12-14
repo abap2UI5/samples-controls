@@ -9,8 +9,9 @@
 // does not survive a new Button, while the bound badgemin/badgemax do. The
 // draft is restored through the app-state hash, which is the framework's
 // "come back to this app" path (check_on_navigated -> view_display), and the
-// hidden badge has to stay hidden: current 2 is below the restored minimum 5.
-import { waitForUi5, ui5All, draftId } from '../../scripts/lib-e2e.mjs';
+// hidden badge has to stay hidden: the current value (3 on OpenUI5 1.154, see
+// below) is below the restored minimum 5.
+import { waitForUi5, ui5All, draftId, UI5_ALL_SRC } from '../../scripts/lib-e2e.mjs';
 
 const badgeOf = (page) => page.evaluate(
   () => document.querySelector('.sapMBadgeIndicator')?.getAttribute('data-badge') ?? null,
@@ -35,14 +36,28 @@ export default async (page, expect) => {
   await input.click();
   await page.keyboard.press('ArrowUp');
   await page.keyboard.press('Enter');
-  await page.waitForFunction(
-    () => document.querySelector('.sapMBadgeIndicator')?.getAttribute('data-badge') === '2',
-    undefined,
-    { timeout: 10000 },
-  );
+  // The leg proves the SHARED binding: whatever the StepInput commits, the badge
+  // shows. It must not pin the size of one keyboard step. In OpenUI5 1.154 a
+  // single ArrowUp steps by TWO: the inner sap.m.NumericInput handles onsapup
+  // (and only marks the event), then the event bubbles to StepInput.onsapup,
+  // which forwards it to the same NumericInput again. Measured 2026-12-14 on a
+  // bare StepInput with no abap2UI5 involved (1 -> 3, one change event with 3),
+  // so this is UI5's behaviour, not the port's. The old `=== '2'` failed here
+  // and the draft-restore half below never ran.
+  await waitForUi5(page, () => {
+    const si = ui5All().find((c) => c.getId().endsWith('CurrentValue'));
+    const v = si && String(si.getValue());
+    return !!v && v !== '1'
+      && document.querySelector('.sapMBadgeIndicator')?.getAttribute('data-badge') === v;
+  }, 'the badge did not follow the StepInput through the shared /BADGECURRENT binding');
+  const current = await page.evaluate(`(() => { ${UI5_ALL_SRC}
+    return Number(ui5All().find((c) => c.getId().endsWith('CurrentValue')).getValue()); })()`);
+  if (!(current > 1 && current < 5)) {
+    throw new Error(`one ArrowUp left the StepInput at ${current} - the minimum-5 leg below needs a value between 1 and 5`);
+  }
 
-  // MIN_CHANGE accepts 5 and pushes it to the Button: the badge value 2 now
-  // sits below the minimum, so Button.badgeValueFormatter hides the indicator
+  // MIN_CHANGE accepts 5 and pushes it to the Button: the current badge value
+  // now sits below the minimum, so Button.badgeValueFormatter hides the indicator
   await enter(page, 'MinInput', '5');
   await page.waitForFunction(() => !document.querySelector('.sapMBadgeIndicator'), undefined, { timeout: 10000 })
     .catch(() => { throw new Error('MIN_CHANGE did not reach setBadgeMinValue - the badge stayed visible below the minimum'); });
