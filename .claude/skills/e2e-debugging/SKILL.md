@@ -85,6 +85,24 @@ verdicts below turned out to be harness effects.
   element registry. `appRendered` waits for a second rendered
   `sap.ui.core.mvc.View` (or the error overlay); an interaction that reloads
   waits the same way.
+- **Every port 500ing at its FIRST request with `APP_SERIALIZATION_ERROR` was
+  the runtime library, not the framework or the corpus.** The nightly went
+  167/167 red per shard from 2026-12-15 with `backend HTTP 500 for /` and no
+  commit in abap2UI5 or here to blame: `e2e-build` cloned open-abap-core at its
+  floating HEAD, and open-abap-core#1396 (2026-12-14) made `CALL
+  TRANSFORMATION id` raise `CX_XSLT_SERIALIZATION_ERROR` for an object without
+  `if_serializable_object` - the app's `client` (`Z2UI5_CL_UI5_CLIENT`) - where
+  it had written an empty element. The framework pins open-abap-core in
+  `node/setup/fetch-deps.mjs` and was unaffected. The build now checks out
+  open-abap-core and express-icf-shim at THOSE pins
+  (`scripts/lib/framework-pins.mjs`, log line `open-abap-core at the
+  framework's pin <sha>`). Rule: **this backend must be built from the same
+  library commits the framework tests with - never a URL's HEAD**; when every
+  port fails identically, `git log` the libraries too, not only the two
+  repositories. To read the whole 500 body (the smoke cuts it), open the port in
+  Playwright with a `response` listener; to find the object, log `lv_name` at
+  the `CX_XSLT_SERIALIZATION_ERROR` raise in
+  `node/output/open-abap-core/kernel_call_transformation.clas.locals.mjs`.
 - **The abaplint configs read from abap2UI5 are JSONC - parse them with
   `scripts/lib/jsonc.mjs`, never `JSON.parse`.** abap2UI5#2950 (2026-10-26)
   put a comment into `.github/abaplint/abap_702.jsonc`, and `e2e-build`

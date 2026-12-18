@@ -30,6 +30,7 @@ import { fileURLToPath } from 'url';
 import { resolveA2UI5, checkoutWarnings, IN_REPO_A2UI5 } from './lib-a2ui5.mjs';
 import { isSkippedDir } from './lib/src-tree.mjs';
 import { parseJsonc } from './lib/jsonc.mjs';
+import { readFrameworkPins, checkoutAtPin } from './lib/framework-pins.mjs';
 import { patchFollowUpAction } from '../web/ci/patch_follow_up_action.mjs';
 import { patchOpenAbapXml } from '../web/ci/patch_open_abap_xml.mjs';
 
@@ -224,16 +225,46 @@ function main() {
   //    ("Network error: ASSERTION_FAILED"). web/ci/patch_open_abap_xml.mjs is
   //    the single source; it must keep that path because abap2UI5/mcp-server
   //    executes it by name (scripts/check-mcp-contract.mjs enforces it).
+  //
+  //    Both libraries are checked out at the commit the FRAMEWORK pins
+  //    (node/setup/fetch-deps.mjs, scripts/lib/framework-pins.mjs), never at
+  //    the floating HEAD the URL in abap_transpile.json would clone. This
+  //    build cloned open-abap-core's HEAD until 2026-12-18, and
+  //    open-abap-core#1396 (2026-12-14) made `CALL TRANSFORMATION id` raise
+  //    for an object of a class without if_serializable_object instead of
+  //    writing it empty - so every app holding `client` 500'd at its first
+  //    roundtrip with APP_SERIALIZATION_ERROR / CX_XSLT_SERIALIZATION_ERROR,
+  //    while the framework, pinned at an earlier commit, stayed green. A pin
+  //    from before fetch-deps.mjs has no SHAs and keeps the old HEAD clone.
+  const pins = readFrameworkPins(A2);
   const lib = path.join(A2, 'node/open-abap-core');
-  if (!fs.existsSync(path.join(lib, 'src'))) {
-    fs.rmSync(lib, { recursive: true, force: true });
-    console.log('e2e-build: cloning open-abap-core …');
-    execFileSync('git', ['clone', '--quiet', '--depth=1', 'https://github.com/open-abap/open-abap-core', lib], { cwd: A2, stdio: 'inherit' });
+  const libPin = pins?.get('open-abap-core');
+  if (libPin) {
+    console.log(`e2e-build: open-abap-core at the framework's pin ${libPin.sha.slice(0, 7)}`);
+    checkoutAtPin(lib, libPin.url, libPin.sha);
+  } else {
+    console.log('e2e-build: WARNING no open-abap-core pin in this framework checkout (node/setup/fetch-deps.mjs) - transpiling against its floating HEAD');
+    if (!fs.existsSync(path.join(lib, 'src'))) {
+      fs.rmSync(lib, { recursive: true, force: true });
+      execFileSync('git', ['clone', '--quiet', '--depth=1', 'https://github.com/open-abap/open-abap-core', lib], { cwd: A2, stdio: 'inherit' });
+    }
   }
   patchOpenAbapXml(lib);
 
+  // the express shim goes where the framework's own config already looks for
+  // it (node/deps/, git-ignored there) - at the same pinned commit
+  const shimPin = pins?.get('express-icf-shim');
+  if (shimPin) {
+    console.log(`e2e-build: express-icf-shim at the framework's pin ${shimPin.sha.slice(0, 7)}`);
+    checkoutAtPin(path.join(A2, 'node/deps/express-icf-shim'), shimPin.url, shimPin.sha);
+  }
+
   const tcfg = JSON.parse(fs.readFileSync(path.join(A2, 'node/setup/abap_transpile.json'), 'utf8'));
-  tcfg.libs = tcfg.libs.map((l) => (l.url?.includes('open-abap-core') ? { folder: '/node/open-abap-core' } : l));
+  tcfg.libs = tcfg.libs.map((l) => {
+    if (l.url?.includes('open-abap-core')) return { folder: '/node/open-abap-core' };
+    if (shimPin && l.url?.includes('express-icf-shim')) return { folder: '/node/deps/express-icf-shim' };
+    return l;
+  });
   const tcfgPath = path.join(A2, 'e2e-transpile.json');
   fs.writeFileSync(tcfgPath, JSON.stringify(tcfg, null, 2));
 

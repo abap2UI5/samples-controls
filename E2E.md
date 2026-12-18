@@ -157,8 +157,10 @@ See `scripts/e2e-build.mjs` / `scripts/e2e-smoke.mjs` for details, and AGENTS.md
 
 ## Patched `open-abap-core`
 
-`e2e-build` clones [open-abap-core](https://github.com/open-abap/open-abap-core)
-into `<abap2UI5 checkout>/node/open-abap-core`, runs
+`e2e-build` checks [open-abap-core](https://github.com/open-abap/open-abap-core)
+out into `<abap2UI5 checkout>/node/open-abap-core` **at the commit the framework
+pins** in its `node/setup/fetch-deps.mjs` (and express-icf-shim into
+`node/deps/express-icf-shim`, the same way), runs
 `web/ci/patch_open_abap_xml.mjs` over it (which lives there because
 abap2UI5/mcp-server executes that exact path — see `web/README.md`) and
 transpiles against that copy. `CALL TRANSFORMATION id … RESULT XML` used to
@@ -172,10 +174,22 @@ failed with `Network error: ASSERTION_FAILED`.
 value and the reader resolves `&amp;` last. On a clone made since, the script
 checks both and reports `already correct, nothing to patch`.
 
-It still runs, and is still worth running, because **the clone is reused across
-builds** — delete it to pick up a newer open-abap-core. A checkout made before
-#1193 is therefore still a thing a machine can be holding, and on one of those
-the script applies the two edits exactly as it always did. A checkout with
+It still runs, and is still worth running, because a framework pin older than
+#1193 checks out an open-abap-core without the fix, and on one of those the
+script applies the two edits exactly as it always did. The checkout is reused
+across builds only while it is at the pinned commit; it is reset to that
+commit (and cleaned) every build, and re-fetched when the framework's pin
+moves.
+
+**Why the pin and not HEAD:** until 2026-12-18 this build cloned open-abap-core
+at its floating HEAD. open-abap-core#1396 (2026-12-14) made `CALL TRANSFORMATION
+id` raise `CX_XSLT_SERIALIZATION_ERROR` for an object whose class lacks
+`if_serializable_object`, instead of writing it empty, and from the next night on
+every port that keeps `client` in an attribute answered its first request with
+HTTP 500 `APP_SERIALIZATION_ERROR` - in abap2UI5 and in this repository nothing
+had changed, and the framework, pinned at an earlier commit, stayed green. A
+framework commit without `fetch-deps.mjs` still gets the HEAD clone, and the
+build log says so. A checkout with
 neither the upstream form nor the old anchor fails the build rather than
 transpiling something nobody has checked.
 
