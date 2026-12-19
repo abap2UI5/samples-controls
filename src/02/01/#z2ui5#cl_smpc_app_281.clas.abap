@@ -95,7 +95,7 @@ CLASS /z2ui5/cl_smpc_app_281 IMPLEMENTATION.
 
         DATA(names) = ``.
         LOOP AT t_selected_keys INTO DATA(key).
-          names = |{ names }{ COND string( WHEN sy-tabix > 1 THEN `,` ) }'{ VALUE #( t_products[ productid = key ]-name OPTIONAL ) }'|.
+          names = |{ names }{ COND string( WHEN sy-tabix > 1 THEN `,` ) }'{ VALUE string( t_products[ productid = key ]-name OPTIONAL ) }'|.
         ENDLOOP.
 
         " width is a sap.m.MessageToast option - set on the control, in the
