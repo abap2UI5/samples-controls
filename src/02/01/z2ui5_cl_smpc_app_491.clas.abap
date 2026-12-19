@@ -98,7 +98,7 @@ CLASS z2ui5_cl_smpc_app_491 IMPLEMENTATION.
         IF list IS NOT INITIAL.
           list = list && `,`.
         ENDIF.
-        list = list && |'{ VALUE #( t_products[ productid = key ]-name OPTIONAL ) }'|.
+        list = list && |'{ VALUE string( t_products[ productid = key ]-name OPTIONAL ) }'|.
       ENDLOOP.
 
       " width is a sap.m.MessageToast option - set on the control, in the
