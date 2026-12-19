@@ -30,13 +30,14 @@ how to express a control in ABAP? Its sample is already here — or on its way.
 
 1. Install [abap2UI5](https://github.com/abap2UI5/abap2UI5).
 2. Pull this repository with [abapGit](https://abapgit.org). What arrives:
-   **642 classes in 15 packages** — `src/01` (401 ports, OpenUI5 ≤ 1.71,
-   what every system renders), `src/02` (221 ports that need a UI5 runtime
-   newer than 1.71: they install and activate on any release, and on an
-   older UI5 the newer control simply does not render), `src/03` (the
-   SAPUI5-only collection, which needs a SAPUI5 bootstrap) and `src/04` (the
-   demo kit's own [demo apps](https://sdk.openui5.org/demoapps) — whole
-   applications, one class each). ABAP-wise every
+   **one class per sample or app, in four folders** — `src/01` (the ports for
+   OpenUI5 ≤ 1.71, what every system renders), `src/02` (the ports that need
+   a UI5 runtime newer than 1.71: they install and activate on any release,
+   and on an older UI5 the newer control simply does not render), `src/03`
+   (the SAPUI5-only collection, which needs a SAPUI5 bootstrap) and `src/04`
+   (the demo kit's own [demo apps](https://sdk.openui5.org/demoapps) — whole
+   applications, one class each); the live counts are in
+   [STATUS.md](STATUS.md). ABAP-wise every
    class is Cloud-ready and runs from NetWeaver 7.02 on, see
    [Compatibility](#compatibility). There are no per-library branches yet
    (unlike [samples-stack](https://github.com/abap2UI5/samples-stack), which
