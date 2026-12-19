@@ -144,8 +144,8 @@ CLASS /z2ui5/cl_smpc_app_233 IMPLEMENTATION.
                                                              " in a JS string literal and never evaluated. The leading
                                                              " getValue( ) test is also the original's `if (sValue)` guard:
                                                              " an empty input clears the filter instead of filtering on ''
-                                                             ( `$event.getSource().getValue() ? '[[["PURCHASEID","Contains","' + $event.getSource().getValue() + '"],["SUPPLIERNAME","Contains","' + $event.getSource().getValue() + '"]]]' : ` &&
-                                                               `'[]'` ) ) ) && `; ` &&
+                                                             ( `$event.getSource().getValue() ? '[[["PURCHASEID","Contains","' + $event.getSource().getValue() + '"],` &&
+                                                               `["SUPPLIERNAME","Contains","' + $event.getSource().getValue() + '"]]]' : '[]'` ) ) ) && `; ` &&
                                                   client->follow_up_action(
                                       val   = client->cs_event-control_by_id
                                       t_arg = VALUE #( ( `selectDialog` )
