@@ -70,14 +70,14 @@ CLASS /z2ui5/cl_smpc_app_306 IMPLEMENTATION.
                                                                       `$event.getSource().getSelectedDates()[0].getStartDate().getFullYear() : 0` )
                                                                     ( `$event.getSource().getSelectedDates().length > 0 && ` &&
                                                                       `$event.getSource().getSelectedDates()[0].getStartDate() ? $event.getSource().getSelectedDates()[0].getStartDate().getMonth() + 1 : 0` )
-                                                                    ( `$event.getSource().getSelectedDates().length > 0 && $event.getSource().getSelectedDates()[0].getStartDate() ? $event.getSource().getSelectedDates()[0].getStartDate().getDate() ` &&
-                                                                      `: 0` )
-                                                                    ( `$event.getSource().getSelectedDates().length > 0 && $event.getSource().getSelectedDates()[0].getEndDate() ? $event.getSource().getSelectedDates()[0].getEndDate().getFullYear() ` &&
-                                                                      `: 0` )
+                                                                    ( `$event.getSource().getSelectedDates().length > 0 && ` &&
+                                                                      `$event.getSource().getSelectedDates()[0].getStartDate() ? $event.getSource().getSelectedDates()[0].getStartDate().getDate() : 0` )
+                                                                    ( `$event.getSource().getSelectedDates().length > 0 && ` &&
+                                                                      `$event.getSource().getSelectedDates()[0].getEndDate() ? $event.getSource().getSelectedDates()[0].getEndDate().getFullYear() : 0` )
                                                                     ( `$event.getSource().getSelectedDates().length > 0 && ` &&
                                                                       `$event.getSource().getSelectedDates()[0].getEndDate() ? $event.getSource().getSelectedDates()[0].getEndDate().getMonth() + 1 : 0` )
-                                                                    ( `$event.getSource().getSelectedDates().length > 0 && $event.getSource().getSelectedDates()[0].getEndDate() ? $event.getSource().getSelectedDates()[0].getEndDate().getDate() : ` &&
-                                                                      `0` ) ) )
+                                                                    ( `$event.getSource().getSelectedDates().length > 0 && ` &&
+                                                                      `$event.getSource().getSelectedDates()[0].getEndDate() ? $event.getSource().getSelectedDates()[0].getEndDate().getDate() : 0` ) ) )
                 )->a( n = `intervalSelection` v = `true`
                 " weekNumberSelect is @since 1.56 on Calendar (1.60 is the Month
                 " event of the same name) - the weekDays DateRange and the week
