@@ -139,10 +139,10 @@ CLASS z2ui5_cl_smpc_sapui5_002 IMPLEMENTATION.
                             )->end(
 
                             )->ele( `FlexBox`
-                                )->a( n = `width`      v = `22rem`
-                                )->a( n = `height`     v = `13rem`
-                                )->a( n = `alignItems` v = `Start`
-                                )->a( n = `class`      v = `SpaceBetween`
+                                )->a( n = `width`          v = `22rem`
+                                )->a( n = `height`         v = `13rem`
+                                )->a( n = `alignItems`     v = `Start`
+                                )->a( n = `justifyContent` v = `SpaceBetween`
 
                                 )->ele( `items`
                                     )->ele( n = `InteractiveLineChart` ns = `mchart`
