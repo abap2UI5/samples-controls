@@ -58,8 +58,8 @@
   },
   "homepage": "https://github.com/abap2UI5/samples-controls#readme",
   "devDependencies": {
-    "@abap2ui5/linter": "^0.13.0",
-    "@abaplint/cli": "^2.120.142",
+    "@abap2ui5/linter": "^0.13.2",
+    "@abaplint/cli": "^2.120.149",
     "@openui5/sap.f": "1.154.0",
     "@openui5/sap.m": "1.154.0",
     "@openui5/sap.tnt": "1.154.0",
