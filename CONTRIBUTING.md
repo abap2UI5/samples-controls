@@ -28,8 +28,9 @@ npm test             # fixture tests for the gate/generator tooling itself
 Three things worth knowing before the first change:
 
 - **Never hand-edit a generated file.** `README.md`'s coverage block, `api.md`,
-  `SAMPLES.md`, `STATUS.md`'s state block and
-  `src/z2ui5_cl_smpc_app_000.clas.abap` are rewritten by the generators, and
+  `SAMPLES.md`, `STATUS.md`'s state block, `catalogue.json`,
+  `catalogue-derived.json` and `src/z2ui5_cl_smpc_app_000.clas.abap` are
+  rewritten by the generators, and
   the `meta_valid` gate fails a pull request whose tree they would change.
   Change the generator, or the sidecar it reads.
 - **A port deviating from its original is fine; drifting is not.** Declare the
