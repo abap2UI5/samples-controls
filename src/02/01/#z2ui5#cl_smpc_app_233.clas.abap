@@ -86,8 +86,8 @@ CLASS /z2ui5/cl_smpc_app_233 IMPLEMENTATION.
     INSERT `selectDialog` INTO TABLE temp1.
     INSERT `items` INTO TABLE temp1.
     INSERT `filter` INTO TABLE temp1.
-    temp2 = `$event.getSource().getValue() ? '[[["PURCHASEID","Contains","' + $event.getSource().getValue() + '"],["SUPPLIERNAME","Contains","' + $event.getSource().getValue() + '"]]]' : ` &&
-`'[]'`.
+    temp2 = `$event.getSource().getValue() ? '[[["PURCHASEID","Contains","' + $event.getSource().getValue() + '"],` &&
+`["SUPPLIERNAME","Contains","' + $event.getSource().getValue() + '"]]]' : '[]'`.
     INSERT temp2 INTO TABLE temp1.
     CLEAR temp3.
     INSERT `selectDialog` INTO TABLE temp3.

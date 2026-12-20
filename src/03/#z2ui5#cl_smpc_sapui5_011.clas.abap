@@ -82,7 +82,7 @@ CLASS /z2ui5/cl_smpc_sapui5_011 IMPLEMENTATION.
                         )->tag( `Input`
                             )->a( n = `value` v = client->_bind( scan_type )
                         )->tag( `Label`
-                            )->a( n = `text` v = `scanner`
+                            )->a( n = `text` v = `Scanner`
                         )->tag( n = `BarcodeScannerButton` ns = `ndc`
                             )->a( n = `dialogTitle` v = `Barcode Scanner`
                             )->a( n = `scanSuccess` v = client->_event( val   = `ON_SCAN_SUCCESS`

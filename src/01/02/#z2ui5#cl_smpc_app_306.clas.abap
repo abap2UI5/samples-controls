@@ -58,17 +58,17 @@ CLASS /z2ui5/cl_smpc_app_306 IMPLEMENTATION.
     temp3 = `$event.getSource().getSelectedDates().length > 0 && ` &&
 `$event.getSource().getSelectedDates()[0].getStartDate() ? $event.getSource().getSelectedDates()[0].getStartDate().getMonth() + 1 : 0`.
     INSERT temp3 INTO TABLE temp1.
-    temp4 = `$event.getSource().getSelectedDates().length > 0 && $event.getSource().getSelectedDates()[0].getStartDate() ? $event.getSource().getSelectedDates()[0].getStartDate().getDate() ` &&
-`: 0`.
+    temp4 = `$event.getSource().getSelectedDates().length > 0 && ` &&
+`$event.getSource().getSelectedDates()[0].getStartDate() ? $event.getSource().getSelectedDates()[0].getStartDate().getDate() : 0`.
     INSERT temp4 INTO TABLE temp1.
-    temp5 = `$event.getSource().getSelectedDates().length > 0 && $event.getSource().getSelectedDates()[0].getEndDate() ? $event.getSource().getSelectedDates()[0].getEndDate().getFullYear() ` &&
-`: 0`.
+    temp5 = `$event.getSource().getSelectedDates().length > 0 && ` &&
+`$event.getSource().getSelectedDates()[0].getEndDate() ? $event.getSource().getSelectedDates()[0].getEndDate().getFullYear() : 0`.
     INSERT temp5 INTO TABLE temp1.
     temp6 = `$event.getSource().getSelectedDates().length > 0 && ` &&
 `$event.getSource().getSelectedDates()[0].getEndDate() ? $event.getSource().getSelectedDates()[0].getEndDate().getMonth() + 1 : 0`.
     INSERT temp6 INTO TABLE temp1.
-    temp7 = `$event.getSource().getSelectedDates().length > 0 && $event.getSource().getSelectedDates()[0].getEndDate() ? $event.getSource().getSelectedDates()[0].getEndDate().getDate() : ` &&
-`0`.
+    temp7 = `$event.getSource().getSelectedDates().length > 0 && ` &&
+`$event.getSource().getSelectedDates()[0].getEndDate() ? $event.getSource().getSelectedDates()[0].getEndDate().getDate() : 0`.
     INSERT temp7 INTO TABLE temp1.
     CLEAR temp8.
     INSERT `${$parameters>/weekNumber}` INTO TABLE temp8.
