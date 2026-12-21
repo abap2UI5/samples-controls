@@ -47,7 +47,7 @@ Then open <http://localhost:3000/?app_start=z2ui5_cl_smpc_app_000>.
 `node:setup` clones abap2UI5 into `.abap2UI5` (in-repo, git-ignored), runs
 `npm ci` there and here, and builds the backend. Re-run it any time to pull the
 latest abap2UI5 and rebuild. After editing ports, rebuild with `npm run
-node:build` (no re-clone). All Node commands need Node ≥ 22 and, for the clone,
+e2e:build` (no re-clone). All Node commands need Node ≥ 22 and, for the clone,
 `git` + internet.
 
 <details>
@@ -60,7 +60,7 @@ then build + serve:
 ```sh
 cd ../abap2UI5 && npm ci && cd -   # framework deps
 npm ci                             # this repo's deps
-A2UI5_HOME=../abap2UI5 npm run node:build
+A2UI5_HOME=../abap2UI5 npm run e2e:build
 A2UI5_HOME=../abap2UI5 npm run node:serve
 ```
 

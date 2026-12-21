@@ -15,7 +15,7 @@ verdicts below turned out to be harness effects.
 
 - **An e2e verdict is only as fresh as the transpiled backend** —
   `e2e-smoke.mjs` runs the code in `.abap2UI5/node/output`, so a port edited
-  after the last `npm run node:build` is NOT what the browser executes, and a
+  after the last `npm run e2e:build` is NOT what the browser executes, and a
   leftover `node .abap2UI5/node/srv/express.mjs` from a debug run keeps port
   3000 (the harness' own spawn then fails silently and the browser talks to
   the stale server). The unmistakable symptom for a **brand-new** port is
