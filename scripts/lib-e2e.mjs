@@ -415,15 +415,30 @@ export async function busyOverlayCount(page) {
  * corpus, so the last to arrive - failed its first click on every nightly from
  * 2026-10-14 ("the control never appeared — tried 0 overflow popover(s)").
  *
- * What it waits for now does not count the shell's parts: a rendered port view
- * is a second sap.ui.core.mvc.View next to the shell's. A start that ends on
- * the framework's error overlay counts as rendered too, so the smoke still
- * reports it as the fatal overlay it is rather than as a boot timeout. */
+ * Counting views repeated that mistake one level up. "A second rendered View"
+ * held while the shell had one; abap2UI5 1.151.0 (#3049, 2026-11-25, the
+ * one-pull installation) made the GET page a component of its own whose root
+ * view holds a z2ui5.embed.Container, and the frontend's component - with its
+ * own root view, App - runs inside it. Two shell views, so the wait was met
+ * before the app's response landed: every port without an interaction module
+ * passed on an empty page again, and the overview failed on every nightly from
+ * 2026-11-28 with the same "tried 0 overflow popover(s)" (the element registry
+ * held nine shell elements and no button).
+ *
+ * So it waits for a rendered View that is NOT a component's root control: the
+ * shell views are roots (of the page's component and of the frontend's, on a
+ * pin with or without the embed wrapper), a port's view is created by the
+ * frontend's RootSlot and is the root of nothing. A start that ends on the
+ * framework's error overlay counts as rendered too, so the smoke still reports
+ * it as the fatal overlay it is rather than as a boot timeout. */
 export function appRendered() {
-  const Element = window.sap && window.sap.ui && window.sap.ui.require
-    && window.sap.ui.require('sap/ui/core/Element');
-  if (!Element || !Element.registry) return false;
+  const req = window.sap && window.sap.ui && window.sap.ui.require;
+  const Element = req && req('sap/ui/core/Element');
+  const Component = req && req('sap/ui/core/Component');
+  if (!Element || !Element.registry || !Component || !Component.registry) return false;
   if (/Unexpected Error Occurred/.test(document.body.innerText || '')) return true;
+  const roots = new Set(Object.values(Component.registry.all())
+    .map((c) => c.getRootControl && c.getRootControl()).filter(Boolean));
   return Object.values(Element.registry.all())
-    .filter((c) => c.isA && c.isA('sap.ui.core.mvc.View') && c.getDomRef()).length >= 2;
+    .some((c) => c.isA && c.isA('sap.ui.core.mvc.View') && !roots.has(c) && c.getDomRef());
 }
