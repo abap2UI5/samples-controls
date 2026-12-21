@@ -82,8 +82,15 @@ verdicts below turned out to be harness effects.
   largest response, so the last to land - failed on every nightly from
   2026-10-14 with `the control never appeared — tried 0 overflow popover(s)`.
   The tell: zero overflow popovers tried and only App/RootSlot/XMLView in the
-  element registry. `appRendered` waits for a second rendered
-  `sap.ui.core.mvc.View` (or the error overlay); an interaction that reloads
+  element registry. A view COUNT broke the same way one level up: abap2UI5
+  1.151.0 (#3049, 2026-11-25) made the GET page a component of its own with
+  a `z2ui5.embed.Container` that runs the frontend's component inside it -
+  two shell views - and "a second rendered View" held on the shell alone; the
+  overview failed identically on every nightly from 2026-11-28 to 2026-12-20,
+  and every port without an interaction module was again checked on an empty
+  page. `appRendered` now waits for a rendered `sap.ui.core.mvc.View` that is
+  no component's root control (or the error overlay) - shell views are roots,
+  a port's view is not, whatever the nesting; an interaction that reloads
   waits the same way.
 - **Every port 500ing at its FIRST request with `APP_SERIALIZATION_ERROR` was
   the runtime library, not the framework or the corpus.** The nightly went

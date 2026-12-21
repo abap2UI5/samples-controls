@@ -219,12 +219,21 @@ export default async (page, expect) => {
   await onPage(page, 'object', 'a reload of a product URL did not start on the object page');
   await expect(page.locator('body'), 'the reloaded object page').toContainText('New Orleans Cajun Delights');
 
-  // the share menu's e-mail: URLHelper.triggerEmail with the original's texts
-  // (caught here, so no mail client opens)
+  // the share menu's e-mail: the mailto: of the original's texts, read at
+  // URLHelper.redirect - the one seam every frontend takes (caught here, so no
+  // mail client opens). Not at triggerEmail: abap2UI5#3251 (2026-12-19) builds
+  // the URL with normalizeEmail( ) and calls redirect( ) itself, so a stubbed
+  // triggerEmail is never reached; the URLHelper's own triggerEmail ends in
+  // redirect( ) too, so older framework pins read the same here (demo_005)
   await page.evaluate(() => {
     const helper = sap.ui.require('sap/m/library').URLHelper;
     window.__mail = null;
-    helper.triggerEmail = (to, subject, body) => { window.__mail = { to, subject, body }; };
+    helper.redirect = (url) => {
+      const [to, query = ''] = String(url).replace(/^mailto:/, '').split('?');
+      const params = Object.fromEntries(query.split('&').filter(Boolean)
+        .map((p) => p.split('=')).map(([k, v = '']) => [k, decodeURIComponent(v)]));
+      window.__mail = { to: decodeURIComponent(to), subject: params.subject, body: params.body };
+    };
     Object.values(sap.ui.require('sap/ui/core/Element').registry.all())
       .find((c) => /--shareEmailObject$/.test(c.getId())).firePress();
   });
