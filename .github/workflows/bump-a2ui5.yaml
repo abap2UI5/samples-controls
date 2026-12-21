@@ -1,5 +1,5 @@
 # The framework the reproducible builds run against is fixed at the commit in
-# A2UI5_PIN (node-setup and the web/Pages build check it out; the nightly e2e
+# A2UI5_PIN (node-setup and e2e-pr check it out; the nightly e2e
 # deliberately stays on main tip as the upstream canary). This workflow moves
 # the pin: on a manual dispatch it resolves abap2UI5 main, rebuilds the full
 # backend at that commit, runs the e2e smoke over every port, and opens a PR —
@@ -54,7 +54,7 @@ jobs:
     - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
     - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
       with:
-        node-version: '22'
+        node-version-file: .nvmrc
         cache: 'npm'
 
     # The abaplint configs resolve the framework's MAIN branch, not this SHA -
@@ -183,7 +183,7 @@ jobs:
         # and none of them may reach the shell as a command substitution
         {
           printf 'Manual re-resolve of `A2UI5_PIN` against abap2UI5 main (`%s`) —\n' "$SHA"
-          printf 'what node-setup, the Pages build and the e2e smoke run against.\n'
+          printf 'what node-setup and the e2e smoke run against.\n'
           printf 'The abaplint configs resolve main directly (unpinned), and the\n'
           printf 'nightly e2e keeps testing main tip as the canary.\n\n'
           printf '## The verdict at the new pin\n\n'
@@ -220,7 +220,7 @@ jobs:
     # so does the PR.
     - name: Open (or update) the bump PR, red or green
       if: ${{ !cancelled() && steps.pin.outputs.changed == 'true' }}
-      uses: peter-evans/create-pull-request@5f6978faf089d4d20b00c7766989d076bb2fc7f1 # v8.1.1
+      uses: peter-evans/create-pull-request@3ffccacd46053766916f087ce41d627c0b8cf2d1 # v8.1.3
       with:
         branch: bump-a2ui5
         # the fallbacks matter: if composing the report is what died, the pin

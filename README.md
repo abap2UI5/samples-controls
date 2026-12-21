@@ -199,9 +199,12 @@ actually broken:
 | `chain-format` | the view-chain layout (`npm run fmt:chains` fixes it) |
 | `meta-valid` | sidecar schema + referential integrity, and every generated artefact in sync |
 | `check-pins` | the abap2UI5 pin policy (`A2UI5_PIN`, no stray dependency branch) |
-| `check-app-rules`, `check-keywords`, `check-summary`, `check-prose-names` | the shared abaplint app rules, the `@keywords`/`@summary` lines, and every class name written in prose |
+| `check-app-rules`, `check-keywords`, `check-summary`, `check-origin`, `check-prose-names` | the shared abaplint app rules, the `@keywords`/`@summary`/`@origin` lines, and every class name written in prose |
+| `check-atc` | what the extended program check (SLIN / ATC) would report on an installing system and abaplint does not model: `SELECT` without `WHERE`, `sy-subrc` after a dynamic `ASSIGN`, a text symbol passed to a parameter |
+| `check-mcp-contract` | the file paths and shapes abap2UI5/mcp-server reads out of this checkout |
 | `tooling-tests` | the gate/generator tooling's own fixture tests |
 | `check-rename` | `npm run rename`: the namespace rename (abap2UI5 renamed along, every name fits, no literal names a renamed class) - `build-rename` pushes a renamed branch `rename_<name>` |
+| `e2e-pr` | the ports and demo apps a pull request touches, booted as the real app in headless Chromium |
 | `e2e-nightly` | every port booted as the real app in headless Chromium (scheduled) |
 
 Every port also carries a machine-readable sidecar `meta/<class>.json`

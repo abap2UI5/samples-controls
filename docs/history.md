@@ -7,7 +7,90 @@ same-change discipline as AGENTS.md §10). The current point-in-time state
 [STATUS.md](../STATUS.md). Numbers quoted inside these sections are snapshots
 of their date and are NOT kept current._
 
-## 2026-11-15 (latest) — the `checked` rung holds every port: one collective live check on ABAP Cloud
+## 2026-12-21 (latest) — three closed findings moved out of the backlog
+
+A review of the STATUS.md backlog found three entries that were no longer
+open: one already ticked `[x]`, one marked `[~]` whose remaining half had
+shipped, and one whose premise a later scope decision had removed. They are
+moved here verbatim, in the order they stood (the `[~]` ticked to `[x]`),
+each with a closing note.
+
+- [x] **The per-keystroke wires carry `check_queue_last` AND `check_no_busy`
+  (queue half 2026-09-19, overlay half 2026-09-21).** 26 wires in 14 ports -
+  every `liveChange`, `liveSearch` and `suggest` wired to `_event( )` - are
+  registered with `s_ctrl = VALUE #( check_queue_last = abap_true
+  check_no_busy = abap_true )`. `check_queue_last` (abap2UI5 PR #2739, in the
+  pin since #211) keeps the LAST event fired during a round-trip and
+  dispatches it after the response, one round-trip at a time, order kept, so
+  the backend ends on the typed value (app 280 used to measure `abc` → `a`).
+  `check_no_busy` (abap2UI5 PR #2759) closes the half a user actually sees:
+  the first trip raises the busy indicator after the usual delay, but every
+  keystroke landing on a trip already in flight raises it with NO delay, so
+  from the second character on a full-screen overlay sat over the very field
+  being typed into - where the demo kit original, a plain client-side
+  handler, shows nothing at all. Reported from app 101 (Wizard step
+  validation) and swept across all 26 wires with the `A2UI5_PIN` bump to
+  `ad0a2dd2`, which is what made the flag available. The NOTEs of 101, 280,
+  407, 420 and 473 record it; the interaction modules of 280 and 420 type
+  with no delay. demo_004's `Storage`/`finished` wire is deliberately NOT in
+  the sweep: it uses `check_queue_last` to survive the busy guard during the
+  initial render, and there the app really is loading.
+  **Closed 2026-09-21** (the overview half) - already ticked, it had stayed in
+  the open list until this review.
+
+- [x] **Two ports gave up on a capability that already exists — 607 done,
+  600 awaiting its live check (found 2026-08-22, reworked 2026-08-23).**
+  Neither was a framework gap; both sidecars reasoned from an older state of
+  the framework than the one they were written against.
+  - **App 607 (`OverflowToolbarFooter`) — done.** Its `IMPROVISED` said
+    "abap2UI5 has no client-side grouping function, so the port sorts by
+    SupplierName instead" and the grey group headers went with it. But
+    `BINDING_CALL`'s `sort` takes THREE parameters — `[path, descending, group]`
+    → `new Sorter(path, descending, group)` — and UI5's DEFAULT group function
+    returns `{ key, text }` of the sorted property, which is exactly what the
+    sample's `_fnGroup` returns. `filters_apply` now hands the sorter to the
+    live binding instead of ordering the ABAP table; the Name filter stays
+    server-side. The deviation is a NOTE, and the interaction module asserts
+    the `sap.m.GroupHeaderListItem`s appear on Group and are gone after Reset.
+  - **App 600 (`TreeDnD`) — written, parked, patch kept.** Its `DROPPED_171`
+    reads "the veto itself is expressible (`s_ctrl-check_prevent_default`) but
+    its condition is not: the flag is baked per wire at RENDER time". That was
+    true until `s_ctrl-prevent_default_expr` landed — the same veto decided per
+    FIRING — and the wire is written:
+    `${$parameters>/target}.getParent().getSelectedItems()…`, since a tree
+    item's parent IS the Tree. Two things stopped it shipping, and both are the
+    same objection from different directions. The roundtrip-free wire (a consumed
+    `follow_up_action( )`) takes no `s_ctrl`,
+    so this veto only exists on a wire that ALSO round-trips, and nothing on the
+    backend wants that event — which `view_gates` then named on its own:
+    `event-without-handler` went 4 → 5 and broke the advisory ratchet. Raising
+    the budget is the sanctioned answer for a deliberate round trip, but not
+    before the round trip is shown to be harmless: whether it disturbs the drag
+    it just allowed is a browser question. The change is parked as
+    `600-drag-veto.patch` with its three-case interaction assertion (no
+    selection, dragging outside it, dragging the selected row) and comes back
+    with the e2e result, or not at all.
+  **Closed - found done 2026-12-21.** App 600 now ships the veto: the
+  `prevent_default_expr` wire is in the class, its sidecar NOTE says so, the
+  interaction module `meta/interactions/z2ui5_cl_smpc_app_600.mjs` asserts
+  the drag-start veto, and the sidecar is `checked`. `600-drag-veto.patch`
+  no longer exists anywhere in the repository.
+
+- [ ] **App 203 out of scope via `@ui5-experimental-since`** —
+  `sap.m.OverflowToolbarTokenizer` is experimental since 1.139 with no plain
+  `@since`, which the scanners misread as base-version until 2026-07-27
+  (both now read the experimental tag). Decided KEEP with the other
+  `ui5/scope-exceptions.json` entries (2026-07-30, see the generated state
+  block's out-of-scope list) — this item stays open only for the revisit
+  option the exception file documents.
+  **Closed - found stale 2026-12-21.** The 2026-10-20 decision that brought
+  controls newer than UI5 1.71 into scope removed the `newer` entries of
+  `ui5/scope-exceptions.json`, 203's among them. App 203 is in scope: its
+  class is under `src/02/01`, its sidecar carries three `POST_171`
+  deviations, it has no scope exception left to revisit, and the generated
+  out-of-scope list does not name it.
+
+## 2026-11-15 — the `checked` rung holds every port: one collective live check on ABAP Cloud
 
 **Statement (maintainer).** Every sample of this repository has been run on a
 BTP ABAP environment (ABAP Cloud). The ladder had said otherwise - 59
@@ -783,9 +866,9 @@ measured on that day's tree:
   reviewed` …), 622 lines regenerated.
 - **26 abapGit DESCRIPTs** that were clipped at 60 characters mid-word now
   end at a whole word with `...` (`scripts/lib/clip.mjs` `clipAtWord`,
-  applied once by `scripts/descript-clip-sweep.mjs`; `generate-summary`'s
-  word-boundary fallback uses the same helper; the 27th, app 365, is a
-  complete sample name that happens to be 60). The five `@summary` lines the
+  applied once by `scripts/descript-clip-sweep.mjs`, since removed;
+  `generate-summary`'s word-boundary fallback uses the same helper; the
+  27th, app 365, is a complete sample name that happens to be 60). The five `@summary` lines the
   brief called clipped were not: the one 254-character line (app 278) is the
   demo kit's own text without a full stop.
 - **STATUS.md has a hold-out row** — 24 reserved, 12 spent (098, 100, 101,

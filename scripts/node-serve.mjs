@@ -4,7 +4,7 @@
  *
  * Resolves the abap2UI5 checkout (the in-repo .abap2UI5 clone by default) and
  * launches its express shim on http://localhost:3000. Run `npm run node:setup`
- * once first; rebuild after changing ports with `npm run node:build`.
+ * once first; rebuild after changing ports with `npm run e2e:build`.
  */
 import { spawn } from 'child_process';
 import fs from 'fs';
@@ -17,7 +17,7 @@ if (!A2) {
   process.exit(1);
 }
 if (!fs.existsSync(path.join(A2, 'node/output/init.mjs'))) {
-  console.error(`backend not built at ${A2}/node/output — run \`npm run node:build\` (or \`npm run node:setup\`) first.`);
+  console.error(`backend not built at ${A2}/node/output — run \`npm run e2e:build\` (or \`npm run node:setup\`) first.`);
   process.exit(1);
 }
 

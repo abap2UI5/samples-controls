@@ -37,60 +37,6 @@ looking for what is left had to skip past what is done to find it. They moved
 verbatim to [docs/history.md](docs/history.md) under "closed findings" — the
 same cut AGENTS §10 already makes between the rule and the war story._
 
-- [x] **The per-keystroke wires carry `check_queue_last` AND `check_no_busy`
-  (queue half 2026-09-19, overlay half 2026-09-21).** 26 wires in 14 ports -
-  every `liveChange`, `liveSearch` and `suggest` wired to `_event( )` - are
-  registered with `s_ctrl = VALUE #( check_queue_last = abap_true
-  check_no_busy = abap_true )`. `check_queue_last` (abap2UI5 PR #2739, in the
-  pin since #211) keeps the LAST event fired during a round-trip and
-  dispatches it after the response, one round-trip at a time, order kept, so
-  the backend ends on the typed value (app 280 used to measure `abc` → `a`).
-  `check_no_busy` (abap2UI5 PR #2759) closes the half a user actually sees:
-  the first trip raises the busy indicator after the usual delay, but every
-  keystroke landing on a trip already in flight raises it with NO delay, so
-  from the second character on a full-screen overlay sat over the very field
-  being typed into - where the demo kit original, a plain client-side
-  handler, shows nothing at all. Reported from app 101 (Wizard step
-  validation) and swept across all 26 wires with the `A2UI5_PIN` bump to
-  `ad0a2dd2`, which is what made the flag available. The NOTEs of 101, 280,
-  407, 420 and 473 record it; the interaction modules of 280 and 420 type
-  with no delay. demo_004's `Storage`/`finished` wire is deliberately NOT in
-  the sweep: it uses `check_queue_last` to survive the busy guard during the
-  initial render, and there the app really is loading.
-
-- [~] **Two ports gave up on a capability that already exists — 607 done,
-  600 awaiting its live check (found 2026-08-22, reworked 2026-08-23).**
-  Neither was a framework gap; both sidecars reasoned from an older state of
-  the framework than the one they were written against.
-  - **App 607 (`OverflowToolbarFooter`) — done.** Its `IMPROVISED` said
-    "abap2UI5 has no client-side grouping function, so the port sorts by
-    SupplierName instead" and the grey group headers went with it. But
-    `BINDING_CALL`'s `sort` takes THREE parameters — `[path, descending, group]`
-    → `new Sorter(path, descending, group)` — and UI5's DEFAULT group function
-    returns `{ key, text }` of the sorted property, which is exactly what the
-    sample's `_fnGroup` returns. `filters_apply` now hands the sorter to the
-    live binding instead of ordering the ABAP table; the Name filter stays
-    server-side. The deviation is a NOTE, and the interaction module asserts
-    the `sap.m.GroupHeaderListItem`s appear on Group and are gone after Reset.
-  - **App 600 (`TreeDnD`) — written, parked, patch kept.** Its `DROPPED_171`
-    reads "the veto itself is expressible (`s_ctrl-check_prevent_default`) but
-    its condition is not: the flag is baked per wire at RENDER time". That was
-    true until `s_ctrl-prevent_default_expr` landed — the same veto decided per
-    FIRING — and the wire is written:
-    `${$parameters>/target}.getParent().getSelectedItems()…`, since a tree
-    item's parent IS the Tree. Two things stopped it shipping, and both are the
-    same objection from different directions. The roundtrip-free wire (a consumed
-    `follow_up_action( )`) takes no `s_ctrl`,
-    so this veto only exists on a wire that ALSO round-trips, and nothing on the
-    backend wants that event — which `view_gates` then named on its own:
-    `event-without-handler` went 4 → 5 and broke the advisory ratchet. Raising
-    the budget is the sanctioned answer for a deliberate round trip, but not
-    before the round trip is shown to be harmless: whether it disturbs the drag
-    it just allowed is a browser question. The change is parked as
-    `600-drag-veto.patch` with its three-case interaction assertion (no
-    selection, dragging outside it, dragging the selected row) and comes back
-    with the e2e result, or not at all.
-
 - [ ] **The per-port review sweep — every port that was `generated` has now
   been read.** Each port is read against its ARCHIVED ORIGINAL
   (view, controller, mock, stylesheet) and, where a claim rests on UI5's own
@@ -530,7 +476,11 @@ same cut AGENTS §10 already makes between the rule and the war story._
   CAPABILITIES and the recipe both say `IMPROVISED`, ten e2e stamps claimed
   more than their modules assert, and a dozen justifications named framework
   limitations that do not exist.
-  **What is left: 136 `reviewed` and 206 `generated` ports above 271.**
+  **What is left: the 400 ports above 271 (272–671) have not been re-read
+  against their originals.** The status ladder no longer counts them: the
+  collective live check of 2026-11-15 (docs/history.md) moved every port but
+  the 12 spent hold-out ports to `checked`, which proves a port RUNS, not
+  that it does what its original does.
 
 - [ ] **Two open-abap defects are patched in the build and open upstream.**
   Both are written up in full — analysis, emitted JS, proposed change — in
@@ -568,13 +518,6 @@ same cut AGENTS §10 already makes between the rule and the war story._
   green property-check still does not prove a port ≤ 1.71-clean — the
   control-level `scope-of` check plus by-policy POST_171 declarations remain
   required.
-- [ ] **App 203 out of scope via `@ui5-experimental-since`** —
-  `sap.m.OverflowToolbarTokenizer` is experimental since 1.139 with no plain
-  `@since`, which the scanners misread as base-version until 2026-07-27
-  (both now read the experimental tag). Decided KEEP with the other
-  `ui5/scope-exceptions.json` entries (2026-07-30, see the generated state
-  block's out-of-scope list) — this item stays open only for the revisit
-  option the exception file documents.
 - [ ] **Port numbering carries one historic gap (231).** `validate-meta` now
   enforces gap-free numbering with `231` as the single pinned exception:
   closing it means renumbering the ~60 ports above (class names, sidecars,

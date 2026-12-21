@@ -45,7 +45,7 @@ jobs:
         sparse-checkout-cone-mode: false
     - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
       with:
-        node-version: '22'
+        node-version-file: .nvmrc
     # A runner cannot check a repository out above the workspace, so the
     # framework lands inside it and the variable says where - the same
     # env-over-sibling resolution abap2UI5/mcp-server uses.
