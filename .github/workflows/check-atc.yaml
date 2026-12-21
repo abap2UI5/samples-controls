@@ -17,7 +17,7 @@ name: check-atc
 #
 # A JOB of its own, not a step of `npm run check`: this repository runs one
 # workflow per gate, because a gate that only exists in the local chain cannot
-# turn a pull request red - the same reason check-abapdoc has one.
+# turn a pull request red - the same reason samples-stack's check-abapdoc has one.
 #
 # Plain node, no dependencies, so it stays a few seconds.
 
@@ -41,5 +41,5 @@ jobs:
     - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
     - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
       with:
-        node-version: '22'
+        node-version-file: .nvmrc
     - run: node scripts/check-atc.mjs

@@ -54,7 +54,7 @@ jobs:
     - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
     - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
       with:
-        node-version: '22'
+        node-version-file: .nvmrc
         cache: 'npm'
 
     # The abaplint configs resolve the framework's MAIN branch, not this SHA -
@@ -220,7 +220,7 @@ jobs:
     # so does the PR.
     - name: Open (or update) the bump PR, red or green
       if: ${{ !cancelled() && steps.pin.outputs.changed == 'true' }}
-      uses: peter-evans/create-pull-request@5f6978faf089d4d20b00c7766989d076bb2fc7f1 # v8.1.1
+      uses: peter-evans/create-pull-request@3ffccacd46053766916f087ce41d627c0b8cf2d1 # v8.1.3
       with:
         branch: bump-a2ui5
         # the fallbacks matter: if composing the report is what died, the pin
