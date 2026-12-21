@@ -11,6 +11,18 @@
      "deprecated": null
     },
     {
+     "name": "AvatarGroupCustomSize",
+     "entity": "sap.f.AvatarGroup",
+     "since": null,
+     "deprecated": null
+    },
+    {
+     "name": "AvatarGroupSizes",
+     "entity": "sap.f.AvatarGroup",
+     "since": null,
+     "deprecated": null
+    },
+    {
      "name": "Card",
      "entity": "sap.f.Card",
      "since": null,
@@ -258,6 +270,12 @@
     },
     {
      "name": "SidePanel",
+     "entity": "sap.f.SidePanel",
+     "since": null,
+     "deprecated": null
+    },
+    {
+     "name": "SidePanelBadges",
      "entity": "sap.f.SidePanel",
      "since": null,
      "deprecated": null
@@ -3866,6 +3884,12 @@
      "deprecated": null
     },
     {
+     "name": "GridAriaLabelledBy",
+     "entity": "sap.ui.layout.Grid",
+     "since": null,
+     "deprecated": null
+    },
+    {
      "name": "GridAutoFlow",
      "entity": "sap.ui.layout.cssgrid.CSSGrid",
      "since": null,
@@ -4427,6 +4451,12 @@
      "deprecated": null
     },
     {
+     "name": "ObjectPageAccessibleLandmarkInfo",
+     "entity": "sap.uxap.ObjectPageLayout",
+     "since": null,
+     "deprecated": null
+    },
+    {
      "name": "ObjectPageBeforeNavigate",
      "entity": "sap.uxap.ObjectPageLayout",
      "since": null,
@@ -4512,7 +4542,7 @@
     },
     {
      "name": "ObjectPageProgressRatingIndicators",
-     "entity": null,
+     "entity": "sap.uxap.HeaderFacetPattern",
      "since": null,
      "deprecated": null
     },
@@ -4535,8 +4565,26 @@
      "deprecated": null
     },
     {
+     "name": "ObjectPageSectionImportance",
+     "entity": "sap.uxap.ObjectPageSection",
+     "since": null,
+     "deprecated": null
+    },
+    {
+     "name": "ObjectPageSectionNavigation",
+     "entity": "sap.uxap.ObjectPageLayout",
+     "since": null,
+     "deprecated": null
+    },
+    {
      "name": "ObjectPageSectionShowTitle",
      "entity": "sap.uxap.HeaderFacetPattern",
+     "since": null,
+     "deprecated": null
+    },
+    {
+     "name": "ObjectPageSectionTitleOptions",
+     "entity": "sap.uxap.ObjectPageSection",
      "since": null,
      "deprecated": null
     },
