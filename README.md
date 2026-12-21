@@ -215,25 +215,25 @@ have an abap2UI5 port.
 
 <!-- coverage:start -->
 
-Overall **664 / 674** portable demo kit samples ported (98.5 %).
-**In scope**: samples whose control is **not deprecated** (legacy-free ready). 54 of them use a control newer than **UI5 1.71** — their ports need a newer runtime and are filed under `src/02`.
-Out of scope: 66 of 752 samples — 26 on deprecated controls, 37 that are not app views (UI5 test infrastructure, Component routing, view-templating demos — see `ui5/scope-nonapp.json`), 3 demo apps without an owning control.
+Overall **664 / 682** portable demo kit samples ported (97.4 %).
+**In scope**: samples whose control is **not deprecated** (legacy-free ready). 57 of them use a control newer than **UI5 1.71** — their ports need a newer runtime and are filed under `src/02`.
+Out of scope: 66 of 760 samples — 26 on deprecated controls, 37 that are not app views (UI5 test infrastructure, Component routing, view-templating demos — see `ui5/scope-nonapp.json`), 3 demo apps without an owning control.
 Plus **6** ported samples outside that scope — maintainer-decided exceptions (`ui5/scope-exceptions.json`, listed in [STATUS.md](STATUS.md)); they are not counted as coverage of the in-scope backlog.
 Control metadata from OpenUI5 **1.156.0**.
 
 | Module | Samples | In scope | Reserved | To port | Ported | Coverage | |
 |--------|--------:|---------:|---------:|--------:|-------:|---------:|---|
-| `sap.f` | 46 | 46 |  | 46 | 46 | 100.0 % | ██████████ |
 | `sap.tnt` | 17 | 17 |  | 17 | 17 | 100.0 % | ██████████ |
 | `sap.ui.codeeditor` | 2 | 2 |  | 2 | 2 | 100.0 % | ██████████ |
 | `sap.ui.core` | 63 | 21 |  | 21 | 21 | 100.0 % | ██████████ |
 | `sap.ui.integration` | 4 | 4 |  | 4 | 4 | 100.0 % | ██████████ |
-| `sap.ui.layout` | 61 | 61 |  | 61 | 61 | 100.0 % | ██████████ |
 | `sap.ui.table` | 21 | 21 |  | 21 | 21 | 100.0 % | ██████████ |
-| `sap.uxap` | 45 | 45 |  | 45 | 45 | 100.0 % | ██████████ |
+| `sap.ui.layout` | 62 | 62 |  | 62 | 61 | 98.4 % | ██████████ |
 | `sap.m` | 468 | 444 | 12 | 432 | 425 | 98.4 % | ██████████ |
+| `sap.f` | 49 | 49 |  | 49 | 46 | 93.9 % | █████████░ |
+| `sap.uxap` | 49 | 49 |  | 49 | 45 | 91.8 % | █████████░ |
 | `sap.ui.unified` | 25 | 25 |  | 25 | 22 | 88.0 % | █████████░ |
-| **Total** | **752** | **686** | **12** | **674** | **664** | **98.5 %** | ██████████ |
+| **Total** | **760** | **694** | **12** | **682** | **664** | **97.4 %** | ██████████ |
 
 **Reserved** — 12 in-scope samples are deliberately *not* ported. They are the hold-out set (`ui5/holdout.json`, see [TRAINING.md](TRAINING.md#measuring-progress)): never used as prompt references, kept out of batch planning, and regenerated from scratch to measure the generator itself — CI-green on the first try, structural-diff violations, review findings per app. Spending one as a measurement is what ports it, so they leave this column by being used, not by being worked off. They are excluded from the coverage denominator because they are not backlog.
 
@@ -272,4 +272,4 @@ For bug reports or feature requests, please open an issue in the [abap2UI5 repos
 
 ---
 
-_Last generated: <!-- last-run -->2026-12-14 18:53 UTC<!-- /last-run -->_
+_Last generated: <!-- last-run -->2026-12-21 10:19 UTC<!-- /last-run -->_
