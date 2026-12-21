@@ -783,9 +783,9 @@ measured on that day's tree:
   reviewed` …), 622 lines regenerated.
 - **26 abapGit DESCRIPTs** that were clipped at 60 characters mid-word now
   end at a whole word with `...` (`scripts/lib/clip.mjs` `clipAtWord`,
-  applied once by `scripts/descript-clip-sweep.mjs`; `generate-summary`'s
-  word-boundary fallback uses the same helper; the 27th, app 365, is a
-  complete sample name that happens to be 60). The five `@summary` lines the
+  applied once by `scripts/descript-clip-sweep.mjs`, since removed;
+  `generate-summary`'s word-boundary fallback uses the same helper; the
+  27th, app 365, is a complete sample name that happens to be 60). The five `@summary` lines the
   brief called clipped were not: the one 254-character line (app 278) is the
   demo kit's own text without a full stop.
 - **STATUS.md has a hold-out row** — 24 reserved, 12 spent (098, 100, 101,
