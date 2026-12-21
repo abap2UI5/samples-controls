@@ -32,6 +32,11 @@ deviations, declared skips, advisories):
 | `meta_valid` | `validate-meta.mjs` + regenerate overview, coverage, status, SAMPLES.md, catalogue.json & catalogue-derived.json, `npm run check:clean` (`git status --porcelain` over the generated paths: modified, deleted AND untracked files fail) | an invalid sidecar, or a change forgot to regenerate (or to commit a newly generated file of) the overview app / coverage docs / STATUS state block / the SAMPLES.md catalogue / the machine-readable catalogue.json |
 | `chain_format` | `npm run check:chains` (`abap2ui5lint --config abap2ui5lint-chains.jsonc`) | a view chain breaks the layout rules - one call per line, four spaces per tree level, the `end( )` column, the blank lines that carry the structure. `npm run fmt:chains` rewrites what it reports. The rule is the linter's `chain-house-layout`; the retired `scripts/chain-format.mjs` copy is gone from every repository, and the full rule set is in the `view-chain-layout` guide |
 | `prose_names` | `node scripts/check-prose-names.mjs` (`npm run check:prose`) | a `z2ui5_cl_*` class named in README/AGENTS/CLAUDE/CONTRIBUTING/TRAINING/STATUS does not exist - here, or in the sibling repository whose prefix it carries (resolved through that repo's generated SAMPLES.md, framework names against an abap2UI5 checkout). A name that is meant to be absent goes into `scripts/prose-absent.json` **with its reason**; a blank reason fails the run. When a sibling is unreachable the run says which names it could not check and passes |
+| `check-atc` | `npm run check:atc` (`scripts/check-atc.mjs`) | a port ships what the extended program check (SLIN / ATC) reports on an installing system and abaplint does not model: a `SELECT` without `WHERE` and without `"#EC CI_NOWHERE`, `sy-subrc` read after a plain dynamic `ASSIGN` (use `IS ASSIGNED`, `UNASSIGN` first inside a LOOP; `ASSIGN COMPONENT … OF STRUCTURE` is exempt), or a text symbol passed to a parameter |
+
+The other workflows - `check-app-rules`, `check-keywords`, `check-summary`,
+`check-origin`, `check-mcp-contract`, `tooling-tests`, `check-rename` and
+`e2e-pr` - are listed with what each gates in the AGENTS.md §6 table.
 
 Remember the standing mandate (AGENTS.md §6): **when a distilled lesson is
 greppable, add it as a pattern-lint rule in the same change.**

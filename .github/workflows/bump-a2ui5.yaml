@@ -1,5 +1,5 @@
 # The framework the reproducible builds run against is fixed at the commit in
-# A2UI5_PIN (node-setup and the web/Pages build check it out; the nightly e2e
+# A2UI5_PIN (node-setup and e2e-pr check it out; the nightly e2e
 # deliberately stays on main tip as the upstream canary). This workflow moves
 # the pin: on a manual dispatch it resolves abap2UI5 main, rebuilds the full
 # backend at that commit, runs the e2e smoke over every port, and opens a PR —
@@ -183,7 +183,7 @@ jobs:
         # and none of them may reach the shell as a command substitution
         {
           printf 'Manual re-resolve of `A2UI5_PIN` against abap2UI5 main (`%s`) —\n' "$SHA"
-          printf 'what node-setup, the Pages build and the e2e smoke run against.\n'
+          printf 'what node-setup and the e2e smoke run against.\n'
           printf 'The abaplint configs resolve main directly (unpinned), and the\n'
           printf 'nightly e2e keeps testing main tip as the canary.\n\n'
           printf '## The verdict at the new pin\n\n'

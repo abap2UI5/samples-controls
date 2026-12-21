@@ -47,9 +47,9 @@ reads the files directly. **Read the matching guide BEFORE starting the task**
 | Run or debug the e2e smoke (Playwright) | `.claude/skills/e2e-debugging/SKILL.md` |
 | Settle a claim by MEASURING it, or sweep the corpus for a defect no gate sees | `scripts/probes/README.md` |
 
-**Large files — grep them, never read them whole:** `api.md` (~356 KB
-generated table), `docs/history.md` (~436 KB journal), `CAPABILITIES.md`
-(~60 KB — grep for the feature row),
+**Large files — grep them, never read them whole:** `api.md` (~376 KB
+generated table), `docs/history.md` (~505 KB journal), `CAPABILITIES.md`
+(~64 KB — grep for the feature row),
 `src/z2ui5_cl_smpc_app_000.clas.abap` (generated). (The e2e
 interactions live as one module per port under `meta/interactions/` —
 read only the port you work on.)
@@ -58,12 +58,12 @@ read only the port you work on.)
 being on it was the problem rather than the mitigation: it mixed the src walk,
 an OpenUI5 entity probe, version comparison, column-width maths, ABAP
 statement-size budgeting, text hoisting and the whole emitted class. It is a
-77-line pipeline since 2026-08-28 — read it whole — over three modules that
+82-line pipeline since 2026-08-28 — read it whole — over three modules that
 are each about one thing: `scripts/lib/overview-openui5.mjs` (the membership
 oracle and its snapshot check), `scripts/lib/overview-model.mjs` (one row per
 port, joined from the sidecars, the universe and the port's own ABAP) and
 `scripts/lib/overview-emit.mjs` (everything that knows what ABAP looks like).
-The emitter is still ~1200 lines and most of that is the emitted class itself;
+The emitter is still ~1450 lines and most of that is the emitted class itself;
 its code sits at column 0 inside the function on purpose, because re-indenting
 a template literal changes the ABAP it emits.
 
@@ -738,7 +738,7 @@ comes to say a port is blocked when it is not (and the reverse):
 
 | Pin | Where | Answers |
 |---|---|---|
-| `A2UI5_PIN` is a **commit** on main and reads `36bf5bea` | root file; `node-setup`, the web/Pages build and `bump-a2ui5.yaml` read it | **What a port DOES.** The transpiled backend, the e2e smoke and every reproducible build run this framework, so it decides whether a frontend action, an event-arg projection or a `control_by_id` method exists at all. A sidecar sentence about a wire working or not working is a statement about THIS pin, and `check_pins` policy 6 holds those sentences to it. The monthly bump moves this cell with the pin (`node scripts/check-pins.mjs --fix`, called from `bump-deps.yaml` and from a manual dispatch of `bump-a2ui5.yaml`) - it rewrites only present-tense claims in the top-level prose, never a sidecar and never a sentence in the past tense. |
+| `A2UI5_PIN` is a **commit** on main and reads `36bf5bea` | root file; `node-setup`, `e2e-pr.yaml` and `bump-a2ui5.yaml` read it | **What a port DOES.** The transpiled backend, the e2e smoke and every reproducible build run this framework, so it decides whether a frontend action, an event-arg projection or a `control_by_id` method exists at all. A sidecar sentence about a wire working or not working is a statement about THIS pin, and `check_pins` policy 6 holds those sentences to it. The monthly bump moves this cell with the pin (`node scripts/check-pins.mjs --fix`, called from `bump-deps.yaml` and from a manual dispatch of `bump-a2ui5.yaml`) - it rewrites only present-tense claims in the top-level prose, never a sidecar and never a sentence in the past tense. |
 | the **`main` branch** | `"branch"` on the abap2UI5 dependency in `abaplint.jsonc` and `abap_cloud.jsonc` | **Whether the corpus COMPILES against the current framework.** Until 2026-08-31 this was a release tag ("does it compile for a reader") — but that coupled every merge using new framework API to a framework RELEASE, and releases are monthly snapshots that never gate a merge (maintainer decision, the hash_* wave). What a port needs beyond the latest release stays in its sidecar prose ("needs abap2UI5 newer than x.y.z"); `check-pins.mjs` policy 2 enforces the explicit `"branch": "main"`. |
 | the **`702` branch** | `"branch"` on the abap2UI5 dependency in `.github/abaplint/abap_702.jsonc` | **Whether the corpus DOWNPORTS.** The framework's own `auto_downport` rebuilds that branch from main, so it is the one moving target in the build set — an allowlisted, reasoned exception in `check-pins.mjs` (policy 2) because `"branch"` feeds `git clone --branch`, which takes a branch or a tag and never a commit. The 702 build is therefore not byte-reproducible, and a 702-only failure that nothing here changed is the first thing to suspect on a branch-head move. |
 
@@ -904,7 +904,8 @@ up to 24 hours later:
 | `check-prose-names.yaml` | `prose_names` | every `z2ui5_cl_*` class named in prose exists, here or in the repository that owns it |
 | `check-mcp-contract.yaml` | `check-mcp-contract` | the file paths and shapes abap2UI5/mcp-server reads out of this checkout (§5, the generation prompt) |
 | `e2e-pr.yaml` | `e2e_pr` | the ports and demo apps this pull request touches, booted as the real app (transpiled backend + headless Chromium) |
-| `check-app-rules.yaml`, `check-keywords.yaml`, `check-summary.yaml` | same | the shared abaplint app rules, the `@keywords` and the `@summary` lines |
+| `check-app-rules.yaml`, `check-keywords.yaml`, `check-summary.yaml`, `check-origin.yaml` | same | the shared abaplint app rules, the `@keywords`, the `@summary` and the `@origin` lines |
+| `check-atc.yaml` | `check-atc` | what the extended program check (SLIN / ATC) would report on an installing system and abaplint does not model (`npm run check:atc`): a `SELECT` without `WHERE` and without `"#EC CI_NOWHERE`, `sy-subrc` read after a plain dynamic `ASSIGN` (`IS ASSIGNED` is the check that holds), and a text symbol passed to a parameter |
 | `check-rename.yaml` | `check-rename` | the namespace rename (`npm run rename`, see "Namespace rename" below) |
 
 What each gate checks, what a failure means and every legitimate escape hatch
