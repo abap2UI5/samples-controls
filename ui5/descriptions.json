@@ -1,8 +1,8 @@
 {
   "source": {
     "repo": "https://github.com/SAP/openui5",
-    "commit": "c586680fda4fa2c4b0bdc055a00ea39ff51e30c2",
-    "committed": "2026-11-18",
+    "commit": "e3efbd9bf3779c0530696dcb26fe65ab4c74f973",
+    "committed": "2026-12-18",
     "version": "1.156.0-SNAPSHOT",
     "from": "src/*/test/**/demokit/docuindex.json -> explored.samples[]",
     "libraries": 13,
@@ -12,6 +12,14 @@
     "sap.f.sample.AvatarGroup": {
       "name": "Avatar Group",
       "description": "This sample demonstrates the different group types and item sizes of the AvatarGroup control."
+    },
+    "sap.f.sample.AvatarGroupCustomSize": {
+      "name": "Avatar Group Custom Size",
+      "description": "This sample shows how to set a custom avatar display and font size in the AvatarGroup control."
+    },
+    "sap.f.sample.AvatarGroupSizes": {
+      "name": "Avatar Group Sizes",
+      "description": "This sample shows the preset avatar display sizes (XS to XL) of the AvatarGroup control."
     },
     "sap.f.sample.Card": {
       "name": "Card Control",
@@ -180,6 +188,10 @@
     "sap.f.sample.SidePanel": {
       "name": "Side Panel",
       "description": "Demonstrates the basic usage of Side Panel."
+    },
+    "sap.f.sample.SidePanelBadges": {
+      "name": "Side Panel with badges",
+      "description": "Demonstrates badges on SidePanel items, including the aggregated badge on the overflow action item."
     },
     "sap.f.sample.SidePanelOverflow": {
       "name": "Side Panel with overflow menu",
@@ -1138,7 +1150,7 @@
       "description": "This is an example of Object Attribute used standalone."
     },
     "sap.m.sample.ObjectHeader": {
-      "name": "Object Header",
+      "name": "Object Header - Non Responsive",
       "description": "This is a Object Header which displays the basic information about objects similar to the Object List Item. Besides a title and number you can show multiple attributes (on the left) and statuses (on the right)."
     },
     "sap.m.sample.ObjectHeaderActiveAttributes": {
@@ -1742,7 +1754,7 @@
       "description": "This example demonstrates the sticky behavior of the table header toolbar, info toolbar, column headers, and group headers."
     },
     "sap.m.sample.TableStrictLayout": {
-      "name": "Table - Strict layout",
+      "name": "Table - Strict layout (with resizable columns)",
       "description": "This example demonstrates the Strict layout and the column resizing of the table."
     },
     "sap.m.sample.TableTest": {
@@ -2609,6 +2621,10 @@
       "name": "Fullscreen – two groups using ColumnLayout with up to 4 columns",
       "description": "Form with two groups in a fullscreen app (with 2 columns in M, 3 columns in L, and 4 columns in XL size)."
     },
+    "sap.ui.layout.sample.GridAriaLabelledBy": {
+      "name": "Grid - Accessible Labelling",
+      "description": "Associates a visible heading with the Grid through the ariaLabelledBy association so screen readers announce the grouped cells with an accessible name."
+    },
     "sap.ui.layout.sample.GridAutoFlow": {
       "name": "Controlling Empty Spaces Within the Grid",
       "description": "Example of setting the gridAutoFlow property."
@@ -3133,6 +3149,10 @@
       "name": "Model Mapping",
       "description": "Use of dynamic model mapping"
     },
+    "sap.uxap.sample.ObjectPageAccessibleLandmarkInfo": {
+      "name": "ObjectPage with Accessible Landmark Info",
+      "description": "ObjectPage sample using ObjectPageAccessibleLandmarkInfo to assign ARIA landmark roles and labels to the root, header, navigation, content, and footer containers."
+    },
     "sap.uxap.sample.ObjectPageBeforeNavigate": {
       "name": "Object Page demonstrating beforeNavigate event",
       "description": "Object Page demonstrating how beforeNavigate event can be used to prevent default navigation behaviour"
@@ -3205,9 +3225,21 @@
       "name": "Object Page Layout Section sample",
       "description": "This example explains the rules for the rendering of sections"
     },
+    "sap.uxap.sample.ObjectPageSectionImportance": {
+      "name": "ObjectPage Section with Importance Levels",
+      "description": "ObjectPage sample showing section importance (High/Medium/Low) together with the showOnlyHighImportance property that hides lower-importance sections."
+    },
+    "sap.uxap.sample.ObjectPageSectionNavigation": {
+      "name": "ObjectPage Section Navigation Events",
+      "description": "ObjectPage sample demonstrating runtime section navigation: the navigate and sectionChange events and the scrollToSection and setSelectedSection methods."
+    },
     "sap.uxap.sample.ObjectPageSectionShowTitle": {
       "name": "ObjectPage with Hidden Section Titles",
       "description": "ObjectPage sample that demonstrates the combination of header facets and showTitle properties of sections and subsections."
+    },
+    "sap.uxap.sample.ObjectPageSectionTitleOptions": {
+      "name": "ObjectPage Section Title Options",
+      "description": "ObjectPage sample contrasting the ObjectPageSection showTitle and wrapTitle properties."
     },
     "sap.uxap.sample.ObjectPageSelectedSection": {
       "name": "Object Page with predefined selected section in Tab navigation mode",
