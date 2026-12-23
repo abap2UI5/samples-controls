@@ -44,9 +44,9 @@ concurrency:
 jobs:
   e2e_pr:
     runs-on: ubuntu-latest
-    # 60, as e2e-nightly and abap-702: the v702 downport inside e2e:build
-    # alone took 42 and 44+ minutes on 2026-10-11, so 45 cancelled a run
-    # whose ports were fine
+    # 60, as e2e-nightly and abap-702: a pull request that touches most of the
+    # corpus still downports most of it (42 and 44+ minutes on 2026-10-11, so
+    # 45 cancelled a run whose ports were fine)
     timeout-minutes: 60
     steps:
     - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -111,7 +111,10 @@ jobs:
       if: steps.scope.outputs.run == 'true'
       env:
         A2UI5_HOME: ${{ github.workspace }}/.abap2UI5
-      run: npm run e2e:build
+        # only the touched apps, as the smoke below boots them - the corpus
+        # took this job most of an hour for a handful of ports
+        ONLY: ${{ steps.scope.outputs.only }}
+      run: npm run e2e:build -- --only "$ONLY"
 
     # Never softened: a touched port that no longer runs is the correct reason
     # for this job to be red, and it is the whole point of running it here

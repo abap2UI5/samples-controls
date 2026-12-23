@@ -30,9 +30,23 @@ import { fileURLToPath } from 'url';
 import { resolveA2UI5, checkoutWarnings, IN_REPO_A2UI5 } from './lib-a2ui5.mjs';
 import { isSkippedDir } from './lib/src-tree.mjs';
 import { parseJsonc } from './lib/jsonc.mjs';
+import { buildFilter, numberedPorts, readOnly, readShard } from './lib/e2e-select.mjs';
 import { readFrameworkPins, checkoutAtPin } from './lib/framework-pins.mjs';
 import { patchFollowUpAction } from '../web/ci/patch_follow_up_action.mjs';
 import { patchOpenAbapXml } from '../web/ci/patch_open_abap_xml.mjs';
+
+/* `--shard <i>/<n>` and `--only <class>[,...]`, as e2e-smoke takes them: build
+ * only what a smoke with the same flags boots. The downport below is nearly
+ * all of the build and grows with the classes in it. Without a flag the whole
+ * corpus is built. */
+const SHARD = readShard(process.argv);
+const ONLY = readOnly(process.argv);
+for (const value of [SHARD, ONLY]) {
+  if (value instanceof Error) {
+    console.error(`e2e-build: ${value.message}`);
+    process.exit(2);
+  }
+}
 
 const AIDEMOKIT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -99,12 +113,14 @@ function main() {
 
   // 2. ai-demokit ports (both .abap and .clas.xml) — z2ui5_cl_ui5_view_builder
   //    ships with the framework src (abap2UI5 src/02/), copied in step 1
+  const wanted = buildFilter({ shard: SHARD, only: ONLY, ports: numberedPorts(path.join(AIDEMOKIT, 'meta')) });
   let ports = 0;
   for (const f of walk(path.join(AIDEMOKIT, 'src'))) {
     if (!/\.(abap|xml)$/.test(f)) continue;
     const base = path.basename(f);
     const cls = base.replace(/\.(clas|intf)\..*$/, '');
     if (EXCLUDE.has(cls)) continue;
+    if (/^z2ui5_cl_smpc_/.test(cls) && !wanted(cls)) continue;
     /* E2E_ONLY=<regex>: build a backend with only the classes whose file name
      * matches, for DEBUGGING one app in a browser. The full build downports
      * 623 ports + the framework and takes half an hour; five demo apps take
@@ -115,7 +131,8 @@ function main() {
     fs.copyFileSync(f, path.join(downport, base));
     if (/^z2ui5_cl_smpc_app_\d+\.clas\.abap$/.test(base)) ports++;
   }
-  console.log(`e2e-build: copied ${ports} ports + framework into node/downport`);
+  const part = [SHARD && `shard ${SHARD.index}/${SHARD.total}`, ONLY && `only ${ONLY.join(', ')}`].filter(Boolean).join(', ');
+  console.log(`e2e-build: copied ${ports} ports${part ? ` (${part})` : ''} + framework into node/downport`);
   if (EXCLUDE.size) console.log(`e2e-build: excluded (not served): ${[...EXCLUDE].join(', ')}`);
 
   // 2b. rewire the view-wired follow_up_action( ) calls ON THE COPY. The

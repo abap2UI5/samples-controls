@@ -103,13 +103,18 @@ npm run e2e                  # boots each port headless, asserts boot+render+no-
 
 The run covers the numbered ports, the overview app and the five `src/04`
 **demo apps** (from `ui5/demoapps.json`'s `ports` block). A single app is
-quicker to iterate on than the corpus: `E2E_ONLY` builds a backend with only
-the classes whose file name matches, and `--only` runs them.
+quicker to iterate on than the corpus: the build takes the same `--only` and
+`--shard` as the smoke and holds only what that run boots. `E2E_ONLY` is the
+regular-expression form of it, over the file names.
 
 ```bash
-E2E_ONLY='demo_' npm run e2e:build                 # ~4 minutes, five apps
-node scripts/e2e-smoke.mjs --only z2ui5_cl_smpc_demo_003 --strict
+npm run e2e:build -- --only demo_003,462           # minutes, not half an hour
+node scripts/e2e-smoke.mjs --only demo_003,462 --strict
+E2E_ONLY='demo_' npm run e2e:build                 # all five demo apps
 ```
+
+A backend built for a part of the corpus answers HTTP 500 for every other
+port. Run the smoke with the flag the build had, or build without one.
 
 **Kill a backend that a crashed run left behind.** `e2e-smoke` starts its own
 server on port 3000 (or `--port`) and kills it when it finishes — but a driver that throws
@@ -148,9 +153,10 @@ always red stops being read. It is deterministic, so a red shard is
 reproducible with the same flag. The overview app and the demo apps ride with
 shard 1.
 
-`e2e-pr.yaml` runs the ports a pull request touches (`--only`, from
-`scripts/e2e-changed.mjs`) and `e2e-nightly.yaml` runs the corpus in four
-shards (`--shard i/4`).
+`e2e-pr.yaml` builds and runs the ports a pull request touches (`--only`, from
+`scripts/e2e-changed.mjs`) and `e2e-nightly.yaml` builds and runs the corpus in
+four shards (`--shard i/4`). `scripts/lib/e2e-select.mjs` decides for both
+scripts which classes a flag means.
 
 See `scripts/e2e-build.mjs` / `scripts/e2e-smoke.mjs` for details, and AGENTS.md
 (`e2e_smoke` gate) for where it fits among the checks.
