@@ -8,11 +8,18 @@
 import { waitForCount, waitForIdle } from '../../scripts/lib-e2e.mjs';
 
 export default async (page, expect) => {
-  const day = page.locator('.sapUiCalItem').first();
+  /* a day of the month SHOWN, never the grid's first cell: that one belongs to
+     the previous month whenever the 1st is not the first weekday, and focusing
+     it already pages the calendar there. The Enter that follows then races the
+     re-render: green on a fast machine, "the clicked day was not selected" on
+     the nightlies of 2026-12-22 and 2026-12-23 (reproduced with the CPU
+     throttled 3-12x; November 2026 starts on a Sunday, so it did not show). */
+  const DAY = '.sapUiCalItem:not(.sapUiCalItemOtherMonth)';
+  const day = page.locator(DAY).first();
   if (!(await day.count())) throw new Error('the Calendar rendered no day cells');
   // the day cell carries no clickable layout box headless, so a day is
   // picked the keyboard way — focus the cell, press Enter
-  await page.evaluate(() => document.querySelectorAll('.sapUiCalItem')[0].focus());
+  await page.evaluate((sel) => document.querySelector(sel).focus(), DAY);
   await page.keyboard.press('Enter');
   await waitForCount(page, '.sapUiCalItemSel', 1, 'the clicked day was not selected');
   await waitForCount(page, '.sapMSLI', 1, 'the selected day did not reach the List');
