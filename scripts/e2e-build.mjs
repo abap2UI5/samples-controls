@@ -35,6 +35,19 @@ import { readFrameworkPins, checkoutAtPin } from './lib/framework-pins.mjs';
 import { patchFollowUpAction } from '../web/ci/patch_follow_up_action.mjs';
 import { patchOpenAbapXml } from '../web/ci/patch_open_abap_xml.mjs';
 
+/* `--shard <i>/<n>` and `--only <class>[,...]`, as e2e-smoke takes them: build
+ * only what a smoke with the same flags boots. The downport below is nearly
+ * all of the build and grows with the classes in it. Without a flag the whole
+ * corpus is built. */
+const SHARD = readShard(process.argv);
+const ONLY = readOnly(process.argv);
+for (const value of [SHARD, ONLY]) {
+  if (value instanceof Error) {
+    console.error(`e2e-build: ${value.message}`);
+    process.exit(2);
+  }
+}
+
 const AIDEMOKIT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 
 const A2 = resolveA2UI5();
@@ -53,19 +66,6 @@ const fix = (cmd) => { try { execSync(cmd, { cwd: A2, stdio: ['ignore', 'ignore'
 // ?app_start=z2ui5_cl_smpc_app_000). It is not a numbered port, so
 // e2e-smoke never picks it up.
 const EXCLUDE = new Set([]);
-
-/* `--shard <i>/<n>` and `--only <class>[,...]`, as e2e-smoke takes them: build
- * only what a smoke with the same flags boots. The downport below is nearly
- * all of the build and grows with the classes in it. Without a flag the whole
- * corpus is built. */
-const SHARD = readShard(process.argv);
-const ONLY = readOnly(process.argv);
-for (const value of [SHARD, ONLY]) {
-  if (value instanceof Error) {
-    console.error(`e2e-build: ${value.message}`);
-    process.exit(2);
-  }
-}
 
 function main() {
   console.log(`e2e-build: abap2UI5 at ${A2}`);
