@@ -2018,6 +2018,53 @@ test('e2e-smoke and validate-meta read the demo apps from ui5/demoapps.json', as
   }
 });
 
+/* ---------------------------------------------------- lib/e2e-select.mjs */
+test('e2e-select: the build of a shard holds exactly what its smoke boots, and the shards add up to the corpus', async () => {
+  const { bootedPorts, buildFilter, numberedPorts } = await import('../lib/e2e-select.mjs');
+  const ports = numberedPorts(path.join(REPO, 'meta'));
+  assert.ok(ports.length > 600, 'the real corpus');
+  const others = ['z2ui5_cl_smpc_app_000', 'z2ui5_cl_smpc_demo_001', 'z2ui5_cl_smpc_sapui5_001'];
+  const built = [];
+  for (let index = 1; index <= 4; index++) {
+    const shard = { index, total: 4 };
+    const wanted = buildFilter({ shard, only: null, ports });
+    assert.deepEqual(ports.filter(wanted), bootedPorts({ shard, only: null, ports }));
+    assert.deepEqual(others.filter(wanted), index === 1 ? others : [], 'what is no numbered port rides with shard 1');
+    built.push(...[...ports, ...others].filter(wanted));
+  }
+  assert.deepEqual(built.sort(), [...ports, ...others].sort(), 'every class in exactly one shard');
+});
+
+test('e2e-select: without a flag everything, with --only the named apps, with both the slice of the named ones', async () => {
+  const { bootedPorts, buildFilter } = await import('../lib/e2e-select.mjs');
+  const ports = ['001', '002', '003', '004'].map((n) => `z2ui5_cl_smpc_app_${n}`);
+  const all = [...ports, 'z2ui5_cl_smpc_app_000', 'z2ui5_cl_smpc_demo_003'];
+  const pick = (shard, only) => all.filter(buildFilter({ shard, only, ports })).map((c) => c.replace('z2ui5_cl_smpc_', ''));
+  assert.equal(pick(null, null).length, all.length, 'no flag is the whole corpus, not nothing');
+  assert.equal(bootedPorts({ shard: null, only: null, ports }).length, ports.length);
+  assert.deepEqual(pick(null, ['002', 'demo_003']), ['app_002', 'demo_003']);
+  assert.deepEqual(pick(null, ['z2ui5_cl_smpc_app_000']), ['app_000']);
+  for (const index of [1, 2]) {
+    const shard = { index, total: 2 };
+    const only = ['001', '003', '004'];
+    assert.deepEqual(ports.filter(buildFilter({ shard, only, ports })), bootedPorts({ shard, only, ports }));
+  }
+});
+
+test('e2e-select: a malformed flag is an error, never the whole corpus', async () => {
+  const { readOnly, readShard } = await import('../lib/e2e-select.mjs');
+  assert.equal(readShard([]), null);
+  assert.equal(readOnly([]), null);
+  assert.deepEqual(readShard(['--shard', '2/4']), { index: 2, total: 4 });
+  assert.deepEqual(readOnly(['--only', 'a, b,']), ['a', 'b']);
+  for (const bad of ['', '2', '0/4', '5/4', 'x/4']) assert.ok(readShard(['--shard', bad]) instanceof Error, bad);
+  for (const bad of ['', ' , ']) assert.ok(readOnly(['--only', bad]) instanceof Error, bad);
+  for (const script of ['e2e-build.mjs', 'e2e-smoke.mjs']) {
+    const { code, out } = run(REPO, script, '--shard', '5/4');
+    assert.equal(code, 2, out);
+  }
+});
+
 test('e2e-changed: a corpus-wide change answers `all` rather than a subset', async () => {
   const { portsToRun } = await import('../e2e-changed.mjs');
 

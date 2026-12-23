@@ -42,13 +42,13 @@ jobs:
     # one flaky port now reddens one shard instead of the whole nightly, and
     # the shard is reproducible with the same flag.
     #
-    # Each shard rebuilds the backend rather than downloading one artifact.
-    # That repeats the ~19-minute transpile four times, which is the cost
-    # deliberately paid: the build's product is `.abap2UI5/node/output` PLUS
-    # that checkout's node_modules and its express shim, so the artifact would
-    # be the whole framework tree — slower to move than to rebuild, and a
-    # cache key nobody would notice going stale. Revisit if the transpile
-    # grows past the smoke.
+    # Each shard builds its own backend, and since 2026-12-23 only with the
+    # ports it boots (`--shard`, the same flag for both scripts). Until then
+    # every shard built the whole corpus: 27 to 50 minutes, nearly all of it
+    # the v702 downport, which grows with the classes in it - and shard 1 of
+    # 2026-12-23 was cancelled at the 60 minutes below. No artifact from one
+    # build job instead: its product is `.abap2UI5/node/output` PLUS that
+    # checkout's node_modules and its express shim, the whole framework tree.
     strategy:
       fail-fast: false        # one red shard must not hide the other three
       matrix:
@@ -75,10 +75,10 @@ jobs:
         git clone --depth 1 https://github.com/abap2UI5/abap2UI5.git .abap2UI5
         cd .abap2UI5 && npm ci
 
-    - name: Build the transpiled backend (framework + all ports)
+    - name: Build the transpiled backend (framework + this shard's ports)
       env:
         A2UI5_HOME: ${{ github.workspace }}/.abap2UI5
-      run: npm run e2e:build
+      run: npm run e2e:build -- --shard ${{ matrix.shard }}/4
 
     # The gate the whole workflow exists to run, and it stays able to fail: no
     # continue-on-error, no relaxed flags, no `|| true`. A regressed port is the

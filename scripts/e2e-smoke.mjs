@@ -51,18 +51,20 @@ import { isDeepStrictEqual } from 'util';
 import { fileURLToPath, pathToFileURL } from 'url';
 import { resolveA2UI5 } from './lib-a2ui5.mjs';
 import { loadDemoApps } from './lib/demoapps.mjs';
+import { bootedPorts, isNamed, numberedPorts, readOnly, readShard } from './lib/e2e-select.mjs';
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const META = path.join(ROOT, 'meta');
 const STRICT = process.argv.includes('--strict');
 const HEADED = process.argv.includes('--headed');
-const ONLY = process.argv.includes('--only')
-  ? (process.argv[process.argv.indexOf('--only') + 1] || '').split(',').map((s) => s.trim()).filter(Boolean)
-  : null;
-if (ONLY && !ONLY.length) {
-  console.error('e2e-smoke: --only needs a comma-separated class list (e.g. --only z2ui5_cl_smpc_app_001)');
+/* exits 2 on a malformed flag; the selection itself is shared with e2e-build,
+ * which has to build what this boots (lib/e2e-select.mjs) */
+const flag = (value) => {
+  if (!(value instanceof Error)) return value;
+  console.error(`e2e-smoke: ${value.message}`);
   process.exit(2);
-}
+};
+const ONLY = flag(readOnly(process.argv));
 
 /* `--shard <i>/<n>`: run the i-th of n equal slices of the port list.
  *
@@ -76,21 +78,7 @@ if (ONLY && !ONLY.length) {
  *
  * Deterministic and stateless: shard i of n always holds the same classes for
  * a given corpus, so a red shard is reproducible with the same flag. */
-const SHARD = (() => {
-  const i = process.argv.indexOf('--shard');
-  if (i === -1) return null;
-  const m = /^(\d+)\/(\d+)$/.exec(process.argv[i + 1] || '');
-  if (!m) {
-    console.error('e2e-smoke: --shard wants <index>/<total>, 1-based (e.g. --shard 2/4)');
-    process.exit(2);
-  }
-  const [index, total] = [Number(m[1]), Number(m[2])];
-  if (index < 1 || total < 1 || index > total) {
-    console.error(`e2e-smoke: --shard ${index}/${total} is out of range`);
-    process.exit(2);
-  }
-  return { index, total };
-})();
+const SHARD = flag(readShard(process.argv));
 /* `--port <n>`: the port the run's own backend listens on (default 3000).
  *
  * Each run spawns its own backend, and the backend keeps its drafts in an
@@ -189,11 +177,6 @@ function resolveLocal(pathname) {
 // benign-noise contract shared with the MCP server — see lib-smoke.mjs
 import { benign, allowEvalForSourceUi5 } from './lib-smoke.mjs';
 import { appRendered } from './lib-e2e.mjs';
-
-/* Text order from a FIXED locale: a bare localeCompare( ) collates in the
- * locale of whoever runs the generator (sv_SE puts 'Ä' after 'z'), so the
- * committed output would depend on the machine that wrote it. */
-const collate = new Intl.Collator('en').compare;
 
 function startBackend() {
   return new Promise((resolve, reject) => {
@@ -381,26 +364,10 @@ async function checkPort(browser, cls, { theme = false } = {}) {
   return errs;
 }
 
-const metas = fs.readdirSync(META).filter((f) => f.endsWith('.json'))
-  .map((f) => JSON.parse(fs.readFileSync(path.join(META, f), 'utf8')))
-  .filter((m) => /^z2ui5_cl_smpc_app_\d+$/.test(m.class))
-  .filter((m) => !ONLY || ONLY.some((o) => m.class.endsWith(o)));
-metas.sort((a, b) => collate(a.class, b.class));
-
 /* the shard is taken AFTER the sort, so the slice is a property of the corpus
- * and not of readdir order.
- *
- * Only under `--shard`: the unsharded branch used to alias `metas` itself, so
- * `metas.length = 0` emptied the very array the push then read back and EVERY
- * run without the flag checked zero ports while reporting green - `npm run
- * e2e`, `--only <class>`, and the full unsharded `--strict` run that
- * bump-a2ui5.yaml reads as "the e2e smoke over all ports" (2026-08-28 to
- * 2026-08-29). Rebuild the list only when there is a slice to take. */
-if (SHARD) {
-  const sharded = metas.filter((_, i) => i % SHARD.total === SHARD.index - 1);
-  metas.length = 0;
-  metas.push(...sharded);
-}
+ * and not of readdir order (lib/e2e-select.mjs) */
+const metas = bootedPorts({ shard: SHARD, only: ONLY, ports: numberedPorts(META) })
+  .map((c) => JSON.parse(fs.readFileSync(path.join(META, `${c}.json`), 'utf8')));
 
 console.log(`e2e-smoke: ${metas.length} port(s)${SHARD ? ` (shard ${SHARD.index}/${SHARD.total})` : ''}, backend from ${A2} on ${ORIGIN}`);
 const backend = await startBackend();
@@ -476,7 +443,7 @@ for (const m of metas) {
 let overviewChecked = 0;
 // the overview app rides with shard 1 (it is one app, and every shard running
 // it would report it n times and hide which shard actually failed)
-if ((!ONLY || ONLY.some((o) => OVERVIEW.endsWith(o))) && (!SHARD || SHARD.index === 1)) {
+if ((!ONLY || isNamed(OVERVIEW, ONLY)) && (!SHARD || SHARD.index === 1)) {
   overviewChecked = 1;
   const errs = await checkPortResilient(OVERVIEW);
   if (errs.length) { failed++; console.log(`FAIL  overview  ${errs[0]}`); }
@@ -489,7 +456,7 @@ if ((!ONLY || ONLY.some((o) => OVERVIEW.endsWith(o))) && (!SHARD || SHARD.index 
  * actually failed. */
 let demosChecked = 0;
 for (const cls of DEMO_APPS) {
-  if (ONLY && !ONLY.some((o) => cls.endsWith(o))) continue;
+  if (ONLY && !isNamed(cls, ONLY)) continue;
   if (SHARD && SHARD.index !== 1) continue;
   demosChecked++;
   const errs = await checkPortResilient(cls);
