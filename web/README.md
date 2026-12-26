@@ -28,11 +28,10 @@ render harness.
 
 | File | |
 |---|---|
-| `ci/patch_follow_up_action.mjs` | rewrites the view-wired `follow_up_action( )` calls of the e2e build copy (the transpiler does not model `IS SUPPLIED` on a RETURNING parameter) |
 | `ci/patch_open_abap_xml.mjs` | patches open-abap's XML lib at build time (the `ASSERTION_FAILED` in `E2E.md`) |
 
-Both are executed by `scripts/e2e-build.mjs` **and by abap2UI5/mcp-server's
-incremental build**, which is why they are at these exact paths and why
-`scripts/check-mcp-contract.mjs` asserts they still are. They live under
-`web/` for that historical reason alone — moving them is a change in another
+It is executed by `scripts/e2e-build.mjs` **and by abap2UI5/mcp-server's
+incremental build**, which is why it is at this exact path and why
+`scripts/check-mcp-contract.mjs` asserts it still is. It lives under
+`web/` for that historical reason alone — moving it is a change in another
 repository, not this one.

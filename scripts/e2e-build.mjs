@@ -32,7 +32,6 @@ import { isSkippedDir } from './lib/src-tree.mjs';
 import { parseJsonc } from './lib/jsonc.mjs';
 import { buildFilter, numberedPorts, readOnly, readShard } from './lib/e2e-select.mjs';
 import { readFrameworkPins, checkoutAtPin } from './lib/framework-pins.mjs';
-import { patchFollowUpAction } from '../web/ci/patch_follow_up_action.mjs';
 import { patchOpenAbapXml } from '../web/ci/patch_open_abap_xml.mjs';
 
 /* `--shard <i>/<n>` and `--only <class>[,...]`, as e2e-smoke takes them: build
@@ -134,17 +133,6 @@ function main() {
   const part = [SHARD && `shard ${SHARD.index}/${SHARD.total}`, ONLY && `only ${ONLY.join(', ')}`].filter(Boolean).join(', ');
   console.log(`e2e-build: copied ${ports} ports${part ? ` (${part})` : ''} + framework into node/downport`);
   if (EXCLUDE.size) console.log(`e2e-build: excluded (not served): ${[...EXCLUDE].join(', ')}`);
-
-  // 2b. rewire the view-wired follow_up_action( ) calls ON THE COPY. The
-  //     transpiler does not model `IS SUPPLIED` for a RETURNING parameter, so
-  //     the branch that returns the roundtrip-free wire is dead and every
-  //     handler written into a view attribute comes out empty. The consumed
-  //     calls become `NEW z2ui5_cl_ui5_srv_event( )->get_event_client( … )`,
-  //     the public method that branch calls - the framework copy itself is not
-  //     patched. web/ci/patch_follow_up_action.mjs is the single source and carries the
-  //     full analysis; it sits under web/ because it was written for the Pages
-  //     demo, which was removed 2026-08-19 — this is now its only consumer.
-  patchFollowUpAction(downport);
 
   // 3. downport the copy to v702 (in place, on the copy) — abaplint --fix, a few
   //    passes to settle, then the framework's two sed fixups
