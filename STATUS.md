@@ -482,12 +482,12 @@ same cut AGENTS §10 already makes between the rule and the war story._
   the 12 spent hold-out ports to `checked`, which proves a port RUNS, not
   that it does what its original does.
 
-- [ ] **Two open-abap defects are patched in the build and open upstream.**
-  Both are written up in full — analysis, emitted JS, proposed change — in
+- [ ] **One open-abap defect is patched in the build and open upstream.**
+  It is written up in full — analysis, emitted JS, proposed change — in
   `abap2UI5/abap2UI5`'s
   [`backlog/OPEN-ABAP.md`](https://github.com/abap2UI5/abap2UI5/blob/main/backlog/OPEN-ABAP.md),
   which is where the ecosystem's upstream backlog lives now; what stays here is
-  what THIS repository has to undo when they land.
+  what THIS repository has to undo when it lands.
   - `open-abap-xml-escaping` — `CALL TRANSFORMATION id … RESULT XML` writes
     character data unescaped, so any app whose model carries a `<` persists a
     draft its own `CL_IXML` cannot parse back (user report 2026-07-31 on the
@@ -497,19 +497,6 @@ same cut AGENTS §10 already makes between the rule and the war story._
     abap2UI5/mcp-server executes that exact path). **On merge:** drop the
     patch script, its call sites in `scripts/e2e-build.mjs`, the
     `check-mcp-contract` entry and the `folder` lib entries.
-  - `transpiler-returning-is-supplied` — `IF result IS SUPPLIED` is correct
-    ABAP and always false transpiled, so every handler wired into a view
-    attribute arrives empty (26 ports red in the nightly of 2026-08-13, and
-    live on the since-removed Pages demo). Not in `OPEN-ABAP.md` any more:
-    the framework deleted its write-up and keeps the fact as a comment above
-    the wired branch of `follow_up_action`. The e2e build rewrites the
-    consumed call sites **in the build copy** to the method that branch
-    calls, `NEW z2ui5_cl_ui5_srv_event( )->get_event_client( … )`
-    (`web/ci/patch_follow_up_action.mjs`); the committed corpus keeps
-    `follow_up_action( )`, which is right on a real server. (The rewrite
-    target was `_event_client( )` until abap2UI5 removed it in #3101; the
-    e2e build was red from that pin bump until 2026-11-30.) **On merge:**
-    drop the patch script and its call site.
 - [ ] **Property-gate residual limits** (documented in AGENTS §5): enum
   *values* newer than 1.71 are invisible at the attribute-name level; a
   member relocated to a newer base class reads as that base's version; and a
