@@ -646,7 +646,7 @@ CLASS /z2ui5/cl_smpc_app_235 IMPLEMENTATION.
     " ObjectNumber state is computed here in the backend (the original does it in
     " its frontend Formatter.js, which a faithful port moves server-side).
     LOOP AT t_products REFERENCE INTO DATA(product).
-      DATA(weight_kg) = product->weightmeasure.
+      DATA(weight_kg) = CONV decfloat34( product->weightmeasure ).
       IF product->weightunit = `G`.
         weight_kg = weight_kg / 1000.
       ENDIF.
