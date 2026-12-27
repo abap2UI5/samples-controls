@@ -260,8 +260,9 @@ CLASS /z2ui5/cl_smpc_app_092 IMPLEMENTATION.
     DATA temp8 LIKE LINE OF temp7.
     DATA temp9 LIKE LINE OF t_products.
     DATA product LIKE REF TO temp9.
-      DATA weight_kg LIKE product->weightmeasure.
-      DATA temp10 TYPE /z2ui5/cl_smpc_app_092=>ty_s_product-weight_state.
+      DATA temp10 TYPE decfloat34.
+      DATA weight_kg LIKE temp10.
+      DATA temp11 TYPE /z2ui5/cl_smpc_app_092=>ty_s_product-weight_state.
 
     " Slider starts at 100 (%) - the table fills its container, like the original
     width_pct = 100.
@@ -2250,20 +2251,21 @@ CLASS /z2ui5/cl_smpc_app_092 IMPLEMENTATION.
     " ObjectNumber state is computed here in the backend (the original does it in
     " its frontend Formatter.js, which a faithful port moves server-side).
     LOOP AT t_products REFERENCE INTO product.
-      weight_kg = product->weightmeasure.
+      temp10 = product->weightmeasure.
+      weight_kg = temp10.
       IF product->weightunit = `G`.
         weight_kg = weight_kg / 1000.
       ENDIF.
       IF weight_kg < 0.
-        temp10 = `None`.
+        temp11 = `None`.
       ELSEIF weight_kg < 1.
-        temp10 = `Success`.
+        temp11 = `Success`.
       ELSEIF weight_kg < 5.
-        temp10 = `Warning`.
+        temp11 = `Warning`.
       ELSE.
-        temp10 = `Error`.
+        temp11 = `Error`.
       ENDIF.
-      product->weight_state = temp10.
+      product->weight_state = temp11.
     ENDLOOP.
 
   ENDMETHOD.

@@ -394,8 +394,9 @@ CLASS /z2ui5/cl_smpc_app_022 IMPLEMENTATION.
     DATA temp11 LIKE LINE OF temp10.
     DATA temp12 LIKE LINE OF t_products.
     DATA product LIKE REF TO temp12.
-      DATA weight_kg LIKE product->weightmeasure.
-      DATA temp13 TYPE /z2ui5/cl_smpc_app_022=>ty_s_product-weight_state.
+      DATA temp13 TYPE decfloat34.
+      DATA weight_kg LIKE temp13.
+      DATA temp14 TYPE /z2ui5/cl_smpc_app_022=>ty_s_product-weight_state.
     CLEAR temp6.
     temp7-name = `Notebook Basic 15`.
     temp7-category = `Laptops`.
@@ -1971,20 +1972,21 @@ CLASS /z2ui5/cl_smpc_app_022 IMPLEMENTATION.
     " ObjectNumber state is computed here in the backend (the original does it in
     " its frontend Formatter.js, which a faithful port moves server-side).
     LOOP AT t_products REFERENCE INTO product.
-      weight_kg = product->weightmeasure.
+      temp13 = product->weightmeasure.
+      weight_kg = temp13.
       IF product->weightunit = `G`.
         weight_kg = weight_kg / 1000.
       ENDIF.
       IF weight_kg < 0.
-        temp13 = `None`.
+        temp14 = `None`.
       ELSEIF weight_kg < 1.
-        temp13 = `Success`.
+        temp14 = `Success`.
       ELSEIF weight_kg < 5.
-        temp13 = `Warning`.
+        temp14 = `Warning`.
       ELSE.
-        temp13 = `Error`.
+        temp14 = `Error`.
       ENDIF.
-      product->weight_state = temp13.
+      product->weight_state = temp14.
     ENDLOOP.
 
   ENDMETHOD.
