@@ -255,7 +255,11 @@ verdicts below turned out to be harness effects.
   boots with the theme CSS from sdk.openui5.org. It is no skip — the port runs
   the full gate and its interaction themed — and it is re-verified like one:
   the port is booted unthemed as well, and a declaration whose port passes
-  that way too FAILS as stale.
+  that way too FAILS as stale. The CSS comes from the network: the smoke asks
+  three times, waits until the theme is applied before the interaction, and
+  reports *"harness: the theme CSS did not load"* when it never came - that line
+  is the network, not the port. Until 2026-12-27 a late or lost file showed as
+  *"Maximum call stack size exceeded"* on app 641, one night in several.
 - **OverflowToolbar controls ARE drivable headless — open the overflow
   popover first.** In the harness' 1280 px viewport a toolbar folds almost
   everything into its `Additional Options` button, so a direct

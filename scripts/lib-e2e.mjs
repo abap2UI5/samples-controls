@@ -442,3 +442,17 @@ export function appRendered() {
   return Object.values(Element.registry.all())
     .some((c) => c.isA && c.isA('sap.ui.core.mvc.View') && !roots.has(c) && c.getDomRef());
 }
+
+/* The theme CSS of every loaded library is in the page. Runs IN THE PAGE and is
+ * polled: the first call registers with UI5's Theming, whose `applied` event
+ * fires at once when nothing is pending. It fires for a file that FAILED too -
+ * the driver sees that on the request. */
+export function themeApplied() {
+  if (window.__a2ui5ThemeApplied === undefined) {
+    const Theming = window.sap.ui.require('sap/ui/core/Theming');
+    if (!Theming) { window.sap.ui.require(['sap/ui/core/Theming'], () => {}); return false; }
+    window.__a2ui5ThemeApplied = false;
+    Theming.attachApplied(() => { window.__a2ui5ThemeApplied = true; });
+  }
+  return window.__a2ui5ThemeApplied;
+}

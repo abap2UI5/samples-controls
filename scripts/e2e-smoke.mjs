@@ -176,7 +176,7 @@ function resolveLocal(pathname) {
 
 // benign-noise contract shared with the MCP server — see lib-smoke.mjs
 import { benign, allowEvalForSourceUi5 } from './lib-smoke.mjs';
-import { appRendered } from './lib-e2e.mjs';
+import { appRendered, themeApplied } from './lib-e2e.mjs';
 
 function startBackend() {
   return new Promise((resolve, reject) => {
@@ -282,8 +282,33 @@ function makeExpect(errs) {
   });
 }
 
+/* The theme CSS of a THEMED boot (see below) is the one thing this harness takes
+ * from the network. A request that failed once left the port unthemed without a
+ * word, and the port then failed on the very loop its declaration exists for
+ * (app 641, 2026-12-26: "Maximum call stack size exceeded", red one night,
+ * green the next at the same commit). So a file is asked for three times and
+ * kept for the ports after it; null = it never came. */
+const THEME_FILES = new Map();
+async function themeFile(route) {
+  const url = route.request().url();
+  if (THEME_FILES.has(url)) return THEME_FILES.get(url);
+  for (let i = 0; i < 3; i++) {
+    try {
+      const response = await route.fetch({ timeout: 20000 });
+      if (response.status() < 500 && response.status() !== 429) {
+        const file = { status: response.status(), contentType: response.headers()['content-type'], body: await response.body() };
+        if (response.ok()) THEME_FILES.set(url, file);
+        return file;
+      }
+    } catch { /* asked again */ }
+    await new Promise((r) => setTimeout(r, 1000 * (i + 1)));
+  }
+  return null;
+}
+
 async function checkPort(browser, cls, { theme = false } = {}) {
   const errs = [];
+  const themeLost = new Set();
   const ctx = await browser.newContext();
   const page = await ctx.newPage();
   // real JS exceptions are always a defect (minus known env noise)
@@ -317,12 +342,18 @@ async function checkPort(browser, cls, { theme = false } = {}) {
     if (!(response.headers()['content-type'] || '').includes('text/html')) return route.fulfill({ response });
     return route.fulfill({ response, body: allowEvalForSourceUi5(await response.text()) });
   });
-  await page.route('**://sdk.openui5.org/**', (route) => {
-    const hit = resolveLocal(new URL(route.request().url()).pathname);
+  await page.route('**://sdk.openui5.org/**', async (route) => {
+    const { pathname } = new URL(route.request().url());
+    const hit = resolveLocal(pathname);
     // a themed boot (sidecar e2e_smoke.theme, see THEMED below): the packages
     // ship the themes as .less only, so the compiled CSS comes from the host
     // the app bootstraps from anyway
-    if (!hit && theme && /\/themes\//.test(new URL(route.request().url()).pathname)) return route.continue();
+    if (!hit && theme && /\/themes\//.test(pathname)) {
+      const file = await themeFile(route);
+      if (pathname.endsWith('.css') && file?.status !== 200) themeLost.add(pathname);
+      // the page may be gone by the time a late file arrives
+      return (file ? route.fulfill(file) : route.abort()).catch(() => {});
+    }
     return hit ? route.fulfill({ status: 200, contentType: hit.type, body: hit.body }) : route.fulfill({ status: 404, body: '' });
   });
   try {
@@ -336,6 +367,10 @@ async function checkPort(browser, cls, { theme = false } = {}) {
       undefined,
       { timeout: 60000 },
     );
+    // a themed port is themed before its interaction starts: UI5 renders
+    // without waiting for the CSS, and a popover opened before it arrived loops
+    // like in an unthemed boot (app 641)
+    if (theme) await page.waitForFunction(themeApplied, undefined, { timeout: 60000 });
     // let the render settle so a late runtime error still surfaces
     await page.waitForTimeout(600);
     /* The framework catches a fatal error and RENDERS it, so nothing reaches
@@ -361,6 +396,8 @@ async function checkPort(browser, cls, { theme = false } = {}) {
     errs.push('boot: ' + String(e.message).split('\n')[0].slice(0, 160));
   }
   await ctx.close();
+  // named first: whatever else failed, failed in a boot that was not themed
+  if (themeLost.size) errs.unshift(`harness: the theme CSS did not load, the port ran unthemed - ${[...themeLost][0]}`);
   return errs;
 }
 
