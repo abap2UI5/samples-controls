@@ -275,4 +275,4 @@ For bug reports or feature requests, please open an issue in the [abap2UI5 repos
 
 ---
 
-_Last generated: <!-- last-run -->2026-12-21 10:19 UTC<!-- /last-run -->_
+_Last generated: <!-- last-run -->2026-12-28 11:04 UTC<!-- /last-run -->_
