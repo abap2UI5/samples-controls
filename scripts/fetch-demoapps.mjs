@@ -30,6 +30,7 @@
  * ui5/descriptions.json), and `skipped` records, per app, why it is NOT
  * rebuilt. A demo app that is neither is simply not done yet.
  */
+import './lib/blocking-stdio.mjs';
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';

@@ -13,6 +13,7 @@
  *
  * Exit 0 clean, 1 anything differs, 2 usage or git error.
  */
+import './lib/blocking-stdio.mjs';
 import { spawnSync } from 'child_process';
 
 const paths = process.argv.slice(2);

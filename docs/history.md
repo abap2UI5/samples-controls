@@ -7,7 +7,23 @@ same-change discipline as AGENTS.md §10). The current point-in-time state
 [STATUS.md](../STATUS.md). Numbers quoted inside these sections are snapshots
 of their date and are NOT kept current._
 
-## 2027-01-01 (latest) — the two undated POST_171s: 610 moves to `src/01`, 292 is 1.150
+## 2027-01-01 (latest) — a gate's report survives a pipe: blocking stdio at the source
+
+The drift impact pass had worked around a truncated gate report in the
+CALLER (read it through a file). The cause was still in every gate: a
+report, then `process.exit( )`. Measured with a reader that sleeps before
+it reads: of a 400,000-byte report, **64,000 bytes arrive** - exactly one
+pipe buffer - and the verdict line at the end is in the part that is lost.
+A CI step is a pipe.
+
+`scripts/lib/blocking-stdio.mjs` makes stdout and stderr blocking, and 36
+scripts import it first - every script of this repository that calls
+`process.exit(`. A test holds that list to the rule and another pipes a
+400 KB report through a sleeping reader. The three gate copies abap2UI5
+owns (`check-app-rules`, `check-prose-names`, `check-catalogue-contract`)
+are not edited here and still end the old way; their reports are short.
+
+## 2027-01-01 — the two undated POST_171s: 610 moves to `src/01`, 292 is 1.150
 
 Both stood as an open finding with `"since": null`.
 

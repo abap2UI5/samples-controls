@@ -49,6 +49,7 @@
  *   node scripts/generate-derived.mjs --check  fail if it is stale (CI)
  *   node scripts/generate-derived.mjs --quiet  no per-port progress counter
  */
+import './lib/blocking-stdio.mjs';
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';

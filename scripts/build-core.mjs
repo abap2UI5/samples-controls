@@ -22,6 +22,7 @@
  * The branch is written by .github/workflows/build-core.yaml on every push
  * to main; nothing on it is edited by hand.
  */
+import './lib/blocking-stdio.mjs';
 import fs from 'fs';
 import path from 'path';
 import { spawnSync } from 'child_process';

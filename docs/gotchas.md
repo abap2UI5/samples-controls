@@ -207,6 +207,18 @@ e2e gotchas in `e2e-debugging`, generator gotchas in `regenerate-artefacts`).
   that was the ladder). After a fresh read or live run, stamp it again:
   `node scripts/evidence.mjs stamp <class> live`. Never copy a `code` value
   by hand, and never stamp a port you did not read or run.
+- **A script that prints a report and exits imports
+  `./lib/blocking-stdio.mjs` first — over a pipe the tail is lost
+  otherwise.** A pipe write is synchronous only while the pipe has room
+  (64 KB); Node queues the rest and `process.exit( )` does not wait for it.
+  So a gate read through a pipe - a CI step, `| tee`, another script - drops
+  the end of a long report, and the end is the verdict line. It bit
+  `check-upstream-drift --impact`, which charged one mock file with 2, 3 and
+  64 failing ports in three runs of the same tree. The import makes stdout
+  and stderr blocking; a test holds every script of this repository that
+  calls `process.exit(` to it (the three copies abap2UI5 owns excepted). A
+  script that READS a gate still goes through `capture( )`
+  (`scripts/lib/probe-attribute.mjs`), which uses a file.
 - **Every PUBLIC attribute is persisted app state** — the framework serializes
   it into the draft on every round-trip and parses it back on the next one, and
   the whole model also travels to the browser on every render. So data that

@@ -25,6 +25,7 @@
  *          sources - needs node_modules; see the oracle comment below)
  */
 
+import './lib/blocking-stdio.mjs';
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';

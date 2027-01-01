@@ -43,6 +43,7 @@
  *   node scripts/e2e-smoke.mjs --list-demo-apps
  *                       print the src/04 demo-app classes it would boot and exit
  */
+import './lib/blocking-stdio.mjs';
 import fs from 'fs';
 import path from 'path';
 import http from 'http';

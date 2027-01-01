@@ -26,6 +26,7 @@
  *   node scripts/view-gates.mjs --no-render   the static gates only (no browser)
  *   node scripts/view-gates.mjs --only 164    one port
  */
+import './lib/blocking-stdio.mjs';
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';

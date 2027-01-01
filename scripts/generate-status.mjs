@@ -16,6 +16,7 @@
  * Run:  node scripts/generate-status.mjs
  */
 
+import './lib/blocking-stdio.mjs';
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';

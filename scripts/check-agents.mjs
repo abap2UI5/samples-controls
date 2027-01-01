@@ -26,6 +26,7 @@
  *
  * Exit 0 clean, 1 on a finding.
  */
+import './lib/blocking-stdio.mjs';
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';

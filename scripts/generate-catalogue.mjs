@@ -24,6 +24,7 @@
  *   node scripts/generate-catalogue.mjs          write catalogue.json
  *   node scripts/generate-catalogue.mjs --check  fail if it is stale (CI)
  */
+import './lib/blocking-stdio.mjs';
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';

@@ -41,6 +41,13 @@ const GOLDEN = path.join(HERE, 'fixtures', 'golden');
 const SCRIPTS = ['structural-diff.mjs', 'data-fidelity.mjs', 'generate-coverage.mjs', 'lib-universe.mjs',
   'generate-summary.mjs'];
 
+// every script imports scripts/lib/blocking-stdio.mjs, so a fixture that takes
+// one script alone takes that file with it
+function withStdio(root) {
+  fs.mkdirSync(path.join(root, 'scripts', 'lib'), { recursive: true });
+  fs.copyFileSync(path.join(REPO, 'scripts', 'lib', 'blocking-stdio.mjs'), path.join(root, 'scripts', 'lib', 'blocking-stdio.mjs'));
+}
+
 function makeFixtureRoot() {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'demokit-tooling-test-'));
   fs.cpSync(FIXTURE, root, { recursive: true });
@@ -1101,6 +1108,7 @@ function makePinRoot() {
   fs.mkdirSync(path.join(root, 'meta'), { recursive: true });
   fs.mkdirSync(path.join(root, 'scripts'), { recursive: true });
   fs.copyFileSync(path.join(REPO, 'scripts', 'check-pins.mjs'), path.join(root, 'scripts', 'check-pins.mjs'));
+  withStdio(root);
   return { root, pin };
 }
 
@@ -2429,6 +2437,7 @@ test('check-agents: the budget, the dated-paragraph pin, dead pointers and lost 
     fs.mkdirSync(path.join(root, 'scripts'), { recursive: true });
     fs.mkdirSync(path.join(root, 'docs'), { recursive: true });
     fs.copyFileSync(path.join(REPO, 'scripts', 'check-agents.mjs'), path.join(root, 'scripts', 'check-agents.mjs'));
+    withStdio(root);
     fs.writeFileSync(path.join(root, 'docs', 'reference.md'), '# long form\n');
     const sections = Array.from({ length: 10 }, (_, i) => `## ${i + 1}. Section\n\nA rule.\n`).join('\n');
     const shared = '## Metadata: what goes on the class, and what goes beside it\n\nShared.\n\n### In this repository\n\nOurs.\n';
@@ -2463,4 +2472,32 @@ test('check-agents: the budget, the dated-paragraph pin, dead pointers and lost 
   } finally {
     fs.rmSync(root, { recursive: true, force: true });
   }
+});
+
+// A gate prints its report and exits. Over a pipe that loses everything past
+// what the pipe holds, unless the script made its stdio blocking first.
+test('blocking-stdio: a report followed by process.exit( ) survives a slow pipe', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'stdio-'));
+  try {
+    const lib = path.join(REPO, 'scripts', 'lib', 'blocking-stdio.mjs');
+    fs.writeFileSync(path.join(dir, 'gate.mjs'), `import ${JSON.stringify(lib)};\nfor (let i = 0; i < 4000; i++) console.log(String(i).padStart(99, 'x'));\nconsole.log('verdict');\nprocess.exit(1);\n`);
+    // the reader sleeps first, so the pipe is full long before anything is read
+    const out = path.join(dir, 'out');
+    spawnSync('sh', ['-c', `node ${JSON.stringify(path.join(dir, 'gate.mjs'))} | (sleep 0.5; cat > ${JSON.stringify(out)})`]);
+    const got = fs.readFileSync(out, 'utf8');
+    assert.equal(got.length, 4000 * 100 + 8);
+    assert.ok(got.endsWith('verdict\n'));
+  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+});
+
+test('blocking-stdio: every script of this repository that exits after printing imports it', () => {
+  // the three copies abap2UI5 owns are synced from there and not edited here
+  const shared = new Set(['check-app-rules.mjs', 'check-prose-names.mjs', 'check-catalogue-contract.mjs']);
+  const missing = fs.readdirSync(path.join(REPO, 'scripts'))
+    .filter((f) => f.endsWith('.mjs') && !shared.has(f))
+    .filter((f) => {
+      const src = fs.readFileSync(path.join(REPO, 'scripts', f), 'utf8');
+      return src.includes('process.exit(') && !src.includes("import './lib/blocking-stdio.mjs';");
+    });
+  assert.deepEqual(missing, [], 'add `import \'./lib/blocking-stdio.mjs\';` as the first import');
 });

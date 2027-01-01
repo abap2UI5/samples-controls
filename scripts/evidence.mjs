@@ -23,6 +23,7 @@
  * really read - which is why the date and the code are recorded with it.
  */
 
+import './lib/blocking-stdio.mjs';
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';

@@ -33,6 +33,7 @@
  * edited sidecar or README cannot be damaged by it, and failing on those
  * would make the guard the thing people learn to pass with --force.
  */
+import './lib/blocking-stdio.mjs';
 import { execFileSync } from 'child_process';
 
 const FORCE = process.argv.includes('--force') || process.env.DOWNPORT_FORCE === '1';

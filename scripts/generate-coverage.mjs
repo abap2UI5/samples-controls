@@ -32,6 +32,7 @@
  *       OPENUI5_DIR=../openui5 node scripts/generate-coverage.mjs   # refresh snapshot too
  */
 
+import './lib/blocking-stdio.mjs';
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';

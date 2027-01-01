@@ -20,6 +20,7 @@
  *
  * Exit 0 done, 2 usage.
  */
+import './lib/blocking-stdio.mjs';
 import fs from 'fs';
 import path from 'path';
 

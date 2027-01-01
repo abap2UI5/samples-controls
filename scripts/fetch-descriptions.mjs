@@ -36,6 +36,7 @@
  * The `written` block in the output is NOT touched by this script: it holds
  * the handful of samples the demo kit does not describe (see generate-summary).
  */
+import './lib/blocking-stdio.mjs';
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';

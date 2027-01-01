@@ -76,6 +76,7 @@
  *    apart first, not a dropped guard.
  */
 
+import './lib/blocking-stdio.mjs';
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';

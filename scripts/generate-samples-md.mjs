@@ -61,6 +61,7 @@
  *   node scripts/generate-samples-md.mjs          write it
  *   node scripts/generate-samples-md.mjs --check  fail if it is stale (CI)
  */
+import './lib/blocking-stdio.mjs';
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';

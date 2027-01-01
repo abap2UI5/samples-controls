@@ -123,6 +123,7 @@
  * Run:  node scripts/check-pins.mjs               (offline, exit 1)
  */
 
+import './lib/blocking-stdio.mjs';
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';

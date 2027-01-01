@@ -51,6 +51,7 @@
  *
  * Run:  npm run check:atc
  */
+import './lib/blocking-stdio.mjs';
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';

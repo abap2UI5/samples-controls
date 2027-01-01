@@ -76,6 +76,7 @@
  * Run:  node scripts/data-fidelity.mjs [--report]     (exit 1 on any error)
  */
 
+import './lib/blocking-stdio.mjs';
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';

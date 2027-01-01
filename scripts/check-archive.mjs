@@ -43,6 +43,7 @@
  * entry whose file DOES exist is an error — an allowlist that outlives its
  * gap is how the next one hides.
  */
+import './lib/blocking-stdio.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';

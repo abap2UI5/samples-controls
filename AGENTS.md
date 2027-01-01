@@ -618,6 +618,7 @@ its line here in the same change.
 - After a repo rename, grep for the old `owner/name` — a `github.repository` guard fails SILENTLY
 - A blocked protocol is not a blocked network
 - A code change ages a port's evidence by itself
+- A script that prints a report and exits imports `./lib/blocking-stdio.mjs` first — over a pipe the tail is lost otherwise
 - Every PUBLIC attribute is persisted app state
 
 ---

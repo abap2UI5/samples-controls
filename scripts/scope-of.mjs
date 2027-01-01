@@ -24,6 +24,7 @@
  *   node scripts/scope-of.mjs --sample FlexibleColumnLayoutSimple  # resolve via universe.json
  * Exit code: 0 if every queried entity is IN scope, 1 if any is OUT (or unresolved).
  */
+import './lib/blocking-stdio.mjs';
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';

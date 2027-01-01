@@ -15,6 +15,7 @@
  * Run:  node scripts/validate-meta.mjs     (exit 1 on any error)
  */
 
+import './lib/blocking-stdio.mjs';
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';

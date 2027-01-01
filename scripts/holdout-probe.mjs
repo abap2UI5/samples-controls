@@ -39,6 +39,7 @@
  *
  * The probe ports are never merged - only the result file lands.
  */
+import './lib/blocking-stdio.mjs';
 import fs from 'fs';
 import path from 'path';
 import crypto from 'crypto';
