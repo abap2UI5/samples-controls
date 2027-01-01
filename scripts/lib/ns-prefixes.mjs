@@ -6,7 +6,8 @@
  * every `xmlns:<prefix>` declaration under src/ to this map in BOTH
  * directions — a listed namespace under another prefix, and a listed prefix
  * bound to another namespace — and the tooling tests hold the map to the
- * AGENTS.md table, so the two cannot drift apart.
+ * table (in docs/conventions.md, the long form of AGENTS.md §8), so the two
+ * cannot drift apart.
  *
  * A namespace that is not listed (sap.f.semantic, the SAPUI5-only libraries
  * of src/03, the custom-data URI) is free, as long as it does not borrow a

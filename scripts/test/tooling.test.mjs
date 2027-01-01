@@ -1589,7 +1589,7 @@ test('pattern-lint: statement budget, chain repetition, TYPES layout, Hungarian 
  * directions, and scripts/lib/ns-prefixes.mjs - the rule's copy of it - is
  * held to the table in AGENTS.md, so the two can only change together.
  */
-test('pattern-lint: xmlns-prefix holds the canonical prefix table both ways, and the map matches AGENTS.md', async () => {
+test('pattern-lint: xmlns-prefix holds the canonical prefix table both ways, and the map matches docs/conventions.md', async () => {
   const { root } = makeMetaRoot(['pattern-lint.mjs']);
   const at = path.join(root, 'src', '01', '01', 'z2ui5_cl_smpc_app_001.clas.abap');
   const base = fs.readFileSync(at, 'utf8');
@@ -1616,14 +1616,15 @@ test('pattern-lint: xmlns-prefix holds the canonical prefix table both ways, and
     fs.rmSync(root, { recursive: true, force: true });
   }
 
-  // the rule's map IS the AGENTS §8 table, row for row
+  // the rule's map IS the §8 table, row for row - the table is in
+  // docs/conventions.md, the long form of AGENTS §8, since 2027-01-01
   const { CANONICAL_PREFIX } = await import('../lib/ns-prefixes.mjs');
-  const agents = fs.readFileSync(path.join(REPO, 'AGENTS.md'), 'utf8');
+  const agents = fs.readFileSync(path.join(REPO, 'docs', 'conventions.md'), 'utf8');
   const start = agents.indexOf('One canonical prefix per XML namespace');
   const table = agents.slice(start, agents.indexOf('Majority spelling won each row', start));
   const rows = {};
   for (const m of table.matchAll(/\| `([\w.]+)`(?: \(when not the default\))? \| `(\w+)` \|/g)) rows[m[1]] = m[2];
-  assert.deepEqual(rows, { ...CANONICAL_PREFIX }, 'scripts/lib/ns-prefixes.mjs and the AGENTS.md §8 table must list the same rows');
+  assert.deepEqual(rows, { ...CANONICAL_PREFIX }, 'scripts/lib/ns-prefixes.mjs and the table in docs/conventions.md (AGENTS §8) must list the same rows');
 });
 
 /*
@@ -2417,5 +2418,47 @@ test('build-core: the tree is src/01 plus an overview that lists exactly those p
     assert.match(again.stderr, /is not empty/);
   } finally {
     fs.rmSync(out, { recursive: true, force: true });
+  }
+});
+
+/* ----------------------------------------------------------- check-agents */
+
+test('check-agents: the budget, the dated-paragraph pin, dead pointers and lost sections all fail', () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'agents-'));
+  try {
+    fs.mkdirSync(path.join(root, 'scripts'), { recursive: true });
+    fs.mkdirSync(path.join(root, 'docs'), { recursive: true });
+    fs.copyFileSync(path.join(REPO, 'scripts', 'check-agents.mjs'), path.join(root, 'scripts', 'check-agents.mjs'));
+    fs.writeFileSync(path.join(root, 'docs', 'reference.md'), '# long form\n');
+    const sections = Array.from({ length: 10 }, (_, i) => `## ${i + 1}. Section\n\nA rule.\n`).join('\n');
+    const write = (extra = '') => fs.writeFileSync(path.join(root, 'AGENTS.md'), `# AGENTS.md\n\nSee docs/reference.md.\n\n${sections}\n${extra}`);
+    const run = () => spawnSync('node', [path.join(root, 'scripts', 'check-agents.mjs')], { encoding: 'utf8' });
+
+    write();
+    let r = run();
+    assert.equal(r.status, 0, r.stdout);
+    assert.match(r.stdout, /0 dated paragraph\(s\)/);
+
+    write(`${'A sentence of reasoning that belongs in a guide. '.repeat(1000)}\n`);
+    r = run();
+    assert.equal(r.status, 1);
+    assert.match(r.stdout, /over the 45000 budget/);
+
+    write(Array.from({ length: 12 }, (_, i) => `Until 2026-08-${10 + i} this was different.\n`).join('\n'));
+    r = run();
+    assert.equal(r.status, 1);
+    assert.match(r.stdout, /12 paragraphs carry a date/);
+
+    write('Read docs/missing-guide.md first.\n');
+    r = run();
+    assert.equal(r.status, 1);
+    assert.match(r.stdout, /names docs\/missing-guide\.md, which does not exist/);
+
+    fs.writeFileSync(path.join(root, 'AGENTS.md'), '# AGENTS.md\n\n## 1. Only one\n');
+    r = run();
+    assert.equal(r.status, 1);
+    assert.match(r.stdout, /section 6 is gone/);
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
   }
 });

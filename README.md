@@ -205,6 +205,7 @@ actually broken:
 | `chain-format` | the view-chain layout (`npm run fmt:chains` fixes it) |
 | `meta-valid` | sidecar schema + referential integrity, the archived originals held to their lock (`ui5/archive-lock.json`), and every generated artefact in sync |
 | `check-pins` | the abap2UI5 pin policy (`A2UI5_PIN`, no stray dependency branch) |
+| `check-agents` | `AGENTS.md` stays readable first: at most 45 KB, no new dated (history) paragraphs, every guide it names exists |
 | `check-app-rules`, `check-keywords`, `check-summary`, `check-origin`, `check-prose-names` | the shared abaplint app rules, the `@keywords`/`@summary`/`@origin` lines, and every class name written in prose |
 | `check-atc` | what the extended program check (SLIN / ATC) would report on an installing system and abaplint does not model: `SELECT` without `WHERE`, `sy-subrc` after a dynamic `ASSIGN`, a text symbol passed to a parameter |
 | `check-mcp-contract` | the file paths and shapes abap2UI5/mcp-server reads out of this checkout |

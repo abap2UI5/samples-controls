@@ -7,7 +7,47 @@ same-change discipline as AGENTS.md §10). The current point-in-time state
 [STATUS.md](../STATUS.md). Numbers quoted inside these sections are snapshots
 of their date and are NOT kept current._
 
-## 2027-01-01 (latest) — a `core` branch: src/01 and an overview of it
+## 2027-01-01 (latest) — AGENTS.md on a budget: 113 KB to 38 KB, long forms moved, a gate
+
+AGENTS.md says of itself "never grow this file with step-specific material -
+keeping it lean is what keeps it loadable in every session", and stood at
+113 KB: a third rules, two thirds the reasoning, measurements and history
+behind them. A file that size is skimmed.
+
+**Moved, verbatim** (from AGENTS.md as of `be8dd517`):
+
+| From | To |
+|---|---|
+| §1 scope, §2 layout, §3 incl. `src/03` / `src/04`, §4 archive, §7 artefacts, "Metadata", developer tooling | `docs/reference.md` (same section numbers) |
+| §6 CI checks, configs, downport, delivery branches | `.claude/skills/run-the-gates/SKILL.md`, "Reference" |
+| §8 ABAP code conventions | `docs/conventions.md` |
+| §10 known gotchas | `docs/gotchas.md` |
+
+AGENTS.md keeps every section number and heading (they are cited across
+scripts, skills and sidecars), each with the rule in short and a pointer; §5
+is unchanged; §8 and the gotchas are one line per rule, generated from the
+bold lead of each bullet. The pin table stays in §6 because `check-pins`
+reads and rewrites the pin citation there; the copy in the skill names the
+root file instead of a value.
+
+**`scripts/check-agents.mjs`** (`npm run gates`, `check-agents` in CI): at
+most 45,000 bytes; the number of paragraphs carrying a date is pinned (6) and
+may only fall; every guide the file names exists; sections 1-10 are still
+headings.
+
+- Two stale sentences were corrected on the way (the `SAMPLES.md` marker
+  block was still described as `✓ checked`, from `status`).
+- **Not done: `capabilities.json` as the source of `CAPABILITIES.md`.** The
+  file is 64 KB of tables whose cells are prose, and the only consumer that
+  parses it is abap2UI5/mcp-server, which reads the markdown. A JSON source
+  here would be a second representation nobody reads until that parser
+  changes; do both in one step, with `check-mcp-contract`, or neither.
+- What was NOT checked: that every sentence of the long forms still reads
+  correctly out of its old context ("§6 below", "the list above"). The
+  section numbers were kept so such references resolve; the wording was not
+  re-edited.
+
+## 2027-01-01 — a `core` branch: src/01 and an overview of it
 
 "Try it in 60 seconds" ended in "pulling the whole repository is the one way
 in, so expect the activation to take a few minutes": 690 classes for somebody

@@ -1,0 +1,32 @@
+name: check-agents
+
+# AGENTS.md is the file every agent reads first, so it is held to a budget:
+# at most 45 KB, no new dated (history) paragraphs, every guide it names
+# exists and the section numbers the repository cites are still headings.
+# It stood at 113 KB on 2027-01-01; the long forms live in docs/ and the
+# skills now (scripts/check-agents.mjs says where each kind of text goes).
+
+on:
+  pull_request:
+  # also on main, so the README badge carries this gate's real verdict -
+  # a workflow that never runs on the default branch shows "no status"
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: check-agents-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check-agents:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+    - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      with:
+        node-version-file: .nvmrc
+    - run: node scripts/check-agents.mjs
