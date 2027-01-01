@@ -15,10 +15,10 @@ TRAINING.md; for what abap2UI5 can express see CAPABILITIES.md._
 
 | Aspect | State |
 |---|---|
-| Ports | **670** sidecars in `meta/` (src/01 OpenUI5 <= 1.71: 401 · src/02 OpenUI5 > 1.71: 269) |
+| Ports | **670** sidecars in `meta/` (src/01 OpenUI5 <= 1.71: 402 · src/02 OpenUI5 > 1.71: 268) |
 | Per library | sap.f: 46 · sap.m: 431 · sap.tnt: 17 · sap.ui: 131 · sap.uxap: 45 |
 | Evidence | **670** run live — 59 per port, 611 as part of a collective run · **355** read against the original · 0 with none · code changed since: 140 of the live, 343 of the read (`node scripts/evidence.mjs --stale` lists them) · the nightly e2e drives 400 and only boots 270 |
-| Deviations | 10 DROPPED_171 · 214 IMPROVISED · 2068 NOTE · 396 POST_171 |
+| Deviations | 10 DROPPED_171 · 214 IMPROVISED · 2069 NOTE · 395 POST_171 |
 | Open LIVE_TESTs | **0 ports** carry at least one `LIVE_TEST` deviation — the automated close path is the e2e interaction harness (AGENTS §6 `e2e_smoke`) |
 | Declared gate skips | 2 structural-diff · 6 render-smoke · 0 data-fidelity · 1 property-gate (each re-verified per run — a stale skip FAILS) |
 | Out-of-scope ported samples | `z2ui5_cl_smpc_app_076 (sap.m.sample.NotificationListItem — deprecated)` · `z2ui5_cl_smpc_app_077 (sap.m.sample.NotificationListGroup — deprecated)` · `z2ui5_cl_smpc_app_121 (sap.m.sample.UploadSet — deprecated)` · `z2ui5_cl_smpc_app_291 (sap.m.sample.NotificationListGroupBindings — deprecated)` · `z2ui5_cl_smpc_app_444 (sap.m.sample.MaxNumberOfNotificationsReached — deprecated)` · `z2ui5_cl_smpc_app_520 (sap.m.sample.NotificationListGroupLazyLoading — deprecated)` — all decided KEEP permanently 2026-07-30 (per-app rationale in ui5/scope-exceptions.json, revertible); the source-backed scope gate stays hard for NEW undecided entries |
@@ -537,18 +537,6 @@ same cut AGENTS §10 already makes between the rule and the war story._
   the deviation is not mechanical. Shortening them is open work: cut to the
   difference and its reason, move what happened when to `docs/history.md`,
   lower the budget in the same change.
-- [ ] **App 610 sits in `src/02` on a `POST_171` that names no post-1.71
-  member (found 2027-01-01, while giving every POST_171 its `since`).** Its
-  deviation says the SinglePlanningCalendar drag-and-drop members "are all
-  newer than the 1.71 floor" - `enableAppointmentsDragAndDrop` /
-  `appointmentDrop` (1.64), `enableAppointmentsResize` / `appointmentResize`
-  and `enableAppointmentsCreate` / `appointmentCreate` (1.65) are not, and
-  the same sentence quotes 1.64. The linter reports `minUi5` 1.71 for the
-  class. Either the port belongs in `src/01` (and the deviation becomes a
-  `NOTE`), or the deviation names what really needs the newer release. Its
-  `since` is `null` until then. App 292's `since` is `null` for a different
-  reason - `sap.m.PanelBackgroundDesign.Contrast` carries no `@since` tag; the
-  release has to be read off the OpenUI5 history.
 - [ ] **One open-abap defect is patched in the build and open upstream.**
   It is written up in full — analysis, emitted JS, proposed change — in
   `abap2UI5/abap2UI5`'s

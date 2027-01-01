@@ -29,8 +29,8 @@
     },
     {
       "type": "POST_171",
-      "since": null,
-      "what": "The Select offers Contrast, and sap.m.PanelBackgroundDesign.Contrast is newer than UI5 1.71 - which moves the class from src/01 to src/02 (2026-08-21). The enum VALUE is exactly the blind spot AGENTS section 5 names: the property gate matches attribute NAMES against a control's metadata, and backgroundDesign itself is @since 1.30, so nothing flagged this. Neither does an @since tag on the value - there is none. Measured against the sources instead: at tag 1.71.0 sap.m.Panel.backgroundDesign is typed sap.m.BackgroundDesign, whose three values are Solid, Transparent and Translucent, and sap.m.PanelBackgroundDesign does not exist in that library.js at all. The Panel-specific enum, and with it Contrast, came later; the sample's own MessageStrip says the design is only visible in the Horizon themes. Selecting it on a 1.71 runtime fails validateProperty."
+      "since": "1.150",
+      "what": "The Select offers Contrast, and sap.m.PanelBackgroundDesign.Contrast is newer than UI5 1.71 - which moves the class from src/01 to src/02 (2026-08-21). The enum VALUE is exactly the blind spot AGENTS section 5 names: the property gate matches attribute NAMES against a control's metadata, and backgroundDesign itself is @since 1.30, so nothing flagged this. Neither does an @since tag on the value - there is none. Measured against the sources instead: at tag 1.71.0 sap.m.Panel.backgroundDesign is typed sap.m.BackgroundDesign, whose three values are Solid, Transparent and Translucent, and sap.m.PanelBackgroundDesign does not exist in that library.js at all. The Panel-specific enum, and with it Contrast, is first in tag 1.150.0 (absent in 1.149.0); the sample's own MessageStrip says the design is only visible in the Horizon themes. Selecting it on a 1.71 runtime fails validateProperty."
     }
   ]
 }

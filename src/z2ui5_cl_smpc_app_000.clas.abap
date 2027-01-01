@@ -7119,13 +7119,13 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
             ` offers Contrast, and sap.m.PanelBackgroundDesign.Contrast is newer than UI5 1.71 - which moves the class from src/01 to src/02 (2026-08-21). The enum VALUE is exactly the blind spot AGENTS section 5` &&
             ` names: the property gate matches attribute NAMES against a control's metadata, and backgroundDesign itself is @since 1.30, so nothing flagged this. Neither does an @since tag on the value - there is` &&
             ` none. Measured against the sources instead: at tag 1.71.0 sap.m.Panel.backgroundDesign is typed sap.m.BackgroundDesign, whose three values are Solid, Transparent and Translucent, and`.
-    text1 = text1 && ` sap.m.PanelBackgroundDesign does not exist in that library.js at all. The Panel-specific enum, and with it Contrast, came later; the sample's own MessageStrip says the design is only visible in the` &&
-            ` Horizon themes. Selecting it on a 1.71 runtime fails validateProperty.`.
+    text1 = text1 && ` sap.m.PanelBackgroundDesign does not exist in that library.js at all. The Panel-specific enum, and with it Contrast, is first in tag 1.150.0 (absent in 1.149.0); the sample's own MessageStrip says` &&
+            ` the design is only visible in the Horizon themes. Selecting it on a 1.71 runtime fails validateProperty.`.
     text2 = `The Select offers Contrast, and sap.m.PanelBackgroundDesign.Contrast is newer than UI5 1.71 - which moves the class from src/01 to src/02 (2026-08-21). The enum VALUE is exactly the blind spot AGENTS` &&
             ` section 5 names: the property gate matches attribute NAMES against a control's metadata, and backgroundDesign itself is @since 1.30, so nothing flagged this. Neither does an @since tag on the value -` &&
             ` there is none. Measured against the sources instead: at tag 1.71.0 sap.m.Panel.backgroundDesign is typed sap.m.BackgroundDesign, whose three values are Solid, Transparent and Translucent, and` &&
-            ` sap.m.PanelBackgroundDesign does not exist in that library.js at all. The Panel-specific enum, and with it Contrast, came later; the sample's own MessageStrip says the design is only visible in the` &&
-            ` Horizon themes. Selecting it on a 1.71 runtime fails validateProperty.`.
+            ` sap.m.PanelBackgroundDesign does not exist in that library.js at all. The Panel-specific enum, and with it Contrast, is first in tag 1.150.0 (absent in 1.149.0); the sample's own MessageStrip says` &&
+            ` the design is only visible in the Horizon themes. Selecting it on a 1.71 runtime fails validateProperty.`.
     result = VALUE #( BASE result
       ( module = `sap.m`              control = `sap.m.Panel`                           name = `PanelBackgroundDesign`                                     class = `cl_smpc_app_292` path = `src/02/01/z2ui5_cl_smpc_app_292.clas.abap`
         score = 2
@@ -9029,34 +9029,30 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         notes = text1
         post171 = text2 ) ).
 
-    text1 = `POST-1.71: sap.m.SinglePlanningCalendar's drag-and-drop members are all newer than the 1.71 floor and are kept for the 1:1 port, since they are the sample: enableAppointmentsDragAndDrop and the` &&
-            ` appointmentDrop event (@since 1.64 on the control, but the sample's whole subject), enableAppointmentsResize with appointmentResize and enableAppointmentsCreate with appointmentCreate. The port is` &&
-            ` filed in src/02 for the same reason apps 549-555 are. // NOTE: the calendar's startDate and every CalendarAppointment date are typed "object" and demand a real JS Date. The model keeps ISO strings` &&
-            ` and Formatter.DateCreateObject converts them at the point of use, which is why the two binding values read differently from the sample's plain {startDate} / {endDate} - same field, one formatter (app` &&
-            ` 549/553 idiom). // NOTE: handleAppointmentDrop, handleAppointmentResize and handleAppointmentCreateDnD all mutate the model: a copy drag pushes a new row carrying the dragged appointment's title,` &&
-            ` icon, text and type, a move or a resize rewrites the two dates on the row that was dragged, and a create pushes a bare 'New Appointment'. All three port 1:1 over the bound ABAP table. The wires carry`.
-    text1 = text1 && ` the interval's LOCAL date parts (getFullYear / getMonth + 1 / getDate / getHours / getMinutes) rather than a UTC toISOString, which would shift the day west of Greenwich, plus the dragged` &&
-            ` appointment's binding path and the copy flag - app 549 carries the identical three wires. // NOTE: the three Switches write a settings> model in the sample and are bound BOTH to that model and to the` &&
-            ` calendar's three enable* properties. abap2UI5 serves one default model, so the settings> prefix folds away (same-data prefix-drop) and each Switch shares one field with the property it enables -` &&
-            ` which is what the sample's own two-way binding already does, without a handler. All three start on, as the model seeds them. // NOTE: the 36 appointments and the 2018-07-09 start date are seeded` &&
-            ` verbatim from onInit's JSON. The mock builds its dates with UI5Date.getInstance('2018', '6', ...) - month 6 is July - and two of them carry an out-of-range minute (hour 7 minute 9, hour 9 minute 9)` &&
-            ` that JavaScript normalizes; the port stores the same values as ISO strings. // NOTE: not yet verified in a running system: that dragging an appointment moves it and toasts, that Ctrl-dragging copies`.
-    text1 = text1 && ` it, that resizing rewrites its end and that dragging on empty space creates one. **e2e-verified 2026-08-25** (nightly e2e interaction, meta/interactions/z2ui5_cl_smpc_app_610.mjs). // NOTE: The row` &&
-            ` created at runtime seeds the enum-typed field explicitly. An ABAP field is never absent, so an unset one reaches the client as "" - not a member of the enum - and validateProperty throws, taking the` &&
-            ` binding update and the view down. The original pushes a JS object without the key at all, which falls back to the property default.`.
+    text1 = `NOTE: The sample is about the calendar's drag-and-drop members, and every one of them is within the 1.71 floor: enableAppointmentsDragAndDrop and appointmentDrop are @since 1.64,` &&
+            ` enableAppointmentsResize / appointmentResize and enableAppointmentsCreate / appointmentCreate @since 1.65. The port was filed under src/02 on a POST_171 that called them newer than the floor; the` &&
+            ` property gate reports nothing without it, so it is a src/01 port. // NOTE: the calendar's startDate and every CalendarAppointment date are typed "object" and demand a real JS Date. The model keeps` &&
+            ` ISO strings and Formatter.DateCreateObject converts them at the point of use, which is why the two binding values read differently from the sample's plain {startDate} / {endDate} - same field, one` &&
+            ` formatter (app 549/553 idiom). // NOTE: handleAppointmentDrop, handleAppointmentResize and handleAppointmentCreateDnD all mutate the model: a copy drag pushes a new row carrying the dragged` &&
+            ` appointment's title, icon, text and type, a move or a resize rewrites the two dates on the row that was dragged, and a create pushes a bare 'New Appointment'. All three port 1:1 over the bound ABAP`.
+    text1 = text1 && ` table. The wires carry the interval's LOCAL date parts (getFullYear / getMonth + 1 / getDate / getHours / getMinutes) rather than a UTC toISOString, which would shift the day west of Greenwich, plus` &&
+            ` the dragged appointment's binding path and the copy flag - app 549 carries the identical three wires. // NOTE: the three Switches write a settings> model in the sample and are bound BOTH to that` &&
+            ` model and to the calendar's three enable* properties. abap2UI5 serves one default model, so the settings> prefix folds away (same-data prefix-drop) and each Switch shares one field with the property` &&
+            ` it enables - which is what the sample's own two-way binding already does, without a handler. All three start on, as the model seeds them. // NOTE: the 36 appointments and the 2018-07-09 start date` &&
+            ` are seeded verbatim from onInit's JSON. The mock builds its dates with UI5Date.getInstance('2018', '6', ...) - month 6 is July - and two of them carry an out-of-range minute (hour 7 minute 9, hour 9` &&
+            ` minute 9) that JavaScript normalizes; the port stores the same values as ISO strings. // NOTE: not yet verified in a running system: that dragging an appointment moves it and toasts, that`.
+    text1 = text1 && ` Ctrl-dragging copies it, that resizing rewrites its end and that dragging on empty space creates one. **e2e-verified 2026-08-25** (nightly e2e interaction,` &&
+            ` meta/interactions/z2ui5_cl_smpc_app_610.mjs). // NOTE: The row created at runtime seeds the enum-typed field explicitly. An ABAP field is never absent, so an unset one reaches the client as "" - not` &&
+            ` a member of the enum - and validateProperty throws, taking the binding update and the view down. The original pushes a JS object without the key at all, which falls back to the property default.`.
     result = VALUE #( BASE result
-      ( module = `sap.m`              control = `sap.m.SinglePlanningCalendar`          name = `SinglePlanningCalendarDND`                                 class = `cl_smpc_app_610` path = `src/02/01/z2ui5_cl_smpc_app_610.clas.abap`
+      ( module = `sap.m`              control = `sap.m.SinglePlanningCalendar`          name = `SinglePlanningCalendarDND`                                 class = `cl_smpc_app_610` path = `src/01/01/z2ui5_cl_smpc_app_610.clas.abap`
         score = 5
         score_tip = `Rating 5 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 0 reworked, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close` &&
                  ` look.`
         src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.61`
-        is_post171 = abap_true
         checked = `LIVE 2026-11-15 (collective)`
-        notes = text1
-        post171 = `sap.m.SinglePlanningCalendar's drag-and-drop members are all newer than the 1.71 floor and are kept for the 1:1 port, since they are the sample: enableAppointmentsDragAndDrop and the appointmentDrop` &&
-                 ` event (@since 1.64 on the control, but the sample's whole subject), enableAppointmentsResize with appointmentResize and enableAppointmentsCreate with appointmentCreate. The port is filed in src/02` &&
-                 ` for the same reason apps 549-555 are.` ) ).
+        notes = text1 ) ).
 
     text1 = `POST-1.71: The whole recurrence stack is newer than the 1.71 floor: sap.m.SinglePlanningCalendar nonWorkingPeriods @since 1.128 (property and aggregation), sap.ui.unified.RecurringNonWorkingPeriod` &&
             ` @since 1.127.0, sap.ui.unified.TimeRange @since 1.127, sap.ui.unified.RecurringCalendarAppointment @since 1.149 and sap.ui.unified.RecurrenceRule @since 1.149. Recurring appointments ARE the sample,` &&

@@ -2,7 +2,7 @@
   "class": "z2ui5_cl_smpc_app_610",
   "sample": "sap.m.sample.SinglePlanningCalendarDND",
   "entity": "sap.m.SinglePlanningCalendar",
-  "file": "src/02/01/z2ui5_cl_smpc_app_610.clas.abap",
+  "file": "src/01/01/z2ui5_cl_smpc_app_610.clas.abap",
   "batch": "b50",
   "audit": {
     "frontend_action": false,
@@ -18,9 +18,8 @@
   },
   "deviations": [
     {
-      "type": "POST_171",
-      "since": null,
-      "what": "sap.m.SinglePlanningCalendar's drag-and-drop members are all newer than the 1.71 floor and are kept for the 1:1 port, since they are the sample: enableAppointmentsDragAndDrop and the appointmentDrop event (@since 1.64 on the control, but the sample's whole subject), enableAppointmentsResize with appointmentResize and enableAppointmentsCreate with appointmentCreate. The port is filed in src/02 for the same reason apps 549-555 are."
+      "type": "NOTE",
+      "what": "The sample is about the calendar's drag-and-drop members, and every one of them is within the 1.71 floor: enableAppointmentsDragAndDrop and appointmentDrop are @since 1.64, enableAppointmentsResize / appointmentResize and enableAppointmentsCreate / appointmentCreate @since 1.65. The port was filed under src/02 on a POST_171 that called them newer than the floor; the property gate reports nothing without it, so it is a src/01 port."
     },
     {
       "type": "NOTE",

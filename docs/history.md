@@ -7,7 +7,25 @@ same-change discipline as AGENTS.md §10). The current point-in-time state
 [STATUS.md](../STATUS.md). Numbers quoted inside these sections are snapshots
 of their date and are NOT kept current._
 
-## 2027-01-01 (latest) — `since` checked against the metadata: no gate, and why
+## 2027-01-01 (latest) — the two undated POST_171s: 610 moves to `src/01`, 292 is 1.150
+
+Both stood as an open finding with `"since": null`.
+
+- **App 610 (`SinglePlanningCalendarDND`) was in the wrong package.** Its
+  POST_171 called the calendar's drag-and-drop members newer than the floor;
+  they are `@since 1.64` and `1.65`. With the deviation taken out the
+  property gate reports nothing, and the render gate builds the view on
+  1.71. The deviation is a `NOTE` now and the class moved from `src/02/01`
+  to `src/01/01` - 402 ports on the floor, 268 above it. Its live evidence
+  keeps its hash: the class did not change.
+- **App 292's `Contrast` is 1.150.** `sap.m.PanelBackgroundDesign` carries
+  no `@since`, so the release was read off the OpenUI5 tags: the enum is in
+  `library.js` at 1.150.0 and absent at 1.149.0 (at 1.71.0 the property is
+  typed `sap.m.BackgroundDesign`). `"since": "1.150"`.
+
+No POST_171 is undated any more.
+
+## 2027-01-01 — `since` checked against the metadata: no gate, and why
 
 The migration to `target` / `since` set each POST_171's `since` to the
 larger of what the gate findings and the prose said, and left 26
@@ -42,7 +60,7 @@ six wrong floors and is none**, read one by one against the OpenUI5 source:
 
 So a gate "`since` must not be older than its targets' `@since`" would be
 red on six correct declarations. None is added, and no sidecar was changed.
-The two `"since": null` (292, 610) stay the open findings they were.
+The two `"since": null` (292, 610) are settled in the entry above.
 
 ## 2027-01-01 — the drift list is sorted: 22 ports to rework, 84 to re-read
 
