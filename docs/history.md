@@ -7,7 +7,44 @@ same-change discipline as AGENTS.md §10). The current point-in-time state
 [STATUS.md](../STATUS.md). Numbers quoted inside these sections are snapshots
 of their date and are NOT kept current._
 
-## 2027-01-01 (latest) — the drift list is sorted: 22 ports to rework, 84 to re-read
+## 2027-01-01 (latest) — `since` checked against the metadata: no gate, and why
+
+The migration to `target` / `since` set each POST_171's `since` to the
+larger of what the gate findings and the prose said, and left 26
+disagreements between the two unread. Recomputed from the other side: for
+every POST_171, the newest `@since` that `ui5/properties.json` gives for its
+own `api:` targets (control, member through the parents, enum value, model
+type).
+
+| | Deviations |
+|---|---|
+| POST_171 in the corpus | 396 |
+| with a target the snapshot dates | 333 |
+| declared `since` equals it | 298 |
+| declared is NEWER | 29 |
+| declared is OLDER | 6 |
+
+**Newer is by design**: `since` is the release of the newest thing the
+deviation NAMES, and the most valuable POST_171s name what no gate sees (an
+aggregation-level dependency, a formatOptions value). **Older looked like
+six wrong floors and is none**, read one by one against the OpenUI5 source:
+
+- Five (`OverflowToolbarTokenizer` in 203, `IconTabFilter.interactionMode`
+  in 221 / 302 / 303, `Tokenizer.multiLine` / `showClearAll` in 432) were
+  `@ui5-experimental-since 1.139 / 1.121 / 1.142` when they were declared,
+  and the deviations say so. OpenUI5 has since given them `@since 1.155 /
+  1.154 / 1.155` - the release they stopped being experimental, not the
+  release they arrived. The sidecar's floor is the one the app runs on.
+- 118 targets `api:sap.ui.integration.widgets.Card.parameters`, which the
+  snapshot reads as the PROPERTY (`@since 1.152`); the port uses the
+  `action` event's `parameters` parameter (`@since 1.76`). Same key, two
+  things.
+
+So a gate "`since` must not be older than its targets' `@since`" would be
+red on six correct declarations. None is added, and no sidecar was changed.
+The two `"since": null` (292, 610) stay the open findings they were.
+
+## 2027-01-01 — the drift list is sorted: 22 ports to rework, 84 to re-read
 
 `ui5/drift.json` named 109 archived originals that OpenUI5 has edited since,
 and said of each only WHICH files moved. That is a list nobody can start on:
