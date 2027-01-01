@@ -57,12 +57,15 @@ const APIJSON_ROOT = process.env.APIJSON_ROOT ||
 const SNAPSHOT = path.join(ROOT, 'ui5', 'universe.json');
 const COVERAGE = path.join(ROOT, 'api.md');
 const README = path.join(ROOT, 'README.md');
-// The hold-out set (ui5/holdout.json, TRAINING.md): samples deliberately kept
-// unported so the generator can be measured against them. They are IN SCOPE -
-// nothing about the control disqualifies them - but they are not backlog, so
-// counting them as missing coverage reads as a gap that nobody is meant to
-// close. They are reported in their own column and left out of the coverage
-// denominator instead; see summaryLines().
+// The hold-out set (ui5/holdout.json, TRAINING.md): the samples a probe
+// regenerates from scratch to measure the generator (scripts/holdout-probe.mjs).
+// Until 2027-01 the unported ones were kept out of the backlog in a column of
+// their own ("Reserved") and out of the coverage denominator. A probe does not
+// need them unported - it works in a worktree from which every hold-out port
+// is removed - so they are ordinary backlog now; what protects the
+// measurement is `"holdout": true` on the sidecar, which keeps a port out of
+// the prompt references and the training pairs. The set is still named below
+// so a planner sees which backlog rows it is.
 const HOLDOUT = (() => {
   const f = path.join(ROOT, 'ui5', 'holdout.json');
   return fs.existsSync(f)
@@ -367,8 +370,8 @@ if (scopeErrors) process.exit(1);
 // BREADTH-FIRST order: samples whose CONTROL has no port at all come first —
 // one port per control maximizes gap discovery per port; near-duplicate
 // samples of an already-covered control come after (AGENTS §1). Samples in
-// the hold-out set (ui5/holdout.json, see TRAINING.md) are marked HOLDOUT and
-// stay out of regular batch planning.
+// the hold-out set (ui5/holdout.json, see TRAINING.md) are marked HOLDOUT -
+// ordinary backlog, but their port will carry `"holdout": true`.
 if (process.argv.includes('--backlog')) {
   const holdout = HOLDOUT;
   // ports per control — depth planning prefers thinly-covered controls
@@ -391,8 +394,8 @@ if (process.argv.includes('--backlog')) {
   for (const r of rows) {
     console.log(`${r.lib}\t${r.entity}\t${r.name}\t${r.covered === 0 ? 'NEW-CONTROL' : `covered-control(${r.covered})`}${r.holdout ? '\tHOLDOUT' : ''}`);
   }
-  const n = rows.filter((r) => r.covered === 0 && !r.holdout).length;
-  console.log(`# ${rows.length} in-scope unported samples; ${n} on uncovered controls (plan these first, HOLDOUT excluded; then depth = lowest covered-control(n) first)`);
+  const n = rows.filter((r) => r.covered === 0).length;
+  console.log(`# ${rows.length} in-scope unported samples; ${n} on uncovered controls (plan these first; then depth = lowest covered-control(n) first); HOLDOUT = hold-out sample, its port gets "holdout": true`);
   process.exit(0);
 }
 
@@ -422,22 +425,19 @@ const bar = (n, d) => {
 // (ui5/scope-exceptions.json) is not coverage of the in-scope backlog, and
 // counting it as such made sap.ui.core read 19/20 while 18 of its ports were
 // in scope (and 21/20 once the batch closed the gap).
-// "Reserved" is the part of the in-scope set that is NOT backlog: an unported
-// hold-out sample. A ported hold-out counts as coverage like any other port -
-// it has been spent as a measurement and is no longer held. The denominator is
-// therefore inScope - reserved: what remains to port. That is the number the
-// bar is about, and it reaches 100% when nothing portable is left.
+// The denominator is the in-scope set: what is portable. `holdoutOpen` only
+// names how many of the unported rows belong to the hold-out set.
 const summary = libs
   .map((l) => ({
     lib: l.lib,
     total: l.samples.length,
     inScope: l.samples.filter((s) => s.scope === 'in').length,
-    reserved: l.samples.filter((s) => s.scope === 'in' && !s.port
+    holdoutOpen: l.samples.filter((s) => s.scope === 'in' && !s.port
       && HOLDOUT.has(`${l.lib}.sample.${s.name}`)).length,
     ported: l.samples.filter((s) => s.port && s.scope === 'in').length,
     portedOut: l.samples.filter((s) => s.port && s.scope !== 'in').length,
   }))
-  .map((s) => ({ ...s, toPort: s.inScope - s.reserved }))
+  .map((s) => ({ ...s, toPort: s.inScope }))
   .sort((a, b) => {
     // a lib with toPort 0 must sort deterministically, not on NaN
     const r = (s) => (s.toPort ? s.ported / s.toPort : -1);
@@ -446,12 +446,12 @@ const summary = libs
 
 let totalSamples = 0;
 let totalInScope = 0;
-let totalReserved = 0;
+let totalHoldoutOpen = 0;
 let totalPorted = 0;
 let totalPortedOut = 0;
 const outBy = { deprecated: 0, nonapp: 0, unknown: 0 };
-for (const s of summary) { totalSamples += s.total; totalInScope += s.inScope; totalReserved += s.reserved; totalPorted += s.ported; totalPortedOut += s.portedOut; }
-const totalToPort = totalInScope - totalReserved;
+for (const s of summary) { totalSamples += s.total; totalInScope += s.inScope; totalHoldoutOpen += s.holdoutOpen; totalPorted += s.ported; totalPortedOut += s.portedOut; }
+const totalToPort = totalInScope;
 for (const e of libs) for (const s of e.samples) if (s.scope !== 'in') outBy[s.scope]++;
 let totalPost171Control = 0;
 for (const e of libs) for (const s of e.samples) if (s.scope === 'in' && s.post171Control) totalPost171Control++;
@@ -465,19 +465,16 @@ function summaryLines() {
   if (totalPortedOut) l.push(`Plus **${totalPortedOut}** ported samples outside that scope — maintainer-decided exceptions (\`ui5/scope-exceptions.json\`, listed in [STATUS.md](STATUS.md)); they are not counted as coverage of the in-scope backlog.`);
   if (release) l.push(`Control metadata from OpenUI5 **${release}**.`);
   l.push('');
-  l.push('| Module | Samples | In scope | Reserved | To port | Ported | Coverage | |');
-  l.push('|--------|--------:|---------:|---------:|--------:|-------:|---------:|---|');
+  l.push('| Module | Samples | In scope | Ported | Coverage | |');
+  l.push('|--------|--------:|---------:|-------:|---------:|---|');
   for (const s of summary) {
-    l.push(`| \`${s.lib}\` | ${s.total} | ${s.inScope} | ${s.reserved || ''} | ${s.toPort} | ${s.ported} | ${pct(s.ported, s.toPort)} | ${bar(s.ported, s.toPort)} |`);
+    l.push(`| \`${s.lib}\` | ${s.total} | ${s.inScope} | ${s.ported} | ${pct(s.ported, s.toPort)} | ${bar(s.ported, s.toPort)} |`);
   }
-  l.push(`| **Total** | **${totalSamples}** | **${totalInScope}** | **${totalReserved || ''}** | **${totalToPort}** | **${totalPorted}** | **${pct(totalPorted, totalToPort)}** | ${bar(totalPorted, totalToPort)} |`);
-  if (totalReserved) {
+  l.push(`| **Total** | **${totalSamples}** | **${totalInScope}** | **${totalPorted}** | **${pct(totalPorted, totalToPort)}** | ${bar(totalPorted, totalToPort)} |`);
+  if (totalHoldoutOpen) {
     l.push('');
-    const one = totalReserved === 1;
-    // the closing claim is CONDITIONAL: with a real backlog row left, "the
-    // portable backlog is zero" would be a false statement printed by a gate
-    const dry = totalPorted === totalToPort ? ' **The portable backlog is zero.**' : '';
-    l.push(`**Reserved** — ${totalReserved} in-scope sample${one ? '' : 's'} ${one ? 'is' : 'are'} deliberately *not* ported. ${one ? 'It belongs to' : 'They are'} the hold-out set (\`ui5/holdout.json\`, see [TRAINING.md](TRAINING.md#measuring-progress)): never used as prompt references, kept out of batch planning, and regenerated from scratch to measure the generator itself — CI-green on the first try, structural-diff violations, review findings per app. Spending one as a measurement is what ports it, so they leave this column by being used, not by being worked off. They are excluded from the coverage denominator because they are not backlog.${dry}`);
+    const one = totalHoldoutOpen === 1;
+    l.push(`**Hold-out** — ${totalHoldoutOpen} of the unported samples belong${one ? 's' : ''} to the hold-out set (\`ui5/holdout.json\`, see [TRAINING.md](TRAINING.md#measuring-progress)), which \`scripts/holdout-probe.mjs\` regenerates from scratch to measure the generator. ${one ? 'It is' : 'They are'} ordinary backlog: a probe runs in a worktree without the hold-out ports, so nothing has to stay unported for it. A port of a hold-out sample carries \`"holdout": true\` in its sidecar and is never a prompt reference or a training pair.`);
   }
   return l;
 }
@@ -492,10 +489,6 @@ function controlLines() {
   l.push('source in the [OpenUI5 repository](https://github.com/SAP/openui5) and');
   l.push('its ↗ opens the live fullscreen sample, **ABAP** is the generated class.');
   l.push('`—` = in scope, not ported yet — those rows are the backlog.');
-  l.push('`⊘` = in scope and deliberately **reserved**: the sample belongs to the');
-  l.push('hold-out set (`ui5/holdout.json`) that measures the generator, so it is');
-  l.push('kept unported on purpose and is not part of the backlog — see the');
-  l.push('[README](README.md#coverage).');
   l.push('`✗` = **out of scope**: the control is deprecated (not legacy-free ready),');
   l.push('or the sample is not an app');
   l.push('view at all (UI5 test infrastructure, Component routing, view-templating and');
@@ -536,7 +529,6 @@ function controlLines() {
     const abap = s.port
       ? `[${s.port.cls}](${abapUrl(s.port.file)})${s.port.post171 ? ' **⁺**' : ''}`
       : s.scope !== 'in' ? '✗'
-      : HOLDOUT.has(`${s.lib}.sample.${s.name}`) ? '⊘'
       : '—';
     l.push(`| ${s.lib} | ${control} | ${s.since || ''} | ${deprecated} | ${sample} | ${abap} |`);
   }
@@ -571,6 +563,6 @@ if (!fs.existsSync(promptFile)) {
 fs.writeFileSync(README, readme);
 
 console.log(`api.md + README: ${totalPorted}/${totalToPort} portable samples ported` +
-  (totalReserved ? ` (${totalReserved} in-scope reserved as hold-out)` : '') +
+  (totalHoldoutOpen ? ` (${totalHoldoutOpen} of the open ones are hold-out samples)` : '') +
   ` across ${libs.length} libraries` +
   (release ? ` (metadata from OpenUI5 ${release})` : ' (no api.json — Since column blank)'));

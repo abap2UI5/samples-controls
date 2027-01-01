@@ -89,13 +89,14 @@ writes it for you. Out-of-scope samples stay listed in `api.md` (marked `✗`) b
 **never ported**; `node scripts/generate-coverage.mjs --backlog` prints the
 in-scope, unported samples for batch planning.
 
-An in-scope sample that is unported **on purpose** — a member of the hold-out
-set (`ui5/holdout.json`, §TRAINING.md) — is reported apart from the backlog:
-`api.md` marks it `⊘`, the README summary counts it in a **Reserved** column,
-and the coverage denominator is `in scope - reserved`. Coverage therefore
-measures what is left to port, not what is deliberately held back; a hold-out
-that gets spent as a measurement becomes an ordinary port and leaves the
-column by itself.
+A sample of the **hold-out set** (`ui5/holdout.json`, §TRAINING.md) is
+ordinary backlog and may be ported like any other: `scaffold` writes
+`"holdout": true` into its sidecar, which keeps the port out of the prompt
+references and the training pairs. The generator is measured by
+`node scripts/holdout-probe.mjs` — `prepare` builds a worktree without the
+hold-out ports and the restricted inputs for one fresh generator per sample,
+`score` runs the gates once over the raw output and writes
+`docs/probes/<date>.json`. Probe ports are never merged.
 
 **Second scope rule — the sample must be an app view** (maintainer decision).
 A control can be perfectly 1.71-clean while the sample is not a UI at all:
@@ -219,8 +220,8 @@ reason recorded in the journal. Three traps that decided rows last time: the
 entity in `<DESCRIPT>` is the control the class was *filed under*, not
 necessarily the sample it *rebuilds* (read the body of every class whose URL
 names only an entity — that is where the one take-over was hiding); a
-hold-out sample (`ui5/holdout.json`) must never be ported however uncovered its
-control looks; and an unported sample that differs from a ported one by a single
+hold-out sample (`ui5/holdout.json`) is never a prompt reference, ported or
+not; and an unported sample that differs from a ported one by a single
 attribute is a near-duplicate to skip (§1), not a take-over.
 
 ---

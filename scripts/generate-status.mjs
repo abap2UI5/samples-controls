@@ -104,16 +104,14 @@ for (const p of ports) {
 }
 
 // --- the hold-out set: the generator KPI ---------------------------------------
-// With the portable backlog at zero, the one number that still measures the
-// GENERATOR is the hold-out regeneration probe (TRAINING.md "Measuring
-// progress"): ui5/holdout.json reserves samples that are never used as prompt
-// references and never enter a batch; a probe generates them from scratch
-// and scores the run. A hold-out that has been ported is SPENT - it is an
-// ordinary port from then on (its sidecar says `holdout: true`), and the only
-// record of what it measured is the probe section in docs/history.md. Three
-// facts, all derivable: how many are reserved, how many are spent (a sidecar
-// names the sample), and where the results are written (the journal's
-// hold-out probe headings). None of them was visible anywhere.
+// With the portable backlog nearly closed, the one number that still measures
+// the GENERATOR is the hold-out probe (TRAINING.md "Measuring progress"):
+// scripts/holdout-probe.mjs regenerates the samples of ui5/holdout.json from
+// scratch in a worktree and scores the raw output once. Its results are
+// files - docs/probes/<date>.json - so the row below can print the latest
+// number instead of pointing at prose. The two probes of 2026-07 predate the
+// script and live as journal sections; they are still listed. A ported
+// hold-out sample is an ordinary port whose sidecar says `holdout: true`.
 const HOLDOUT = path.join(ROOT, 'ui5', 'holdout.json');
 const holdout = fs.existsSync(HOLDOUT) ? (JSON.parse(fs.readFileSync(HOLDOUT, 'utf8')).samples || []) : [];
 const spent = ports.filter((p) => holdout.includes(p.sample)).sort((a, b) => collate(a.class, b.class));
@@ -121,6 +119,12 @@ const spentUnmarked = spent.filter((p) => p.holdout !== true);
 const HISTORY = path.join(ROOT, 'docs', 'history.md');
 const probeSections = fs.existsSync(HISTORY)
   ? [...fs.readFileSync(HISTORY, 'utf8').matchAll(/^## (.*hold-?out.*probe.*)$/gim)].map((m) => m[1].trim())
+  : [];
+
+const PROBES = path.join(ROOT, 'docs', 'probes');
+const probeResults = fs.existsSync(PROBES)
+  ? fs.readdirSync(PROBES).filter((f) => /^\d{4}-\d{2}-\d{2}.*\.json$/.test(f)).sort()
+    .map((f) => ({ f, ...JSON.parse(fs.readFileSync(path.join(PROBES, f), 'utf8')) }))
   : [];
 
 // --- render -------------------------------------------------------------------
@@ -146,12 +150,16 @@ const skipLine = HATCHES.map((h) => `${skipCount[h]} ${h.replace('_', '-')}`).jo
 lines.push(`| Declared gate skips | ${skipLine} (each re-verified per run — a stale skip FAILS) |`);
 lines.push(`| Out-of-scope ported samples | ${outOfScope.length === 0 ? 'none' : outOfScope.map((s) => `\`${s}\``).join(' · ')}${outOfScope.length ? ' — all decided KEEP permanently 2026-07-30 (per-app rationale in ui5/scope-exceptions.json, revertible); the source-backed scope gate stays hard for NEW undecided entries' : ''} |`);
 const spentLine = spent.length
-  ? `**${spent.length}** spent as measurements (now ordinary ports: ${spent.map((p) => p.class.replace('z2ui5_cl_smpc_app_', '')).join(', ')})`
-  : '**0** spent';
+  ? `**${spent.length}** ported (${spent.map((p) => p.class.replace('z2ui5_cl_smpc_app_', '')).join(', ')})`
+  : '**0** ported';
+const latest = probeResults[probeResults.length - 1];
+const scoredLine = latest
+  ? `${probeResults.length} scored probe(s) in [docs/probes/](docs/probes) — latest [${latest.date}](docs/probes/${latest.f}): **${latest.totals.first_try_green} of ${latest.totals.generated}** generated ports green on the first try${latest.totals.generated < latest.totals.samples ? ` (${latest.totals.samples - latest.totals.generated} not generated)` : ''}, ${latest.model || 'model not recorded'}, commit \`${String(latest.commit).slice(0, 8)}\``
+  : 'no scored probe in docs/probes/ yet (`node scripts/holdout-probe.mjs prepare`, then `score`)';
 const probeLine = probeSections.length
-  ? `${probeSections.length} probe section(s) in [docs/history.md](docs/history.md): ${probeSections.map((s) => `"${s}"`).join(' · ')}`
-  : 'no probe section in docs/history.md yet';
-lines.push(`| Hold-out set (generator KPI) | **${holdout.length}** reserved samples in \`ui5/holdout.json\` · ${spentLine}${spentUnmarked.length ? ` · **${spentUnmarked.length} without \`holdout: true\`** (${spentUnmarked.map((p) => p.class).join(', ')})` : ''} · results: ${probeLine} — the measurement TRAINING.md "Measuring progress" defines, and the one number that still measures the generator with the portable backlog closed |`);
+  ? `${probeSections.length} earlier probe section(s) in [docs/history.md](docs/history.md): ${probeSections.map((s) => `"${s}"`).join(' · ')}`
+  : 'no probe section in docs/history.md';
+lines.push(`| Hold-out set (generator KPI) | **${holdout.length}** samples in \`ui5/holdout.json\` · ${spentLine}${spentUnmarked.length ? ` · **${spentUnmarked.length} without \`holdout: true\`** (${spentUnmarked.map((p) => p.class).join(', ')})` : ''} · ${scoredLine} · ${probeLine} |`);
 // --- upstream drift: the archive against OpenUI5 ---------------------------------
 // ui5/drift.json is written by scripts/check-upstream-drift.mjs from an OpenUI5
 // checkout (weekly, in generate-result); this block only prints what it found.

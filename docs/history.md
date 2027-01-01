@@ -7,7 +7,45 @@ same-change discipline as AGENTS.md §10). The current point-in-time state
 [STATUS.md](../STATUS.md). Numbers quoted inside these sections are snapshots
 of their date and are NOT kept current._
 
-## 2027-01-01 (latest) — evidence instead of a ladder: what was done, when, and on which code
+## 2027-01-01 (latest) — the hold-out probe is a script, and the hold-out samples are backlog
+
+Probes #1 and #2 (2026-07-19, 2026-07-26) were run by hand from a protocol in
+prose, and there was no third: five months and 400 ports later nobody knew
+what the generator scores. Meanwhile 12 of the 24 hold-out samples had been
+ported, 12 sat in a "Reserved" column outside the coverage denominator, and
+`scaffold` refused them.
+
+**Now:** `node scripts/holdout-probe.mjs prepare --openui5 <checkout>` builds
+a detached worktree of HEAD without the hold-out ports, scaffolds all 24, and
+lays out `probe/common/` plus `probe/<class>/` - exactly what a generator may
+read. `score --model <name>` copies each `out/` back, runs abaplint, the
+chain layout rule, pattern-lint, validate-meta, structural-diff,
+data-fidelity and view-gates once, attributes the findings per port
+(`scripts/lib/probe-attribute.mjs` - three gates print a block per port) and
+writes `docs/probes/<date>.json`. `STATUS.md` prints the latest result.
+
+- **Nothing has to stay unported for a probe** - it removes the ports in its
+  own worktree. So the 12 open hold-out samples are ordinary backlog, the
+  "Reserved" column and the `⊘` marker are gone, and the coverage
+  denominator is the in-scope set again: **664 / 694** (it read 664 / 682).
+- **`scaffold` no longer refuses a hold-out sample**; it writes
+  `"holdout": true`. It also still wrote `"checked": null`, which
+  `validate-meta` has refused since the evidence change earlier today -
+  fixed here.
+- **Verified here: the mechanics, not a measurement.** `prepare` ran against
+  OpenUI5 e3efbd9b (12 ports removed, 24 scaffolded as 672..695). As stand-in
+  output, the 12 existing hold-out ports were renamed into their probe
+  classes, one of them damaged on purpose (an `ENDMETHOD` without its period,
+  its deviations dropped): `score` reported that port under abaplint and
+  structural-diff and 9 of 12 green. No model generated anything, so no
+  result file was written and `docs/probes/` does not exist yet.
+- **What the stand-in run showed by the way:** a probe reads TODAY's upstream
+  original, so a port written against the archived one can score undeclared
+  differences on a drifted sample (Wizard: 4) - the drift of `ui5/drift.json`
+  seen from the other side.
+- The adversarial review of probes #1/#2 is not scripted.
+
+## 2027-01-01 — evidence instead of a ladder: what was done, when, and on which code
 
 The sidecar carried `status` (generated / reviewed / checked) and
 `checked: {date, note}`. A rung says how far a port got. It does not say what

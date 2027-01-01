@@ -104,12 +104,13 @@ let post171Since = null;
 // --force scaffolds regardless, for exactly that kind of decision.
 {
   const sampleId = `${lib}.sample.${name}`;
+  // A hold-out sample (ui5/holdout.json) is scaffolded like any other - what
+  // keeps it out of the prompt references and the training pairs is
+  // `"holdout": true` in its sidecar, written below. (This refused until
+  // 2027-01: the set was kept unported, and a probe needed --force.)
   const holdout = JSON.parse(fs.readFileSync(path.join(UI5, 'holdout.json'), 'utf8')).samples || [];
-  if (holdout.includes(sampleId) && !flags.force) {
-    console.error(`refusing to scaffold ${sampleId}: HOLD-OUT sample (ui5/holdout.json) — never part of regular batch planning, it measures the generator (TRAINING.md).`);
-    console.error('Use --force only for a deliberate hold-out regeneration run.');
-    process.exit(1);
-  }
+  flags.holdout = holdout.includes(sampleId);
+  if (flags.holdout) console.error(`note: ${sampleId} is a hold-out sample - its sidecar gets "holdout": true (never a prompt reference, never a training pair).`);
 
   const sinceLeq171 = (since) => {
     if (!since) return true;
@@ -336,7 +337,7 @@ const meta = {
   batch,
   audit: { frontend_action: false, event_t_arg: false },
   evidence: {},
-  checked: null,
+  ...(flags.holdout ? { holdout: true } : {}),
   deviations: startDeviations,
 };
 

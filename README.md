@@ -114,8 +114,7 @@ are listed as out of scope; a control newer than UI5 1.71 is ported into
    each batch copies its samples over from the OpenUI5 checkout.
 4. **Report** — regenerate the [coverage](#coverage) tables and the in-system
    overview app. In api.md, `—` marks an in-scope sample not yet ported (the
-   backlog), `⊘` one reserved as hold-out (in scope, unported on purpose) and
-   `✗` an out-of-scope one (deprecated control, or not an app view).
+   backlog) and `✗` an out-of-scope one (deprecated control, or not an app view).
 
 Nothing graduates out of here. Since 2026-08-12 this repository is the home of
 the demo kit rebuilds (AGENTS.md §1) — a port that was run live stays here; it
@@ -159,7 +158,7 @@ repositories lives in the
 | [`STATUS.md`](STATUS.md) | Generated point-in-time state + the open findings backlog |
 | [`E2E.md`](E2E.md) | How to run and debug the Playwright e2e smoke against the real transpiled backend |
 | [`SAMPLES.md`](SAMPLES.md) | The catalogue: every port with what it shows, grouped by UI5 library — the same page shape as [samples](https://github.com/abap2UI5/samples/blob/main/SAMPLES.md) and [samples-stack](https://github.com/abap2UI5/samples-stack/blob/main/SAMPLES.md) |
-| [`api.md`](api.md) | One row per demo kit sample: ported, backlog, reserved as hold-out, or out of scope |
+| [`api.md`](api.md) | One row per demo kit sample: ported, backlog, or out of scope |
 | [`meta/`](meta) | One sidecar per port — status, checked, typed deviations |
 | [`ui5/`](ui5) | The archived original demo kit template of every ported sample — each locked to the OpenUI5 commit it was taken from, with the ones upstream has edited since listed in `ui5/drift.json` — plus the scope/universe snapshots the coverage is computed from |
 | [`scripts/`](scripts) | The generators and the gates — one script per CI job, plus `generation-prompt.txt`, the porting agent's prompt |
@@ -218,27 +217,27 @@ have an abap2UI5 port.
 
 <!-- coverage:start -->
 
-Overall **664 / 682** portable demo kit samples ported (97.4 %).
+Overall **664 / 694** portable demo kit samples ported (95.7 %).
 **In scope**: samples whose control is **not deprecated** (legacy-free ready). 57 of them use a control newer than **UI5 1.71** — their ports need a newer runtime and are filed under `src/02`.
 Out of scope: 66 of 760 samples — 26 on deprecated controls, 37 that are not app views (UI5 test infrastructure, Component routing, view-templating demos — see `ui5/scope-nonapp.json`), 3 demo apps without an owning control.
 Plus **6** ported samples outside that scope — maintainer-decided exceptions (`ui5/scope-exceptions.json`, listed in [STATUS.md](STATUS.md)); they are not counted as coverage of the in-scope backlog.
 Control metadata from OpenUI5 **1.156.0**.
 
-| Module | Samples | In scope | Reserved | To port | Ported | Coverage | |
-|--------|--------:|---------:|---------:|--------:|-------:|---------:|---|
-| `sap.tnt` | 17 | 17 |  | 17 | 17 | 100.0 % | ██████████ |
-| `sap.ui.codeeditor` | 2 | 2 |  | 2 | 2 | 100.0 % | ██████████ |
-| `sap.ui.core` | 63 | 21 |  | 21 | 21 | 100.0 % | ██████████ |
-| `sap.ui.integration` | 4 | 4 |  | 4 | 4 | 100.0 % | ██████████ |
-| `sap.ui.table` | 21 | 21 |  | 21 | 21 | 100.0 % | ██████████ |
-| `sap.ui.layout` | 62 | 62 |  | 62 | 61 | 98.4 % | ██████████ |
-| `sap.m` | 468 | 444 | 12 | 432 | 425 | 98.4 % | ██████████ |
-| `sap.f` | 49 | 49 |  | 49 | 46 | 93.9 % | █████████░ |
-| `sap.uxap` | 49 | 49 |  | 49 | 45 | 91.8 % | █████████░ |
-| `sap.ui.unified` | 25 | 25 |  | 25 | 22 | 88.0 % | █████████░ |
-| **Total** | **760** | **694** | **12** | **682** | **664** | **97.4 %** | ██████████ |
+| Module | Samples | In scope | Ported | Coverage | |
+|--------|--------:|---------:|-------:|---------:|---|
+| `sap.tnt` | 17 | 17 | 17 | 100.0 % | ██████████ |
+| `sap.ui.codeeditor` | 2 | 2 | 2 | 100.0 % | ██████████ |
+| `sap.ui.core` | 63 | 21 | 21 | 100.0 % | ██████████ |
+| `sap.ui.integration` | 4 | 4 | 4 | 100.0 % | ██████████ |
+| `sap.ui.table` | 21 | 21 | 21 | 100.0 % | ██████████ |
+| `sap.ui.layout` | 62 | 62 | 61 | 98.4 % | ██████████ |
+| `sap.m` | 468 | 444 | 425 | 95.7 % | ██████████ |
+| `sap.f` | 49 | 49 | 46 | 93.9 % | █████████░ |
+| `sap.uxap` | 49 | 49 | 45 | 91.8 % | █████████░ |
+| `sap.ui.unified` | 25 | 25 | 22 | 88.0 % | █████████░ |
+| **Total** | **760** | **694** | **664** | **95.7 %** | ██████████ |
 
-**Reserved** — 12 in-scope samples are deliberately *not* ported. They are the hold-out set (`ui5/holdout.json`, see [TRAINING.md](TRAINING.md#measuring-progress)): never used as prompt references, kept out of batch planning, and regenerated from scratch to measure the generator itself — CI-green on the first try, structural-diff violations, review findings per app. Spending one as a measurement is what ports it, so they leave this column by being used, not by being worked off. They are excluded from the coverage denominator because they are not backlog.
+**Hold-out** — 12 of the unported samples belong to the hold-out set (`ui5/holdout.json`, see [TRAINING.md](TRAINING.md#measuring-progress)), which `scripts/holdout-probe.mjs` regenerates from scratch to measure the generator. They are ordinary backlog: a probe runs in a worktree without the hold-out ports, so nothing has to stay unported for it. A port of a hold-out sample carries `"holdout": true` in its sidecar and is never a prompt reference or a training pair.
 
 <!-- coverage:end -->
 

@@ -25,7 +25,8 @@ form, event wiring, popup path — skim the sample's view/controller against
 the control's existing ports), and skip true near-duplicates entirely — a
 depth port that exercises nothing new is corpus weight without training
 signal. Rows marked `HOLDOUT` belong to the hold-out set
-(`ui5/holdout.json`, TRAINING.md) and stay out of regular batch planning.
+(`ui5/holdout.json`, TRAINING.md): ordinary backlog, but the port gets
+`"holdout": true` and is never a prompt reference or a training pair.
 **GROUP-nested samples** (the demo kit's group folders: `TreeTable.…`,
 `p13n.…`, `UploadSetwithTablePlugin.…`, `View.…`, …) are part of the
 universe — named `<Group>.<Child>`, source at `sample/<Group>/<Child>`,
@@ -47,11 +48,11 @@ that is the actual porting work):
   `validate-meta` names the target folder) and stamps the batch id into the
   sidecar (`--new-batch` / `--batch bNN` — batches are meta, not folders), and
   writes the class stub, `clas.xml`, both `package.devc.xml` levels and a valid
-  `meta/` sidecar. Since 2026-08-04 it **enforces the two pre-checks
-  that used to be manual**: a HOLDOUT sample (`ui5/holdout.json`) and an
+  `meta/` sidecar. It **enforces the scope pre-check that used to be manual**: an
   out-of-scope sample (same verdict as `generate-coverage.mjs` `scopeOf`:
   deprecation, non-app family — facts from the universe enriched
-  with `ui5/properties.json`) are refused with the facts printed;
+  with `ui5/properties.json`) is refused with the facts printed; a HOLDOUT
+  sample (`ui5/holdout.json`) is scaffolded with `"holdout": true`;
   `ui5/scope-exceptions.json` entries pass with a note, `--force` overrides
   as a recorded maintainer decision. A control newer than 1.71 is in scope
   (AGENTS §1): the scaffolder writes its `POST_171` deviation into the sidecar

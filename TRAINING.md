@@ -218,21 +218,35 @@ looped controls. Values are not compared — that stays with review/live checks.
 
 - **Hold-out set — defined in [`ui5/holdout.json`](ui5/holdout.json):**
   24 samples spread across control families and complexity (display, input,
-  lists/tables, popups, navigation). Rules: they are **never used as prompt
-  references**, they stay **out of regular batch planning** (`--backlog`
-  marks them `HOLDOUT`), and a hold-out port is never promoted to `checked`.
-  A regeneration probe = generate them from scratch with the current
-  rules/references and score: CI green on first try, structural-diff
-  violations, view-gate failures, review findings per app. Improvement
-  becomes a number per generation run. ~~Run the first probe before batch
-  b05 lands~~ — **probe #1 ran 2026-07-19**; the baseline (protocol + all
-  numbers: 21/25 CI-green first try, 4 undeclared structural diffs,
-  0 genuine render failures, 6 MAJOR / 5 MINOR review findings across
-  3 root causes) lives in
-  the journal, under "Hold-out regeneration probe #1 (2026-07-19)"
-  ([docs/history.md](docs/history.md)). Repeat the protocol identically for
-  every future probe and compare against that section — probe #2 (2026-07-26)
-  is the "Hold-out probe #2" section of the same file.
+  lists/tables, popups, navigation). One rule: they are **never used as
+  prompt references or training pairs** — a port of one carries
+  `"holdout": true` in its sidecar, and `export-training-pairs` skips it.
+  They no longer have to stay unported for that (`--backlog` still tags
+  them `HOLDOUT`).
+- **The probe is two commands** ([`scripts/holdout-probe.mjs`](scripts/holdout-probe.mjs)):
+  1. `prepare --openui5 <checkout>` — a detached worktree of `HEAD` in which
+     every hold-out port is removed and all 24 samples are scaffolded afresh,
+     plus `probe/common/` and `probe/<class>/`: the only things a generator
+     may read (generation prompt, `AGENTS.md`, `CAPABILITIES.md`,
+     `ui5/properties.json`, `ui5/universe.json`, `ui5/mock/`, three worked
+     reference ports with originals and sidecars, the sample's own files).
+  2. One fresh generator per sample, confined to those two folders, writes
+     into `probe/<class>/out/` — first try, no linter, no validation run.
+  3. `score --model <name>` — the gates once over the raw output (abaplint,
+     chain layout, pattern-lint, validate-meta, structural-diff,
+     data-fidelity, view-gates; `--render` adds the render gate), findings
+     attributed per port, result in `docs/probes/<date>.json` with the
+     commit, the hash of the generation prompt, the linter versions and the
+     model. `STATUS.md` prints the latest number.
+
+  A probe's number is comparable with another's only when commit-for-commit
+  the same inputs were restricted the same way, which is why the result
+  records them. The review half of probes #1 and #2 (adversarial reviewers
+  against the originals) is not scripted; add it to the journal next to the
+  result when it is done. **Probe #1 ran 2026-07-19** (21/25 CI-green first
+  try, 4 undeclared structural diffs, 6 MAJOR / 5 MINOR review findings),
+  **probe #2 2026-07-26** — both by hand, both as sections of
+  [docs/history.md](docs/history.md).
 - **Regeneration diff:** re-run old ports with the improved setup and diff
   against their checked version.
 

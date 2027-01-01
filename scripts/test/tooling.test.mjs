@@ -1863,7 +1863,7 @@ test('generate-status: the hold-out row counts reserved, spent and recorded prob
     let r = runIn(root, 'generate-status.mjs');
     assert.equal(r.code, 0, `${r.out}${r.errout}`);
     let out = fs.readFileSync(path.join(root, 'STATUS.md'), 'utf8');
-    assert.match(out, /\| Hold-out set \(generator KPI\) \| \*\*0\*\* reserved samples in `ui5\/holdout.json` · \*\*0\*\* spent · results: no probe section in docs\/history.md yet/);
+    assert.match(out, /\| Hold-out set \(generator KPI\) \| \*\*0\*\* samples in `ui5\/holdout.json` · \*\*0\*\* ported · no scored probe in docs\/probes\/ yet .* · no probe section in docs\/history.md \|/);
 
     writeJson(path.join(root, 'ui5', 'holdout.json'), { samples: ['sap.m.sample.FixtureGood', 'sap.m.sample.NeverPorted'] });
     fs.mkdirSync(path.join(root, 'docs'), { recursive: true });
@@ -1872,12 +1872,22 @@ test('generate-status: the hold-out row counts reserved, spent and recorded prob
     r = runIn(root, 'generate-status.mjs');
     assert.equal(r.code, 0, `${r.out}${r.errout}`);
     out = fs.readFileSync(path.join(root, 'STATUS.md'), 'utf8');
-    assert.match(out, /\*\*2\*\* reserved samples/);
-    assert.match(out, /\*\*1\*\* spent as measurements \(now ordinary ports: 001\)/, 'a ported hold-out is spent');
-    assert.match(out, /1 probe section\(s\) in \[docs\/history.md\]\(docs\/history.md\): "Hold-out probe #1 \(2026-01-01\) — fixture baseline"/);
+    assert.match(out, /\*\*2\*\* samples in `ui5\/holdout.json`/);
+    assert.match(out, /\*\*1\*\* ported \(001\)/, 'a ported hold-out is counted');
+    assert.match(out, /1 earlier probe section\(s\) in \[docs\/history.md\]\(docs\/history.md\): "Hold-out probe #1 \(2026-01-01\) — fixture baseline"/);
     assert.match(out, /\*\*1 without `holdout: true`\*\* \(z2ui5_cl_smpc_app_001\)/, 'a spent hold-out whose sidecar does not say so is named');
 
-    // regenerating is a no-op: the block is a function of meta/, holdout.json and the journal
+    // a scored probe is a file, and the row prints its number
+    writeJson(path.join(root, 'docs', 'probes', '2027-01-02.json'), {
+      date: '2027-01-02', commit: '0123456789abcdef', model: 'fixture-model',
+      totals: { samples: 2, generated: 2, first_try_green: 1 },
+    });
+    r = runIn(root, 'generate-status.mjs');
+    assert.equal(r.code, 0, `${r.out}${r.errout}`);
+    out = fs.readFileSync(path.join(root, 'STATUS.md'), 'utf8');
+    assert.match(out, /1 scored probe\(s\) in \[docs\/probes\/\]\(docs\/probes\) — latest \[2027-01-02\]\(docs\/probes\/2027-01-02\.json\): \*\*1 of 2\*\* generated ports green on the first try, fixture-model, commit `01234567`/);
+
+    // regenerating is a no-op: the block is a function of meta/, holdout.json, docs/probes/ and the journal
     const before = out;
     // the exit code first: a run that crashes before writing leaves the file
     // as it was, and the equality below would pass on it
