@@ -7,7 +7,53 @@ same-change discipline as AGENTS.md §10). The current point-in-time state
 [STATUS.md](../STATUS.md). Numbers quoted inside these sections are snapshots
 of their date and are NOT kept current._
 
-## 2026-12-21 (latest) — three closed findings moved out of the backlog
+## 2027-01-01 (latest) — the archive gets a date: upstream drift measured, 99 manifests refreshed, every source link pinned
+
+A concept review asked what happens to a 1:1 rebuild when its original moves.
+Nothing did: `ui5/<lib>/<Sample>/` is a snapshot taken when the port was
+written, OpenUI5 edits its samples continuously, and no script compared the
+two. `check-archive` gates that the archive is COMPLETE, not that it is still
+what upstream ships.
+
+**Measured against OpenUI5 `e3efbd9b` (2026-12-18):** 208 of 679 archived units
+differed (a unit is a sample folder, a `ui5/mock/` file or a demo app) - 201
+of the 670 ported samples. 99 of the 208 differed only in `manifest.json`,
+`Component.js` or `ui5.yaml`: upstream enriched every sample manifest with
+`title` / `description` / `tags` on 2026-11-10 and dropped boilerplate. Those
+99 were refreshed from the checkout (`--refresh safe`; `check-archive`,
+`structural_diff` and `data_fidelity` unchanged afterwards). **109 remain**,
+all in a file a port rebuilds - the STATUS.md finding lists what kind.
+
+What was built:
+
+- **`scripts/check-upstream-drift.mjs`** over `scripts/lib/archive-units.mjs`.
+  Without arguments it is the offline gate (in `npm run gates` and
+  `meta-valid.yaml`): every unit locked, every digest matching. With
+  `--openui5 <checkout>` it compares and writes `ui5/drift.json`; the weekly
+  `generate-result` workflow runs that and commits the file. `--refresh`
+  copies upstream's files and relocks.
+- **`ui5/archive-lock.json`**: per unit the OpenUI5 commit whose tree the
+  archive equals, found by walking the checkout's history newest-first
+  (blob ids from the trees, so a blobless clone downloads only the blobs that
+  differ). 672 of 679 units have a commit. 18 carry `differs`: they were
+  archived from a checkout whose `manifest.json` matched no commit of master,
+  while everything a port rebuilds is one upstream state exactly - before the
+  refresh that was 70.
+- **The links.** `api.md`'s Sample column and the overview app's source link
+  opened `tree/master/…`, i.e. for 201 ports a sample the port was not rebuilt
+  from. Both open the locked commit now (`src_ref` on the overview row). The
+  overview link also wrote a group-nested sample's dotted name into the path
+  (`sample/TreeTable.JSONTreeBinding`), which 404s; it writes the folder.
+- **`scaffold.mjs`** locks the unit it archives, from the checkout it copied
+  from, so a new port cannot arrive undated.
+- **STATUS.md** prints the counts in the generated state block.
+
+Not done, deliberately: the 109 were not refreshed. Taking upstream's view
+over the archive while the port still shows the old one would make the archive
+say something the port does not, and the two gates that read it would stay
+green - they compare structure and seeded data, not a label or a handler.
+
+## 2026-12-21 — three closed findings moved out of the backlog
 
 A review of the STATUS.md backlog found three entries that were no longer
 open: one already ticked `[x]`, one marked `[~]` whose remaining half had

@@ -35,6 +35,7 @@
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
+import { loadArchiveLock, lockedCommit } from './lib/archive-lock.mjs';
 import {
   loadUniverseSnapshot, loadPropertiesControls, loadEntityOverrides,
   loadNonAppFamilies, loadUniverseExcludes, nonAppFamilyFor, sinceLeq171,
@@ -163,8 +164,14 @@ const cleanDoc = (t) => String(t || '')
 // the sample's source folder in the OpenUI5 repository. A GROUP-nested
 // sample is named `<Group>.<Child>` (TreeTable.JSONTreeBinding) — its
 // folder is sample/<Group>/<Child>
-const sampleSrcUrl = (lib, name) =>
-  `${OPENUI5}/tree/${OPENUI5_REF}/src/${lib}/test/${lib.replace(/\./g, '/')}/demokit/sample/${name.replace(/\./g, '/')}`;
+// A PORTED sample links the commit its archive was taken from
+// (ui5/archive-lock.json) rather than the moving branch: the row sits next to
+// the port, and the original worth reading the port against is the one it was
+// rebuilt from - upstream edits its samples, and scripts/check-upstream-drift.mjs
+// reports where it has. An unported sample has no archive and links the branch.
+const ARCHIVE_LOCK = loadArchiveLock(ROOT);
+const sampleSrcUrl = (lib, name, ported = false) =>
+  `${OPENUI5}/tree/${(ported && lockedCommit(ARCHIVE_LOCK, lib, name)) || OPENUI5_REF}/src/${lib}/test/${lib.replace(/\./g, '/')}/demokit/sample/${name.replace(/\./g, '/')}`;
 // generated abap2UI5 class file under src/ (this repo)
 const abapUrl = (file) => `${GH}/blob/${REF}/${file.split(path.sep).join('/')}`;
 
@@ -522,7 +529,7 @@ function controlLines() {
     const deprecated = s.deprecated
       ? `${s.deprecated.since || ''}${s.deprecated.text ? ` — ${s.deprecated.text.replace(/\|/g, '/')}` : ''}`.trim()
       : '';
-    const sample = `[${s.name}](${sampleSrcUrl(s.lib, s.name)}) [↗](${fullscreenUrl(s.lib, s.name)})`;
+    const sample = `[${s.name}](${sampleSrcUrl(s.lib, s.name, Boolean(s.port))}) [↗](${fullscreenUrl(s.lib, s.name)})`;
     // an unported hold-out gets its own marker: it is in scope, so '✗' would be
     // wrong, but it is not backlog either, so '—' would put it on a list nobody
     // is meant to work off

@@ -37,6 +37,30 @@ upstream source in the [OpenUI5 repository](https://github.com/SAP/openui5);
 the overview app `../src/z2ui5_cl_smpc_app_000.clas.abap` starts each port
 in the system.
 
+## Provenance and drift
+
+The archive is a snapshot: each folder here holds a sample as OpenUI5 shipped
+it on the day its port was written, and OpenUI5 keeps editing its samples. Two
+generated files say where every unit stands — a *unit* being one sample folder,
+one `mock/` file or one demo app:
+
+| File | What it says |
+|------|--------------|
+| [`archive-lock.json`](archive-lock.json) | per unit, the OpenUI5 **commit** whose tree the archive equals, and a **digest** of the archived text files. `differs` lists the files that match no commit (70 samples were archived from a checkout whose `manifest.json` differed from master's; their views and controllers are one upstream state exactly). A `commit: null` carries its reason |
+| [`drift.json`](drift.json) | the units that differ from the OpenUI5 commit named under `upstream`, file by file, with the ports that rebuild them. `relevant` is false when only `manifest.json` / `Component.js` moved |
+
+`node scripts/check-upstream-drift.mjs` (in `npm run gates`) holds the archive
+to its lock offline: an archived file edited by hand changes the digest and
+fails. `node scripts/check-upstream-drift.mjs --openui5 <checkout>` does the
+comparison and rewrites `drift.json`; the weekly `generate-result` workflow
+runs it. `--refresh safe` takes upstream's `manifest.json` / `Component.js`
+where nothing else moved; `--refresh <unit>` takes a whole unit, and is for
+after its port has been re-read against the new original.
+
+The **Sample** column of [`../api.md`](../api.md) and the overview app's source
+link open a ported sample at its locked commit — the original the port was
+rebuilt from, not whatever `master` holds today.
+
 ## Licence
 
 Everything under `ui5/` is third-party material from

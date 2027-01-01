@@ -23,6 +23,7 @@ TRAINING.md; for what abap2UI5 can express see CAPABILITIES.md._
 | Declared gate skips | 2 structural-diff · 6 render-smoke · 0 data-fidelity · 1 property-gate (each re-verified per run — a stale skip FAILS) |
 | Out-of-scope ported samples | `z2ui5_cl_smpc_app_076 (sap.m.sample.NotificationListItem — deprecated)` · `z2ui5_cl_smpc_app_077 (sap.m.sample.NotificationListGroup — deprecated)` · `z2ui5_cl_smpc_app_121 (sap.m.sample.UploadSet — deprecated)` · `z2ui5_cl_smpc_app_291 (sap.m.sample.NotificationListGroupBindings — deprecated)` · `z2ui5_cl_smpc_app_444 (sap.m.sample.MaxNumberOfNotificationsReached — deprecated)` · `z2ui5_cl_smpc_app_520 (sap.m.sample.NotificationListGroupLazyLoading — deprecated)` — all decided KEEP permanently 2026-07-30 (per-app rationale in ui5/scope-exceptions.json, revertible); the source-backed scope gate stays hard for NEW undecided entries |
 | Hold-out set (generator KPI) | **24** reserved samples in `ui5/holdout.json` · **12** spent as measurements (now ordinary ports: 098, 100, 101, 103, 153, 154, 210, 212, 229, 237, 242, 243) · results: 2 probe section(s) in [docs/history.md](docs/history.md): "Hold-out probe #2 (2026-07-26) — fidelity way up, syntax is the new frontier" · "Hold-out regeneration probe #1 (2026-07-19) — baseline set" — the measurement TRAINING.md "Measuring progress" defines, and the one number that still measures the generator with the portable backlog closed |
+| Upstream drift | **109** of 679 archived originals differ from OpenUI5 `e3efbd9b` (2026-12-18) · **108** port(s) whose original changed in a view, a fragment, a controller or its data · per file in [ui5/drift.json](ui5/drift.json), the commit each archive was taken from in [ui5/archive-lock.json](ui5/archive-lock.json) — advisory: the worklist for re-reading a port against today's original |
 
 _Coverage per library (ported / in scope) is generated into the [README](README.md#coverage); one row per sample in [api.md](api.md)._
 
@@ -482,6 +483,39 @@ same cut AGENTS §10 already makes between the rule and the war story._
   the 12 spent hold-out ports to `checked`, which proves a port RUNS, not
   that it does what its original does.
 
+- [ ] **109 archived originals differ from OpenUI5 — 108 ports whose sample
+  upstream has edited since it was ported (first measured 2027-01-01).** The
+  list is [`ui5/drift.json`](ui5/drift.json), file by file, regenerated weekly;
+  the state block above carries the live counts. What is in it: 86 units with
+  a changed view, 74 with a changed controller, 7 with a changed fragment, 9
+  with changed data - and a real spread of weight, from a controller that only
+  swapped `indexOf( ) < 0` for `includes( )` (`sap.ui.table/Basic`) to a view
+  that gained three rows of read-only switches (`sap.m/Switch`) and a summary
+  page rebuilt around `form:toolbar` (`sap.m/Wizard`). The work per unit is a
+  RE-READ of the port against the new original, then `--refresh <unit>`; a
+  port that should follow the change is an ordinary rework. Nothing here is a
+  gate failure: every port is still green against the original it was rebuilt
+  from, and the api.md / overview links now open exactly that one.
+  Two findings came out of the first run that are not drift:
+  - **`ui5/mock/products.json` is not what OpenUI5 ships.** Same 123 products,
+    122 of them field-identical - but in a different ORDER from row 48 on
+    (the archive continues `HT-1095, HT-1096, HT-1097`, upstream
+    `HT-1100, HT-1101, HT-1102`), and `HT-9995` is a different product (the
+    archive's "Tablet Pouch" against upstream's "Smartphone Cover"). Upstream
+    last touched the file on 2026-06-23, before the snapshot of 2026-07-16, so
+    this is the snapshot and not an upstream edit; `ui5/mock/README.md` says
+    the ID sequence was verified against upstream. Every port that inlines the
+    collection was checked against the ARCHIVE by `data_fidelity`, so the
+    ports agree with each other and with the archive - what is open is which
+    of the two orders a port should show. No commit holds the file as
+    archived, so its lock carries no commit.
+  - **Six more units match no upstream commit** (`sap.f/DynamicPageResponsiveAvatar`,
+    `sap.tnt/InfoLabelInTable`, `sap.ui.core/Commands`,
+    `sap.ui.layout/GridAutoFlow`, `sap.ui.table/MultiSelectionPlugin`,
+    `sap.ui.table/OData2`): each holds at least one file no commit since
+    2026-06-02 has in that form or place (a `ProductSet.json` resolved into the
+    sample folder, a `RevealGrid/RevealGrid.js` copied one level down). Their
+    source links fall back to `master`.
 - [ ] **One open-abap defect is patched in the build and open upstream.**
   It is written up in full — analysis, emitted JS, proposed change — in
   `abap2UI5/abap2UI5`'s

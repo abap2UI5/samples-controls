@@ -12,6 +12,7 @@ import fs from 'fs';
 import path from 'path';
 import { cmpVersion, MIN_UI5 } from '../lib-universe.mjs';
 import { DEMO_FOLDER, demoAppOf } from './demoapps.mjs';
+import { loadArchiveLock, lockedCommit } from './archive-lock.mjs';
 
 /* Text order from a FIXED locale: a bare localeCompare( ) collates in the
  * locale of whoever runs the generator (sv_SE puts 'Ä' after 'z'), so the
@@ -30,6 +31,7 @@ const verMax = (a, b) => (!a ? b : !b ? a : cmpVersion(a, b) >= 0 ? a : b);
  * @returns {object[]} the rows, ordered module -> control -> sample name
  */
 export function buildApps({ ROOT, META, uniMap, inOpenUI5 }) {
+  const archiveLock = loadArchiveLock(ROOT);
 
 // collect ported apps: control (entity), module (library), sample name, class,
 // and the repo-relative path of the generated class (for the ABAP GitHub link)
@@ -140,6 +142,9 @@ for (const mf of fs.readdirSync(META)) {
     name,
     cls: m.class,
     file: m.file,
+    // the OpenUI5 commit the archived original was taken from - what the
+    // "sample source" link opens, instead of whatever master holds today
+    src_ref: lockedCommit(archiveLock, module, name) || '',
     checked: m.checked ? `CHECKED (${m.checked.date}): ${m.checked.note}` : '',
     notes: (m.deviations || []).map((d) => `${DEV_LABEL[d.type] ?? d.type}: ${d.what}`).join(' // '),
     post171: (m.deviations || []).filter((d) => d.type === 'POST_171').map((d) => d.what).join(' // '),

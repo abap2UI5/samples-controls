@@ -161,7 +161,7 @@ repositories lives in the
 | [`SAMPLES.md`](SAMPLES.md) | The catalogue: every port with what it shows, grouped by UI5 library — the same page shape as [samples](https://github.com/abap2UI5/samples/blob/main/SAMPLES.md) and [samples-stack](https://github.com/abap2UI5/samples-stack/blob/main/SAMPLES.md) |
 | [`api.md`](api.md) | One row per demo kit sample: ported, backlog, reserved as hold-out, or out of scope |
 | [`meta/`](meta) | One sidecar per port — status, checked, typed deviations |
-| [`ui5/`](ui5) | The archived original demo kit template of every ported sample, plus the scope/universe snapshots the coverage is computed from |
+| [`ui5/`](ui5) | The archived original demo kit template of every ported sample — each locked to the OpenUI5 commit it was taken from, with the ones upstream has edited since listed in `ui5/drift.json` — plus the scope/universe snapshots the coverage is computed from |
 | [`scripts/`](scripts) | The generators and the gates — one script per CI job, plus `generation-prompt.txt`, the porting agent's prompt |
 | [`catalogue.json`](catalogue.json), [`catalogue-derived.json`](catalogue-derived.json) | The machine-readable index: the tree's facts, and what the linter knows about each port (controls built, minimum UI5 release) — joined on `class`, and what the catalogue page is built from |
 | [`docs/history.md`](docs/history.md) | The chronological journal — batches, probes, audits, one section per event |
@@ -197,7 +197,7 @@ actually broken:
 | `data-fidelity` | seeded values vs. the archived sample mocks |
 | `pattern-lint` | the corpus-policy rules distilled from review findings |
 | `chain-format` | the view-chain layout (`npm run fmt:chains` fixes it) |
-| `meta-valid` | sidecar schema + referential integrity, and every generated artefact in sync |
+| `meta-valid` | sidecar schema + referential integrity, the archived originals held to their lock (`ui5/archive-lock.json`), and every generated artefact in sync |
 | `check-pins` | the abap2UI5 pin policy (`A2UI5_PIN`, no stray dependency branch) |
 | `check-app-rules`, `check-keywords`, `check-summary`, `check-origin`, `check-prose-names` | the shared abaplint app rules, the `@keywords`/`@summary`/`@origin` lines, and every class name written in prose |
 | `check-atc` | what the extended program check (SLIN / ATC) would report on an installing system and abaplint does not model: `SELECT` without `WHERE`, `sy-subrc` after a dynamic `ASSIGN`, a text symbol passed to a parameter |

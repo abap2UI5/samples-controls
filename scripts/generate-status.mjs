@@ -143,6 +143,17 @@ const probeLine = probeSections.length
   ? `${probeSections.length} probe section(s) in [docs/history.md](docs/history.md): ${probeSections.map((s) => `"${s}"`).join(' · ')}`
   : 'no probe section in docs/history.md yet';
 lines.push(`| Hold-out set (generator KPI) | **${holdout.length}** reserved samples in \`ui5/holdout.json\` · ${spentLine}${spentChecked.length ? ` · **${spentChecked.length} promoted to \`checked\` — a hold-out port must never be** (${spentChecked.map((p) => p.class).join(', ')})` : ''} · results: ${probeLine} — the measurement TRAINING.md "Measuring progress" defines, and the one number that still measures the generator with the portable backlog closed |`);
+// --- upstream drift: the archive against OpenUI5 ---------------------------------
+// ui5/drift.json is written by scripts/check-upstream-drift.mjs from an OpenUI5
+// checkout (weekly, in generate-result); this block only prints what it found.
+// A port is gate-green against its ARCHIVED original - this row says how many
+// of those originals upstream has edited since.
+const DRIFT = path.join(ROOT, 'ui5', 'drift.json');
+const drift = fs.existsSync(DRIFT) ? JSON.parse(fs.readFileSync(DRIFT, 'utf8')) : null;
+const driftLine = drift
+  ? `**${drift.counts.drifted}** of ${drift.counts.units} archived originals differ from OpenUI5 \`${drift.upstream.commit.slice(0, 8)}\` (${drift.upstream.committed}) · **${drift.counts.portsRelevant}** port(s) whose original changed in a view, a fragment, a controller or its data · per file in [ui5/drift.json](ui5/drift.json), the commit each archive was taken from in [ui5/archive-lock.json](ui5/archive-lock.json) — advisory: the worklist for re-reading a port against today's original`
+  : 'not measured yet — run `node scripts/check-upstream-drift.mjs --openui5 <checkout>`';
+lines.push(`| Upstream drift | ${driftLine} |`);
 lines.push('');
 lines.push('_Coverage per library (ported / in scope) is generated into the [README](README.md#coverage); one row per sample in [api.md](api.md)._');
 

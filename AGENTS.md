@@ -544,6 +544,29 @@ local input store; the `api.md` **Sample** column links to the sample's
 source in the upstream
 [OpenUI5 repository](https://github.com/SAP/openui5), not to this copy (§7).
 
+**The archive is dated and watched.** `ui5/archive-lock.json` names, per
+archived unit (a sample folder, a `mock/` file, a demo app), the OpenUI5
+commit whose tree the archive equals and a digest of the archived files;
+`ui5/drift.json` lists the units OpenUI5 has edited since. Both are written by
+`scripts/check-upstream-drift.mjs` and nothing else:
+
+- **Offline, in `npm run gates`** (no arguments): every unit has a lock entry
+  and its digest matches the files on disk — so an archived file that was
+  edited by hand fails, and so does a sample archived without a lock
+  (`scaffold.mjs` writes the entry from the checkout it copies from).
+- **Against a checkout** (`--openui5 <dir>`, weekly in `generate-result`): it
+  rewrites `ui5/drift.json`, and the `STATUS.md` state block prints the counts.
+  **Drift is advisory** — a port is green against its *archived* original; the
+  file is the worklist for re-reading a port against today's.
+- **`--refresh safe`** takes upstream's files for the units where only
+  `manifest.json` / `Component.js` moved. **`--refresh <unit>` is a statement
+  that the port was re-read against the new original** — `structural_diff`
+  and `data_fidelity` staying green does not say so: they judge structure and
+  seeded data, not a changed label or a controller's logic.
+- `api.md` and the overview app link a ported sample's source **at the locked
+  commit**, not at `master`: the original to read a port against is the one
+  it was rebuilt from.
+
 **`ui5/` is Apache-2.0, not MIT.** The archived files are OpenUI5's, and
 Apache 2.0 requires the licence text to travel with them: `ui5/LICENSE`
 (verbatim from OpenUI5) and the "Licence" section of `ui5/README.md` must

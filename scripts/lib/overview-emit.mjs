@@ -103,6 +103,7 @@ const rows = apps.map((a) => {
   };
   extras.push(`score = ${a.score}`);
   extras.push(`score_tip = ${text(a.score_tip)}`);
+  if (a.src_ref) extras.push(`src_ref = \`${a.src_ref}\``);
   if (a.since) extras.push(`since = \`${a.since}\``);
   if (a.since_post171) extras.push('since_post171 = abap_true');
   if (a.ui5_only) extras.push('ui5_only = abap_true');
@@ -408,6 +409,7 @@ CLASS ${CLASS} DEFINITION PUBLIC.
         name          TYPE string,
         class         TYPE string,
         path          TYPE string,
+        src_ref       TYPE string,
         api_url       TYPE string,
         js_url        TYPE string,
         ui5_url       TYPE string,
@@ -1055,6 +1057,12 @@ ${demoColumnsBlock}
                              sub = \`.\`
                              with = \`/\`
                              occ = 0 ).
+    " a group-nested sample is named <Group>.<Child> and lives in
+    " sample/<Group>/<Child> - the dotted name 404s as a folder
+    DATA(samplepath) = replace( val = app-name
+                                sub = \`.\`
+                                with = \`/\`
+                                occ = 0 ).
 
     " display only the bare control, without its namespace (sap.f.GridList -> GridList)
     DATA(dot) = find( val = app-control sub = \`.\` occ = -1 ).
@@ -1070,8 +1078,12 @@ ${demoColumnsBlock}
     " class link is repository-local and always correct
     IF app-ui5_only = abap_false.
       app-api_url = |https://sdk.openui5.org/api/{ app-control }|.
-      app-js_url  = |https://github.com/SAP/openui5/tree/master/src/{ app-module }| &&
-                    |/test/{ libpath }/demokit/sample/{ app-name }|.
+      " the sample source opens at the commit the archived original was taken
+      " from (ui5/archive-lock.json) - master shows what the sample has become
+      " since, which is not what this port was rebuilt from
+      app-js_url  = |https://github.com/SAP/openui5/tree/| &&
+                    COND string( WHEN app-src_ref IS INITIAL THEN \`master\` ELSE app-src_ref ) &&
+                    |/src/{ app-module }/test/{ libpath }/demokit/sample/{ samplepath }|.
       app-ui5_url = |https://sdk.openui5.org/resources/sap/ui/documentation/sdk/index.html| &&
                     |?sap-ui-xx-sample-id={ app-module }.sample.{ app-name }| &&
                     |&sap-ui-xx-sample-lib={ app-module }|.

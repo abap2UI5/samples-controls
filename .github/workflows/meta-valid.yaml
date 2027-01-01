@@ -47,6 +47,9 @@ jobs:
     # sample's manifest lists against what is on disk (app 145 was re-read
     # against an archive missing its controller's only dependency)
     - run: node scripts/check-archive.mjs
+    # the archive against its lock (offline): every unit locked, no archived
+    # file edited since - the comparison with OpenUI5 itself is generate-result's
+    - run: node scripts/check-upstream-drift.mjs
     - run: node scripts/generate-overview.mjs
     - run: node scripts/generate-coverage.mjs
     - run: node scripts/generate-status.mjs

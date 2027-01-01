@@ -101,6 +101,18 @@ jobs:
     - name: Refresh the demo kit descriptions
       run: node scripts/fetch-descriptions.mjs --openui5 ./openui5
 
+    # The archived originals against this checkout. A port is gate-green
+    # against the sample as it was archived; OpenUI5 keeps editing its samples,
+    # and nothing compared the two until 201 of 670 had moved. This writes
+    # ui5/drift.json (which originals differ, file by file) - the STATUS.md
+    # state block below prints its counts - and locks any archived unit that
+    # has no entry in ui5/archive-lock.json yet. Advisory: drift never fails
+    # the run; it is the worklist for re-reading a port against today's
+    # original. It runs BEFORE coverage and the overview, which link every
+    # ported sample at the commit the lock names.
+    - name: Compare the archived originals with OpenUI5
+      run: node scripts/check-upstream-drift.mjs --openui5 ./openui5
+
     - name: Regenerate coverage (README + api.md)
       env:
         OPENUI5_DIR: ./openui5
@@ -168,6 +180,8 @@ jobs:
           ui5/universe.json
           ui5/properties.json
           ui5/descriptions.json
+          ui5/drift.json
+          ui5/archive-lock.json
           src/**/*.clas.abap
           src/z2ui5_cl_smpc_app_000.clas.xml
         commit-message: Regenerate sample coverage

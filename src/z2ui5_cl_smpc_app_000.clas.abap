@@ -146,6 +146,7 @@ CLASS z2ui5_cl_smpc_app_000 DEFINITION PUBLIC.
         name          TYPE string,
         class         TYPE string,
         path          TYPE string,
+        src_ref       TYPE string,
         api_url       TYPE string,
         js_url        TYPE string,
         ui5_url       TYPE string,
@@ -935,6 +936,12 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
                              sub = `.`
                              with = `/`
                              occ = 0 ).
+    " a group-nested sample is named <Group>.<Child> and lives in
+    " sample/<Group>/<Child> - the dotted name 404s as a folder
+    DATA(samplepath) = replace( val = app-name
+                                sub = `.`
+                                with = `/`
+                                occ = 0 ).
 
     " display only the bare control, without its namespace (sap.f.GridList -> GridList)
     DATA(dot) = find( val = app-control sub = `.` occ = -1 ).
@@ -950,8 +957,12 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
     " class link is repository-local and always correct
     IF app-ui5_only = abap_false.
       app-api_url = |https://sdk.openui5.org/api/{ app-control }|.
-      app-js_url  = |https://github.com/SAP/openui5/tree/master/src/{ app-module }| &&
-                    |/test/{ libpath }/demokit/sample/{ app-name }|.
+      " the sample source opens at the commit the archived original was taken
+      " from (ui5/archive-lock.json) - master shows what the sample has become
+      " since, which is not what this port was rebuilt from
+      app-js_url  = |https://github.com/SAP/openui5/tree/| &&
+                    COND string( WHEN app-src_ref IS INITIAL THEN `master` ELSE app-src_ref ) &&
+                    |/src/{ app-module }/test/{ libpath }/demokit/sample/{ samplepath }|.
       app-ui5_url = |https://sdk.openui5.org/resources/sap/ui/documentation/sdk/index.html| &&
                     |?sap-ui-xx-sample-id={ app-module }.sample.{ app-name }| &&
                     |&sap-ui-xx-sample-lib={ app-module }|.
@@ -1029,6 +1040,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 5
         score_tip = `Rating 5 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 1 reworked, reviewed, live-test). 1 = simple faithful 1:1, 5 = complex / reworked / worth` &&
                  ` a close look.`
+        src_ref = `0de93f844445c3da83c231a8b9e7fff937717c1a`
         since = `1.73`
         since_post171 = abap_true
         is_post171 = abap_true
@@ -1041,6 +1053,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
       ( module = `sap.f`              control = `sap.f.Card`                            name = `Card`                                                      class = `cl_smpc_app_117` path = `src/01/04/z2ui5_cl_smpc_app_117.clas.abap`
         score = 3
         score_tip = `Rating 3 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 1 noted, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.64`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = `NOTE: **Rebuilt 1:1 on 2026-08-05** - it was a breadth probe that showed one simplified card. Both cards of the sample are there now: the booking card with its two sorted city ComboBoxes, the` &&
@@ -1070,6 +1083,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 5
         score_tip = `Rating 5 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 0 reworked, reviewed, live-test). 1 = simple faithful 1:1, 5 = complex / reworked / worth` &&
                  ` a close look.`
+        src_ref = `0de93f844445c3da83c231a8b9e7fff937717c1a`
         since = `1.42`
         is_post171 = abap_true
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
@@ -1096,6 +1110,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 5
         score_tip = `Rating 5 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 0 reworked, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close` &&
                  ` look.`
+        src_ref = `61b67281830ed7f71376e33b695c33a58d8f01b2`
         since = `1.42`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = text1 ) ).
@@ -1154,6 +1169,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 5
         score_tip = `Rating 5 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 0 reworked, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close` &&
                  ` look.`
+        src_ref = `61b67281830ed7f71376e33b695c33a58d8f01b2`
         since = `1.42`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = text1 ) ).
@@ -1200,6 +1216,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 5
         score_tip = `Rating 5 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 2 reworked, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close` &&
                  ` look.`
+        src_ref = `0de93f844445c3da83c231a8b9e7fff937717c1a`
         since = `1.42`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = text1 ) ).
@@ -1236,6 +1253,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 5
         score_tip = `Rating 5 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 0 reworked, reviewed, live-test). 1 = simple faithful 1:1, 5 = complex / reworked / worth` &&
                  ` a close look.`
+        src_ref = `9b26c16b11b131da7944645577028540e219f283`
         since = `1.46`
         is_post171 = abap_true
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
@@ -1258,6 +1276,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 4
         score_tip = `Rating 4 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 0 reworked, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close` &&
                  ` look.`
+        src_ref = `0de93f844445c3da83c231a8b9e7fff937717c1a`
         since = `1.46`
         is_post171 = abap_true
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
@@ -1281,6 +1300,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 4
         score_tip = `Rating 4 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 0 reworked, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close` &&
                  ` look.`
+        src_ref = `0de93f844445c3da83c231a8b9e7fff937717c1a`
         since = `1.46`
         is_post171 = abap_true
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
@@ -1305,6 +1325,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 4
         score_tip = `Rating 4 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 0 reworked, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close` &&
                  ` look.`
+        src_ref = `61b67281830ed7f71376e33b695c33a58d8f01b2`
         since = `1.46`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = text1 ) ).
@@ -1382,6 +1403,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 5
         score_tip = `Rating 5 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 0 reworked, reviewed, live-test). 1 = simple faithful 1:1, 5 = complex / reworked / worth` &&
                  ` a close look.`
+        src_ref = `9b26c16b11b131da7944645577028540e219f283`
         since = `1.46`
         is_post171 = abap_true
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
@@ -1434,6 +1456,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 5
         score_tip = `Rating 5 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 0 reworked, reviewed, live-test). 1 = simple faithful 1:1, 5 = complex / reworked / worth` &&
                  ` a close look.`
+        src_ref = `9b26c16b11b131da7944645577028540e219f283`
         since = `1.46`
         is_post171 = abap_true
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
@@ -1487,6 +1510,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 5
         score_tip = `Rating 5 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 0 reworked, reviewed, live-test). 1 = simple faithful 1:1, 5 = complex / reworked / worth` &&
                  ` a close look.`
+        src_ref = `9b26c16b11b131da7944645577028540e219f283`
         since = `1.46`
         is_post171 = abap_true
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
@@ -1544,6 +1568,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 5
         score_tip = `Rating 5 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 0 reworked, reviewed, live-test). 1 = simple faithful 1:1, 5 = complex / reworked / worth` &&
                  ` a close look.`
+        src_ref = `9b26c16b11b131da7944645577028540e219f283`
         since = `1.46`
         is_post171 = abap_true
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
@@ -1586,6 +1611,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 5
         score_tip = `Rating 5 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 0 reworked, reviewed, live-test). 1 = simple faithful 1:1, 5 = complex / reworked / worth` &&
                  ` a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.65`
         is_post171 = abap_true
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
@@ -1612,6 +1638,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 5
         score_tip = `Rating 5 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 2 reworked, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close` &&
                  ` look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.65`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = text1 ) ).
@@ -1630,6 +1657,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 5
         score_tip = `Rating 5 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 2 reworked, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close` &&
                  ` look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.65`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = text1 ) ).
@@ -1657,6 +1685,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 5
         score_tip = `Rating 5 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 3 reworked, reviewed, live-test). 1 = simple faithful 1:1, 5 = complex / reworked / worth` &&
                  ` a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.65`
         is_post171 = abap_true
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
@@ -1669,6 +1698,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
       ( module = `sap.f`              control = `sap.f.GridList`                        name = `GridListBasic`                                             class = `cl_smpc_app_111` path = `src/01/04/z2ui5_cl_smpc_app_111.clas.abap`
         score = 2
         score_tip = `Rating 2 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 1 noted, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.60`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = `NOTE: The Slider drives the panel width via a roundtrip-free expression binding ({= ${slider} + '%' }) over the two-way slider value, instead of the original onSliderMoved setWidth handler;` &&
@@ -1676,6 +1706,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
       ( module = `sap.f`              control = `sap.f.GridList`                        name = `GridListBoxContainer`                                      class = `cl_smpc_app_144` path = `src/01/04/z2ui5_cl_smpc_app_144.clas.abap`
         score = 3
         score_tip = `Rating 3 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 2 noted, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.60`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = `NOTE: **e2e-verified 2026-08-01** (scripts/e2e-smoke.mjs interaction, transpiled backend + real browser): one keyboard step on the Slider carries the value into the backend, the round-trip recomposes` &&
@@ -1692,6 +1723,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
       ( module = `sap.f`              control = `sap.f.GridList`                        name = `GridListBoxContainerGrouping`                              class = `cl_smpc_app_176` path = `src/01/04/z2ui5_cl_smpc_app_176.clas.abap`
         score = 3
         score_tip = `Rating 3 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 2 noted, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.60`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = text1 ) ).
@@ -1710,6 +1742,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 5
         score_tip = `Rating 5 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 1 reworked, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close` &&
                  ` look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.60`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = text1 ) ).
@@ -1723,6 +1756,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
       ( module = `sap.f`              control = `sap.f.GridList`                        name = `GridListBreakPoints`                                       class = `cl_smpc_app_213` path = `src/01/04/z2ui5_cl_smpc_app_213.clas.abap`
         score = 3
         score_tip = `Rating 3 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 2 noted, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.60`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = text1 ) ).
@@ -1744,6 +1778,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 4
         score_tip = `Rating 4 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 0 reworked, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close` &&
                  ` look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.60`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = text1 ) ).
@@ -1770,6 +1805,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 5
         score_tip = `Rating 5 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 2 reworked, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close` &&
                  ` look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.60`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = text1 ) ).
@@ -1795,6 +1831,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 4
         score_tip = `Rating 4 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 0 reworked, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close` &&
                  ` look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.60`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = text1 ) ).
@@ -1810,6 +1847,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
       ( module = `sap.f`              control = `sap.f.GridList`                        name = `GridListResponsiveColumnLayout`                            class = `cl_smpc_app_222` path = `src/02/04/z2ui5_cl_smpc_app_222.clas.abap`
         score = 3
         score_tip = `Rating 3 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 2 noted, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.60`
         is_post171 = abap_true
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
@@ -1821,6 +1859,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
       ( module = `sap.f`              control = `sap.f.HeroBanner`                      name = `HeroBannerBasic`                                           class = `cl_smpc_app_667` path = `src/02/04/z2ui5_cl_smpc_app_667.clas.abap`
         score = 2
         score_tip = `Rating 2 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.152`
         since_post171 = abap_true
         is_post171 = abap_true
@@ -1841,6 +1880,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
       ( module = `sap.f`              control = `sap.f.HeroBanner`                      name = `HeroBannerColumnsRatio`                                    class = `cl_smpc_app_668` path = `src/02/04/z2ui5_cl_smpc_app_668.clas.abap`
         score = 3
         score_tip = `Rating 3 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 1 noted, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.152`
         since_post171 = abap_true
         is_post171 = abap_true
@@ -1854,6 +1894,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
       ( module = `sap.f`              control = `sap.f.HeroBanner`                      name = `HeroBannerHeaderBlockAndActionsPlacement`                  class = `cl_smpc_app_669` path = `src/02/04/z2ui5_cl_smpc_app_669.clas.abap`
         score = 2
         score_tip = `Rating 2 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.152`
         since_post171 = abap_true
         is_post171 = abap_true
@@ -1880,6 +1921,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
       ( module = `sap.f`              control = `sap.f.HeroBanner`                      name = `HeroBannerIntegrationCard`                                 class = `cl_smpc_app_670` path = `src/02/04/z2ui5_cl_smpc_app_670.clas.abap`
         score = 3
         score_tip = `Rating 3 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: 2 noted, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.152`
         since_post171 = abap_true
         is_post171 = abap_true
@@ -1900,6 +1942,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
       ( module = `sap.f`              control = `sap.f.HeroBanner`                      name = `HeroBannerUseCases`                                        class = `cl_smpc_app_671` path = `src/02/04/z2ui5_cl_smpc_app_671.clas.abap`
         score = 3
         score_tip = `Rating 3 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 1 noted, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.152`
         since_post171 = abap_true
         is_post171 = abap_true
@@ -1924,6 +1967,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 4
         score_tip = `Rating 4 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 3 noted, reviewed, live-test). 1 = simple faithful 1:1, 5 = complex / reworked / worth a` &&
                  ` close look.`
+        src_ref = `0de93f844445c3da83c231a8b9e7fff937717c1a`
         since = `1.72`
         since_post171 = abap_true
         is_post171 = abap_true
@@ -1951,6 +1995,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 4
         score_tip = `Rating 4 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 2 noted, reviewed, live-test). 1 = simple faithful 1:1, 5 = complex / reworked / worth a` &&
                  ` close look.`
+        src_ref = `0de93f844445c3da83c231a8b9e7fff937717c1a`
         since = `1.72`
         since_post171 = abap_true
         is_post171 = abap_true
@@ -1973,6 +2018,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
       ( module = `sap.f`              control = `sap.f.semantic.SemanticPage`           name = `SemanticPage`                                              class = `cl_smpc_app_166` path = `src/01/04/z2ui5_cl_smpc_app_166.clas.abap`
         score = 4
         score_tip = `Rating 4 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 2 noted, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close look.`
+        src_ref = `0de93f844445c3da83c231a8b9e7fff937717c1a`
         since = `1.46.0`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = text1 ) ).
@@ -1995,6 +2041,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 5
         score_tip = `Rating 5 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 0 reworked, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close` &&
                  ` look.`
+        src_ref = `0de93f844445c3da83c231a8b9e7fff937717c1a`
         since = `1.46.0`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = text1 ) ).
@@ -2003,6 +2050,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
       ( module = `sap.f`              control = `sap.f.ShellBar`                        name = `ShellBar`                                                  class = `cl_smpc_app_110` path = `src/02/04/z2ui5_cl_smpc_app_110.clas.abap`
         score = 2
         score_tip = `Rating 2 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: 1 noted, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.63`
         is_post171 = abap_true
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
@@ -2027,6 +2075,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 5
         score_tip = `Rating 5 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 0 reworked, reviewed, live-test). 1 = simple faithful 1:1, 5 = complex / reworked / worth` &&
                  ` a close look.`
+        src_ref = `0de93f844445c3da83c231a8b9e7fff937717c1a`
         since = `1.63`
         is_post171 = abap_true
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
@@ -2038,6 +2087,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
       ( module = `sap.f`              control = `sap.f.ShellBar`                        name = `ShellBarWithMenuButton`                                    class = `cl_smpc_app_152` path = `src/02/04/z2ui5_cl_smpc_app_152.clas.abap`
         score = 2
         score_tip = `Rating 2 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: 1 noted, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.63`
         is_post171 = abap_true
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
@@ -2068,6 +2118,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 5
         score_tip = `Rating 5 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 3 noted, reviewed, live-test). 1 = simple faithful 1:1, 5 = complex / reworked / worth a` &&
                  ` close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.63`
         is_post171 = abap_true
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
@@ -2101,6 +2152,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 5
         score_tip = `Rating 5 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 0 reworked, reviewed, live-test). 1 = simple faithful 1:1, 5 = complex / reworked / worth` &&
                  ` a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.63`
         is_post171 = abap_true
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
@@ -2130,6 +2182,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 5
         score_tip = `Rating 5 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 1 reworked, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close` &&
                  ` look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.107`
         since_post171 = abap_true
         is_post171 = abap_true
@@ -2154,6 +2207,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 5
         score_tip = `Rating 5 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 1 reworked, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close` &&
                  ` look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.107`
         since_post171 = abap_true
         is_post171 = abap_true
@@ -2179,6 +2233,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 4
         score_tip = `Rating 4 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 1 reworked, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close` &&
                  ` look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.107`
         since_post171 = abap_true
         is_post171 = abap_true
@@ -2200,6 +2255,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
       ( module = `sap.f`              control = `sap.f.SidePanel`                       name = `SidePanelSingle`                                           class = `cl_smpc_app_136` path = `src/02/04/z2ui5_cl_smpc_app_136.clas.abap`
         score = 3
         score_tip = `Rating 3 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 1 noted, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.107`
         since_post171 = abap_true
         is_post171 = abap_true
@@ -2212,6 +2268,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
       ( module = `sap.m`              control = `sap.m.ActionListItem`                  name = `ActionListItem`                                            class = `cl_smpc_app_001` path = `src/01/01/z2ui5_cl_smpc_app_001.clas.abap`
         score = 2
         score_tip = `Rating 2 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         checked = `CHECKED (2026-07-20): verified in a running system - human pass 2026-07-20: app starts and renders like the original; no interaction paths were open for this port. **e2e-verified 2026-09-12**` &&
                  ` (interaction module meta/interactions/z2ui5_cl_smpc_app_001.mjs: the Actions list header and all five ActionListItems render as .sapMALI rows with their texts - a static port, so the render IS the` &&
                  ` check)` ) ).
@@ -2232,6 +2289,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 5
         score_tip = `Rating 5 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 3 noted, reviewed, live-test). 1 = simple faithful 1:1, 5 = complex / reworked / worth a` &&
                  ` close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.73`
         since_post171 = abap_true
         is_post171 = abap_true
@@ -2259,6 +2317,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 4
         score_tip = `Rating 4 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 3 noted, reviewed, live-test). 1 = simple faithful 1:1, 5 = complex / reworked / worth a` &&
                  ` close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.73`
         since_post171 = abap_true
         is_post171 = abap_true
@@ -2279,6 +2338,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 5
         score_tip = `Rating 5 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 1 noted, reviewed, live-test). 1 = simple faithful 1:1, 5 = complex / reworked / worth a` &&
                  ` close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.73`
         since_post171 = abap_true
         is_post171 = abap_true
@@ -2302,6 +2362,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 4
         score_tip = `Rating 4 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 2 noted, reviewed, live-test). 1 = simple faithful 1:1, 5 = complex / reworked / worth a` &&
                  ` close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.73`
         since_post171 = abap_true
         is_post171 = abap_true
@@ -2325,6 +2386,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 4
         score_tip = `Rating 4 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 2 noted, reviewed, live-test). 1 = simple faithful 1:1, 5 = complex / reworked / worth a` &&
                  ` close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.73`
         since_post171 = abap_true
         is_post171 = abap_true
@@ -2338,12 +2400,14 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
       ( module = `sap.m`              control = `sap.m.Bar`                             name = `Page`                                                      class = `cl_smpc_app_002` path = `src/01/01/z2ui5_cl_smpc_app_002.clas.abap`
         score = 2
         score_tip = `Rating 2 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         checked = `CHECKED (2026-07-20): verified in a running system - human pass 2026-07-20: app starts and renders like the original; no interaction paths were open for this port. **e2e-verified 2026-09-12**` &&
                  ` (interaction module meta/interactions/z2ui5_cl_smpc_app_002.mjs: the page title, the nav button plus the Share header action, the subHeader SearchField, the lorem ipsum content and the four footer` &&
                  ` buttons Accept/Reject/Edit/Delete all render)` )
       ( module = `sap.m`              control = `sap.m.Bar`                             name = `ToolbarVsBar`                                              class = `cl_smpc_app_189` path = `src/01/01/z2ui5_cl_smpc_app_189.clas.abap`
         score = 2
         score_tip = `Rating 2 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note` ) ).
 
     text1 = `NOTE: the original wires a change handler on the separator Select (SEP_CHANGE round-trip, removed 2026-07-16): selectedKey and separatorStyle share one two-way model path, so the Select.change` &&
@@ -2355,6 +2419,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
       ( module = `sap.m`              control = `sap.m.Breadcrumbs`                     name = `Breadcrumbs`                                               class = `cl_smpc_app_003` path = `src/01/01/z2ui5_cl_smpc_app_003.clas.abap`
         score = 4
         score_tip = `Rating 4 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 2 noted, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.34`
         checked = `CHECKED (2026-07-20): verified in a running system - human live check 2026-07-20 following the interaction checklist (all listed checks passed); RESTAMP after the 2026-07-16 rework (link toast +` &&
                  ` instant separator switch confirmed)`
@@ -2371,6 +2436,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 3
         score_tip = `Rating 3 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 1 noted, reviewed, live-test). 1 = simple faithful 1:1, 5 = complex / reworked / worth a` &&
                  ` close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.34`
         is_post171 = abap_true
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
@@ -2395,6 +2461,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 4
         score_tip = `Rating 4 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 0 reworked, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close` &&
                  ` look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.34`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = text1 ) ).
@@ -2412,6 +2479,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 4
         score_tip = `Rating 4 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 3 noted, reviewed, live-test). 1 = simple faithful 1:1, 5 = complex / reworked / worth a` &&
                  ` close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         checked = `CHECKED (2026-07-20): verified in a running system - human live check 2026-07-20 following the interaction checklist (all listed checks passed) **e2e-verified 2026-09-12** (interaction module` &&
                  ` meta/interactions/z2ui5_cl_smpc_app_004.mjs: pressing 'Show Busy Dialog' opens the popup_display BusyDialog with 'Loading Data', the START_TIMER(3000) -> TIMER_FINISHED -> control_by_id close chain` &&
                  ` takes it down again on its own and DIALOG_CLOSED toasts 'The operation has been completed'. The Cancel toast word rides on the BOOLEAN cancelPressed arg, which the transpiled runtime delivers as the` &&
@@ -2427,6 +2495,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
       ( module = `sap.m`              control = `sap.m.BusyDialog`                      name = `BusyDialogLight`                                           class = `cl_smpc_app_251` path = `src/01/01/z2ui5_cl_smpc_app_251.clas.abap`
         score = 3
         score_tip = `Rating 3 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 2 noted, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = text1 ) ).
 
@@ -2434,6 +2503,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
       ( module = `sap.m`              control = `sap.m.Button`                          name = `Button`                                                    class = `cl_smpc_app_005` path = `src/01/01/z2ui5_cl_smpc_app_005.clas.abap`
         score = 3
         score_tip = `Rating 3 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 1 noted, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         checked = `CHECKED (2026-07-15): manually verified in a running system - each press toasts the pressed button's client-side control id, read via the event arg $event.oSource.sId, exactly like the original.`
         notes = `NOTE: the toast was switched from a message_toast_display round-trip to a roundtrip-free client-composed toast on 2026-07-22 (control_global MESSAGE_TOAST.show, template ``{0} Pressed`` filled by` &&
                  ` $event.oSource.sId; the app is now init-only) - re-verify each button still toasts "<id> Pressed". **e2e-verified 2026-07-30** (transpiled-framework interaction, scripts/e2e-smoke.mjs): the 'Default'` &&
@@ -2478,6 +2548,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 5
         score_tip = `Rating 5 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 2 noted, reviewed, live-test). 1 = simple faithful 1:1, 5 = complex / reworked / worth a` &&
                  ` close look.`
+        src_ref = `0de93f844445c3da83c231a8b9e7fff937717c1a`
         is_post171 = abap_true
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = text1
@@ -2490,6 +2561,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
       ( module = `sap.m`              control = `sap.m.Carousel`                        name = `Carousel`                                                  class = `cl_smpc_app_398` path = `src/02/01/z2ui5_cl_smpc_app_398.clas.abap`
         score = 2
         score_tip = `Rating 2 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: 1 noted, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         is_post171 = abap_true
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = `POST-1.71: ariaLabelledBy on sap.m.Carousel (since UI5 1.125, source-verified in Carousel.js) is newer than 1.71 but kept for the 1:1 port - it is what links the Carousel to the sample's Title. The` &&
@@ -2508,6 +2580,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
       ( module = `sap.m`              control = `sap.m.Carousel`                        name = `CarouselEmptyMessages`                                     class = `cl_smpc_app_427` path = `src/02/01/z2ui5_cl_smpc_app_427.clas.abap`
         score = 3
         score_tip = `Rating 3 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: 2 noted, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         is_post171 = abap_true
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = text1
@@ -2524,6 +2597,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
       ( module = `sap.m`              control = `sap.m.Carousel`                        name = `CarouselWithControls`                                      class = `cl_smpc_app_006` path = `src/02/01/z2ui5_cl_smpc_app_006.clas.abap`
         score = 3
         score_tip = `Rating 3 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 2 noted, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         is_post171 = abap_true
         checked = `CHECKED (2026-07-15): manually verified in a running system - renders and scrolls like the original (see the note below on the flattened image model). **e2e-verified 2026-09-12** (interaction module` &&
                  ` meta/interactions/z2ui5_cl_smpc_app_006.mjs: the Carousel renders its five pages, the bound product list on the fourth page fills from the model (>= 100 items, Notebook Basic 15 among them) and` &&
@@ -2561,6 +2635,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 5
         score_tip = `Rating 5 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 1 reworked, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close` &&
                  ` look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         is_post171 = abap_true
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = text1
@@ -2595,6 +2670,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 5
         score_tip = `Rating 5 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 0 reworked, reviewed, live-test). 1 = simple faithful 1:1, 5 = complex / reworked / worth` &&
                  ` a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         is_post171 = abap_true
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = text1
@@ -2605,6 +2681,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
       ( module = `sap.m`              control = `sap.m.CheckBox`                        name = `CheckBox`                                                  class = `cl_smpc_app_155` path = `src/02/01/z2ui5_cl_smpc_app_155.clas.abap`
         score = 3
         score_tip = `Rating 3 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 1 noted, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         is_post171 = abap_true
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = `NOTE: Fifteen CheckBoxes across all states (selected, partiallySelected, required, enabled, valueState Warning/Error/Information, wrapping) plus a SimpleForm with GridData-laid-out CheckBoxes,` &&
@@ -2614,6 +2691,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
       ( module = `sap.m`              control = `sap.m.CheckBox`                        name = `CheckBoxTriState`                                          class = `cl_smpc_app_007` path = `src/01/01/z2ui5_cl_smpc_app_007.clas.abap`
         score = 2
         score_tip = `Rating 2 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         checked = `CHECKED (2026-07-15): manually verified in a running system - the select-all parent checkbox and its tri-state expression bindings behave like the original.; live-checked reference example for:` &&
                  ` expression bindings, two-way bind, boolean event arg. **e2e-verified 2026-09-12** (interaction module meta/interactions/z2ui5_cl_smpc_app_007.mjs: the parent CheckBox boots selected+partiallySelected` &&
                  ` from the seeded true/false/true, ticking German clears partiallySelected and unticking all three clears selected - the two expression bindings re-evaluate client-side with no round trip. The` &&
@@ -2629,6 +2707,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
       ( module = `sap.m`              control = `sap.m.ColorPalette`                    name = `ColorPalette`                                              class = `cl_smpc_app_008` path = `src/01/01/z2ui5_cl_smpc_app_008.clas.abap`
         score = 3
         score_tip = `Rating 3 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 2 noted, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.54`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = text1 ) ).
@@ -2664,6 +2743,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 5
         score_tip = `Rating 5 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 0 reworked, reviewed, live-test). 1 = simple faithful 1:1, 5 = complex / reworked / worth` &&
                  ` a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.54`
         is_post171 = abap_true
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
@@ -2692,6 +2772,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 5
         score_tip = `Rating 5 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 1 reworked, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close` &&
                  ` look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.12`
         checked = `CHECKED (2026-07-20): verified in a running system - human live check 2026-07-20 following the interaction checklist (all listed checks passed) **e2e-verified 2026-09-12** (interaction module` &&
                  ` meta/interactions/z2ui5_cl_smpc_app_009.mjs: the rows render in NAME order, the ToggleButton pressed TWICE hides and re-shows the infoToolbar through the !pressed expression, and typing 'Grid Small'` &&
@@ -2715,6 +2796,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 5
         score_tip = `Rating 5 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 0 reworked, reviewed, live-test). 1 = simple faithful 1:1, 5 = complex / reworked / worth` &&
                  ` a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.12`
         checked = `CHECKED (2026-07-20): verified in a running system - human pass 2026-07-20: app starts and renders like the original; no interaction paths were open for this port (2026-08-21 re-read: the port does` &&
                  ` ship a press -> Dialog -> close path, so the 'no interaction paths' clause understates what was there to try.) **e2e-verified 2026-09-12** (interaction module` &&
@@ -2725,16 +2807,19 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
       ( module = `sap.m`              control = `sap.m.ComboBox`                        name = `ComboBox`                                                  class = `cl_smpc_app_011` path = `src/01/01/z2ui5_cl_smpc_app_011.clas.abap`
         score = 2
         score_tip = `Rating 2 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.22`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note` )
       ( module = `sap.m`              control = `sap.m.ComboBox`                        name = `ComboBox2Columns`                                          class = `cl_smpc_app_193` path = `src/01/01/z2ui5_cl_smpc_app_193.clas.abap`
         score = 2
         score_tip = `Rating 2 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.22`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note` )
       ( module = `sap.m`              control = `sap.m.ComboBox`                        name = `ComboBoxClearIcon`                                         class = `cl_smpc_app_455` path = `src/02/01/z2ui5_cl_smpc_app_455.clas.abap`
         score = 2
         score_tip = `Rating 2 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.22`
         is_post171 = abap_true
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
@@ -2745,12 +2830,14 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
       ( module = `sap.m`              control = `sap.m.ComboBox`                        name = `ComboBoxDefaultFiltering`                                  class = `cl_smpc_app_463` path = `src/01/01/z2ui5_cl_smpc_app_463.clas.abap`
         score = 2
         score_tip = `Rating 2 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.22`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note` )
       ( module = `sap.m`              control = `sap.m.ComboBox`                        name = `ComboBoxFilteringContains`                                 class = `cl_smpc_app_470` path = `src/01/01/z2ui5_cl_smpc_app_470.clas.abap`
         score = 3
         score_tip = `Rating 3 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 1 reworked, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close` &&
                  ` look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.22`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = `IMPROVISED: onInit calls combobox1.setFilterFunction( ) with a JavaScript callback matching the search term case-insensitively ANYWHERE in the item text OR in its key. An app-authored JS callback is` &&
@@ -2763,6 +2850,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 3
         score_tip = `Rating 3 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 1 reworked, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close` &&
                  ` look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.22`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = `IMPROVISED: onInit calls combobox1.setFilterFunction( ) with a JavaScript callback matching the search term case-insensitively at the START of the item text OR of its key. An app-authored JS callback` &&
@@ -2772,6 +2860,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
       ( module = `sap.m`              control = `sap.m.ComboBox`                        name = `ComboBoxGrouping`                                          class = `cl_smpc_app_199` path = `src/01/01/z2ui5_cl_smpc_app_199.clas.abap`
         score = 2
         score_tip = `Rating 2 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.22`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note` ) ).
 
@@ -2779,6 +2868,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
       ( module = `sap.m`              control = `sap.m.ComboBox`                        name = `ComboBoxLazyLoading`                                       class = `cl_smpc_app_493` path = `src/01/01/z2ui5_cl_smpc_app_493.clas.abap`
         score = 3
         score_tip = `Rating 3 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 2 noted, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.22`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = `NOTE: The sample runs a MockServer and an ODataModel, suspends the items binding and resumes it in handleLoadItems. abap2UI5 has no OData model, so the port binds an ABAP table that is EMPTY until the` &&
@@ -2788,6 +2878,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
       ( module = `sap.m`              control = `sap.m.ComboBox`                        name = `ComboBoxMaxPickerHeight`                                   class = `cl_smpc_app_494` path = `src/02/01/z2ui5_cl_smpc_app_494.clas.abap`
         score = 2
         score_tip = `Rating 2 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.22`
         is_post171 = abap_true
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
@@ -2800,6 +2891,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
       ( module = `sap.m`              control = `sap.m.ComboBox`                        name = `ComboBoxSearchBoth`                                        class = `cl_smpc_app_479` path = `src/01/01/z2ui5_cl_smpc_app_479.clas.abap`
         score = 3
         score_tip = `Rating 3 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 2 noted, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.22`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = `NOTE: fnFormatter joins the ComboBox value and key into 'text (key)' (or whichever one is set). A formatter is business logic, so the text is composed in ABAP and bound; the port adds a change wire on` &&
@@ -2815,6 +2907,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
       ( module = `sap.m`              control = `sap.m.ComboBox`                        name = `ComboBoxValidation`                                        class = `cl_smpc_app_475` path = `src/01/01/z2ui5_cl_smpc_app_475.clas.abap`
         score = 3
         score_tip = `Rating 3 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 2 noted, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.22`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = text1 ) ).
@@ -2833,6 +2926,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 5
         score_tip = `Rating 5 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 0 reworked, reviewed, live-test). 1 = simple faithful 1:1, 5 = complex / reworked / worth` &&
                  ` a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.22`
         is_post171 = abap_true
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
@@ -2845,6 +2939,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
       ( module = `sap.m`              control = `sap.m.ComboBox`                        name = `ComboBoxWrapping`                                          class = `cl_smpc_app_384` path = `src/01/01/z2ui5_cl_smpc_app_384.clas.abap`
         score = 2
         score_tip = `Rating 2 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.22`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note` ) ).
 
@@ -2903,6 +2998,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 5
         score_tip = `Rating 5 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 2 reworked, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close` &&
                  ` look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         ui5_only = abap_true
         checked = text1
         notes = text2 ) ).
@@ -2932,6 +3028,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 5
         score_tip = `Rating 5 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 3 reworked, reviewed, live-test). 1 = simple faithful 1:1, 5 = complex / reworked / worth` &&
                  ` a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         ui5_only = abap_true
         checked = `CHECKED (2026-07-20): verified in a running system - human live check 2026-07-20 following the interaction checklist (all listed checks passed) (The focus moves were NOT among the checks: they could` &&
                  ` not have passed - see the SET_FOCUS deviation below, measured 2026-08-26.)`
@@ -2948,6 +3045,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 5
         score_tip = `Rating 5 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 3 noted, reviewed, live-test). 1 = simple faithful 1:1, 5 = complex / reworked / worth a` &&
                  ` close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         checked = `CHECKED (2026-07-20): verified in a running system - human live check 2026-07-20 following the interaction checklist (all listed checks passed) **e2e-verified 2026-09-12** (interaction module` &&
                  ` meta/interactions/z2ui5_cl_smpc_app_014.mjs: the bound rows render, pressing the 'Notebook Basic 15' Link round-trips LINK_PRESS, the popup_display image Dialog opens with an Image and its Close` &&
                  ` button's popup_close closes it)`
@@ -2957,6 +3055,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
       ( module = `sap.m`              control = `sap.m.CustomTreeItem`                  name = `CustomTreeItem`                                            class = `cl_smpc_app_015` path = `src/01/01/z2ui5_cl_smpc_app_015.clas.abap`
         score = 3
         score_tip = `Rating 3 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 2 noted, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.48.0`
         checked = `CHECKED (2026-07-20): verified in a running system - human pass 2026-07-20: app starts and renders like the original; no interaction paths were open for this port. **e2e-verified 2026-09-12**` &&
                  ` (interaction module meta/interactions/z2ui5_cl_smpc_app_015.mjs: the root nodes' Inputs carry the bound TEXT and a real click on the row's icon Button raises the client-composed 'Button pressed'` &&
@@ -2979,6 +3078,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 4
         score_tip = `Rating 4 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 2 noted, reviewed, live-test). 1 = simple faithful 1:1, 5 = complex / reworked / worth a` &&
                  ` close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.22.0`
         is_post171 = abap_true
         checked = `CHECKED (2026-08-02): verified in a running system - human live check 2026-08-02 (maintainer), re-check after the 2026-07-22 roundtrip-free rework: each anchor opens the hidden DatePicker and picking` &&
@@ -3003,6 +3103,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 5
         score_tip = `Rating 5 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 0 reworked, reviewed, live-test). 1 = simple faithful 1:1, 5 = complex / reworked / worth` &&
                  ` a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.22.0`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = text1 ) ).
@@ -3016,6 +3117,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
       ( module = `sap.m`              control = `sap.m.DatePicker`                      name = `DatePickerValueState`                                      class = `cl_smpc_app_253` path = `src/01/01/z2ui5_cl_smpc_app_253.clas.abap`
         score = 2
         score_tip = `Rating 2 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: 2 noted, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.22.0`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = text1 ) ).
@@ -3040,6 +3142,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 5
         score_tip = `Rating 5 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 0 reworked, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close` &&
                  ` look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.22.0`
         is_post171 = abap_true
         checked = `CHECKED (2026-07-20): verified in a running system - human live check 2026-07-20 following the interaction checklist (all listed checks passed) **e2e-verified 2026-09-12** (interaction module` &&
@@ -3062,6 +3165,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 4
         score_tip = `Rating 4 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 2 noted, reviewed, live-test). 1 = simple faithful 1:1, 5 = complex / reworked / worth a` &&
                  ` close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.22.0`
         is_post171 = abap_true
         checked = `CHECKED (2026-08-02): verified in a running system - human live check 2026-08-02 (maintainer): all anchors open the hideInput picker and the change toast carries the picked value. **e2e-verified` &&
@@ -3079,6 +3183,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
       ( module = `sap.m`              control = `sap.m.DateRangeSelection`              name = `DateRangeSelectionValueState`                              class = `cl_smpc_app_254` path = `src/01/01/z2ui5_cl_smpc_app_254.clas.abap`
         score = 2
         score_tip = `Rating 2 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: 2 noted, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.22.0`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = text1 ) ).
@@ -3104,6 +3209,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 5
         score_tip = `Rating 5 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 2 reworked, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close` &&
                  ` look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.38.0`
         is_post171 = abap_true
         checked = `CHECKED (2026-07-20): verified in a running system - human live check 2026-07-20 following the interaction checklist (all listed checks passed) **e2e-verified 2026-09-12** (interaction module` &&
@@ -3127,6 +3233,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 4
         score_tip = `Rating 4 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 2 noted, reviewed, live-test). 1 = simple faithful 1:1, 5 = complex / reworked / worth a` &&
                  ` close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.38.0`
         is_post171 = abap_true
         checked = `CHECKED (2026-08-02): verified in a running system - human live check 2026-08-02 (maintainer): all anchors open the hideInput picker and the change toast carries the picked value. **e2e-verified` &&
@@ -3144,6 +3251,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
       ( module = `sap.m`              control = `sap.m.DateTimePicker`                  name = `DateTimePickerValueState`                                  class = `cl_smpc_app_255` path = `src/01/01/z2ui5_cl_smpc_app_255.clas.abap`
         score = 2
         score_tip = `Rating 2 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: 2 noted, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.38.0`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = text1 ) ).
@@ -3162,6 +3270,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 5
         score_tip = `Rating 5 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 0 reworked, reviewed, live-test). 1 = simple faithful 1:1, 5 = complex / reworked / worth` &&
                  ` a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         checked = `CHECKED (2026-07-20): verified in a running system - human live check 2026-07-20 following the interaction checklist (all listed checks passed); live-checked reference example for: fragment-popup` &&
                  ` dialogs, roundtrip-free live-enable expression, popup_close paths`
         notes = text1 ) ).
@@ -3185,6 +3294,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 5
         score_tip = `Rating 5 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 0 reworked, reviewed, live-test). 1 = simple faithful 1:1, 5 = complex / reworked / worth` &&
                  ` a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         is_post171 = abap_true
         checked = `CHECKED (2026-08-02): verified in a running system - human live check 2026-08-02 (maintainer): app started and exercised, no findings.`
         notes = text1
@@ -3207,6 +3317,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 5
         score_tip = `Rating 5 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 0 reworked, reviewed, live-test). 1 = simple faithful 1:1, 5 = complex / reworked / worth` &&
                  ` a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         checked = `CHECKED (2026-08-02): verified in a running system - human live check 2026-08-02 (maintainer): app started and exercised, no findings.`
         notes = text1 ) ).
 
@@ -3227,6 +3338,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 5
         score_tip = `Rating 5 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 1 reworked, reviewed, live-test). 1 = simple faithful 1:1, 5 = complex / reworked / worth` &&
                  ` a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         is_post171 = abap_true
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = text1
@@ -3277,6 +3389,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 5
         score_tip = `Rating 5 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 1 reworked, reviewed, live-test). 1 = simple faithful 1:1, 5 = complex / reworked / worth` &&
                  ` a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         is_post171 = abap_true
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = text1
@@ -3293,6 +3406,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
       ( module = `sap.m`              control = `sap.m.DisplayListItem`                 name = `DisplayListItem`                                           class = `cl_smpc_app_020` path = `src/01/01/z2ui5_cl_smpc_app_020.clas.abap`
         score = 3
         score_tip = `Rating 3 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: 3 noted, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         checked = `CHECKED (2026-07-20): verified in a running system - human pass 2026-07-20: app starts and renders like the original; no interaction paths were open for this port. **e2e-verified 2026-09-12**` &&
                  ` (interaction module meta/interactions/z2ui5_cl_smpc_app_020.mjs: the element-bound List resolves its four relative DisplayListItem values - Red Point Stores, Main St 1618, 31415 Maintown, Germany -` &&
                  ` against the serialized model)`
@@ -3308,6 +3422,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
       ( module = `sap.m`              control = `sap.m.DraftIndicator`                  name = `DraftIndicator`                                            class = `cl_smpc_app_021` path = `src/01/01/z2ui5_cl_smpc_app_021.clas.abap`
         score = 3
         score_tip = `Rating 3 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 2 noted, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.32.0`
         checked = `CHECKED (2026-07-20): verified in a running system - human pass 2026-07-20: app starts and renders like the original; no interaction paths were open for this port. **e2e-verified 2026-09-12**` &&
                  ` (interaction module meta/interactions/z2ui5_cl_smpc_app_021.mjs: the DraftIndicator boots Clear, and the three buttons round-trip SET_SAVING_DRAFT / SHOW_DRAFT_SAVED / CLEAR_DRAFT_STATE so the bound` &&
@@ -3336,6 +3451,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 5
         score_tip = `Rating 5 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 1 reworked, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close` &&
                  ` look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.32.0`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = text1 ) ).
@@ -3358,6 +3474,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 5
         score_tip = `Rating 5 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 0 reworked, reviewed, live-test). 1 = simple faithful 1:1, 5 = complex / reworked / worth` &&
                  ` a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.92.0`
         since_post171 = abap_true
         is_post171 = abap_true
@@ -3385,6 +3502,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 5
         score_tip = `Rating 5 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 0 reworked, reviewed, live-test). 1 = simple faithful 1:1, 5 = complex / reworked / worth` &&
                  ` a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.92.0`
         since_post171 = abap_true
         is_post171 = abap_true
@@ -3406,6 +3524,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 4
         score_tip = `Rating 4 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 2 noted, reviewed, live-test). 1 = simple faithful 1:1, 5 = complex / reworked / worth a` &&
                  ` close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.92.0`
         since_post171 = abap_true
         is_post171 = abap_true
@@ -3439,6 +3558,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 5
         score_tip = `Rating 5 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 1 reworked, reviewed, live-test). 1 = simple faithful 1:1, 5 = complex / reworked / worth` &&
                  ` a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.92.0`
         since_post171 = abap_true
         is_post171 = abap_true
@@ -3450,6 +3570,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
       ( module = `sap.m`              control = `sap.m.ExpandableText`                  name = `ExpandableText`                                            class = `cl_smpc_app_643` path = `src/02/01/z2ui5_cl_smpc_app_643.clas.abap`
         score = 2
         score_tip = `Rating 2 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: 1 noted, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.87`
         since_post171 = abap_true
         is_post171 = abap_true
@@ -3510,6 +3631,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 5
         score_tip = `Rating 5 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 1 reworked, reviewed, live-test). 1 = simple faithful 1:1, 5 = complex / reworked / worth` &&
                  ` a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         is_post171 = abap_true
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = text1
@@ -3555,6 +3677,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 5
         score_tip = `Rating 5 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 1 reworked, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close` &&
                  ` look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         checked = `CHECKED (2026-07-20): verified in a running system - human live check 2026-07-20 following the interaction checklist (all listed checks passed); live-checked reference example for: compound` &&
                  ` binding_call filter, curated formatter module, two-way facet selection`
         notes = text1 ) ).
@@ -3596,6 +3719,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 5
         score_tip = `Rating 5 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 1 reworked, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close` &&
                  ` look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = text1 ) ).
 
@@ -3603,6 +3727,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
       ( module = `sap.m`              control = `sap.m.FeedContent`                     name = `FeedContent`                                               class = `cl_smpc_app_023` path = `src/01/01/z2ui5_cl_smpc_app_023.clas.abap`
         score = 2
         score_tip = `Rating 2 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.34`
         checked = `CHECKED (2026-07-20): verified in a running system - human pass 2026-07-20: app starts and renders like the original; no interaction paths were open for this port. **e2e-verified 2026-09-12**` &&
                  ` (interaction module meta/interactions/z2ui5_cl_smpc_app_023.mjs: clicking the first FeedContent raises the client-composed 'The feed content is pressed.' toast, and the second renders its value 999)` ) ).
@@ -3620,6 +3745,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 4
         score_tip = `Rating 4 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 1 reworked, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close` &&
                  ` look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.22`
         checked = `CHECKED (2026-07-20): verified in a running system - human live check 2026-07-20 following the interaction checklist (all listed checks passed) **e2e-verified 2026-09-12** (interaction module` &&
                  ` meta/interactions/z2ui5_cl_smpc_app_024.mjs: the seeded feed renders, senderPress round-trips ${$source>/sender} into the 'Clicked on Link: Alexandrina Victoria' toast, and a posted text round-trips` &&
@@ -3643,6 +3769,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 5
         score_tip = `Rating 5 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 0 reworked, reviewed, live-test). 1 = simple faithful 1:1, 5 = complex / reworked / worth` &&
                  ` a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.22`
         is_post171 = abap_true
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
@@ -3671,6 +3798,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
       ( module = `sap.m`              control = `sap.m.FeedListItem`                    name = `FeedListItem`                                              class = `cl_smpc_app_025` path = `src/02/01/z2ui5_cl_smpc_app_025.clas.abap`
         score = 4
         score_tip = `Rating 4 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 3 noted, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.12`
         is_post171 = abap_true
         checked = `CHECKED (2026-07-20): verified in a running system - human live check 2026-07-20 following the interaction checklist (all listed checks passed) **e2e-verified 2026-09-12** (interaction module` &&
@@ -3683,22 +3811,26 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
       ( module = `sap.m`              control = `sap.m.FlexBox`                         name = `FlexBoxBasicAlignment`                                     class = `cl_smpc_app_392` path = `src/01/01/z2ui5_cl_smpc_app_392.clas.abap`
         score = 3
         score_tip = `Rating 3 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note` )
       ( module = `sap.m`              control = `sap.m.FlexBox`                         name = `FlexBoxCols`                                               class = `cl_smpc_app_426` path = `src/01/01/z2ui5_cl_smpc_app_426.clas.abap`
         score = 2
         score_tip = `Rating 2 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: 1 noted, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = `NOTE: The sample ships its own style.css (.equalColumns .columns min-height 200px and the .sapMFlexItem padding). abap2UI5 serves no per-sample stylesheet, so the two rules are injected verbatim` &&
                  ` through an extra core:HTML <style> leaf at the top of the view - structural-diff reports control extra core:HTML. Nothing else changes: both classes stay on the same controls the original carries.` )
       ( module = `sap.m`              control = `sap.m.FlexBox`                         name = `FlexBoxDirectionOrder`                                     class = `cl_smpc_app_393` path = `src/01/01/z2ui5_cl_smpc_app_393.clas.abap`
         score = 2
         score_tip = `Rating 2 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note` ) ).
 
     result = VALUE #( BASE result
       ( module = `sap.m`              control = `sap.m.FlexBox`                         name = `FlexBoxGap`                                                class = `cl_smpc_app_158` path = `src/02/01/z2ui5_cl_smpc_app_158.clas.abap`
         score = 3
         score_tip = `Rating 3 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 1 noted, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         is_post171 = abap_true
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = `NOTE: Three Panels demonstrating FlexBox gap / columnGap / rowGap (wrap=Wrap), each with nine typed Buttons, reproduced 1:1. // POST-1.71: FlexBox.gap, FlexBox.columnGap and FlexBox.rowGap (all @since` &&
@@ -3708,6 +3840,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
       ( module = `sap.m`              control = `sap.m.FlexBox`                         name = `FlexBoxNav`                                                class = `cl_smpc_app_474` path = `src/01/01/z2ui5_cl_smpc_app_474.clas.abap`
         score = 2
         score_tip = `Rating 2 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 1 noted, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = `NOTE: The sample ships its own style.css - the list styling both FlexBoxes rely on (paddings, the 25% items, the hover transition). abap2UI5 serves no per-sample stylesheet, so the rules are injected` &&
                  ` verbatim through one extra core:HTML <style> leaf at the top of the view (structural-diff reports control extra core:HTML: 6 vs 7 - the six anchor leaves are the original's own). Nothing else` &&
@@ -3717,6 +3850,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
       ( module = `sap.m`              control = `sap.m.FlexBox`                         name = `FlexBoxNested`                                             class = `cl_smpc_app_026` path = `src/01/01/z2ui5_cl_smpc_app_026.clas.abap`
         score = 2
         score_tip = `Rating 2 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 1 noted, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         checked = `CHECKED (2026-07-19): verified in a running system - human visual pass 2026-07-19 over all apps: the six flex items and the h2 headings render with their injected-CSS background colours like the` &&
                  ` original. **e2e-verified 2026-09-12** (interaction module meta/interactions/z2ui5_cl_smpc_app_026.mjs: all six h2 items render and the injected style really applies - computed background rgb(209,` &&
                  ` 219, 189) on .item1 and colour rgb(50, 54, 58) on the h2)`
@@ -3725,22 +3859,26 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
       ( module = `sap.m`              control = `sap.m.FlexBox`                         name = `FlexBoxOpposingAlignment`                                  class = `cl_smpc_app_394` path = `src/01/01/z2ui5_cl_smpc_app_394.clas.abap`
         score = 2
         score_tip = `Rating 2 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note` )
       ( module = `sap.m`              control = `sap.m.FlexBox`                         name = `FlexBoxRenderType`                                         class = `cl_smpc_app_190` path = `src/01/01/z2ui5_cl_smpc_app_190.clas.abap`
         score = 2
         score_tip = `Rating 2 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note` ) ).
 
     result = VALUE #( BASE result
       ( module = `sap.m`              control = `sap.m.FlexBox`                         name = `FlexBoxSizeAdjustments`                                    class = `cl_smpc_app_514` path = `src/01/01/z2ui5_cl_smpc_app_514.clas.abap`
         score = 3
         score_tip = `Rating 3 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 1 noted, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = `NOTE: The sample ships its own style.css - the dashed frame around every flex item and the zero-width variant two of the five panels use. abap2UI5 serves no per-sample stylesheet, so both rules are` &&
                  ` injected verbatim through one extra core:HTML <style> leaf (structural-diff reports control extra core:HTML). Nothing else changes.` )
       ( module = `sap.m`              control = `sap.m.FormattedText`                   name = `FormattedText`                                             class = `cl_smpc_app_154` path = `src/01/01/z2ui5_cl_smpc_app_154.clas.abap`
         score = 2
         score_tip = `Rating 2 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: 1 noted). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.38.0`
         notes = `NOTE: FormattedText.htmlText bound to a model field holding the original controller's demo HTML string (headings, link, list, pre, code, cite, dl) 1:1.` ) ).
 
@@ -3748,6 +3886,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
       ( module = `sap.m`              control = `sap.m.GenericTag`                      name = `GenericTag`                                                class = `cl_smpc_app_027` path = `src/02/01/z2ui5_cl_smpc_app_027.clas.abap`
         score = 3
         score_tip = `Rating 3 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 1 noted, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.62.0`
         is_post171 = abap_true
         checked = `CHECKED (2026-07-20): verified in a running system - human pass 2026-07-20: app starts and renders like the original; no interaction paths were open for this port. **e2e-verified 2026-09-12**` &&
@@ -3767,6 +3906,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 5
         score_tip = `Rating 5 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 1 reworked, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close` &&
                  ` look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.62.0`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = text1 ) ).
@@ -3781,6 +3921,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
       ( module = `sap.m`              control = `sap.m.GenericTile`                     name = `GenericTileAsFeedTile`                                     class = `cl_smpc_app_388` path = `src/01/01/z2ui5_cl_smpc_app_388.clas.abap`
         score = 3
         score_tip = `Rating 3 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 3 noted, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.34.0`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = text1 ) ).
@@ -3795,6 +3936,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 5
         score_tip = `Rating 5 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 2 noted, reviewed, live-test). 1 = simple faithful 1:1, 5 = complex / reworked / worth a` &&
                  ` close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.34.0`
         is_post171 = abap_true
         checked = `CHECKED (2026-07-19): verified in a running system - human visual pass 2026-07-19 over all apps: the KPI tiles float left via the injected tileLayout CSS and render like the original. **e2e-verified` &&
@@ -3818,6 +3960,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 5
         score_tip = `Rating 5 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 0 reworked, reviewed, live-test). 1 = simple faithful 1:1, 5 = complex / reworked / worth` &&
                  ` a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.34.0`
         is_post171 = abap_true
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
@@ -3829,6 +3972,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
       ( module = `sap.m`              control = `sap.m.GenericTile`                     name = `GenericTileAsMonitorTile`                                  class = `cl_smpc_app_389` path = `src/01/01/z2ui5_cl_smpc_app_389.clas.abap`
         score = 3
         score_tip = `Rating 3 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 2 noted, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.34.0`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = `NOTE: the sample's own style.css (one rule: .tileLayout floats left) is injected through an extra core:HTML style leaf (app 275 precedent) - one control the archived Page.view.xml does not have` &&
@@ -3859,6 +4003,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 5
         score_tip = `Rating 5 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 0 reworked, reviewed, live-test). 1 = simple faithful 1:1, 5 = complex / reworked / worth` &&
                  ` a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.34.0`
         is_post171 = abap_true
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
@@ -3881,6 +4026,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 5
         score_tip = `Rating 5 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 0 reworked, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close` &&
                  ` look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.34.0`
         checked = `CHECKED (2026-08-02): verified in a running system - human live check 2026-08-02 (maintainer): app started and exercised, no findings.`
         notes = text1 ) ).
@@ -3901,6 +4047,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 4
         score_tip = `Rating 4 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 0 reworked, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close` &&
                  ` look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.44.0`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = text1 ) ).
@@ -3917,6 +4064,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 5
         score_tip = `Rating 5 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 1 reworked, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close` &&
                  ` look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.44.0`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = text1 ) ).
@@ -3925,6 +4073,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
       ( module = `sap.m`              control = `sap.m.HeaderContainer`                 name = `HeaderContainerNoDividers`                                 class = `cl_smpc_app_428` path = `src/01/01/z2ui5_cl_smpc_app_428.clas.abap`
         score = 4
         score_tip = `Rating 4 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 2 noted, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.44.0`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = `NOTE: onInit loops over the eight core:InvisibleTexts and calls headerContainer.addAriaLabelledBy(text<i>). The association is static (the ids never change), so the port writes it as the` &&
@@ -3933,6 +4082,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
       ( module = `sap.m`              control = `sap.m.HeaderContainer`                 name = `HeaderContainerOH`                                         class = `cl_smpc_app_477` path = `src/01/01/z2ui5_cl_smpc_app_477.clas.abap`
         score = 4
         score_tip = `Rating 4 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 3 noted, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.44.0`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = `NOTE: The ObjectHeader binds the fixed record {/ProductCollection/0}. The port seeds the five bound fields (Description, Name, Price, CurrencyCode, SupplierName) at the default-model root and binds` &&
@@ -3953,6 +4103,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 5
         score_tip = `Rating 5 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 1 reworked, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close` &&
                  ` look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.44.0`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = text1 ) ).
@@ -3978,6 +4129,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 4
         score_tip = `Rating 4 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 0 reworked, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close` &&
                  ` look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = text1 ) ).
 
@@ -4003,6 +4155,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 5
         score_tip = `Rating 5 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 0 reworked, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close` &&
                  ` look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = text1 ) ).
 
@@ -4020,6 +4173,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
       ( module = `sap.m`              control = `sap.m.IconTabBar`                      name = `IconTabBarBadges`                                          class = `cl_smpc_app_287` path = `src/02/01/z2ui5_cl_smpc_app_287.clas.abap`
         score = 4
         score_tip = `Rating 4 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 3 noted, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         is_post171 = abap_true
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = text1
@@ -4036,6 +4190,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
       ( module = `sap.m`              control = `sap.m.IconTabBar`                      name = `IconTabBarDragDrop`                                        class = `cl_smpc_app_506` path = `src/02/01/z2ui5_cl_smpc_app_506.clas.abap`
         score = 3
         score_tip = `Rating 3 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: 3 noted, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         is_post171 = abap_true
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = text1
@@ -4045,12 +4200,14 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
       ( module = `sap.m`              control = `sap.m.IconTabBar`                      name = `IconTabBarFiori2`                                          class = `cl_smpc_app_378` path = `src/01/01/z2ui5_cl_smpc_app_378.clas.abap`
         score = 2
         score_tip = `Rating 2 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: 1 noted, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = `NOTE: the original binds expanded="{device>/isNoPhone}" (a demo-kit helper model that abap2UI5 does not carry); expressed over the framework own device> model as the expression {=` &&
                  ` !${device>/system/phone} } - same truth value, different binding text (app 030 precedent, live-verified there on desktop and phone emulation).` )
       ( module = `sap.m`              control = `sap.m.IconTabBar`                      name = `IconTabBarInlineIcons`                                     class = `cl_smpc_app_467` path = `src/01/01/z2ui5_cl_smpc_app_467.clas.abap`
         score = 2
         score_tip = `Rating 2 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: 2 noted, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = `NOTE: The controller builds the IconTabFilters (and their content Texts) in a loop with addItem( ). abap2UI5 has no client-side control factory, so the port binds the items aggregation to a table` &&
                  ` holding the same 12 rows (Tab 1..12 / Content 1..12) and declares one IconTabFilter template with its content Text - structural-diff reports both as control extra because the original's view carries` &&
@@ -4061,12 +4218,14 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
       ( module = `sap.m`              control = `sap.m.IconTabBar`                      name = `IconTabBarInlineMode`                                      class = `cl_smpc_app_379` path = `src/01/01/z2ui5_cl_smpc_app_379.clas.abap`
         score = 2
         score_tip = `Rating 2 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: 1 noted, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = `NOTE: the original binds expanded="{device>/isNoPhone}" (a demo-kit helper model that abap2UI5 does not carry); expressed over the framework own device> model as the expression {=` &&
                  ` !${device>/system/phone} } - same truth value, different binding text (app 030 precedent, live-verified there on desktop and phone emulation).` )
       ( module = `sap.m`              control = `sap.m.IconTabBar`                      name = `IconTabBarMulti`                                           class = `cl_smpc_app_380` path = `src/01/01/z2ui5_cl_smpc_app_380.clas.abap`
         score = 2
         score_tip = `Rating 2 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: 1 noted, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = `NOTE: the original binds expanded="{device>/isNoPhone}" (a demo-kit helper model that abap2UI5 does not carry); expressed over the framework own device> model as the expression {=` &&
                  ` !${device>/system/phone} } - same truth value, different binding text (app 030 precedent, live-verified there on desktop and phone emulation).` ) ).
@@ -4075,12 +4234,14 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
       ( module = `sap.m`              control = `sap.m.IconTabBar`                      name = `IconTabBarNoIcons`                                         class = `cl_smpc_app_381` path = `src/01/01/z2ui5_cl_smpc_app_381.clas.abap`
         score = 2
         score_tip = `Rating 2 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: 1 noted, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = `NOTE: the original binds expanded="{device>/isNoPhone}" (a demo-kit helper model that abap2UI5 does not carry); expressed over the framework own device> model as the expression {=` &&
                  ` !${device>/system/phone} } - same truth value, different binding text (app 030 precedent, live-verified there on desktop and phone emulation).` )
       ( module = `sap.m`              control = `sap.m.IconTabBar`                      name = `IconTabBarOverflowSelectList`                              class = `cl_smpc_app_465` path = `src/01/01/z2ui5_cl_smpc_app_465.clas.abap`
         score = 2
         score_tip = `Rating 2 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: 1 noted, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = `NOTE: The controller builds the IconTabFilters (and their content Texts) in a loop with addItem( ). abap2UI5 has no client-side control factory, so the port binds the items aggregation to a table` &&
                  ` holding the same 30 rows (Tab 1..30 / Content 1..30) and declares one IconTabFilter template with its content Text - structural-diff reports both as control extra because the original's view carries` &&
@@ -4106,6 +4267,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 5
         score_tip = `Rating 5 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 0 reworked, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close` &&
                  ` look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = text1 ) ).
 
@@ -4131,6 +4293,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 5
         score_tip = `Rating 5 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 0 reworked, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close` &&
                  ` look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = text1 ) ).
 
@@ -4138,25 +4301,28 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
       ( module = `sap.m`              control = `sap.m.IconTabBar`                      name = `IconTabBarStartAndEndOverflow`                             class = `cl_smpc_app_466` path = `src/02/01/z2ui5_cl_smpc_app_466.clas.abap`
         score = 2
         score_tip = `Rating 2 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: 1 noted, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         is_post171 = abap_true
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = `POST-1.71: sap.m.IconTabBar.tabsOverflowMode is @since 1.90 and is the subject of this sample (StartAndEnd), so it is kept 1:1 and the port needs a UI5 runtime >= 1.90. // NOTE: The controller builds` &&
                  ` the IconTabFilters (and their content Texts) in a loop with addItem( ). abap2UI5 has no client-side control factory, so the port binds the items aggregation to a table holding the same 50 rows (Tab` &&
                  ` 1..50 / Content 1..50) and declares one IconTabFilter template with its content Text - structural-diff reports both as control extra because the original's view carries only the empty IconTabBar.`
-        post171 = `sap.m.IconTabBar.tabsOverflowMode is @since 1.90 and is the subject of this sample (StartAndEnd), so it is kept 1:1 and the port needs a UI5 runtime >= 1.90.` )
+        post171 = `sap.m.IconTabBar.tabsOverflowMode is @since 1.90 and is the subject of this sample (StartAndEnd), so it is kept 1:1 and the port needs a UI5 runtime >= 1.90.` ) ).
+
+    result = VALUE #( BASE result
       ( module = `sap.m`              control = `sap.m.IconTabBar`                      name = `IconTabBarStretchContent`                                  class = `cl_smpc_app_030` path = `src/01/01/z2ui5_cl_smpc_app_030.clas.abap`
         score = 3
         score_tip = `Rating 3 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 1 noted, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         checked = `CHECKED (2026-07-20): verified in a running system - human live check 2026-07-20 following the interaction checklist (all listed checks passed); incl. the phone-emulation device> check. **e2e-verified` &&
                  ` 2026-09-12** (interaction module meta/interactions/z2ui5_cl_smpc_app_030.mjs: the IconTabBar resolves the device> expression to expanded on desktop, the bound Products list renders with a counter per` &&
                  ` row, and clicking the Attachments filter shows 'Attachments go here ...' with selectedKey attachments)`
         notes = `NOTE: the original binds expanded="{device>/isNoPhone}" (a demo-kit helper model); expressed over the framework's device> model as the expression {= !${device>/system/phone} } - same truth value,` &&
-                 ` different binding text. Confirmed on desktop and phone emulation in the 2026-07-20 live check.` ) ).
-
-    result = VALUE #( BASE result
+                 ` different binding text. Confirmed on desktop and phone emulation in the 2026-07-20 live check.` )
       ( module = `sap.m`              control = `sap.m.IconTabBar`                      name = `IconTabBarSubTabs`                                         class = `cl_smpc_app_382` path = `src/02/01/z2ui5_cl_smpc_app_382.clas.abap`
         score = 3
         score_tip = `Rating 3 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         is_post171 = abap_true
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = `POST-1.71: the sap.m.IconTabFilter items aggregation (nested sub tabs) is @since 1.77, newer than the 1.71 floor, but it IS the sample - both IconTabBars exist to show sub tabs. Kept for the 1:1 port;` &&
@@ -4181,6 +4347,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 5
         score_tip = `Rating 5 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 1 reworked, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close` &&
                  ` look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = text1 ) ).
 
@@ -4188,10 +4355,12 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
       ( module = `sap.m`              control = `sap.m.IconTabBar`                      name = `IconTabSeparator`                                          class = `cl_smpc_app_383` path = `src/01/01/z2ui5_cl_smpc_app_383.clas.abap`
         score = 2
         score_tip = `Rating 2 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note` )
       ( module = `sap.m`              control = `sap.m.IconTabHeader`                   name = `IconTabHeader`                                             class = `cl_smpc_app_055` path = `src/01/01/z2ui5_cl_smpc_app_055.clas.abap`
         score = 2
         score_tip = `Rating 2 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.15`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note` ) ).
 
@@ -4199,6 +4368,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
       ( module = `sap.m`              control = `sap.m.IllustratedMessage`              name = `IllustratedMessageEVR`                                     class = `cl_smpc_app_629` path = `src/02/01/z2ui5_cl_smpc_app_629.clas.abap`
         score = 2
         score_tip = `Rating 2 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.98`
         since_post171 = abap_true
         is_post171 = abap_true
@@ -4227,6 +4397,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
       ( module = `sap.m`              control = `sap.m.IllustratedMessage`              name = `IllustratedMessageInAppCustom`                             class = `cl_smpc_app_630` path = `src/02/01/z2ui5_cl_smpc_app_630.clas.abap`
         score = 4
         score_tip = `Rating 4 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: 1 reworked, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.98`
         since_post171 = abap_true
         is_post171 = abap_true
@@ -4240,6 +4411,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
       ( module = `sap.m`              control = `sap.m.IllustratedMessage`              name = `IllustratedMessageInCardNoActivities`                      class = `cl_smpc_app_631` path = `src/02/01/z2ui5_cl_smpc_app_631.clas.abap`
         score = 2
         score_tip = `Rating 2 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.98`
         since_post171 = abap_true
         is_post171 = abap_true
@@ -4249,6 +4421,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
       ( module = `sap.m`              control = `sap.m.IllustratedMessage`              name = `IllustratedMessageInCardNoEmail`                           class = `cl_smpc_app_632` path = `src/02/01/z2ui5_cl_smpc_app_632.clas.abap`
         score = 2
         score_tip = `Rating 2 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.98`
         since_post171 = abap_true
         is_post171 = abap_true
@@ -4261,6 +4434,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 4
         score_tip = `Rating 4 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 1 noted, reviewed, live-test). 1 = simple faithful 1:1, 5 = complex / reworked / worth a` &&
                  ` close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.98`
         since_post171 = abap_true
         is_post171 = abap_true
@@ -4290,6 +4464,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
       ( module = `sap.m`              control = `sap.m.IllustratedMessage`              name = `IllustratedMessageInPage`                                  class = `cl_smpc_app_634` path = `src/02/01/z2ui5_cl_smpc_app_634.clas.abap`
         score = 4
         score_tip = `Rating 4 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 3 noted, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.98`
         since_post171 = abap_true
         is_post171 = abap_true
@@ -4312,6 +4487,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
       ( module = `sap.m`              control = `sap.m.IllustratedMessage`              name = `IllustratedMessageInPageCustom`                            class = `cl_smpc_app_635` path = `src/02/01/z2ui5_cl_smpc_app_635.clas.abap`
         score = 3
         score_tip = `Rating 3 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: 1 reworked, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.98`
         since_post171 = abap_true
         is_post171 = abap_true
@@ -4338,6 +4514,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 4
         score_tip = `Rating 4 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 1 reworked, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close` &&
                  ` look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.98`
         since_post171 = abap_true
         is_post171 = abap_true
@@ -4375,6 +4552,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 5
         score_tip = `Rating 5 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 1 reworked, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close` &&
                  ` look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.98`
         since_post171 = abap_true
         is_post171 = abap_true
@@ -4402,6 +4580,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 5
         score_tip = `Rating 5 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 2 reworked, reviewed, live-test). 1 = simple faithful 1:1, 5 = complex / reworked / worth` &&
                  ` a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.98`
         since_post171 = abap_true
         is_post171 = abap_true
@@ -4432,6 +4611,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 4
         score_tip = `Rating 4 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 0 reworked, reviewed, live-test). 1 = simple faithful 1:1, 5 = complex / reworked / worth` &&
                  ` a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         is_post171 = abap_true
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = text1
@@ -4456,6 +4636,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
       ( module = `sap.m`              control = `sap.m.Image`                           name = `ImageErrorWithIllustration`                                class = `cl_smpc_app_279` path = `src/02/01/z2ui5_cl_smpc_app_279.clas.abap`
         score = 4
         score_tip = `Rating 4 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 3 noted, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close look.`
+        src_ref = `0de93f844445c3da83c231a8b9e7fff937717c1a`
         is_post171 = abap_true
         checked = `CHECKED (2026-08-02): verified in a running system - human live check 2026-08-02 (maintainer): app started and exercised, no findings.`
         notes = text1
@@ -4472,6 +4653,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
       ( module = `sap.m`              control = `sap.m.Image`                           name = `ImageModeBackground`                                       class = `cl_smpc_app_031` path = `src/01/01/z2ui5_cl_smpc_app_031.clas.abap`
         score = 3
         score_tip = `Rating 3 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 3 noted, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close look.`
+        src_ref = `0de93f844445c3da83c231a8b9e7fff937717c1a`
         checked = `CHECKED (2026-07-20): verified in a running system - human live check 2026-07-20 following the interaction checklist (all listed checks passed); incl. the phone-emulation device> check. **e2e-verified` &&
                  ` 2026-09-12** (interaction module meta/interactions/z2ui5_cl_smpc_app_031.mjs: the four Background-mode Images resolve the device> expression to 10em and the injected .imageContainer background` &&
                  ` rgb(169, 234, 255) applies)`
@@ -4481,6 +4663,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
       ( module = `sap.m`              control = `sap.m.ImageContent`                    name = `ImageContent`                                              class = `cl_smpc_app_056` path = `src/01/01/z2ui5_cl_smpc_app_056.clas.abap`
         score = 3
         score_tip = `Rating 3 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 1 noted, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.38`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = `NOTE: the profile-image and logo ImageContent keep the sample's original demokit test-resources asset paths (test-resources/sap/m/demokit/sample/ImageContent/images/*.png) as the src literal 1:1;` &&
@@ -4547,6 +4730,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 5
         score_tip = `Rating 5 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 2 reworked, reviewed, live-test). 1 = simple faithful 1:1, 5 = complex / reworked / worth` &&
                  ` a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         ui5_only = abap_true
         is_post171 = abap_true
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
@@ -4568,6 +4752,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 5
         score_tip = `Rating 5 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 0 reworked, reviewed, live-test). 1 = simple faithful 1:1, 5 = complex / reworked / worth` &&
                  ` a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = text1 ) ).
 
@@ -4585,6 +4770,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 4
         score_tip = `Rating 4 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 0 reworked, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close` &&
                  ` look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         is_post171 = abap_true
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = text1
@@ -4595,6 +4781,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
       ( module = `sap.m`              control = `sap.m.Input`                           name = `InputAssistedTwoValues`                                    class = `cl_smpc_app_456` path = `src/01/01/z2ui5_cl_smpc_app_456.clas.abap`
         score = 2
         score_tip = `Rating 2 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note` ) ).
 
     text1 = `NOTE: the Name input's binding carries a sap.ui.model.type.String with minLength 1 / maxLength 10 constraints, and UI5 checks those in the BROWSER on every parse. The port keeps the binding exactly as` &&
@@ -4615,6 +4802,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 5
         score_tip = `Rating 5 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 1 reworked, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close` &&
                  ` look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = text1 ) ).
 
@@ -4630,6 +4818,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 5
         score_tip = `Rating 5 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 0 reworked, reviewed, live-test). 1 = simple faithful 1:1, 5 = complex / reworked / worth` &&
                  ` a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         is_post171 = abap_true
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = text1
@@ -4639,6 +4828,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
       ( module = `sap.m`              control = `sap.m.Input`                           name = `InputDescription`                                          class = `cl_smpc_app_367` path = `src/02/01/z2ui5_cl_smpc_app_367.clas.abap`
         score = 2
         score_tip = `Rating 2 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         is_post171 = abap_true
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = `POST-1.71: showClearIcon (since UI5 1.94) is newer than 1.71 but kept for the 1:1 port - the app needs a UI5 release >= 1.94 to render it. // POST-1.71: ariaDescribedBy (since UI5 1.90 on sap.m.Input)` &&
@@ -4648,6 +4838,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
       ( module = `sap.m`              control = `sap.m.Input`                           name = `InputGrouping`                                             class = `cl_smpc_app_507` path = `src/01/01/z2ui5_cl_smpc_app_507.clas.abap`
         score = 3
         score_tip = `Rating 3 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 1 noted, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = `NOTE: onInit raises the model size limit to 100000 ("the default limit of the model is set to 100. We want to show all the entries."). Without it the bound suggestionItems and suggestionRows stop at` &&
                  ` 100 of the 123 products, and with the declared descending SupplierName sorter the rows cut are whole supplier groups - so the grouping this sample exists to show would render 9 of its 12 groups.` ) ).
@@ -4668,6 +4859,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 5
         score_tip = `Rating 5 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 0 reworked, reviewed, live-test). 1 = simple faithful 1:1, 5 = complex / reworked / worth` &&
                  ` a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = text1 ) ).
 
@@ -4681,6 +4873,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 4
         score_tip = `Rating 4 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 1 reworked, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close` &&
                  ` look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = text1 ) ).
 
@@ -4688,6 +4881,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
       ( module = `sap.m`              control = `sap.m.Input`                           name = `InputPassword`                                             class = `cl_smpc_app_368` path = `src/01/01/z2ui5_cl_smpc_app_368.clas.abap`
         score = 2
         score_tip = `Rating 2 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note` ) ).
 
     text1 = `NOTE: the four Inputs are the sample: not editable, not enabled, editable, and editable with a value help. All four carry their type, placeholder, enabled and editable flags 1:1; only the fourth has` &&
@@ -4702,6 +4896,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 4
         score_tip = `Rating 4 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 0 reworked, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close` &&
                  ` look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = text1 ) ).
 
@@ -4710,6 +4905,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 3
         score_tip = `Rating 3 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 1 reworked, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close` &&
                  ` look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = `IMPROVISED: onInit calls productInput.setFilterFunction( ) with a JavaScript callback - a case-insensitive 'string contains' filter on the item text, which is the sample's entire subject. An` &&
                  ` app-authored JS callback is the documented boundary and there is no bindable substitute here: the suggestion rows are core:Item, not core:ListItem, so filterSecondaryValues does not apply the way it` &&
@@ -4727,6 +4923,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
       ( module = `sap.m`              control = `sap.m.Input`                           name = `InputSuggestionsDynamic`                                   class = `cl_smpc_app_473` path = `src/01/01/z2ui5_cl_smpc_app_473.clas.abap`
         score = 4
         score_tip = `Rating 4 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 2 noted, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = text1 ) ).
 
@@ -4740,6 +4937,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
       ( module = `sap.m`              control = `sap.m.Input`                           name = `InputSuggestionsOpenSearch`                                class = `cl_smpc_app_509` path = `src/01/01/z2ui5_cl_smpc_app_509.clas.abap`
         score = 4
         score_tip = `Rating 4 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 3 noted, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = text1 ) ).
 
@@ -4747,6 +4945,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
       ( module = `sap.m`              control = `sap.m.Input`                           name = `InputTypes`                                                class = `cl_smpc_app_159` path = `src/01/01/z2ui5_cl_smpc_app_159.clas.abap`
         score = 2
         score_tip = `Rating 2 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: 1 noted, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = `NOTE: Five Inputs demonstrating the input types Text / Email / Tel / Number / Url with labelFor Labels, reproduced 1:1.` ) ).
 
@@ -4761,6 +4960,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 4
         score_tip = `Rating 4 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 2 noted, reviewed, live-test). 1 = simple faithful 1:1, 5 = complex / reworked / worth a` &&
                  ` close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         is_post171 = abap_true
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = text1
@@ -4784,6 +4984,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
       ( module = `sap.m`              control = `sap.m.Input`                           name = `InputValueUpdate`                                          class = `cl_smpc_app_462` path = `src/01/01/z2ui5_cl_smpc_app_462.clas.abap`
         score = 3
         score_tip = `Rating 3 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 3 noted, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = text1 ) ).
 
@@ -4791,10 +4992,12 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
       ( module = `sap.m`              control = `sap.m.Input`                           name = `InputWrapping`                                             class = `cl_smpc_app_369` path = `src/01/01/z2ui5_cl_smpc_app_369.clas.abap`
         score = 2
         score_tip = `Rating 2 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note` )
       ( module = `sap.m`              control = `sap.m.InputListItem`                   name = `InputListItem`                                             class = `cl_smpc_app_057` path = `src/01/01/z2ui5_cl_smpc_app_057.clas.abap`
         score = 2
         score_tip = `Rating 2 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note` ) ).
 
     text1 = `IMPROVISED: The original demonstrates late binding of an Input over an OData v2 mock server: fnRebind calls view.bindElement('/Employees(1)') and, on dataReceived (the mock server's autoRespondAfter` &&
@@ -4812,6 +5015,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 4
         score_tip = `Rating 4 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 1 reworked, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close` &&
                  ` look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         ui5_only = abap_true
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = text1 ) ).
@@ -4820,14 +5024,18 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
       ( module = `sap.m`              control = `sap.m.Label`                           name = `LabelProperties`                                           class = `cl_smpc_app_058` path = `src/01/01/z2ui5_cl_smpc_app_058.clas.abap`
         score = 2
         score_tip = `Rating 2 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 1 noted, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = `NOTE: the four controller handlers (onDisplayOnlyChange/onWrappingChange/onHyphenationChange/onWidthChange) are replaced by a roundtrip-free binding model, so the Switch ``change`` and Slider` &&
                  ` ``liveChange`` event attributes are dropped: the three Switches bind their ``state`` two-way to display_only/wrapping/hyphenation, the two result Labels bind ``displayOnly`` and ``wrapping`` to the` &&
                  ` same variables, and ``wrappingType`` (added on the two Labels, not present in the sample view) plus both container ``width`` values derive live via ``{= }`` expression bindings (wrappingType =` &&
-                 ` hyphenation ? 'Hyphenated' : 'Normal'; width = slider_value + '%'). Same technique as app 007.` )
+                 ` hyphenation ? 'Hyphenated' : 'Normal'; width = slider_value + '%'). Same technique as app 007.` ) ).
+
+    result = VALUE #( BASE result
       ( module = `sap.m`              control = `sap.m.LightBox`                        name = `LightBox`                                                  class = `cl_smpc_app_059` path = `src/01/01/z2ui5_cl_smpc_app_059.clas.abap`
         score = 3
         score_tip = `Rating 3 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 2 noted, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = `NOTE: the Image src and LightBoxItem imageSrc keep the sample's original demokit sdk asset paths (test-resources/sap/ui/documentation/sdk/images/...) as literals 1:1; abap2UI5 does not serve those` &&
                  ` static assets, so the thumbnails/large images do not display offline. The LightBox still opens on image click (built-in Image.detailBox behaviour, no controller). The last item deliberately points` &&
@@ -4843,6 +5051,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
       ( module = `sap.m`              control = `sap.m.Link`                            name = `Link`                                                      class = `cl_smpc_app_160` path = `src/02/01/z2ui5_cl_smpc_app_160.clas.abap`
         score = 3
         score_tip = `Rating 3 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 1 noted, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.12`
         is_post171 = abap_true
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
@@ -4854,6 +5063,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
       ( module = `sap.m`              control = `sap.m.Link`                            name = `LinkEmphasized`                                            class = `cl_smpc_app_033` path = `src/01/01/z2ui5_cl_smpc_app_033.clas.abap`
         score = 3
         score_tip = `Rating 3 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 1 noted, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.12`
         checked = `CHECKED (2026-07-19): verified in a running system - human visual pass 2026-07-19 over all apps: the Currency composite binding renders the formatted price per currency (raw binding-info string over` &&
                  ` PRICE TYPE p). **e2e-verified 2026-09-12** (interaction module meta/interactions/z2ui5_cl_smpc_app_033.mjs: the emphasized Link renders in the product column, the Currency composite over the packed` &&
@@ -4864,6 +5074,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
       ( module = `sap.m`              control = `sap.m.Link`                            name = `LinkSubtle`                                                class = `cl_smpc_app_446` path = `src/01/01/z2ui5_cl_smpc_app_446.clas.abap`
         score = 3
         score_tip = `Rating 3 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 1 noted, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.12`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = `NOTE: The sample's asset paths are host-absolutized. The demo kit serves them relative (test-resources/...), which an abap2UI5 app has no document root to resolve against, so the port points at` &&
@@ -4883,6 +5094,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 4
         score_tip = `Rating 4 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 0 reworked, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close` &&
                  ` look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         is_post171 = abap_true
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = text1
@@ -4893,6 +5105,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
       ( module = `sap.m`              control = `sap.m.List`                            name = `ListCounter`                                               class = `cl_smpc_app_034` path = `src/02/01/z2ui5_cl_smpc_app_034.clas.abap`
         score = 2
         score_tip = `Rating 2 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         is_post171 = abap_true
         checked = `CHECKED (2026-07-21): verified in a running system - human visual check 2026-07-21: the Products list renders all 123 rows with their Quantity counters (display-only app, no interaction to exercise).` &&
                  ` **e2e-verified 2026-09-12** (interaction module meta/interactions/z2ui5_cl_smpc_app_034.mjs: the first rendered row's counter equals the QUANTITY its binding context carries, with a counter per row` &&
@@ -4909,6 +5122,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
       ( module = `sap.m`              control = `sap.m.List`                            name = `ListDeletion`                                              class = `cl_smpc_app_524` path = `src/01/01/z2ui5_cl_smpc_app_524.clas.abap`
         score = 3
         score_tip = `Rating 3 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 3 noted, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = text1 ) ).
 
@@ -4922,6 +5136,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
       ( module = `sap.m`              control = `sap.m.List`                            name = `ListFooter`                                                class = `cl_smpc_app_195` path = `src/01/01/z2ui5_cl_smpc_app_195.clas.abap`
         score = 2
         score_tip = `Rating 2 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: 2 noted, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = text1 ) ).
 
@@ -4938,6 +5153,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 5
         score_tip = `Rating 5 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 1 reworked, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close` &&
                  ` look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = text1 ) ).
 
@@ -4951,6 +5167,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
       ( module = `sap.m`              control = `sap.m.List`                            name = `ListGrowing`                                               class = `cl_smpc_app_276` path = `src/01/01/z2ui5_cl_smpc_app_276.clas.abap`
         score = 3
         score_tip = `Rating 3 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 3 noted, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         checked = `CHECKED (2026-08-02): verified in a running system - human live check 2026-08-02 (maintainer): app started and exercised, no findings.`
         notes = text1 ) ).
 
@@ -4958,6 +5175,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
       ( module = `sap.m`              control = `sap.m.List`                            name = `ListGrowingUpwards`                                        class = `cl_smpc_app_525` path = `src/01/01/z2ui5_cl_smpc_app_525.clas.abap`
         score = 3
         score_tip = `Rating 3 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 2 noted, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = `NOTE: groupFunction returns the first letter of Name as the group key. A grouping callback has no backend equivalent, so the letter is computed per row in model_init and the binding groups by that` &&
                  ` field and then sorts by Name inside the group - same groups, same order. // NOTE: The MockServer's 2-second delay is not reproduced (the rows are bound directly); growingDirection, the growing` &&
@@ -4978,6 +5196,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
       ( module = `sap.m`              control = `sap.m.List`                            name = `ListItemTypes`                                             class = `cl_smpc_app_207` path = `src/01/01/z2ui5_cl_smpc_app_207.clas.abap`
         score = 4
         score_tip = `Rating 4 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 3 noted, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = text1 ) ).
 
@@ -4990,6 +5209,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
       ( module = `sap.m`              control = `sap.m.List`                            name = `ListLoading`                                               class = `cl_smpc_app_522` path = `src/01/01/z2ui5_cl_smpc_app_522.clas.abap`
         score = 4
         score_tip = `Rating 4 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 3 noted, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = text1 ) ).
 
@@ -4997,6 +5217,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
       ( module = `sap.m`              control = `sap.m.List`                            name = `ListNavType`                                               class = `cl_smpc_app_429` path = `src/01/01/z2ui5_cl_smpc_app_429.clas.abap`
         score = 2
         score_tip = `Rating 2 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 1 noted, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = `NOTE: The sample's asset paths are host-absolutized. The demo kit serves them relative (test-resources/...), which an abap2UI5 app has no document root to resolve against, so the port points at` &&
                  ` https://sdk.openui5.org/... instead. The values are otherwise the mock's own. Added 2026-08-23: this port did the rewrite without declaring it, one of 17 found by re-counting the corpus-wide claim` &&
@@ -5004,12 +5225,14 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
       ( module = `sap.m`              control = `sap.m.List`                            name = `ListNoData`                                                class = `cl_smpc_app_035` path = `src/01/01/z2ui5_cl_smpc_app_035.clas.abap`
         score = 2
         score_tip = `Rating 2 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note` ) ).
 
     result = VALUE #( BASE result
       ( module = `sap.m`              control = `sap.m.List`                            name = `ListSelection`                                             class = `cl_smpc_app_224` path = `src/01/01/z2ui5_cl_smpc_app_224.clas.abap`
         score = 3
         score_tip = `Rating 3 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 2 noted, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = `NOTE: The List mode and the Select selectedKey are two-way bound to one default-model field mode (seeded MultiSelect, a valid sap.m.ListMode), reproducing the original controller's` &&
                  ` handleSelectChange/setMode behaviour without a round-trip. The Select's change attribute is dropped (the two-way binding keeps List.mode in sync client-side). structural-diff does not flag the` &&
@@ -5033,6 +5256,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 5
         score_tip = `Rating 5 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 0 reworked, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close` &&
                  ` look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = text1 ) ).
 
@@ -5051,6 +5275,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 4
         score_tip = `Rating 4 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 0 reworked, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close` &&
                  ` look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = text1 ) ).
 
@@ -5066,6 +5291,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 5
         score_tip = `Rating 5 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 0 reworked, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close` &&
                  ` look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = text1 ) ).
 
@@ -5073,6 +5299,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
       ( module = `sap.m`              control = `sap.m.List`                            name = `ListUnread`                                                class = `cl_smpc_app_480` path = `src/01/01/z2ui5_cl_smpc_app_480.clas.abap`
         score = 3
         score_tip = `Rating 3 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 2 noted, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = `NOTE: Formatter.randomBoolean decides the unread flag per row with Math.random. A backend cannot repeat a client-side random draw, so unread is a plain model field seeded alternately (every second row` &&
                  ` unread) - same two states over the same 123 rows, deterministic instead of random. // NOTE: The sample's asset paths are host-absolutized. The demo kit serves them relative (test-resources/...),` &&
@@ -5083,6 +5310,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
       ( module = `sap.m`              control = `sap.m.MaskInput`                       name = `MaskInput`                                                 class = `cl_smpc_app_153` path = `src/02/01/z2ui5_cl_smpc_app_153.clas.abap`
         score = 2
         score_tip = `Rating 2 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 1 noted). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.34.0`
         is_post171 = abap_true
         notes = `NOTE: Six MaskInputs across two SimpleForms with mask/placeholderSymbol/placeholder and MaskInputRule (maskFormatSymbol/regex) sub-rules; the {/showClearIcon} bindings are wired to a boolean model` &&
@@ -5122,6 +5350,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 5
         score_tip = `Rating 5 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 0 reworked, reviewed, live-test). 1 = simple faithful 1:1, 5 = complex / reworked / worth` &&
                  ` a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         is_post171 = abap_true
         checked = `CHECKED (2026-07-22): verified in a running system 2026-07-22: the Menu opens anchored to the button (openBy) and the selected item text resolves via ${$parameters>/item}.getText().`
         notes = text1
@@ -5137,6 +5366,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 3
         score_tip = `Rating 3 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 2 noted, reviewed, live-test). 1 = simple faithful 1:1, 5 = complex / reworked / worth a` &&
                  ` close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         is_post171 = abap_true
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = text1
@@ -5155,6 +5385,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 4
         score_tip = `Rating 4 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 2 noted, reviewed, live-test). 1 = simple faithful 1:1, 5 = complex / reworked / worth a` &&
                  ` close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         is_post171 = abap_true
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = text1
@@ -5188,6 +5419,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 5
         score_tip = `Rating 5 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 0 reworked, reviewed, live-test). 1 = simple faithful 1:1, 5 = complex / reworked / worth` &&
                  ` a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         is_post171 = abap_true
         checked = `CHECKED (2026-07-22): verified in a running system 2026-07-22: itemSelected/press/defaultAction/beforeMenuOpen all fire their toasts and the item text resolves.`
         notes = text1
@@ -5207,6 +5439,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 4
         score_tip = `Rating 4 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 3 noted, reviewed, live-test). 1 = simple faithful 1:1, 5 = complex / reworked / worth a` &&
                  ` close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.21.2`
         is_post171 = abap_true
         checked = `CHECKED (2026-08-02): verified in a running system - human live check 2026-08-02 (maintainer): app started and exercised, no findings. **e2e-verified 2026-09-12** (interaction module` &&
@@ -5240,6 +5473,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 5
         score_tip = `Rating 5 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 1 reworked, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close` &&
                  ` look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.21.2`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = text1 ) ).
@@ -5256,6 +5490,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 4
         score_tip = `Rating 4 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 2 noted, reviewed, live-test). 1 = simple faithful 1:1, 5 = complex / reworked / worth a` &&
                  ` close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.21.2`
         is_post171 = abap_true
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
@@ -5281,6 +5516,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 4
         score_tip = `Rating 4 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 0 reworked, reviewed, live-test). 1 = simple faithful 1:1, 5 = complex / reworked / worth` &&
                  ` a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.28`
         is_post171 = abap_true
         checked = `CHECKED (2026-07-22): verified in a running system 2026-07-22: the button toggles the MessagePopover open/closed (toggleBy) and lists the five messages.`
@@ -5317,6 +5553,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 5
         score_tip = `Rating 5 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 0 reworked, reviewed, live-test). 1 = simple faithful 1:1, 5 = complex / reworked / worth` &&
                  ` a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.28`
         is_post171 = abap_true
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
@@ -5364,6 +5601,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 5
         score_tip = `Rating 5 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 1 reworked, reviewed, live-test). 1 = simple faithful 1:1, 5 = complex / reworked / worth` &&
                  ` a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.28`
         is_post171 = abap_true
         checked = `CHECKED (2026-07-27): verified in a running system 2026-07-27 - MessageManager cc: add of app-authored messages reconciled (the REMOVE arm is not exercised by this port - corrected 2026-08-23:` &&
@@ -5377,6 +5615,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
       ( module = `sap.m`              control = `sap.m.MessageStrip`                    name = `CustomMessageStripDesign`                                  class = `cl_smpc_app_452` path = `src/02/01/z2ui5_cl_smpc_app_452.clas.abap`
         score = 3
         score_tip = `Rating 3 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 2 noted, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.30`
         is_post171 = abap_true
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
@@ -5407,6 +5646,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 5
         score_tip = `Rating 5 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 1 reworked, reviewed, live-test). 1 = simple faithful 1:1, 5 = complex / reworked / worth` &&
                  ` a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.30`
         is_post171 = abap_true
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
@@ -5427,6 +5667,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
       ( module = `sap.m`              control = `sap.m.MessageStrip`                    name = `MessageStripWithEnableFormattedText`                       class = `cl_smpc_app_062` path = `src/02/01/z2ui5_cl_smpc_app_062.clas.abap`
         score = 3
         score_tip = `Rating 3 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 2 noted, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close look.`
+        src_ref = `0de93f844445c3da83c231a8b9e7fff937717c1a`
         since = `1.30`
         is_post171 = abap_true
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
@@ -5439,6 +5680,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
       ( module = `sap.m`              control = `sap.m.MessageToast`                    name = `MessageToast`                                              class = `cl_smpc_app_037` path = `src/01/01/z2ui5_cl_smpc_app_037.clas.abap`
         score = 2
         score_tip = `Rating 2 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.9.2`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note` ) ).
 
@@ -5459,6 +5701,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 5
         score_tip = `Rating 5 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 0 reworked, reviewed, live-test). 1 = simple faithful 1:1, 5 = complex / reworked / worth` &&
                  ` a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.46`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = text1 ) ).
@@ -5486,6 +5729,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 5
         score_tip = `Rating 5 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 0 reworked, reviewed, live-test). 1 = simple faithful 1:1, 5 = complex / reworked / worth` &&
                  ` a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.46`
         is_post171 = abap_true
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
@@ -5515,6 +5759,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 5
         score_tip = `Rating 5 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 0 reworked, reviewed, live-test). 1 = simple faithful 1:1, 5 = complex / reworked / worth` &&
                  ` a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.46`
         is_post171 = abap_true
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
@@ -5531,6 +5776,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
       ( module = `sap.m`              control = `sap.m.MessageView`                     name = `MessageViewMessageManager`                                 class = `cl_smpc_app_038` path = `src/01/01/z2ui5_cl_smpc_app_038.clas.abap`
         score = 2
         score_tip = `Rating 2 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: 1 noted, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.46`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = text1 ) ).
@@ -5553,6 +5799,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 5
         score_tip = `Rating 5 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 0 reworked, reviewed, live-test). 1 = simple faithful 1:1, 5 = complex / reworked / worth` &&
                  ` a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.46`
         is_post171 = abap_true
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
@@ -5577,6 +5824,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 5
         score_tip = `Rating 5 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 0 reworked, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close` &&
                  ` look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.22.0`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = text1 ) ).
@@ -5595,6 +5843,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 5
         score_tip = `Rating 5 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 0 reworked, reviewed, live-test). 1 = simple faithful 1:1, 5 = complex / reworked / worth` &&
                  ` a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.22.0`
         is_post171 = abap_true
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
@@ -5606,6 +5855,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 3
         score_tip = `Rating 3 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 1 reworked, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close` &&
                  ` look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.22.0`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = `IMPROVISED: onInit gives both MultiComboBoxes a JavaScript setFilterFunction - a case-insensitive starts-with on the first, a contains on the second. A JS filter callback has no bindable or backend` &&
@@ -5613,6 +5863,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
       ( module = `sap.m`              control = `sap.m.MultiComboBox`                   name = `MultiComboBoxDefaultFiltering`                             class = `cl_smpc_app_459` path = `src/01/01/z2ui5_cl_smpc_app_459.clas.abap`
         score = 2
         score_tip = `Rating 2 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.22.0`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note` ) ).
 
@@ -5620,6 +5871,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
       ( module = `sap.m`              control = `sap.m.MultiComboBox`                   name = `MultiComboBoxGrouping`                                     class = `cl_smpc_app_039` path = `src/01/01/z2ui5_cl_smpc_app_039.clas.abap`
         score = 2
         score_tip = `Rating 2 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 1 noted, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.22.0`
         checked = `CHECKED (2026-07-20): verified in a running system - human live check 2026-07-20 following the interaction checklist (all listed checks passed) **e2e-verified 2026-09-12** (interaction module` &&
                  ` meta/interactions/z2ui5_cl_smpc_app_039.mjs: F4 on the MultiComboBox opens the picker with 11 GroupHeaderListItems in SUPPLIERNAME order from Alpha Printers to Ultrasonic United, with the products` &&
@@ -5630,6 +5882,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
       ( module = `sap.m`              control = `sap.m.MultiComboBox`                   name = `MultiComboBoxMaxPickerHeight`                              class = `cl_smpc_app_495` path = `src/02/01/z2ui5_cl_smpc_app_495.clas.abap`
         score = 2
         score_tip = `Rating 2 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.22.0`
         is_post171 = abap_true
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
@@ -5656,6 +5909,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 5
         score_tip = `Rating 5 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 3 noted, reviewed, live-test). 1 = simple faithful 1:1, 5 = complex / reworked / worth a` &&
                  ` close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.22.0`
         is_post171 = abap_true
         checked = `CHECKED (2026-08-02): verified in a running system - human live check 2026-08-02 (maintainer): app started and exercised, no findings.`
@@ -5669,6 +5923,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 4
         score_tip = `Rating 4 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 2 noted, reviewed, live-test). 1 = simple faithful 1:1, 5 = complex / reworked / worth a` &&
                  ` close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.22.0`
         is_post171 = abap_true
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
@@ -5681,6 +5936,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
       ( module = `sap.m`              control = `sap.m.MultiComboBox`                   name = `MultiComboBoxTwoColumnsLayout`                             class = `cl_smpc_app_458` path = `src/01/01/z2ui5_cl_smpc_app_458.clas.abap`
         score = 2
         score_tip = `Rating 2 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.22.0`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note` ) ).
 
@@ -5688,6 +5944,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
       ( module = `sap.m`              control = `sap.m.MultiComboBox`                   name = `MultiComboBoxWrapping`                                     class = `cl_smpc_app_385` path = `src/01/01/z2ui5_cl_smpc_app_385.clas.abap`
         score = 2
         score_tip = `Rating 2 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.22.0`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note` ) ).
 
@@ -5704,6 +5961,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
       ( module = `sap.m`              control = `sap.m.MultiInput`                      name = `MultiInput`                                                class = `cl_smpc_app_040` path = `src/02/01/z2ui5_cl_smpc_app_040.clas.abap`
         score = 4
         score_tip = `Rating 4 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 3 noted, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         is_post171 = abap_true
         checked = `CHECKED (2026-07-20): verified in a running system - human live check 2026-07-20 following the interaction checklist (all listed checks passed); live-checked reference example for: cc control` &&
                  ` (MultiInputExt), bound aggregation, tokens, sorter binding-info. **e2e-verified 2026-09-12** (interaction module meta/interactions/z2ui5_cl_smpc_app_040.mjs: multiInput1 renders its six pre-set` &&
@@ -5717,12 +5975,14 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 4
         score_tip = `Rating 4 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 1 reworked, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close` &&
                  ` look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = `IMPROVISED: onInit gives both MultiInputs a JavaScript setFilterFunction - a case-insensitive starts-with on the first, a contains on the second. A JS filter callback has no bindable or backend` &&
                  ` equivalent (the app-authored-JS-function boundary), so both suggestion lists carry UI5's default filtering and the difference between the two MultiInputs the sample demonstrates is lost.` )
       ( module = `sap.m`              control = `sap.m.MultiInput`                      name = `MultiInputDatabinding`                                     class = `cl_smpc_app_457` path = `src/01/01/z2ui5_cl_smpc_app_457.clas.abap`
         score = 2
         score_tip = `Rating 2 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note` ) ).
 
     text1 = `POST-1.71: sap.m.MultiInput (through sap.m.InputBase) has the formattedValueStateText aggregation only @since 1.78 - newer than the 1.71 floor, but the third MultiInput exists to demonstrate exactly` &&
@@ -5748,6 +6008,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 5
         score_tip = `Rating 5 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 0 reworked, reviewed, live-test). 1 = simple faithful 1:1, 5 = complex / reworked / worth` &&
                  ` a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         is_post171 = abap_true
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = text1
@@ -5774,6 +6035,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 5
         score_tip = `Rating 5 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 0 reworked, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close` &&
                  ` look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = text1 ) ).
 
@@ -5781,6 +6043,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
       ( module = `sap.m`              control = `sap.m.MultiInput`                      name = `MultiInputMaxTokens`                                       class = `cl_smpc_app_461` path = `src/01/01/z2ui5_cl_smpc_app_461.clas.abap`
         score = 2
         score_tip = `Rating 2 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note` ) ).
 
     text1 = `NOTE: the port adds one invisible control the original view does not declare - z2ui5:MultiInputExt (xmlns:z2ui5="z2ui5.cc"), which structural-diff reports as control extra z2ui5:MultiInputExt. It is` &&
@@ -5801,6 +6064,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 4
         score_tip = `Rating 4 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 0 reworked, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close` &&
                  ` look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = text1 ) ).
 
@@ -5814,6 +6078,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 5
         score_tip = `Rating 5 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 1 reworked, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close` &&
                  ` look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = text1 ) ).
 
@@ -5828,6 +6093,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 4
         score_tip = `Rating 4 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 1 reworked, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close` &&
                  ` look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = text1 ) ).
 
@@ -5852,6 +6118,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 5
         score_tip = `Rating 5 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 0 reworked, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close` &&
                  ` look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = text1 ) ).
 
@@ -5859,10 +6126,12 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
       ( module = `sap.m`              control = `sap.m.MultiInput`                      name = `MultiInputValueStates`                                     class = `cl_smpc_app_386` path = `src/01/01/z2ui5_cl_smpc_app_386.clas.abap`
         score = 2
         score_tip = `Rating 2 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note` )
       ( module = `sap.m`              control = `sap.m.MultiInput`                      name = `MultiInputWrapping`                                        class = `cl_smpc_app_387` path = `src/01/01/z2ui5_cl_smpc_app_387.clas.abap`
         score = 2
         score_tip = `Rating 2 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note` ) ).
 
     text1 = `POST-1.71: NavContainer.navigationFinished (event, since UI5 1.111.0) is kept 1:1 - it is wired to a client-composed MessageToast; the app needs a UI5 release >= 1.111 to fire it. // NOTE: handleNav` &&
@@ -5884,6 +6153,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 5
         score_tip = `Rating 5 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 0 reworked, live-test). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close` &&
                  ` look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         is_post171 = abap_true
         notes = text1
         post171 = `NavContainer.navigationFinished (event, since UI5 1.111.0) is kept 1:1 - it is wired to a client-composed MessageToast; the app needs a UI5 release >= 1.111 to fire it.` ) ).
@@ -5892,6 +6162,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
       ( module = `sap.m`              control = `sap.m.NewsContent`                     name = `NewsContent`                                               class = `cl_smpc_app_063` path = `src/01/01/z2ui5_cl_smpc_app_063.clas.abap`
         score = 2
         score_tip = `Rating 2 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.34`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note` ) ).
 
@@ -5911,6 +6182,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 4
         score_tip = `Rating 4 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 0 reworked, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close` &&
                  ` look.`
+        src_ref = `0de93f844445c3da83c231a8b9e7fff937717c1a`
         since = `1.34`
         is_deprecated = abap_true
         dep_text = `Deprecated since 1.153: Will no longer be aligned with future design updates. Replaced by the UI5 Web Components' notifications, which are UXC-compliant. The UI5 Web Components can be integrated` &&
@@ -5939,6 +6211,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 5
         score_tip = `Rating 5 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 1 reworked, reviewed, live-test). 1 = simple faithful 1:1, 5 = complex / reworked / worth` &&
                  ` a close look.`
+        src_ref = `0de93f844445c3da83c231a8b9e7fff937717c1a`
         since = `1.34`
         is_post171 = abap_true
         is_deprecated = abap_true
@@ -5968,6 +6241,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 5
         score_tip = `Rating 5 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 0 reworked, reviewed, live-test). 1 = simple faithful 1:1, 5 = complex / reworked / worth` &&
                  ` a close look.`
+        src_ref = `0de93f844445c3da83c231a8b9e7fff937717c1a`
         since = `1.34`
         is_post171 = abap_true
         is_deprecated = abap_true
@@ -5993,6 +6267,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 5
         score_tip = `Rating 5 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 0 reworked, reviewed, live-test). 1 = simple faithful 1:1, 5 = complex / reworked / worth` &&
                  ` a close look.`
+        src_ref = `0de93f844445c3da83c231a8b9e7fff937717c1a`
         since = `1.34`
         is_post171 = abap_true
         is_deprecated = abap_true
@@ -6020,6 +6295,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 5
         score_tip = `Rating 5 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 1 reworked, reviewed, live-test). 1 = simple faithful 1:1, 5 = complex / reworked / worth` &&
                  ` a close look.`
+        src_ref = `0de93f844445c3da83c231a8b9e7fff937717c1a`
         since = `1.34`
         is_post171 = abap_true
         is_deprecated = abap_true
@@ -6034,6 +6310,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
       ( module = `sap.m`              control = `sap.m.NumericContent`                  name = `NumericContentDifColors`                                   class = `cl_smpc_app_156` path = `src/01/01/z2ui5_cl_smpc_app_156.clas.abap`
         score = 3
         score_tip = `Rating 3 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 1 noted, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.34`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = `NOTE: The NumericContent / GenericTile presses show a client MessageToast ('The numeric content is pressed.'), matching the original press handler. Four NumericContents (value colors` &&
@@ -6042,6 +6319,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
       ( module = `sap.m`              control = `sap.m.NumericContent`                  name = `NumericContentIcon`                                        class = `cl_smpc_app_064` path = `src/01/01/z2ui5_cl_smpc_app_064.clas.abap`
         score = 3
         score_tip = `Rating 3 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 1 noted, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.34`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = `NOTE: the second NumericContent keeps the sample's original demokit test-resources image path (test-resources/sap/m/demokit/sample/NumericContentIcon/images/grass.jpg) as the icon literal 1:1;` &&
@@ -6051,11 +6329,13 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
       ( module = `sap.m`              control = `sap.m.NumericContent`                  name = `NumericContentWithoutMargin`                               class = `cl_smpc_app_390` path = `src/01/01/z2ui5_cl_smpc_app_390.clas.abap`
         score = 2
         score_tip = `Rating 2 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.34`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note` )
       ( module = `sap.m`              control = `sap.m.ObjectAttribute`                 name = `ObjectAttributeInTable`                                    class = `cl_smpc_app_191` path = `src/01/01/z2ui5_cl_smpc_app_191.clas.abap`
         score = 2
         score_tip = `Rating 2 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: 1 noted, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.12`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = `NOTE: the JSONModel is defined inline in the original controller's onInit (an array of {product, supplier} rows under /modelData); it is moved verbatim into ABAP model_init (all 10 rows kept) and` &&
@@ -6075,6 +6355,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 5
         score_tip = `Rating 5 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 3 noted, reviewed, live-test). 1 = simple faithful 1:1, 5 = complex / reworked / worth a` &&
                  ` close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.12`
         is_post171 = abap_true
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
@@ -6093,6 +6374,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 5
         score_tip = `Rating 5 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 0 reworked, reviewed, live-test). 1 = simple faithful 1:1, 5 = complex / reworked / worth` &&
                  ` a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.12`
         is_post171 = abap_true
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
@@ -6109,6 +6391,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
       ( module = `sap.m`              control = `sap.m.ObjectAttribute`                 name = `ObjectHeaderResponsiveI`                                   class = `cl_smpc_app_453` path = `src/01/01/z2ui5_cl_smpc_app_453.clas.abap`
         score = 3
         score_tip = `Rating 3 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 3 noted, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.12`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = text1 ) ).
@@ -6122,6 +6405,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
       ( module = `sap.m`              control = `sap.m.ObjectHeader`                    name = `ObjectHeader`                                              class = `cl_smpc_app_041` path = `src/01/01/z2ui5_cl_smpc_app_041.clas.abap`
         score = 3
         score_tip = `Rating 3 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 3 noted, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.12`
         checked = `CHECKED (2026-07-19): verified in a running system - human visual pass 2026-07-19 over all apps: the element binding {/S_PRODUCT} resolves all relative field bindings incl. the Currency number - the` &&
                  ` ObjectHeader renders fully populated. **e2e-verified 2026-09-12** (interaction module meta/interactions/z2ui5_cl_smpc_app_041.mjs: the element-bound ObjectHeader resolves title, the Currency` &&
@@ -6132,6 +6416,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
       ( module = `sap.m`              control = `sap.m.ObjectHeader`                    name = `ObjectHeaderCircleImage`                                   class = `cl_smpc_app_400` path = `src/01/01/z2ui5_cl_smpc_app_400.clas.abap`
         score = 2
         score_tip = `Rating 2 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: 1 noted, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.12`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = `NOTE: the ObjectHeader icon path test-resources/sap/m/images/Woman_04.png is kept verbatim and only host-absolutized to https://sdk.openui5.org/ per the runtime asset-URL rule, so the image resolves` &&
@@ -6139,6 +6424,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
       ( module = `sap.m`              control = `sap.m.ObjectHeader`                    name = `ObjectHeaderCondensed`                                     class = `cl_smpc_app_201` path = `src/01/01/z2ui5_cl_smpc_app_201.clas.abap`
         score = 2
         score_tip = `Rating 2 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: 2 noted, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.12`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = `NOTE: the ObjectHeader keeps the original element binding and its relative field bindings 1:1 (title {Name}, condensed, numberUnit {CurrencyCode}, the ObjectAttribute composite text and the` &&
@@ -6161,6 +6447,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
       ( module = `sap.m`              control = `sap.m.ObjectHeader`                    name = `ObjectHeaderImage`                                         class = `cl_smpc_app_206` path = `src/01/01/z2ui5_cl_smpc_app_206.clas.abap`
         score = 3
         score_tip = `Rating 3 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: 3 noted, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.12`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = text1 ) ).
@@ -6169,6 +6456,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
       ( module = `sap.m`              control = `sap.m.ObjectHeader`                    name = `ObjectHeaderMarkers`                                       class = `cl_smpc_app_197` path = `src/01/01/z2ui5_cl_smpc_app_197.clas.abap`
         score = 2
         score_tip = `Rating 2 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: 2 noted, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.12`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = `NOTE: the Page keeps the original element binding and the ObjectHeader relative field bindings 1:1 (title {Name}, numberUnit {CurrencyCode}, the two ObjectAttribute composite texts and the` &&
@@ -6186,6 +6474,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
       ( module = `sap.m`              control = `sap.m.ObjectHeader`                    name = `ObjectHeaderResponsiveII`                                  class = `cl_smpc_app_513` path = `src/01/01/z2ui5_cl_smpc_app_513.clas.abap`
         score = 3
         score_tip = `Rating 3 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 3 noted, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.12`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = text1 ) ).
@@ -6206,6 +6495,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 4
         score_tip = `Rating 4 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 0 reworked, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close` &&
                  ` look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.12`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = text1 ) ).
@@ -6228,6 +6518,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 5
         score_tip = `Rating 5 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 0 reworked, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close` &&
                  ` look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.12`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = text1 ) ).
@@ -6244,6 +6535,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
       ( module = `sap.m`              control = `sap.m.ObjectHeader`                    name = `ObjectHeaderResponsiveV`                                   class = `cl_smpc_app_209` path = `src/01/01/z2ui5_cl_smpc_app_209.clas.abap`
         score = 2
         score_tip = `Rating 2 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: 2 noted, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.12`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = text1 ) ).
@@ -6252,6 +6544,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
       ( module = `sap.m`              control = `sap.m.ObjectHeader`                    name = `ObjectHeaderResponsiveVI`                                  class = `cl_smpc_app_476` path = `src/01/01/z2ui5_cl_smpc_app_476.clas.abap`
         score = 2
         score_tip = `Rating 2 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: 1 noted, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = `NOTE: The ObjectHeader binds the fixed record {/ProductCollection/0}. The port seeds the three fields it actually reads (Price, CurrencyCode, SupplierName) at the default-model root and binds them` &&
                  ` absolutely, so the attr ObjectHeader.binding is dropped. Everything else in this sample is a literal in the view.` ) ).
@@ -6265,6 +6558,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
       ( module = `sap.m`              control = `sap.m.ObjectHeader`                    name = `ObjectHeaderTitleActive`                                   class = `cl_smpc_app_486` path = `src/01/01/z2ui5_cl_smpc_app_486.clas.abap`
         score = 3
         score_tip = `Rating 3 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 3 noted, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.12`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = text1 ) ).
@@ -6282,6 +6576,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 5
         score_tip = `Rating 5 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 0 reworked, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close` &&
                  ` look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.12`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = text1 ) ).
@@ -6290,6 +6585,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
       ( module = `sap.m`              control = `sap.m.ObjectIdentifier`                name = `ObjectIdentifier`                                          class = `cl_smpc_app_071` path = `src/01/01/z2ui5_cl_smpc_app_071.clas.abap`
         score = 3
         score_tip = `Rating 3 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 2 noted, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.12`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = `NOTE: element binding kept 1:1 - the VerticalLayout binds a one-record structure /S_PRODUCT in the default model instead of {/ProductCollection/0}; titleClicked's MessageBox.alert becomes` &&
@@ -6304,6 +6600,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
       ( module = `sap.m`              control = `sap.m.ObjectListItem`                  name = `ObjectListItem`                                            class = `cl_smpc_app_074` path = `src/01/01/z2ui5_cl_smpc_app_074.clas.abap`
         score = 4
         score_tip = `Rating 4 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 2 noted, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.12`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = text1 ) ).
@@ -6312,6 +6609,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
       ( module = `sap.m`              control = `sap.m.ObjectListItem`                  name = `ObjectListItemMarkers`                                     class = `cl_smpc_app_198` path = `src/01/01/z2ui5_cl_smpc_app_198.clas.abap`
         score = 3
         score_tip = `Rating 3 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 1 noted, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.12`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = `NOTE: the list-item press was built as a roundtrip-free client-composed toast (control_global MESSAGE_TOAST.show, template ``Pressed : {0}`` filled by ${$source>/title}, reproducing the controller's` &&
@@ -6321,6 +6619,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
       ( module = `sap.m`              control = `sap.m.ObjectMarker`                    name = `ObjectMarker`                                              class = `cl_smpc_app_237` path = `src/01/01/z2ui5_cl_smpc_app_237.clas.abap`
         score = 3
         score_tip = `Rating 3 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 2 noted). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.38`
         notes = `NOTE: the Table's items model is the anonymous JSON model set in onInit (new JSONModel({modelData:[...]}), items='{path:/modelData}'); folded to the one default model as client->_bind( t_modeldata )` &&
                  ` -> {/T_MODELDATA}. Same data, last path segment identical, structural-diff 0 diffs. Child bindings {product}/{type}/{additionalInfo} map to the upper-cased fields {PRODUCT}/{TYPE}/{ADDITIONALINFO}.` &&
@@ -6339,6 +6638,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 5
         score_tip = `Rating 5 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 2 noted, reviewed, live-test). 1 = simple faithful 1:1, 5 = complex / reworked / worth a` &&
                  ` close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.12`
         is_post171 = abap_true
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
@@ -6358,6 +6658,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 5
         score_tip = `Rating 5 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 1 noted, reviewed, live-test). 1 = simple faithful 1:1, 5 = complex / reworked / worth a` &&
                  ` close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         is_post171 = abap_true
         checked = `CHECKED (2026-07-20): verified in a running system - human live check 2026-07-20 following the interaction checklist (all listed checks passed) **e2e-verified 2026-09-12** (interaction module` &&
                  ` meta/interactions/z2ui5_cl_smpc_app_042.mjs: the ObjectStatus grid renders and pressing the active 'Damaged' status round-trips STATUS_PRESSED, the popup_display 'Error description' Dialog shows its` &&
@@ -6393,6 +6694,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 5
         score_tip = `Rating 5 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 0 reworked, reviewed, live-test). 1 = simple faithful 1:1, 5 = complex / reworked / worth` &&
                  ` a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.28`
         is_post171 = abap_true
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
@@ -6404,34 +6706,41 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
       ( module = `sap.m`              control = `sap.m.OverflowToolbar`                 name = `TitleToolBar`                                              class = `cl_smpc_app_395` path = `src/01/01/z2ui5_cl_smpc_app_395.clas.abap`
         score = 2
         score_tip = `Rating 2 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.28`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note` )
       ( module = `sap.m`              control = `sap.m.OverflowToolbar`                 name = `ToolbarActive`                                             class = `cl_smpc_app_424` path = `src/01/01/z2ui5_cl_smpc_app_424.clas.abap`
         score = 3
         score_tip = `Rating 3 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 3 noted, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.28`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = `NOTE: onCheckBoxSelect calls toolbar.setActive(selected); the port two-way binds one flag on both CheckBox.selected and OverflowToolbar.active, so the toggle happens roundtrip-free in the model. The` &&
                  ` CheckBox.select attribute is therefore dropped (structural-diff reports attr missing CheckBox.select). // NOTE: onToolbarPress shows MessageToast.show('OverflowToolbar is clicked') - a constant text,` &&
                  ` so it is composed on the client via follow_up_action control_global MESSAGE_TOAST.show and needs no round-trip. // NOTE: Both wires are unverified in a running system: the two-way bound active flag` &&
-                 ` (CheckBox -> OverflowToolbar.active) and the client-composed toast on the OverflowToolbar press. **e2e-verified 2026-08-22** (nightly e2e interaction, meta/interactions/z2ui5_cl_smpc_app_424.mjs).` )
+                 ` (CheckBox -> OverflowToolbar.active) and the client-composed toast on the OverflowToolbar press. **e2e-verified 2026-08-22** (nightly e2e interaction, meta/interactions/z2ui5_cl_smpc_app_424.mjs).` ) ).
+
+    result = VALUE #( BASE result
       ( module = `sap.m`              control = `sap.m.OverflowToolbar`                 name = `ToolbarAlignment`                                          class = `cl_smpc_app_396` path = `src/01/01/z2ui5_cl_smpc_app_396.clas.abap`
         score = 2
         score_tip = `Rating 2 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.28`
-        checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note` ) ).
-
-    result = VALUE #( BASE result
+        checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note` )
       ( module = `sap.m`              control = `sap.m.OverflowToolbar`                 name = `ToolbarDesign`                                             class = `cl_smpc_app_086` path = `src/01/01/z2ui5_cl_smpc_app_086.clas.abap`
         score = 2
         score_tip = `Rating 2 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 1 noted, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.28`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = `NOTE: the Select ``change`` handlers onSelectDesign/onSelectStyle (setDesign/setStyle) become two-way bound design/style; bActionContext (design != Info) becomes an expression binding on the Buttons'` &&
-                 ` visible.` )
+                 ` visible.` ) ).
+
+    result = VALUE #( BASE result
       ( module = `sap.m`              control = `sap.m.OverflowToolbar`                 name = `ToolbarEnabled`                                            class = `cl_smpc_app_425` path = `src/01/01/z2ui5_cl_smpc_app_425.clas.abap`
         score = 2
         score_tip = `Rating 2 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: 2 noted, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.28`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = `NOTE: onCheckBoxSelect calls toolbar.setEnabled(selected); the port two-way binds one flag on both CheckBox.selected and OverflowToolbar.enabled, so the toggle happens roundtrip-free in the model. The` &&
@@ -6454,6 +6763,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 4
         score_tip = `Rating 4 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 2 noted, reviewed, live-test). 1 = simple faithful 1:1, 5 = complex / reworked / worth a` &&
                  ` close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.16`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = text1 ) ).
@@ -6491,6 +6801,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 5
         score_tip = `Rating 5 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 2 noted, reviewed, live-test). 1 = simple faithful 1:1, 5 = complex / reworked / worth a` &&
                  ` close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.155`
         since_post171 = abap_true
         is_post171 = abap_true
@@ -6514,6 +6825,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 5
         score_tip = `Rating 5 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 3 noted, reviewed, live-test). 1 = simple faithful 1:1, 5 = complex / reworked / worth a` &&
                  ` close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.96`
         since_post171 = abap_true
         is_post171 = abap_true
@@ -6566,6 +6878,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 5
         score_tip = `Rating 5 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 3 reworked, reviewed, live-test). 1 = simple faithful 1:1, 5 = complex / reworked / worth` &&
                  ` a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.104`
         since_post171 = abap_true
         is_post171 = abap_true
@@ -6596,6 +6909,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 5
         score_tip = `Rating 5 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 2 reworked, reviewed, live-test). 1 = simple faithful 1:1, 5 = complex / reworked / worth` &&
                  ` a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.104`
         since_post171 = abap_true
         is_post171 = abap_true
@@ -6623,6 +6937,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 5
         score_tip = `Rating 5 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 2 reworked, reviewed, live-test). 1 = simple faithful 1:1, 5 = complex / reworked / worth` &&
                  ` a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.104`
         since_post171 = abap_true
         is_post171 = abap_true
@@ -6664,6 +6979,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 5
         score_tip = `Rating 5 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 2 reworked, reviewed, live-test). 1 = simple faithful 1:1, 5 = complex / reworked / worth` &&
                  ` a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.104`
         since_post171 = abap_true
         is_post171 = abap_true
@@ -6705,6 +7021,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 5
         score_tip = `Rating 5 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 2 reworked, reviewed, live-test). 1 = simple faithful 1:1, 5 = complex / reworked / worth` &&
                  ` a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.104`
         since_post171 = abap_true
         is_post171 = abap_true
@@ -6739,6 +7056,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 5
         score_tip = `Rating 5 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 1 reworked, reviewed, live-test). 1 = simple faithful 1:1, 5 = complex / reworked / worth` &&
                  ` a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.97`
         since_post171 = abap_true
         is_post171 = abap_true
@@ -6751,6 +7069,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
       ( module = `sap.m`              control = `sap.m.Page`                            name = `PageListReportIconTabBar`                                  class = `cl_smpc_app_406` path = `src/02/01/z2ui5_cl_smpc_app_406.clas.abap`
         score = 3
         score_tip = `Rating 3 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         is_post171 = abap_true
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = `POST-1.71: The sample's AnalyticalTable declares its row mode through the rowMode aggregation with a sap.ui.table.rowmodes.Auto instance - both the aggregation (sap.ui.table.Table.rowMode) and the` &&
@@ -6766,6 +7085,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
       ( module = `sap.m`              control = `sap.m.Page`                            name = `PageListReportToolbar`                                     class = `cl_smpc_app_405` path = `src/02/01/z2ui5_cl_smpc_app_405.clas.abap`
         score = 3
         score_tip = `Rating 3 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         is_post171 = abap_true
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = `POST-1.71: The sample's AnalyticalTable declares its row mode through the rowMode aggregation with a sap.ui.table.rowmodes.Auto instance - both the aggregation (sap.ui.table.Table.rowMode) and the` &&
@@ -6781,6 +7101,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
       ( module = `sap.m`              control = `sap.m.Page`                            name = `PageStandardClasses`                                       class = `cl_smpc_app_089` path = `src/01/01/z2ui5_cl_smpc_app_089.clas.abap`
         score = 3
         score_tip = `Rating 3 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 2 noted, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = `NOTE: element binding kept 1:1 - a one-record structure /S_PRODUCT instead of {/ProductCollection/0}. // NOTE: the original binds expanded="{device>/isNoPhone}" (a demo-kit helper model that abap2UI5` &&
                  ` does not carry); expressed over the framework own device> model as the expression {= !${device>/system/phone} } - same truth value, different binding text (app 030 precedent, live-verified there on` &&
@@ -6788,6 +7109,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
       ( module = `sap.m`              control = `sap.m.Panel`                           name = `Panel`                                                     class = `cl_smpc_app_397` path = `src/01/01/z2ui5_cl_smpc_app_397.clas.abap`
         score = 2
         score_tip = `Rating 2 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: 1 noted, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.16`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = `NOTE: the first Panel's Image binds src="{img>/products/pic1}" against the demo kit's named img JSONModel (sap/ui/demo/mock/img.json). abap2UI5 serves one default model, so the fixed value is inlined` &&
@@ -6810,6 +7132,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
       ( module = `sap.m`              control = `sap.m.Panel`                           name = `PanelBackgroundDesign`                                     class = `cl_smpc_app_292` path = `src/02/01/z2ui5_cl_smpc_app_292.clas.abap`
         score = 2
         score_tip = `Rating 2 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: 1 noted, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.16`
         is_post171 = abap_true
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
@@ -6827,6 +7150,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
       ( module = `sap.m`              control = `sap.m.Panel`                           name = `PanelExpanded`                                             class = `cl_smpc_app_043` path = `src/01/01/z2ui5_cl_smpc_app_043.clas.abap`
         score = 3
         score_tip = `Rating 3 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 2 noted, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.16`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = text1 ) ).
@@ -6835,6 +7159,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
       ( module = `sap.m`              control = `sap.m.Panel`                           name = `PanelSticky`                                               class = `cl_smpc_app_487` path = `src/02/01/z2ui5_cl_smpc_app_487.clas.abap`
         score = 2
         score_tip = `Rating 2 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.16`
         is_post171 = abap_true
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
@@ -6850,6 +7175,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
       ( module = `sap.m`              control = `sap.m.PDFViewer`                       name = `PDFViewerEmbedded`                                         class = `cl_smpc_app_288` path = `src/01/01/z2ui5_cl_smpc_app_288.clas.abap`
         score = 3
         score_tip = `Rating 3 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 2 noted, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close look.`
+        src_ref = `0de93f844445c3da83c231a8b9e7fff937717c1a`
         since = `1.48`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = text1 ) ).
@@ -6863,6 +7189,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
       ( module = `sap.m`              control = `sap.m.PDFViewer`                       name = `PDFViewerMultiple`                                         class = `cl_smpc_app_442` path = `src/01/01/z2ui5_cl_smpc_app_442.clas.abap`
         score = 3
         score_tip = `Rating 3 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 3 noted, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close look.`
+        src_ref = `0de93f844445c3da83c231a8b9e7fff937717c1a`
         since = `1.48`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = text1 ) ).
@@ -6879,6 +7206,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 4
         score_tip = `Rating 4 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 2 noted, reviewed, live-test). 1 = simple faithful 1:1, 5 = complex / reworked / worth a` &&
                  ` close look.`
+        src_ref = `0de93f844445c3da83c231a8b9e7fff937717c1a`
         since = `1.48`
         is_post171 = abap_true
         checked = `CHECKED (2026-07-20): verified in a running system - human live check 2026-07-20 following the interaction checklist (all listed checks passed) **e2e-verified 2026-09-12** (interaction module` &&
@@ -6905,6 +7233,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 5
         score_tip = `Rating 5 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 0 reworked, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close` &&
                  ` look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.34`
         is_post171 = abap_true
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
@@ -6926,6 +7255,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 5
         score_tip = `Rating 5 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 1 reworked, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close` &&
                  ` look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.34`
         is_post171 = abap_true
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
@@ -6954,6 +7284,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 5
         score_tip = `Rating 5 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 1 reworked, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close` &&
                  ` look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.34`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = text1 ) ).
@@ -6969,6 +7300,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 4
         score_tip = `Rating 4 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 0 reworked, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close` &&
                  ` look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.34`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = text1 ) ).
@@ -7002,6 +7334,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 5
         score_tip = `Rating 5 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 1 reworked, reviewed, live-test). 1 = simple faithful 1:1, 5 = complex / reworked / worth` &&
                  ` a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.34`
         is_post171 = abap_true
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
@@ -7024,6 +7357,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 5
         score_tip = `Rating 5 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 0 reworked, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close` &&
                  ` look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.34`
         is_post171 = abap_true
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
@@ -7050,6 +7384,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 5
         score_tip = `Rating 5 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 1 reworked, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close` &&
                  ` look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.34`
         is_post171 = abap_true
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
@@ -7093,6 +7428,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 5
         score_tip = `Rating 5 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 1 reworked, reviewed, live-test). 1 = simple faithful 1:1, 5 = complex / reworked / worth` &&
                  ` a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.34`
         is_post171 = abap_true
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
@@ -7112,6 +7448,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 4
         score_tip = `Rating 4 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 0 reworked, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close` &&
                  ` look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.34`
         is_post171 = abap_true
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
@@ -7142,6 +7479,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 4
         score_tip = `Rating 4 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 0 reworked, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close` &&
                  ` look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.34`
         is_post171 = abap_true
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
@@ -7176,6 +7514,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 5
         score_tip = `Rating 5 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 1 reworked, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close` &&
                  ` look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.34`
         is_post171 = abap_true
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
@@ -7200,6 +7539,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 5
         score_tip = `Rating 5 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 0 reworked, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close` &&
                  ` look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.34`
         is_post171 = abap_true
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
@@ -7230,6 +7570,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 5
         score_tip = `Rating 5 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 0 reworked, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close` &&
                  ` look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.34`
         is_post171 = abap_true
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
@@ -7251,6 +7592,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 5
         score_tip = `Rating 5 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 0 reworked, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close` &&
                  ` look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.34`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = text1 ) ).
@@ -7314,6 +7656,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 5
         score_tip = `Rating 5 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 3 reworked, reviewed, live-test). 1 = simple faithful 1:1, 5 = complex / reworked / worth` &&
                  ` a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.124`
         since_post171 = abap_true
         is_post171 = abap_true
@@ -7377,6 +7720,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 5
         score_tip = `Rating 5 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 4 reworked, reviewed, live-test). 1 = simple faithful 1:1, 5 = complex / reworked / worth` &&
                  ` a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.124`
         since_post171 = abap_true
         is_post171 = abap_true
@@ -7431,6 +7775,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 5
         score_tip = `Rating 5 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 3 reworked, reviewed, live-test). 1 = simple faithful 1:1, 5 = complex / reworked / worth` &&
                  ` a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.124`
         since_post171 = abap_true
         is_post171 = abap_true
@@ -7489,6 +7834,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 5
         score_tip = `Rating 5 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 2 reworked, reviewed, live-test). 1 = simple faithful 1:1, 5 = complex / reworked / worth` &&
                  ` a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.124`
         since_post171 = abap_true
         is_post171 = abap_true
@@ -7554,6 +7900,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 5
         score_tip = `Rating 5 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 4 reworked, reviewed, live-test). 1 = simple faithful 1:1, 5 = complex / reworked / worth` &&
                  ` a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.124`
         since_post171 = abap_true
         is_post171 = abap_true
@@ -7615,6 +7962,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 5
         score_tip = `Rating 5 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 3 reworked, reviewed, live-test). 1 = simple faithful 1:1, 5 = complex / reworked / worth` &&
                  ` a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.124`
         since_post171 = abap_true
         is_post171 = abap_true
@@ -7674,6 +8022,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 5
         score_tip = `Rating 5 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 3 reworked, reviewed, live-test). 1 = simple faithful 1:1, 5 = complex / reworked / worth` &&
                  ` a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.124`
         since_post171 = abap_true
         is_post171 = abap_true
@@ -7732,6 +8081,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 5
         score_tip = `Rating 5 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 3 reworked, reviewed, live-test). 1 = simple faithful 1:1, 5 = complex / reworked / worth` &&
                  ` a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.124`
         since_post171 = abap_true
         is_post171 = abap_true
@@ -7792,6 +8142,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 5
         score_tip = `Rating 5 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 3 reworked, reviewed, live-test). 1 = simple faithful 1:1, 5 = complex / reworked / worth` &&
                  ` a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.124`
         since_post171 = abap_true
         is_post171 = abap_true
@@ -7858,6 +8209,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 5
         score_tip = `Rating 5 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 2 reworked, reviewed, live-test). 1 = simple faithful 1:1, 5 = complex / reworked / worth` &&
                  ` a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.124`
         since_post171 = abap_true
         is_post171 = abap_true
@@ -7886,6 +8238,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 5
         score_tip = `Rating 5 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 0 reworked, live-test). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close` &&
                  ` look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         is_post171 = abap_true
         notes = text1
         post171 = `Button.ariaHasPopup (since UI5 1.84) is kept 1:1 on the two view buttons (ariaHasPopup='Dialog'); the app needs a UI5 release >= 1.84 to render it.` ) ).
@@ -7909,6 +8262,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 5
         score_tip = `Rating 5 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 3 noted, reviewed, live-test). 1 = simple faithful 1:1, 5 = complex / reworked / worth a` &&
                  ` close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         is_post171 = abap_true
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = text1
@@ -7933,6 +8287,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 5
         score_tip = `Rating 5 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 0 reworked, reviewed, live-test). 1 = simple faithful 1:1, 5 = complex / reworked / worth` &&
                  ` a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         is_post171 = abap_true
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = text1
@@ -7961,6 +8316,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 5
         score_tip = `Rating 5 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 0 reworked, reviewed, live-test). 1 = simple faithful 1:1, 5 = complex / reworked / worth` &&
                  ` a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         is_post171 = abap_true
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = text1
@@ -7972,6 +8328,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
       ( module = `sap.m`              control = `sap.m.ProgressIndicator`               name = `ProgressIndicator`                                         class = `cl_smpc_app_070` path = `src/02/01/z2ui5_cl_smpc_app_070.clas.abap`
         score = 4
         score_tip = `Rating 4 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 1 noted, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.13.1`
         is_post171 = abap_true
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
@@ -7995,6 +8352,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 4
         score_tip = `Rating 4 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 3 noted, reviewed, live-test). 1 = simple faithful 1:1, 5 = complex / reworked / worth a` &&
                  ` close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.13.1`
         is_post171 = abap_true
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
@@ -8016,6 +8374,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
       ( module = `sap.m`              control = `sap.m.PullToRefresh`                   name = `PullToRefresh`                                             class = `cl_smpc_app_081` path = `src/01/01/z2ui5_cl_smpc_app_081.clas.abap`
         score = 4
         score_tip = `Rating 4 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 3 noted, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.9.2`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = text1 ) ).
@@ -8036,6 +8395,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 5
         score_tip = `Rating 5 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 1 reworked, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close` &&
                  ` look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.9.2`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = text1 ) ).
@@ -8065,6 +8425,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 5
         score_tip = `Rating 5 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 0 reworked, live-test). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close` &&
                  ` look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.28.11`
         is_post171 = abap_true
         notes = text1
@@ -8085,6 +8446,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 5
         score_tip = `Rating 5 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 0 reworked, reviewed, live-test). 1 = simple faithful 1:1, 5 = complex / reworked / worth` &&
                  ` a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.28.11`
         is_post171 = abap_true
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
@@ -8105,6 +8467,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 5
         score_tip = `Rating 5 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 0 reworked, reviewed, live-test). 1 = simple faithful 1:1, 5 = complex / reworked / worth` &&
                  ` a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.28.11`
         is_post171 = abap_true
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
@@ -8129,6 +8492,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 4
         score_tip = `Rating 4 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 0 reworked, reviewed, live-test). 1 = simple faithful 1:1, 5 = complex / reworked / worth` &&
                  ` a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.28.11`
         is_post171 = abap_true
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
@@ -8151,6 +8515,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 5
         score_tip = `Rating 5 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 0 reworked, reviewed, live-test). 1 = simple faithful 1:1, 5 = complex / reworked / worth` &&
                  ` a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.28.11`
         is_post171 = abap_true
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
@@ -8161,6 +8526,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
       ( module = `sap.m`              control = `sap.m.RadioButton`                     name = `RadioButton`                                               class = `cl_smpc_app_069` path = `src/02/01/z2ui5_cl_smpc_app_069.clas.abap`
         score = 2
         score_tip = `Rating 2 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         is_post171 = abap_true
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = `POST-1.71: RadioButton.wrapping and RadioButton.wrappingType (both since UI5 1.126) are kept 1:1 on the wrapping-demo group; the app needs a UI5 release >= 1.126 to render them.`
@@ -8168,6 +8534,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
       ( module = `sap.m`              control = `sap.m.RangeSlider`                     name = `RangeSlider`                                               class = `cl_smpc_app_045` path = `src/01/01/z2ui5_cl_smpc_app_045.clas.abap`
         score = 2
         score_tip = `Rating 2 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 1 noted, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.38`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = `NOTE: the sample binds the composite RangeSlider "range" property (an array [low, high] - range="{/RS1}" / range="0,100"). abap2UI5 binds scalar ABAP fields, so each range is expressed as the` &&
@@ -8203,6 +8570,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 5
         score_tip = `Rating 5 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 0 reworked, live-test). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close` &&
                  ` look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.15.1`
         is_post171 = abap_true
         notes = text1
@@ -8217,6 +8585,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
       ( module = `sap.m`              control = `sap.m.ScrollContainer`                 name = `ScrollContainer`                                           class = `cl_smpc_app_046` path = `src/01/01/z2ui5_cl_smpc_app_046.clas.abap`
         score = 2
         score_tip = `Rating 2 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: 2 noted, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         checked = `CHECKED (2026-07-20): verified in a running system - human live check 2026-07-20 following the interaction checklist (all listed checks passed); incl. the phone-emulation device> check. **e2e-verified` &&
                  ` 2026-09-12** (interaction module meta/interactions/z2ui5_cl_smpc_app_046.mjs: the ScrollContainer renders as a vertical scroller and the Image width resolves the device> expression to 100em)`
         notes = text1 ) ).
@@ -8226,6 +8595,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 3
         score_tip = `Rating 3 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 1 noted, reviewed, live-test). 1 = simple faithful 1:1, 5 = complex / reworked / worth a` &&
                  ` close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = `NOTE: the Dialog (loaded from a fragment in the original) is built and shown via popup_display on the button press; its content is static text, so the bindElement /ProductCollection/0 is a no-op and` &&
                  ` dropped.` ) ).
@@ -8247,6 +8617,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 5
         score_tip = `Rating 5 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 0 reworked, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close` &&
                  ` look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = text1 ) ).
 
@@ -8254,6 +8625,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
       ( module = `sap.m`              control = `sap.m.SegmentedButton`                 name = `SegmentedButton`                                           class = `cl_smpc_app_047` path = `src/01/01/z2ui5_cl_smpc_app_047.clas.abap`
         score = 3
         score_tip = `Rating 3 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 1 noted, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         checked = `CHECKED (2026-07-20): verified in a running system - human live check 2026-07-20 following the interaction checklist (all listed checks passed) **e2e-verified 2026-09-12** (interaction module` &&
                  ` meta/interactions/z2ui5_cl_smpc_app_047.mjs: clicking Two in SB1 round-trips SELECTION_CHANGE through the two-way bound selectedKey - the toast names 'Two' and the bound preview text reads` &&
                  ` 'getSelectedItem(): Two')`
@@ -8262,6 +8634,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
       ( module = `sap.m`              control = `sap.m.SegmentedButton`                 name = `SegmentedButtonContentModes`                               class = `cl_smpc_app_423` path = `src/02/01/z2ui5_cl_smpc_app_423.clas.abap`
         score = 2
         score_tip = `Rating 2 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         is_post171 = abap_true
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = `POST-1.71: sap.m.SegmentedButton.contentMode is @since 1.142.0 and both SegmentedButtons of the sample are built around it (ContentFit vs EqualSized) - the property is kept 1:1, so the port needs a` &&
@@ -8274,6 +8647,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 4
         score_tip = `Rating 4 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 2 noted, reviewed, live-test). 1 = simple faithful 1:1, 5 = complex / reworked / worth a` &&
                  ` close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = `NOTE: The controller loads Dialog.fragment.xml lazily and opens it; onCloseDialog is a plain dialog.close( ). The port builds the same fragment in its own chain, shows it with popup_display and closes` &&
                  ` it with the client-side follow_up_action popup_close. // NOTE: The dialog with its SegmentedButton and the popup_close on the Close button are unverified in a running system. **e2e-verified` &&
@@ -8281,12 +8655,14 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
       ( module = `sap.m`              control = `sap.m.SegmentedButton`                 name = `SegmentedButtonLI`                                         class = `cl_smpc_app_391` path = `src/01/01/z2ui5_cl_smpc_app_391.clas.abap`
         score = 2
         score_tip = `Rating 2 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note` ) ).
 
     result = VALUE #( BASE result
       ( module = `sap.m`              control = `sap.m.SegmentedButton`                 name = `SegmentedButtonVSD`                                        class = `cl_smpc_app_516` path = `src/01/01/z2ui5_cl_smpc_app_516.clas.abap`
         score = 3
         score_tip = `Rating 3 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 2 noted, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = `NOTE: handleOpenDialog loads Dialog.fragment.xml lazily and opens it; the port builds the same ViewSettingsDialog in its own chain and shows it with popup_display. handleConfirm toasts the dialog's` &&
                  ` filterString, which travels as an event arg, so the toast text is the dialog's own. // NOTE: The ViewSettingsDialog and the filterString toast are unverified in a running system. **e2e-verified` &&
@@ -8294,6 +8670,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
       ( module = `sap.m`              control = `sap.m.Select`                          name = `Select`                                                    class = `cl_smpc_app_048` path = `src/01/01/z2ui5_cl_smpc_app_048.clas.abap`
         score = 2
         score_tip = `Rating 2 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 1 noted, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = `NOTE: the original controller seeds three byte-identical product arrays (/ProductCollection, /ProductCollection2, /ProductCollection3) and binds one Select to each; the port folds them into the single` &&
                  ` shared table /T_PRODUCTS feeding all three Selects - same rows, same sorter, each Select keeps its own two-way selectedKey, so rendering and behaviour are identical.` ) ).
@@ -8313,6 +8690,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 4
         score_tip = `Rating 4 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 0 reworked, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close` &&
                  ` look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         is_post171 = abap_true
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = text1
@@ -8331,6 +8709,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 4
         score_tip = `Rating 4 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 3 noted, reviewed, live-test). 1 = simple faithful 1:1, 5 = complex / reworked / worth a` &&
                  ` close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         is_post171 = abap_true
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = text1
@@ -8341,6 +8720,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
       ( module = `sap.m`              control = `sap.m.Select`                          name = `SelectValueState`                                          class = `cl_smpc_app_373` path = `src/01/01/z2ui5_cl_smpc_app_373.clas.abap`
         score = 2
         score_tip = `Rating 2 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 1 noted, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = `NOTE: the original controller assigns one and the same aProducts array to four model keys (/ErrorProductCollection, /WarningProductCollection, /SuccessProductCollection, /InformationProductCollection)` &&
                  ` and binds one Select to each; the port folds them into the single shared table /T_PRODUCTS feeding all four Selects - same 16 rows, same sorter on NAME, each Select keeps its own two-way selectedKey,` &&
@@ -8348,10 +8728,12 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
       ( module = `sap.m`              control = `sap.m.Select`                          name = `SelectWithIcons`                                           class = `cl_smpc_app_205` path = `src/01/01/z2ui5_cl_smpc_app_205.clas.abap`
         score = 2
         score_tip = `Rating 2 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note` )
       ( module = `sap.m`              control = `sap.m.Select`                          name = `SelectWithWrappedItemText`                                 class = `cl_smpc_app_374` path = `src/01/01/z2ui5_cl_smpc_app_374.clas.abap`
         score = 2
         score_tip = `Rating 2 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note` ) ).
 
     text1 = `NOTE: The original configures one shared SelectDialog imperatively per button (oButton.data() CustomData ->` &&
@@ -8387,6 +8769,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 5
         score_tip = `Rating 5 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 0 reworked, live-test). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close` &&
                  ` look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         is_post171 = abap_true
         notes = text1
         post171 = `sap.m.SelectDialog.searchPlaceholder (since 1.110) is kept 1:1 on the value-help dialog; needs UI5 >= 1.110.` ) ).
@@ -8404,6 +8787,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 4
         score_tip = `Rating 4 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 0 reworked, reviewed, live-test). 1 = simple faithful 1:1, 5 = complex / reworked / worth` &&
                  ` a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         is_post171 = abap_true
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = text1
@@ -8414,11 +8798,13 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
       ( module = `sap.m`              control = `sap.m.SelectList`                      name = `SelectList`                                                class = `cl_smpc_app_075` path = `src/01/01/z2ui5_cl_smpc_app_075.clas.abap`
         score = 2
         score_tip = `Rating 2 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.26.0`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note` )
       ( module = `sap.m`              control = `sap.m.SelectList`                      name = `SelectListWithIcons`                                       class = `cl_smpc_app_211` path = `src/01/01/z2ui5_cl_smpc_app_211.clas.abap`
         score = 2
         score_tip = `Rating 2 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.26.0`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note` ) ).
 
@@ -8440,6 +8826,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 5
         score_tip = `Rating 5 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 0 reworked, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close` &&
                  ` look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.30.0`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = text1 ) ).
@@ -8463,6 +8850,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 5
         score_tip = `Rating 5 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 0 reworked, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close` &&
                  ` look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.30.0`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = text1 ) ).
@@ -8486,6 +8874,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
       ( module = `sap.m`              control = `sap.m.semantic.SemanticPage`           name = `SemanticPageFullScreen`                                    class = `cl_smpc_app_105` path = `src/01/01/z2ui5_cl_smpc_app_105.clas.abap`
         score = 4
         score_tip = `Rating 4 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 3 noted, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.30.0`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = text1 ) ).
@@ -8530,6 +8919,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 5
         score_tip = `Rating 5 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 1 reworked, reviewed, live-test). 1 = simple faithful 1:1, 5 = complex / reworked / worth` &&
                  ` a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.61`
         is_post171 = abap_true
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
@@ -8580,6 +8970,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 5
         score_tip = `Rating 5 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 1 reworked, reviewed, live-test). 1 = simple faithful 1:1, 5 = complex / reworked / worth` &&
                  ` a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.61`
         is_post171 = abap_true
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
@@ -8628,6 +9019,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 5
         score_tip = `Rating 5 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 0 reworked, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close` &&
                  ` look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.61`
         is_post171 = abap_true
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
@@ -8654,6 +9046,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 5
         score_tip = `Rating 5 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 0 reworked, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close` &&
                  ` look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.61`
         is_post171 = abap_true
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
@@ -8695,6 +9088,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 5
         score_tip = `Rating 5 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 1 reworked, reviewed, live-test). 1 = simple faithful 1:1, 5 = complex / reworked / worth` &&
                  ` a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.61`
         is_post171 = abap_true
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
@@ -8717,6 +9111,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 4
         score_tip = `Rating 4 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 0 reworked, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close` &&
                  ` look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.61`
         is_post171 = abap_true
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
@@ -8737,6 +9132,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 4
         score_tip = `Rating 4 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 0 reworked, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close` &&
                  ` look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.61`
         is_post171 = abap_true
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
@@ -8757,6 +9153,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 4
         score_tip = `Rating 4 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 1 reworked, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close` &&
                  ` look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.61`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = text1 ) ).
@@ -8774,6 +9171,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 4
         score_tip = `Rating 4 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 0 reworked, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close` &&
                  ` look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.61`
         is_post171 = abap_true
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
@@ -8797,6 +9195,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 5
         score_tip = `Rating 5 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 0 reworked, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close` &&
                  ` look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.61`
         is_post171 = abap_true
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
@@ -8808,10 +9207,12 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
       ( module = `sap.m`              control = `sap.m.Slider`                          name = `Slider`                                                    class = `cl_smpc_app_068` path = `src/01/01/z2ui5_cl_smpc_app_068.clas.abap`
         score = 2
         score_tip = `Rating 2 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note` )
       ( module = `sap.m`              control = `sap.m.SlideTile`                       name = `SlideTile`                                                 class = `cl_smpc_app_082` path = `src/01/01/z2ui5_cl_smpc_app_082.clas.abap`
         score = 3
         score_tip = `Rating 3 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 1 noted, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.34`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = `NOTE: the sample's demo-kit backgroundImage paths are resolved to absolute sdk.openui5.org URLs.` ) ).
@@ -8842,6 +9243,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 5
         score_tip = `Rating 5 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 0 reworked, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close` &&
                  ` look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = text1 ) ).
 
@@ -8873,13 +9275,15 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 5
         score_tip = `Rating 5 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 0 reworked, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close` &&
                  ` look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = text1 ) ).
 
     result = VALUE #( BASE result
       ( module = `sap.m`              control = `sap.m.StandardListItem`                name = `StandardListItem`                                          class = `cl_smpc_app_212` path = `src/01/01/z2ui5_cl_smpc_app_212.clas.abap`
         score = 2
-        score_tip = `Rating 2 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close look.` ) ).
+        score_tip = `Rating 2 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973` ) ).
 
     text1 = `NOTE: the List element binding {/ProductCollection} and the items' index paths ({0/Name}..{3/Name}) are kept 1:1 against the default-model table /T_PRODUCTS (full 123-row mock inlined). // POST-1.71:` &&
             ` the sap.m.Avatar control (since UI5 1.73) is newer than 1.71 but kept for the 1:1 port on three items. // POST-1.71: the StandardListItem avatar aggregation (since UI5 1.98) is newer than 1.71 but` &&
@@ -8892,6 +9296,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
       ( module = `sap.m`              control = `sap.m.StandardListItem`                name = `StandardListItemAvatar`                                    class = `cl_smpc_app_083` path = `src/02/01/z2ui5_cl_smpc_app_083.clas.abap`
         score = 3
         score_tip = `Rating 3 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 2 noted, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         is_post171 = abap_true
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = text1
@@ -8902,10 +9307,12 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
       ( module = `sap.m`              control = `sap.m.StandardListItem`                name = `StandardListItemDescription`                               class = `cl_smpc_app_202` path = `src/01/01/z2ui5_cl_smpc_app_202.clas.abap`
         score = 2
         score_tip = `Rating 2 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note` )
       ( module = `sap.m`              control = `sap.m.StandardListItem`                name = `StandardListItemIcon`                                      class = `cl_smpc_app_468` path = `src/01/01/z2ui5_cl_smpc_app_468.clas.abap`
         score = 2
         score_tip = `Rating 2 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 1 noted, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = `NOTE: The sample's asset paths are host-absolutized. The demo kit serves them relative (test-resources/...), which an abap2UI5 app has no document root to resolve against, so the port points at` &&
                  ` https://sdk.openui5.org/... instead. The values are otherwise the mock's own. Added 2026-08-23: this port did the rewrite without declaring it, one of 17 found by re-counting the corpus-wide claim` &&
@@ -8915,6 +9322,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
       ( module = `sap.m`              control = `sap.m.StandardListItem`                name = `StandardListItemInfo`                                      class = `cl_smpc_app_208` path = `src/01/01/z2ui5_cl_smpc_app_208.clas.abap`
         score = 2
         score_tip = `Rating 2 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 1 noted, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close look.`
+        src_ref = `0de93f844445c3da83c231a8b9e7fff937717c1a`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = `NOTE: the original binds infoState via the presentation-only formatter '.formatter.status' (maps the already-classified Status Available->Success / Out of Stock->Warning / Discontinued->Error / else` &&
                  ` None to a ValueState). abap2UI5 being a thin frontend, the info state is derived in the backend into the INFOSTATE field and bound directly (infoState="{INFOSTATE}"); same output, no loss. All 123` &&
@@ -8922,6 +9330,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
       ( module = `sap.m`              control = `sap.m.StandardListItem`                name = `StandardListItemInfoStateInverted`                         class = `cl_smpc_app_204` path = `src/02/01/z2ui5_cl_smpc_app_204.clas.abap`
         score = 2
         score_tip = `Rating 2 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         is_post171 = abap_true
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = `POST-1.71: sap.m.StandardListItem infoStateInverted (since 1.74) is kept 1:1 from the original view; needs a UI5 release >= 1.74 to render.`
@@ -8931,6 +9340,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
       ( module = `sap.m`              control = `sap.m.StandardListItem`                name = `StandardListItemNavigated`                                 class = `cl_smpc_app_482` path = `src/02/01/z2ui5_cl_smpc_app_482.clas.abap`
         score = 4
         score_tip = `Rating 4 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 2 noted, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         is_post171 = abap_true
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = `POST-1.71: sap.m.StandardListItem.navigated is @since 1.72 and is the subject of this sample, so it is kept 1:1 and the port needs a UI5 runtime >= 1.72. // NOTE: The navigated flag comes from the` &&
@@ -8948,6 +9358,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
       ( module = `sap.m`              control = `sap.m.StandardListItem`                name = `StandardListItemTitle`                                     class = `cl_smpc_app_483` path = `src/01/01/z2ui5_cl_smpc_app_483.clas.abap`
         score = 3
         score_tip = `Rating 3 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 2 noted, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = text1 ) ).
 
@@ -8967,6 +9378,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
       ( module = `sap.m`              control = `sap.m.StandardListItem`                name = `StandardListItemWrapping`                                  class = `cl_smpc_app_376` path = `src/02/01/z2ui5_cl_smpc_app_376.clas.abap`
         score = 3
         score_tip = `Rating 3 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 1 noted, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         is_post171 = abap_true
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = text1
@@ -8987,6 +9399,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
       ( module = `sap.m`              control = `sap.m.StepInput`                       name = `StepInput`                                                 class = `cl_smpc_app_049` path = `src/01/01/z2ui5_cl_smpc_app_049.clas.abap`
         score = 3
         score_tip = `Rating 3 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 2 noted, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.40`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = text1 ) ).
@@ -8995,11 +9408,13 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
       ( module = `sap.m`              control = `sap.m.StepInput`                       name = `StepInputValueState`                                       class = `cl_smpc_app_375` path = `src/01/01/z2ui5_cl_smpc_app_375.clas.abap`
         score = 2
         score_tip = `Rating 2 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.40`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note` )
       ( module = `sap.m`              control = `sap.m.Switch`                          name = `Switch`                                                    class = `cl_smpc_app_050` path = `src/01/01/z2ui5_cl_smpc_app_050.clas.abap`
         score = 2
         score_tip = `Rating 2 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close look.`
+        src_ref = `0de93f844445c3da83c231a8b9e7fff937717c1a`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note` ) ).
 
     text1 = `NOTE: SALARY is TYPE string, not the ``p LENGTH 8 DECIMALS 2`` it was until 2026-08-26. The original binds ``<Input value="{salary}" description="EUR"/>`` over a JSONModel, which keeps whatever the` &&
@@ -9032,6 +9447,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 4
         score_tip = `Rating 4 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 0 reworked, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close` &&
                  ` look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.34`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = text1 ) ).
@@ -9048,6 +9464,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 4
         score_tip = `Rating 4 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 0 reworked, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close` &&
                  ` look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.34`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = text1 ) ).
@@ -9103,6 +9520,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 5
         score_tip = `Rating 5 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 1 reworked, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close` &&
                  ` look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.34`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = text1 ) ).
@@ -9111,6 +9529,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
       ( module = `sap.m`              control = `sap.m.Table`                           name = `TableAlternateRowColors`                                   class = `cl_smpc_app_210` path = `src/01/01/z2ui5_cl_smpc_app_210.clas.abap`
         score = 2
         score_tip = `Rating 2 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.16` ) ).
 
     text1 = `POST-1.71: Table.autoPopinMode (since 1.76), Table.hiddenInPopin (since 1.77), Table.popinChanged (since 1.77) and Column.importance (since 1.76), the core of the auto-pop-in demo, are kept 1:1; needs` &&
@@ -9136,6 +9555,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 5
         score_tip = `Rating 5 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 0 reworked, reviewed, live-test). 1 = simple faithful 1:1, 5 = complex / reworked / worth` &&
                  ` a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.16`
         is_post171 = abap_true
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
@@ -9162,6 +9582,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 5
         score_tip = `Rating 5 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 0 reworked, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close` &&
                  ` look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.16`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = text1 ) ).
@@ -9179,6 +9600,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 4
         score_tip = `Rating 4 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 0 reworked, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close` &&
                  ` look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.16`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = text1 ) ).
@@ -9201,6 +9623,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 4
         score_tip = `Rating 4 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 0 reworked, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close` &&
                  ` look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.16`
         checked = `CHECKED (2026-08-02): verified in a running system - human live check 2026-08-02 (maintainer): app started and exercised, no findings.`
         notes = text1 ) ).
@@ -9209,6 +9632,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
       ( module = `sap.m`              control = `sap.m.Table`                           name = `TableContextualWidthStatic`                                class = `cl_smpc_app_568` path = `src/01/01/z2ui5_cl_smpc_app_568.clas.abap`
         score = 3
         score_tip = `Rating 3 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 3 noted, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.16`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = `NOTE: onPress calls oTable.setContextualWidth('100px'). Table.contextualWidth is a bindable property, so - per the prefer-a-bindable-property rule - it is bound to a field seeded with the view's own` &&
@@ -9237,6 +9661,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 5
         score_tip = `Rating 5 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 1 reworked, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close` &&
                  ` look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.16`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = text1 ) ).
@@ -9271,6 +9696,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 5
         score_tip = `Rating 5 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 1 reworked, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close` &&
                  ` look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.16`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = text1 ) ).
@@ -9298,6 +9724,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 5
         score_tip = `Rating 5 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 1 reworked, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close` &&
                  ` look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.16`
         is_post171 = abap_true
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
@@ -9317,6 +9744,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 5
         score_tip = `Rating 5 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 0 reworked, reviewed, live-test). 1 = simple faithful 1:1, 5 = complex / reworked / worth` &&
                  ` a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.16`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = text1 ) ).
@@ -9333,6 +9761,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 4
         score_tip = `Rating 4 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 0 reworked, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close` &&
                  ` look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.16`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = text1 ) ).
@@ -9358,6 +9787,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 5
         score_tip = `Rating 5 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 0 reworked, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close` &&
                  ` look.`
+        src_ref = `0de93f844445c3da83c231a8b9e7fff937717c1a`
         since = `1.16`
         is_post171 = abap_true
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
@@ -9369,6 +9799,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
       ( module = `sap.m`              control = `sap.m.Table`                           name = `TableNavigated`                                            class = `cl_smpc_app_488` path = `src/02/01/z2ui5_cl_smpc_app_488.clas.abap`
         score = 4
         score_tip = `Rating 4 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 2 noted, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.16`
         is_post171 = abap_true
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
@@ -9397,6 +9828,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 4
         score_tip = `Rating 4 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 0 reworked, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close` &&
                  ` look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.16`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = text1 ) ).
@@ -9443,6 +9875,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 5
         score_tip = `Rating 5 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 1 reworked, reviewed, live-test). 1 = simple faithful 1:1, 5 = complex / reworked / worth` &&
                  ` a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.16`
         is_post171 = abap_true
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
@@ -9470,6 +9903,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 5
         score_tip = `Rating 5 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 0 reworked, reviewed, live-test). 1 = simple faithful 1:1, 5 = complex / reworked / worth` &&
                  ` a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.16`
         is_post171 = abap_true
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
@@ -9486,6 +9920,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
       ( module = `sap.m`              control = `sap.m.Table`                           name = `TableStrictLayout`                                         class = `cl_smpc_app_225` path = `src/02/01/z2ui5_cl_smpc_app_225.clas.abap`
         score = 3
         score_tip = `Rating 3 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 1 noted, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.16`
         is_post171 = abap_true
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
@@ -9507,6 +9942,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 4
         score_tip = `Rating 4 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 0 reworked, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close` &&
                  ` look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.16`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = text1 ) ).
@@ -9553,6 +9989,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 5
         score_tip = `Rating 5 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 3 reworked, reviewed, live-test). 1 = simple faithful 1:1, 5 = complex / reworked / worth` &&
                  ` a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.16`
         is_post171 = abap_true
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
@@ -9589,6 +10026,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 5
         score_tip = `Rating 5 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 1 reworked, reviewed, live-test). 1 = simple faithful 1:1, 5 = complex / reworked / worth` &&
                  ` a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.16`
         is_post171 = abap_true
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
@@ -9612,6 +10050,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 5
         score_tip = `Rating 5 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 0 reworked, reviewed, live-test). 1 = simple faithful 1:1, 5 = complex / reworked / worth` &&
                  ` a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.16`
         is_post171 = abap_true
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
@@ -9624,11 +10063,13 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
       ( module = `sap.m`              control = `sap.m.Text`                            name = `Text`                                                      class = `cl_smpc_app_051` path = `src/01/01/z2ui5_cl_smpc_app_051.clas.abap`
         score = 2
         score_tip = `Rating 2 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note` )
       ( module = `sap.m`              control = `sap.m.Text`                            name = `TextEmptyIndicator`                                        class = `cl_smpc_app_439` path = `src/02/01/z2ui5_cl_smpc_app_439.clas.abap`
         score = 3
         score_tip = `Rating 3 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 2 noted, reviewed, live-test). 1 = simple faithful 1:1, 5 = complex / reworked / worth a` &&
                  ` close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         is_post171 = abap_true
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = `POST-1.71: sap.m.Text.emptyIndicatorMode is @since 1.87 and is the whole point of the sample (On vs Auto), so both Texts keep it 1:1 and the port needs a UI5 runtime >= 1.87. // NOTE: onCssClassChange` &&
@@ -9641,6 +10082,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
       ( module = `sap.m`              control = `sap.m.Text`                            name = `TextHyphenation`                                           class = `cl_smpc_app_445` path = `src/01/01/z2ui5_cl_smpc_app_445.clas.abap`
         score = 3
         score_tip = `Rating 3 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 3 noted, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = `NOTE: onHyphenationChange loops over the five Texts and sets wrappingType to Hyphenated or Normal. The port two-way binds the Switch state and gives every Text the same wrappingType expression binding` &&
                  ` over that flag, so the switch works roundtrip-free and the Switch.change attribute is dropped. // NOTE: onSliderMoved sets containerLayout.setWidth(value + '%'). The Slider value is two-way bound and` &&
@@ -9649,6 +10091,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
       ( module = `sap.m`              control = `sap.m.Text`                            name = `TextMaxLines`                                              class = `cl_smpc_app_372` path = `src/01/01/z2ui5_cl_smpc_app_372.clas.abap`
         score = 2
         score_tip = `Rating 2 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note` ) ).
 
     text1 = `NOTE: sap.m.Text.renderWhitespace is what the sample demonstrates and is kept 1:1 (bound here). It was declared a POST_171 as '@since 1.89' until 2026-08-24, which is wrong: the JSDoc reads @since` &&
@@ -9664,6 +10107,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
       ( module = `sap.m`              control = `sap.m.Text`                            name = `TextRenderWhitespace`                                      class = `cl_smpc_app_443` path = `src/01/01/z2ui5_cl_smpc_app_443.clas.abap`
         score = 3
         score_tip = `Rating 3 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: 0 reworked, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = text1 ) ).
 
@@ -9671,11 +10115,13 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
       ( module = `sap.m`              control = `sap.m.TextArea`                        name = `TextArea`                                                  class = `cl_smpc_app_052` path = `src/01/01/z2ui5_cl_smpc_app_052.clas.abap`
         score = 2
         score_tip = `Rating 2 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.9.0`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note` )
       ( module = `sap.m`              control = `sap.m.TextArea`                        name = `TextAreaGrowing`                                           class = `cl_smpc_app_370` path = `src/01/01/z2ui5_cl_smpc_app_370.clas.abap`
         score = 2
         score_tip = `Rating 2 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.9.0`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note` ) ).
 
@@ -9689,6 +10135,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
       ( module = `sap.m`              control = `sap.m.TextArea`                        name = `TextAreaMaxLength`                                         class = `cl_smpc_app_485` path = `src/01/01/z2ui5_cl_smpc_app_485.clas.abap`
         score = 3
         score_tip = `Rating 3 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: 1 reworked, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.9.0`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = text1 ) ).
@@ -9697,6 +10144,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
       ( module = `sap.m`              control = `sap.m.TextArea`                        name = `TextAreaValueStates`                                       class = `cl_smpc_app_371` path = `src/01/01/z2ui5_cl_smpc_app_371.clas.abap`
         score = 2
         score_tip = `Rating 2 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.9.0`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note` ) ).
 
@@ -9722,6 +10170,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
       ( module = `sap.m`              control = `sap.m.TextArea`                        name = `TextAreaValueUpdate`                                       class = `cl_smpc_app_280` path = `src/01/01/z2ui5_cl_smpc_app_280.clas.abap`
         score = 3
         score_tip = `Rating 3 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 2 noted, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.9.0`
         checked = text1
         notes = text2 ) ).
@@ -9730,6 +10179,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
       ( module = `sap.m`              control = `sap.m.TileContent`                     name = `TileContent`                                               class = `cl_smpc_app_078` path = `src/01/01/z2ui5_cl_smpc_app_078.clas.abap`
         score = 2
         score_tip = `Rating 2 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.34.0`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note` ) ).
 
@@ -9747,6 +10197,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 4
         score_tip = `Rating 4 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 0 reworked, reviewed, live-test). 1 = simple faithful 1:1, 5 = complex / reworked / worth` &&
                  ` a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.32`
         is_post171 = abap_true
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
@@ -9757,6 +10208,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
       ( module = `sap.m`              control = `sap.m.TimePicker`                      name = `TimePickerValueState`                                      class = `cl_smpc_app_404` path = `src/01/01/z2ui5_cl_smpc_app_404.clas.abap`
         score = 2
         score_tip = `Rating 2 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.32`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note` ) ).
 
@@ -9771,6 +10223,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
       ( module = `sap.m`              control = `sap.m.TimePickerSliders`               name = `TimePickerSliders`                                         class = `cl_smpc_app_095` path = `src/01/01/z2ui5_cl_smpc_app_095.clas.abap`
         score = 3
         score_tip = `Rating 3 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 2 noted, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.54`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = text1 ) ).
@@ -9780,6 +10233,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 3
         score_tip = `Rating 3 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, reviewed, live-test). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close` &&
                  ` look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.27.0`
         is_post171 = abap_true
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
@@ -9797,6 +10251,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
       ( module = `sap.m`              control = `sap.m.Title`                           name = `TitleWrapping`                                             class = `cl_smpc_app_418` path = `src/01/01/z2ui5_cl_smpc_app_418.clas.abap`
         score = 2
         score_tip = `Rating 2 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: 2 noted, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.27.0`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = text1 ) ).
@@ -9811,6 +10266,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
       ( module = `sap.m`              control = `sap.m.ToggleButton`                    name = `ToggleButton`                                              class = `cl_smpc_app_080` path = `src/01/01/z2ui5_cl_smpc_app_080.clas.abap`
         score = 4
         score_tip = `Rating 4 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 2 noted, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = text1 ) ).
 
@@ -9818,6 +10274,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
       ( module = `sap.m`              control = `sap.m.Tokenizer`                       name = `TokenizerBasic`                                            class = `cl_smpc_app_085` path = `src/02/01/z2ui5_cl_smpc_app_085.clas.abap`
         score = 3
         score_tip = `Rating 3 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 2 noted, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.22`
         is_post171 = abap_true
         checked = `CHECKED (2026-07-27): verified in a running system 2026-07-27 - Tokenizer add appends, delete removes by key, texts correct. **e2e-verified 2026-09-12** (interaction module` &&
@@ -9854,6 +10311,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 4
         score_tip = `Rating 4 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 1 reworked, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close` &&
                  ` look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.22`
         is_post171 = abap_true
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
@@ -9864,6 +10322,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
       ( module = `sap.m`              control = `sap.m.Toolbar`                         name = `ToolbarShrinkable`                                         class = `cl_smpc_app_053` path = `src/01/01/z2ui5_cl_smpc_app_053.clas.abap`
         score = 2
         score_tip = `Rating 2 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 1 noted, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.16`
         checked = `CHECKED (2026-07-20): verified in a running system - human live check 2026-07-20 following the interaction checklist (all listed checks passed) **e2e-verified 2026-09-12** (interaction module` &&
                  ` meta/interactions/z2ui5_cl_smpc_app_053.mjs: the three toolbars boot at 100% and one ArrowLeft on the focused slider handle moves all three widths to 80% through the expression binding with no round` &&
@@ -9873,6 +10332,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
       ( module = `sap.m`              control = `sap.m.Tree`                            name = `Tree`                                                      class = `cl_smpc_app_054` path = `src/01/01/z2ui5_cl_smpc_app_054.clas.abap`
         score = 2
         score_tip = `Rating 2 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.42`
         checked = `CHECKED (2026-07-19): verified in a running system - human visual pass 2026-07-19 over all apps: the nested-table hierarchy renders as an expandable Tree like the original. **e2e-verified 2026-09-12**` &&
                  ` (interaction module meta/interactions/z2ui5_cl_smpc_app_054.mjs: the two root nodes render and dispatching the mouse sequence on Node1's expander reveals the nested Node1-1)` ) ).
@@ -9897,6 +10357,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 5
         score_tip = `Rating 5 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 1 reworked, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close` &&
                  ` look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.42`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = text1 ) ).
@@ -9918,6 +10379,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 5
         score_tip = `Rating 5 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 0 reworked, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close` &&
                  ` look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.42`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = text1 ) ).
@@ -9932,6 +10394,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
       ( module = `sap.m`              control = `sap.m.Tree`                            name = `TreeExpandTo`                                              class = `cl_smpc_app_602` path = `src/01/01/z2ui5_cl_smpc_app_602.clas.abap`
         score = 4
         score_tip = `Rating 4 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 3 noted, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.42`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = text1 ) ).
@@ -9945,6 +10408,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
       ( module = `sap.m`              control = `sap.m.Tree`                            name = `TreeIcon`                                                  class = `cl_smpc_app_436` path = `src/01/01/z2ui5_cl_smpc_app_436.clas.abap`
         score = 3
         score_tip = `Rating 3 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 2 noted, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.42`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = text1 ) ).
@@ -9968,6 +10432,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 4
         score_tip = `Rating 4 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 0 reworked, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close` &&
                  ` look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.42`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = text1 ) ).
@@ -9985,6 +10450,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 4
         score_tip = `Rating 4 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 1 reworked, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close` &&
                  ` look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.42`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = text1 ) ).
@@ -9993,6 +10459,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
       ( module = `sap.m`              control = `sap.m.Tree`                            name = `TreeSelection`                                             class = `cl_smpc_app_437` path = `src/01/01/z2ui5_cl_smpc_app_437.clas.abap`
         score = 3
         score_tip = `Rating 3 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 2 noted, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.42`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = `NOTE: handleSelectChange calls tree.setMode(selectedItem.getKey()). The port two-way binds one field on Select.selectedKey and Tree.mode, so the mode switch happens roundtrip-free in the model and the` &&
@@ -10027,6 +10494,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 5
         score_tip = `Rating 5 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 1 reworked, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close` &&
                  ` look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.63`
         is_post171 = abap_true
         is_deprecated = abap_true
@@ -10062,6 +10530,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 4
         score_tip = `Rating 4 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 0 reworked, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close` &&
                  ` look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.10`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = text1 ) ).
@@ -10085,6 +10554,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 5
         score_tip = `Rating 5 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 3 noted, reviewed, live-test). 1 = simple faithful 1:1, 5 = complex / reworked / worth a` &&
                  ` close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.103`
         since_post171 = abap_true
         is_post171 = abap_true
@@ -10101,6 +10571,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
       ( module = `sap.m`              control = `sap.m.ViewSettingsDialog`              name = `ViewSettingsDialog`                                        class = `cl_smpc_app_098` path = `src/01/01/z2ui5_cl_smpc_app_098.clas.abap`
         score = 4
         score_tip = `Rating 4 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 2 noted). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.16`
         notes = text1 ) ).
 
@@ -10117,6 +10588,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 4
         score_tip = `Rating 4 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 0 reworked, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close` &&
                  ` look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.16`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = text1 ) ).
@@ -10133,6 +10605,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 5
         score_tip = `Rating 5 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 1 reworked, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close` &&
                  ` look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.16`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = text1 ) ).
@@ -10161,6 +10634,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 5
         score_tip = `Rating 5 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 1 reworked, reviewed, live-test). 1 = simple faithful 1:1, 5 = complex / reworked / worth` &&
                  ` a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.16`
         is_post171 = abap_true
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
@@ -10178,6 +10652,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
       ( module = `sap.m`              control = `sap.m.WhitespacePattern`               name = `WhitespacePattern`                                         class = `cl_smpc_app_185` path = `src/01/01/z2ui5_cl_smpc_app_185.clas.abap`
         score = 3
         score_tip = `Rating 3 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 2 noted, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         ui5_only = abap_true
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = text1 ) ).
@@ -10235,6 +10710,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
       ( module = `sap.m`              control = `sap.m.Wizard`                          name = `Wizard`                                                    class = `cl_smpc_app_101` path = `src/01/01/z2ui5_cl_smpc_app_101.clas.abap`
         score = 5
         score_tip = `Rating 5 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 0 reworked). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close look.`
+        src_ref = `0de93f844445c3da83c231a8b9e7fff937717c1a`
         since = `1.30`
         notes = text1 ) ).
 
@@ -10273,6 +10749,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 5
         score_tip = `Rating 5 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 2 reworked, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close` &&
                  ` look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.30`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = text1 ) ).
@@ -10296,6 +10773,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 5
         score_tip = `Rating 5 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 1 reworked, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close` &&
                  ` look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.30`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = text1 ) ).
@@ -10328,6 +10806,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 5
         score_tip = `Rating 5 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 0 reworked, reviewed, live-test). 1 = simple faithful 1:1, 5 = complex / reworked / worth` &&
                  ` a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.30`
         is_post171 = abap_true
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
@@ -10339,6 +10818,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
       ( module = `sap.m`              control = `sap.ui.core.ContainerPadding`          name = `ContainerNoPadding`                                        class = `cl_smpc_app_087` path = `src/01/01/z2ui5_cl_smpc_app_087.clas.abap`
         score = 2
         score_tip = `Rating 2 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: 1 noted, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = `NOTE: the /ProductCollectionStats/Counts values are flattened to the default model fields /TOTAL, /OK, /HEAVY, /OVERWEIGHT (verbatim counts).` ) ).
 
@@ -10354,6 +10834,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 4
         score_tip = `Rating 4 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 3 noted, reviewed, live-test). 1 = simple faithful 1:1, 5 = complex / reworked / worth a` &&
                  ` close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = text1 ) ).
 
@@ -10361,6 +10842,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
       ( module = `sap.m`              control = `sap.ui.core.ContainerPadding`          name = `ContainerPaddingAndMargin`                                 class = `cl_smpc_app_433` path = `src/01/01/z2ui5_cl_smpc_app_433.clas.abap`
         score = 2
         score_tip = `Rating 2 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: 2 noted, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = `NOTE: The three Image srcs read {img>/products/pic1} from the named img model (ui5/mock/img.json); the single value is folded into the view - the mock's own HT-7777-large.jpg, re-hosted on` &&
                  ` sdk.openui5.org, so the Images render identically. // NOTE: onInit seeds /widthS /widthM /widthL from Device.system.phone (2em/4em/6em on a phone, 5em/10em/15em otherwise) and the view binds them.` &&
@@ -10369,6 +10851,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
       ( module = `sap.m`              control = `sap.ui.core.ContainerPadding`          name = `ContainerResponsivePadding`                                class = `cl_smpc_app_431` path = `src/01/01/z2ui5_cl_smpc_app_431.clas.abap`
         score = 2
         score_tip = `Rating 2 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: 1 noted, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = `NOTE: The Image src reads {img>/products/pic1} from the named img model (ui5/mock/img.json). abap2UI5 serves one default model, so the single value is folded into the view literal - the mock's own` &&
                  ` HT-7777-large.jpg, re-hosted on sdk.openui5.org, so the Image renders identically. The products.json model the controller also sets is never bound by this view and is therefore not seeded.` ) ).
@@ -10377,40 +10860,48 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
       ( module = `sap.m`              control = `sap.ui.core.StandardMargins`           name = `StandardMarginsAll`                                        class = `cl_smpc_app_088` path = `src/01/01/z2ui5_cl_smpc_app_088.clas.abap`
         score = 2
         score_tip = `Rating 2 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note` )
       ( module = `sap.m`              control = `sap.ui.core.StandardMargins`           name = `StandardMarginsCollapse`                                   class = `cl_smpc_app_469` path = `src/01/01/z2ui5_cl_smpc_app_469.clas.abap`
         score = 2
         score_tip = `Rating 2 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note` )
       ( module = `sap.m`              control = `sap.ui.core.StandardMargins`           name = `StandardMarginsEnforceWidthAuto`                           class = `cl_smpc_app_484` path = `src/01/01/z2ui5_cl_smpc_app_484.clas.abap`
         score = 2
         score_tip = `Rating 2 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: 1 noted, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = `NOTE: The IconTabBar binds expanded to the demo kit's own device model flag {device>/isNoPhone}. abap2UI5 serves the raw sap.ui.Device under device>, so the port expresses the same branch as {=` &&
-                 ` !${device>/system/phone} } (apps 030/089 precedent) - same value on the same devices.` )
+                 ` !${device>/system/phone} } (apps 030/089 precedent) - same value on the same devices.` ) ).
+
+    result = VALUE #( BASE result
       ( module = `sap.m`              control = `sap.ui.core.StandardMargins`           name = `StandardMarginsResponsive`                                 class = `cl_smpc_app_472` path = `src/01/01/z2ui5_cl_smpc_app_472.clas.abap`
         score = 2
         score_tip = `Rating 2 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close look.`
-        checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note` ) ).
-
-    result = VALUE #( BASE result
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
+        checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note` )
       ( module = `sap.m`              control = `sap.ui.core.StandardMargins`           name = `StandardMarginsSingleSided`                                class = `cl_smpc_app_430` path = `src/01/01/z2ui5_cl_smpc_app_430.clas.abap`
         score = 2
         score_tip = `Rating 2 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note` )
       ( module = `sap.m`              control = `sap.ui.core.StandardMargins`           name = `StandardMarginsTwoSided`                                   class = `cl_smpc_app_464` path = `src/01/01/z2ui5_cl_smpc_app_464.clas.abap`
         score = 2
         score_tip = `Rating 2 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note` )
       ( module = `sap.m`              control = `sap.ui.core.StandardMargins`           name = `StandardNegativeMarginsTwoSided`                           class = `cl_smpc_app_403` path = `src/01/01/z2ui5_cl_smpc_app_403.clas.abap`
         score = 2
         score_tip = `Rating 2 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note` ) ).
 
     result = VALUE #( BASE result
       ( module = `sap.m`              control = `sap.ui.core.StandardMargins`           name = `StandardNoMargins`                                         class = `cl_smpc_app_500` path = `src/01/01/z2ui5_cl_smpc_app_500.clas.abap`
         score = 3
         score_tip = `Rating 3 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 2 noted, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = `NOTE: The two ObjectHeaders bind the fixed records {/ProductCollection/0} and {/ProductCollection/1}. The port seeds both records' bound fields at the default-model root under a per-header prefix and` &&
                  ` binds them absolutely, so both ObjectHeader.binding attributes are dropped and the composed attribute texts read the same values. // NOTE: The last ObjectAttribute of each header is the literal` &&
@@ -10421,6 +10912,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
       ( module = `sap.tnt`            control = `sap.tnt.InfoLabel`                     name = `InfoLabel`                                                 class = `cl_smpc_app_113` path = `src/02/05/z2ui5_cl_smpc_app_113.clas.abap`
         score = 3
         score_tip = `Rating 3 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 1 noted, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.54`
         is_post171 = abap_true
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
@@ -10444,6 +10936,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
       ( module = `sap.tnt`            control = `sap.tnt.InfoLabel`                     name = `InfoLabelInDynamicPage`                                    class = `cl_smpc_app_143` path = `src/01/05/z2ui5_cl_smpc_app_143.clas.abap`
         score = 3
         score_tip = `Rating 3 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 3 noted, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.54`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = text1 ) ).
@@ -10476,6 +10969,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
       ( module = `sap.tnt`            control = `sap.tnt.NavigationList`                name = `NavigationList`                                            class = `cl_smpc_app_123` path = `src/01/05/z2ui5_cl_smpc_app_123.clas.abap`
         score = 3
         score_tip = `Rating 3 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 1 noted, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.34`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = text1 ) ).
@@ -10505,6 +10999,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
       ( module = `sap.tnt`            control = `sap.tnt.SideNavigation`                name = `SideNavigation`                                            class = `cl_smpc_app_128` path = `src/02/05/z2ui5_cl_smpc_app_128.clas.abap`
         score = 3
         score_tip = `Rating 3 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 1 noted, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.34`
         is_post171 = abap_true
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
@@ -10529,6 +11024,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 5
         score_tip = `Rating 5 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 0 reworked, reviewed, live-test). 1 = simple faithful 1:1, 5 = complex / reworked / worth` &&
                  ` a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.34`
         is_post171 = abap_true
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
@@ -10590,6 +11086,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 5
         score_tip = `Rating 5 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 0 reworked, reviewed, live-test). 1 = simple faithful 1:1, 5 = complex / reworked / worth` &&
                  ` a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.34`
         is_post171 = abap_true
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
@@ -10645,6 +11142,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 5
         score_tip = `Rating 5 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 0 reworked, reviewed, live-test). 1 = simple faithful 1:1, 5 = complex / reworked / worth` &&
                  ` a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.34`
         is_post171 = abap_true
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
@@ -10720,6 +11218,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 5
         score_tip = `Rating 5 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 2 reworked, reviewed, live-test). 1 = simple faithful 1:1, 5 = complex / reworked / worth` &&
                  ` a close look.`
+        src_ref = `ed7c080a34d13c3c0971526d48de28ff27e37c19`
         since = `1.34`
         is_post171 = abap_true
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
@@ -10740,6 +11239,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 4
         score_tip = `Rating 4 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 2 noted, reviewed, live-test). 1 = simple faithful 1:1, 5 = complex / reworked / worth a` &&
                  ` close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.34`
         is_post171 = abap_true
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
@@ -10772,6 +11272,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
       ( module = `sap.tnt`            control = `sap.tnt.SideNavigation`                name = `SideNavigationWithTags`                                    class = `cl_smpc_app_132` path = `src/02/05/z2ui5_cl_smpc_app_132.clas.abap`
         score = 3
         score_tip = `Rating 3 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 1 noted, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.34`
         is_post171 = abap_true
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
@@ -10810,6 +11311,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 5
         score_tip = `Rating 5 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 1 reworked, reviewed, live-test). 1 = simple faithful 1:1, 5 = complex / reworked / worth` &&
                  ` a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.34`
         is_post171 = abap_true
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
@@ -10836,6 +11338,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 4
         score_tip = `Rating 4 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 3 noted, reviewed, live-test). 1 = simple faithful 1:1, 5 = complex / reworked / worth a` &&
                  ` close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.34`
         is_post171 = abap_true
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
@@ -10857,6 +11360,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
       ( module = `sap.tnt`            control = `sap.tnt.ToolHeader`                    name = `ToolHeaderIconTabHeader`                                   class = `cl_smpc_app_221` path = `src/02/05/z2ui5_cl_smpc_app_221.clas.abap`
         score = 4
         score_tip = `Rating 4 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 2 noted, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.34`
         is_post171 = abap_true
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
@@ -10915,6 +11419,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 5
         score_tip = `Rating 5 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 0 reworked, reviewed, live-test). 1 = simple faithful 1:1, 5 = complex / reworked / worth` &&
                  ` a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.34`
         is_post171 = abap_true
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
@@ -10953,6 +11458,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 5
         score_tip = `Rating 5 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 1 reworked, reviewed, live-test). 1 = simple faithful 1:1, 5 = complex / reworked / worth` &&
                  ` a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.34`
         is_post171 = abap_true
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
@@ -11001,6 +11507,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 5
         score_tip = `Rating 5 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 1 reworked, reviewed, live-test). 1 = simple faithful 1:1, 5 = complex / reworked / worth` &&
                  ` a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.34`
         is_post171 = abap_true
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
@@ -11020,6 +11527,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
       ( module = `sap.ui.codeeditor`  control = `sap.ui.codeeditor.CodeEditor`          name = `CodeEditor`                                                class = `cl_smpc_app_114` path = `src/01/02/z2ui5_cl_smpc_app_114.clas.abap`
         score = 2
         score_tip = `Rating 2 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: 2 noted, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.46`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = text1 ) ).
@@ -11034,6 +11542,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
       ( module = `sap.ui.codeeditor`  control = `sap.ui.codeeditor.CodeEditor`          name = `CodeEditorIconTabHeader`                                   class = `cl_smpc_app_150` path = `src/01/02/z2ui5_cl_smpc_app_150.clas.abap`
         score = 2
         score_tip = `Rating 2 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: 1 noted, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.46`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = text1 ) ).
@@ -11052,6 +11561,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
       ( module = `sap.ui.core`        control = `sap.ui.core.BusyIndicator`             name = `BusyIndicator`                                             class = `cl_smpc_app_147` path = `src/01/02/z2ui5_cl_smpc_app_147.clas.abap`
         score = 4
         score_tip = `Rating 4 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 2 noted, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = text1 ) ).
 
@@ -11099,6 +11609,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
       ( module = `sap.ui.core`        control = `sap.ui.core.Control`                   name = `ControlBusyIndicator`                                      class = `cl_smpc_app_130` path = `src/01/02/z2ui5_cl_smpc_app_130.clas.abap`
         score = 3
         score_tip = `Rating 3 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 1 noted, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = `NOTE: The 'Toggle Busy State' button sets a boolean model field bound to Panel1.busy and the Icon.busy (both added to carry the binding; the original set busy imperatively via byId().setBusy). The 5s` &&
                  ` auto-reset of the original setTimeout is reproduced with START_TIMER, which fires a CLEAR_BUSY round trip that clears the same field. **e2e-verified 2026-07-30** (transpiled-framework interaction,` &&
@@ -11123,6 +11634,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 5
         score_tip = `Rating 5 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 0 reworked, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close` &&
                  ` look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         checked = `CHECKED (2026-08-02): verified in a running system - human live check 2026-08-02 (maintainer): app started and exercised, no findings.`
         notes = text1 ) ).
 
@@ -11130,6 +11642,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
       ( module = `sap.ui.core`        control = `sap.ui.core.HTML`                      name = `Html`                                                      class = `cl_smpc_app_120` path = `src/01/02/z2ui5_cl_smpc_app_120.clas.abap`
         score = 2
         score_tip = `Rating 2 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: 1 noted, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = `NOTE: Raw HTML injected via the sap.ui.core.HTML content attribute, written as decoded markup (the builder xml-escapes it into the attribute value; the original view.xml carries it entity-encoded).` &&
                  ` The 2026-07-27 review restored the full Lorem-ipsum text 1:1 (had been shortened by the original breadth-probe), so the sample's root Html.view.xml is now rebuilt fully.` ) ).
@@ -11147,6 +11660,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
       ( module = `sap.ui.core`        control = `sap.ui.core.hyphenation.Hyphenation`   name = `HyphenationAPI`                                            class = `cl_smpc_app_146` path = `src/01/02/z2ui5_cl_smpc_app_146.clas.abap`
         score = 3
         score_tip = `Rating 3 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: 1 reworked, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.60`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = text1 ) ).
@@ -11162,6 +11676,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
       ( module = `sap.ui.core`        control = `sap.ui.core.Icon`                      name = `Icon`                                                      class = `cl_smpc_app_122` path = `src/01/02/z2ui5_cl_smpc_app_122.clas.abap`
         score = 3
         score_tip = `Rating 3 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 2 noted, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.11.1`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = text1 ) ).
@@ -11183,6 +11698,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 4
         score_tip = `Rating 4 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 2 noted, reviewed, live-test). 1 = simple faithful 1:1, 5 = complex / reworked / worth a` &&
                  ` close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.78`
         since_post171 = abap_true
         is_post171 = abap_true
@@ -11196,6 +11712,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
       ( module = `sap.ui.core`        control = `sap.ui.core.InvisibleText`             name = `InvisibleText`                                             class = `cl_smpc_app_127` path = `src/01/02/z2ui5_cl_smpc_app_127.clas.abap`
         score = 3
         score_tip = `Rating 3 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 1 noted, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.27.0`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = `NOTE: onPress toasts evt.getSource().getId() + ' Pressed'. All twelve presses reproduce that client-side and roundtrip-free (control_global MESSAGE_TOAST.show) with the template '{0} Pressed' filled` &&
@@ -11219,6 +11736,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 4
         score_tip = `Rating 4 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 1 reworked, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close` &&
                  ` look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = text1 ) ).
 
@@ -11226,6 +11744,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
       ( module = `sap.ui.core`        control = `sap.ui.core.theming.Parameters`        name = `BasicThemeParameters`                                      class = `cl_smpc_app_131` path = `src/01/02/z2ui5_cl_smpc_app_131.clas.abap`
         score = 2
         score_tip = `Rating 2 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: 1 noted, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close look.`
+        src_ref = `0de93f844445c3da83c231a8b9e7fff937717c1a`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = `NOTE: The sample itself is just a MessageStrip + Link pointing at the Theme Parameter Toolbox (the real demo content lives in that external tool); reproduced 1:1. The Link href is the original's` &&
                  ` host-relative 'test-resources/sap/m/demokit/theming/webapp/index.html' rewritten to the OpenUI5 host https://sdk.openui5.org/test-resources/sap/m/demokit/theming/webapp/index.html per the runtime` &&
@@ -11250,6 +11769,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
       ( module = `sap.ui.core`        control = `sap.ui.model.Filter`                   name = `BoundFilters.FilterBar`                                    class = `cl_smpc_app_264` path = `src/02/02/z2ui5_cl_smpc_app_264.clas.abap`
         score = 4
         score_tip = `Rating 4 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 3 noted, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         is_post171 = abap_true
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = text1
@@ -11271,6 +11791,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
       ( module = `sap.ui.core`        control = `sap.ui.model.Filter`                   name = `BoundFilters.FilteredListInTable`                          class = `cl_smpc_app_265` path = `src/02/02/z2ui5_cl_smpc_app_265.clas.abap`
         score = 3
         score_tip = `Rating 3 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 2 noted, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         is_post171 = abap_true
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = text1
@@ -11288,6 +11809,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
       ( module = `sap.ui.core`        control = `sap.ui.model.type.Currency`            name = `TypeCurrency`                                              class = `cl_smpc_app_135` path = `src/02/02/z2ui5_cl_smpc_app_135.clas.abap`
         score = 2
         score_tip = `Rating 2 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: 1 noted, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         is_post171 = abap_true
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = text1
@@ -11305,6 +11827,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
       ( module = `sap.ui.core`        control = `sap.ui.model.type.Date`                name = `TypeDateAsDate`                                            class = `cl_smpc_app_282` path = `src/01/02/z2ui5_cl_smpc_app_282.clas.abap`
         score = 3
         score_tip = `Rating 3 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 2 noted, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = text1 ) ).
 
@@ -11312,6 +11835,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
       ( module = `sap.ui.core`        control = `sap.ui.model.type.Date`                name = `TypeDateAsString`                                          class = `cl_smpc_app_181` path = `src/01/02/z2ui5_cl_smpc_app_181.clas.abap`
         score = 2
         score_tip = `Rating 2 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: 2 noted, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = `NOTE: Data-type binding paradigm: sap.ui.model.type.Date is pulled via core:require={DateType: 'sap/ui/model/type/Date'} and every DatePicker/Text keeps the original { path, type: 'DateType',` &&
                  ` formatOptions: { style, source: { pattern: 'yyyy-MM-dd' } } } binding 1:1 as a raw binding-info string (braces escaped, path via _bind). The single model field is a yyyy-MM-dd string. // NOTE: The` &&
@@ -11329,6 +11853,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 3
         score_tip = `Rating 3 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 1 reworked, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close` &&
                  ` look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = text1 ) ).
 
@@ -11336,6 +11861,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
       ( module = `sap.ui.core`        control = `sap.ui.model.type.FileSize`            name = `TypeFileSize`                                              class = `cl_smpc_app_180` path = `src/02/02/z2ui5_cl_smpc_app_180.clas.abap`
         score = 3
         score_tip = `Rating 3 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 1 noted, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         is_post171 = abap_true
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = `POST-1.71: core:require on the view root (module preloading for the FileSizeType alias) is kept 1:1 from the original view.xml; core:require needs UI5 >= 1.74 (declared by policy - the property gate` &&
@@ -11349,6 +11875,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
       ( module = `sap.ui.core`        control = `sap.ui.model.type.Float`               name = `TypeFloat`                                                 class = `cl_smpc_app_179` path = `src/02/02/z2ui5_cl_smpc_app_179.clas.abap`
         score = 3
         score_tip = `Rating 3 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 1 noted, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         is_post171 = abap_true
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = `POST-1.71: core:require on the view root (module preloading for the FloatType alias) is kept 1:1 from the original view.xml; core:require needs UI5 >= 1.74 (declared by policy - the property gate` &&
@@ -11360,6 +11887,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
       ( module = `sap.ui.core`        control = `sap.ui.model.type.Integer`             name = `TypeInteger`                                               class = `cl_smpc_app_129` path = `src/01/02/z2ui5_cl_smpc_app_129.clas.abap`
         score = 2
         score_tip = `Rating 2 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: 1 noted, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = `NOTE: Data-type binding paradigm: the Integer type module is pulled in with core:require='{IntegerType: sap/ui/model/type/Integer}' and the Input/Text bindings carry type:'IntegerType' plus` &&
                  ` formatOptions (min/maxIntegerDigits) 1:1. The single model field 'number' (initial '123') is serialized by abap2UI5 as /NUMBER, so the original raw '/number' paths are written as '/NUMBER'.` ) ).
@@ -11368,6 +11896,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
       ( module = `sap.ui.core`        control = `sap.ui.model.type.Time`                name = `TypeTimeAsTime`                                            class = `cl_smpc_app_182` path = `src/01/02/z2ui5_cl_smpc_app_182.clas.abap`
         score = 3
         score_tip = `Rating 3 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: 1 reworked, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = `IMPROVISED: The original model value is a JS Date object (UI5Date.getInstance()) and every TimeType binding has NO source formatOption (the type's default model format is a Date object). abap2UI5` &&
                  ` cannot hold a JS Date object in the JSON model, so a source formatOption { source: { pattern: 'HH:mm:ss' } } is added to each TimeType binding and the field is a parseable time string ('13:30:00') -` &&
@@ -11403,6 +11932,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 5
         score_tip = `Rating 5 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 0 reworked, reviewed, live-test). 1 = simple faithful 1:1, 5 = complex / reworked / worth` &&
                  ` a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.62`
         is_post171 = abap_true
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
@@ -11419,6 +11949,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
       ( module = `sap.ui.integration` control = `sap.ui.integration.widgets.Card`       name = `CardExplorer`                                              class = `cl_smpc_app_149` path = `src/01/02/z2ui5_cl_smpc_app_149.clas.abap`
         score = 3
         score_tip = `Rating 3 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 2 noted, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.62`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = text1 ) ).
@@ -11454,6 +11985,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 5
         score_tip = `Rating 5 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 1 reworked, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close` &&
                  ` look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.62`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = text1 ) ).
@@ -11482,6 +12014,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 5
         score_tip = `Rating 5 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 1 reworked, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close` &&
                  ` look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.62`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = text1 ) ).
@@ -11499,6 +12032,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
       ( module = `sap.ui.layout`      control = `sap.ui.layout.BlockLayout`             name = `BlockLayoutCustomBackground`                               class = `cl_smpc_app_140` path = `src/02/02/z2ui5_cl_smpc_app_140.clas.abap`
         score = 3
         score_tip = `Rating 3 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 3 noted, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.34`
         is_post171 = abap_true
         checked = `CHECKED (2026-07-27): verified in a running system 2026-07-27 - BlockLayout renders all 6 rows/7 cells with color shades after the attribute-line repair. **e2e-verified 2026-09-12** (interaction` &&
@@ -11532,6 +12066,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 4
         score_tip = `Rating 4 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 0 reworked, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close` &&
                  ` look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.34`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = text1 ) ).
@@ -11550,6 +12085,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
       ( module = `sap.ui.layout`      control = `sap.ui.layout.BlockLayout`             name = `BlockLayoutDefault`                                        class = `cl_smpc_app_214` path = `src/01/02/z2ui5_cl_smpc_app_214.clas.abap`
         score = 4
         score_tip = `Rating 4 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 3 noted, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.34`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = text1 ) ).
@@ -11568,6 +12104,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
       ( module = `sap.ui.layout`      control = `sap.ui.layout.BlockLayout`             name = `BlockLayoutLinkTitle`                                      class = `cl_smpc_app_223` path = `src/01/02/z2ui5_cl_smpc_app_223.clas.abap`
         score = 3
         score_tip = `Rating 3 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 3 noted, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.34`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = text1 ) ).
@@ -11585,6 +12122,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
       ( module = `sap.ui.layout`      control = `sap.ui.layout.cssgrid.CSSGrid`         name = `CSSGrid`                                                   class = `cl_smpc_app_124` path = `src/01/02/z2ui5_cl_smpc_app_124.clas.abap`
         score = 3
         score_tip = `Rating 3 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: 3 noted, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.60`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = text1 ) ).
@@ -11625,6 +12163,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 4
         score_tip = `Rating 4 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 1 reworked, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close` &&
                  ` look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.60`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = text1 ) ).
@@ -11641,6 +12180,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
       ( module = `sap.ui.layout`      control = `sap.ui.layout.cssgrid.CSSGrid`         name = `GridGap`                                                   class = `cl_smpc_app_347` path = `src/01/02/z2ui5_cl_smpc_app_347.clas.abap`
         score = 3
         score_tip = `Rating 3 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 3 noted, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.60`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = text1 ) ).
@@ -11663,6 +12203,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 5
         score_tip = `Rating 5 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 1 reworked, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close` &&
                  ` look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.60`
         is_post171 = abap_true
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
@@ -11693,6 +12234,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 5
         score_tip = `Rating 5 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 1 reworked, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close` &&
                  ` look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.60`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = text1 ) ).
@@ -11714,6 +12256,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 4
         score_tip = `Rating 4 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 0 reworked, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close` &&
                  ` look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.60`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = text1 ) ).
@@ -11729,6 +12272,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
       ( module = `sap.ui.layout`      control = `sap.ui.layout.cssgrid.CSSGrid`         name = `NestedGrids`                                               class = `cl_smpc_app_270` path = `src/01/02/z2ui5_cl_smpc_app_270.clas.abap`
         score = 3
         score_tip = `Rating 3 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 3 noted, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.60`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = text1 ) ).
@@ -11774,6 +12318,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 5
         score_tip = `Rating 5 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 1 reworked, reviewed, live-test). 1 = simple faithful 1:1, 5 = complex / reworked / worth` &&
                  ` a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.60`
         is_post171 = abap_true
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
@@ -11809,6 +12354,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 4
         score_tip = `Rating 4 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 0 reworked, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close` &&
                  ` look.`
+        src_ref = `0de93f844445c3da83c231a8b9e7fff937717c1a`
         since = `1.30`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = text1 ) ).
@@ -11835,6 +12381,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 5
         score_tip = `Rating 5 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 1 reworked, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close` &&
                  ` look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.30`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = text1 ) ).
@@ -11867,6 +12414,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 4
         score_tip = `Rating 4 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 0 reworked, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close` &&
                  ` look.`
+        src_ref = `0de93f844445c3da83c231a8b9e7fff937717c1a`
         since = `1.30`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = text1 ) ).
@@ -11906,6 +12454,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 5
         score_tip = `Rating 5 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 2 reworked, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close` &&
                  ` look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.30`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = text1 ) ).
@@ -11914,6 +12463,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
       ( module = `sap.ui.layout`      control = `sap.ui.layout.FixFlex`                 name = `FixFlexFixedSize`                                          class = `cl_smpc_app_338` path = `src/01/02/z2ui5_cl_smpc_app_338.clas.abap`
         score = 2
         score_tip = `Rating 2 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: 1 noted, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.25.0`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = `NOTE: The sample's own css/style.css is injected since 2026-08-21 through an added core:HTML style leaf (no counterpart in the original view). It was archived but never reached the view, so the fixed` &&
@@ -11929,6 +12479,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
       ( module = `sap.ui.layout`      control = `sap.ui.layout.FixFlex`                 name = `FixFlexHorizontal`                                         class = `cl_smpc_app_219` path = `src/01/02/z2ui5_cl_smpc_app_219.clas.abap`
         score = 2
         score_tip = `Rating 2 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: 2 noted, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.25.0`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = text1 ) ).
@@ -11937,6 +12488,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
       ( module = `sap.ui.layout`      control = `sap.ui.layout.FixFlex`                 name = `FixFlexMinFlexSize`                                        class = `cl_smpc_app_215` path = `src/01/02/z2ui5_cl_smpc_app_215.clas.abap`
         score = 3
         score_tip = `Rating 3 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.25.0`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note` ) ).
 
@@ -11949,6 +12501,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
       ( module = `sap.ui.layout`      control = `sap.ui.layout.FixFlex`                 name = `FixFlexVertical`                                           class = `cl_smpc_app_119` path = `src/01/02/z2ui5_cl_smpc_app_119.clas.abap`
         score = 2
         score_tip = `Rating 2 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: 2 noted, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.25.0`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = text1 ) ).
@@ -11972,6 +12525,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 5
         score_tip = `Rating 5 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 0 reworked, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close` &&
                  ` look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.16.0`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = text1 ) ).
@@ -11995,6 +12549,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 5
         score_tip = `Rating 5 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 0 reworked, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close` &&
                  ` look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.16.0`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = text1 ) ).
@@ -12018,6 +12573,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 5
         score_tip = `Rating 5 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 0 reworked, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close` &&
                  ` look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.16.0`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = text1 ) ).
@@ -12041,6 +12597,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 5
         score_tip = `Rating 5 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 0 reworked, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close` &&
                  ` look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.16.0`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = text1 ) ).
@@ -12064,6 +12621,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 5
         score_tip = `Rating 5 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 0 reworked, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close` &&
                  ` look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.16.0`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = text1 ) ).
@@ -12087,6 +12645,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 5
         score_tip = `Rating 5 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 0 reworked, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close` &&
                  ` look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.16.0`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = text1 ) ).
@@ -12108,6 +12667,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 4
         score_tip = `Rating 4 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 0 reworked, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close` &&
                  ` look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.16.0`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = text1 ) ).
@@ -12129,6 +12689,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 4
         score_tip = `Rating 4 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 0 reworked, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close` &&
                  ` look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.16.0`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = text1 ) ).
@@ -12155,6 +12716,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 5
         score_tip = `Rating 5 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 0 reworked, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close` &&
                  ` look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.16.0`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = text1 ) ).
@@ -12176,6 +12738,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 4
         score_tip = `Rating 4 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 0 reworked, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close` &&
                  ` look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = text1 ) ).
 
@@ -12198,6 +12761,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 5
         score_tip = `Rating 5 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 0 reworked, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close` &&
                  ` look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.16.0`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = text1 ) ).
@@ -12219,6 +12783,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 4
         score_tip = `Rating 4 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 0 reworked, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close` &&
                  ` look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.16.0`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = text1 ) ).
@@ -12245,6 +12810,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 5
         score_tip = `Rating 5 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 0 reworked, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close` &&
                  ` look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.16.0`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = text1 ) ).
@@ -12253,6 +12819,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
       ( module = `sap.ui.layout`      control = `sap.ui.layout.form.Form`               name = `FormToolbar`                                               class = `cl_smpc_app_142` path = `src/01/02/z2ui5_cl_smpc_app_142.clas.abap`
         score = 3
         score_tip = `Rating 3 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 1 noted, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.16.0`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = `NOTE: sap.ui.layout.form.Form with two FormContainers, per-container toolbars, ResponsiveGridLayout, FormElements with GridData layoutData and a Select. The original bound an element context` &&
@@ -12279,6 +12846,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 4
         score_tip = `Rating 4 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 0 reworked, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close` &&
                  ` look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.16.0`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = text1 ) ).
@@ -12302,6 +12870,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 5
         score_tip = `Rating 5 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 0 reworked, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close` &&
                  ` look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.16.0`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = text1 ) ).
@@ -12325,6 +12894,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 5
         score_tip = `Rating 5 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 0 reworked, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close` &&
                  ` look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.16.0`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = text1 ) ).
@@ -12348,6 +12918,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 5
         score_tip = `Rating 5 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 0 reworked, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close` &&
                  ` look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.16.0`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = text1 ) ).
@@ -12371,6 +12942,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 5
         score_tip = `Rating 5 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 0 reworked, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close` &&
                  ` look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.16.0`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = text1 ) ).
@@ -12394,6 +12966,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 4
         score_tip = `Rating 4 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 0 reworked, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close` &&
                  ` look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.16.0`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = text1 ) ).
@@ -12417,6 +12990,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 4
         score_tip = `Rating 4 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 0 reworked, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close` &&
                  ` look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.16.0`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = text1 ) ).
@@ -12440,6 +13014,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 5
         score_tip = `Rating 5 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 0 reworked, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close` &&
                  ` look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.16.0`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = text1 ) ).
@@ -12468,6 +13043,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 5
         score_tip = `Rating 5 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 0 reworked, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close` &&
                  ` look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.16.0`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = text1 ) ).
@@ -12491,6 +13067,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 5
         score_tip = `Rating 5 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 0 reworked, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close` &&
                  ` look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = text1 ) ).
 
@@ -12513,6 +13090,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 5
         score_tip = `Rating 5 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 0 reworked, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close` &&
                  ` look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.16.0`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = text1 ) ).
@@ -12534,6 +13112,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 4
         score_tip = `Rating 4 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 0 reworked, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close` &&
                  ` look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.16.0`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = text1 ) ).
@@ -12560,6 +13139,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 5
         score_tip = `Rating 5 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 0 reworked, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close` &&
                  ` look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.16.0`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = text1 ) ).
@@ -12568,6 +13148,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
       ( module = `sap.ui.layout`      control = `sap.ui.layout.form.SimpleForm`         name = `SimpleFormToolbar`                                         class = `cl_smpc_app_175` path = `src/01/02/z2ui5_cl_smpc_app_175.clas.abap`
         score = 2
         score_tip = `Rating 2 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 1 noted, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.16.0`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = `NOTE: The original controller loads the shared demo supplier.json and element-binds a single record (/SupplierCollection/0); flattened here to top-level default-model fields the {…} SimpleForm` &&
@@ -12588,6 +13169,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
       ( module = `sap.ui.layout`      control = `sap.ui.layout.Grid`                    name = `GridData`                                                  class = `cl_smpc_app_169` path = `src/01/02/z2ui5_cl_smpc_app_169.clas.abap`
         score = 4
         score_tip = `Rating 4 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 3 noted, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close look.`
+        src_ref = `61b67281830ed7f71376e33b695c33a58d8f01b2`
         since = `1.15.0`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = text1 ) ).
@@ -12596,6 +13178,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
       ( module = `sap.ui.layout`      control = `sap.ui.layout.Grid`                    name = `GridInfo`                                                  class = `cl_smpc_app_194` path = `src/01/02/z2ui5_cl_smpc_app_194.clas.abap`
         score = 2
         score_tip = `Rating 2 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close look.`
+        src_ref = `61b67281830ed7f71376e33b695c33a58d8f01b2`
         since = `1.15.0`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note` ) ).
 
@@ -12611,6 +13194,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
       ( module = `sap.ui.layout`      control = `sap.ui.layout.Grid`                    name = `GridProperties`                                            class = `cl_smpc_app_345` path = `src/01/02/z2ui5_cl_smpc_app_345.clas.abap`
         score = 4
         score_tip = `Rating 4 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 3 noted, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close look.`
+        src_ref = `0de93f844445c3da83c231a8b9e7fff937717c1a`
         since = `1.15.0`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = text1 ) ).
@@ -12625,6 +13209,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
       ( module = `sap.ui.layout`      control = `sap.ui.layout.Grid`                    name = `GridXL`                                                    class = `cl_smpc_app_226` path = `src/01/02/z2ui5_cl_smpc_app_226.clas.abap`
         score = 3
         score_tip = `Rating 3 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 3 noted, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close look.`
+        src_ref = `61b67281830ed7f71376e33b695c33a58d8f01b2`
         since = `1.15.0`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = text1 ) ).
@@ -12642,6 +13227,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
       ( module = `sap.ui.layout`      control = `sap.ui.layout.HorizontalLayout`        name = `HorizontalLayout`                                          class = `cl_smpc_app_162` path = `src/01/02/z2ui5_cl_smpc_app_162.clas.abap`
         score = 2
         score_tip = `Rating 2 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: 2 noted, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.16.0`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = text1 ) ).
@@ -12664,6 +13250,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 4
         score_tip = `Rating 4 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 0 reworked, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close` &&
                  ` look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.38`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = text1 ) ).
@@ -12698,6 +13285,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 5
         score_tip = `Rating 5 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 1 reworked, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close` &&
                  ` look.`
+        src_ref = `0de93f844445c3da83c231a8b9e7fff937717c1a`
         since = `1.22.0`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = text1 ) ).
@@ -12706,16 +13294,19 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
       ( module = `sap.ui.layout`      control = `sap.ui.layout.Splitter`                name = `Splitter2`                                                 class = `cl_smpc_app_125` path = `src/01/02/z2ui5_cl_smpc_app_125.clas.abap`
         score = 2
         score_tip = `Rating 2 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.22.0`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note` )
       ( module = `sap.ui.layout`      control = `sap.ui.layout.Splitter`                name = `Splitter3`                                                 class = `cl_smpc_app_339` path = `src/01/02/z2ui5_cl_smpc_app_339.clas.abap`
         score = 2
         score_tip = `Rating 2 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.22.0`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note` )
       ( module = `sap.ui.layout`      control = `sap.ui.layout.Splitter`                name = `Splitter4`                                                 class = `cl_smpc_app_340` path = `src/01/02/z2ui5_cl_smpc_app_340.clas.abap`
         score = 2
         score_tip = `Rating 2 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: 1 noted, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close look.`
+        src_ref = `0de93f844445c3da83c231a8b9e7fff937717c1a`
         since = `1.22.0`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = `NOTE: the original view writes minSize="200px" on the third SplitterLayoutData, but sap.ui.layout.SplitterLayoutData.minSize is typed int - UI5 would parse the px suffix fine (int.parseValue is` &&
@@ -12725,6 +13316,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
       ( module = `sap.ui.layout`      control = `sap.ui.layout.Splitter`                name = `SplitterNested1`                                           class = `cl_smpc_app_266` path = `src/01/02/z2ui5_cl_smpc_app_266.clas.abap`
         score = 2
         score_tip = `Rating 2 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 1 noted, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close look.`
+        src_ref = `0de93f844445c3da83c231a8b9e7fff937717c1a`
         since = `1.22.0`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = `NOTE: the original view writes minSize="200px" on the Content 5 SplitterLayoutData, but sap.ui.layout.SplitterLayoutData.minSize is typed int - UI5 would parse the px suffix fine (int.parseValue is` &&
@@ -12742,6 +13334,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
       ( module = `sap.ui.layout`      control = `sap.ui.layout.VerticalLayout`          name = `VerticalLayout`                                            class = `cl_smpc_app_173` path = `src/01/02/z2ui5_cl_smpc_app_173.clas.abap`
         score = 2
         score_tip = `Rating 2 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: 2 noted, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.16.0`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = text1 ) ).
@@ -12766,6 +13359,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 5
         score_tip = `Rating 5 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 1 reworked, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close` &&
                  ` look.`
+        src_ref = `0de93f844445c3da83c231a8b9e7fff937717c1a`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = text1 ) ).
 
@@ -12800,6 +13394,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 5
         score_tip = `Rating 5 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 1 reworked, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close` &&
                  ` look.`
+        src_ref = `0de93f844445c3da83c231a8b9e7fff937717c1a`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = text1 ) ).
 
@@ -12836,6 +13431,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 5
         score_tip = `Rating 5 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 0 reworked, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close` &&
                  ` look.`
+        src_ref = `0de93f844445c3da83c231a8b9e7fff937717c1a`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = text1 ) ).
 
@@ -12879,6 +13475,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 5
         score_tip = `Rating 5 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 1 reworked, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close` &&
                  ` look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         is_post171 = abap_true
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = text1
@@ -12920,6 +13517,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 5
         score_tip = `Rating 5 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 1 reworked, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close` &&
                  ` look.`
+        src_ref = `0de93f844445c3da83c231a8b9e7fff937717c1a`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = text1 ) ).
 
@@ -12954,6 +13552,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 5
         score_tip = `Rating 5 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 2 reworked, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close` &&
                  ` look.`
+        src_ref = `0de93f844445c3da83c231a8b9e7fff937717c1a`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = text1 ) ).
 
@@ -12966,6 +13565,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
       ( module = `sap.ui.table`       control = `sap.ui.table.Table`                    name = `MultiHeader`                                               class = `cl_smpc_app_137` path = `src/01/02/z2ui5_cl_smpc_app_137.clas.abap`
         score = 2
         score_tip = `Rating 2 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 1 noted, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = text1 ) ).
 
@@ -13028,6 +13628,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 5
         score_tip = `Rating 5 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 2 reworked, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close` &&
                  ` look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         is_post171 = abap_true
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = text1
@@ -13081,6 +13682,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 5
         score_tip = `Rating 5 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 0 reworked, reviewed, live-test). 1 = simple faithful 1:1, 5 = complex / reworked / worth` &&
                  ` a close look.`
+        src_ref = `0de93f844445c3da83c231a8b9e7fff937717c1a`
         is_post171 = abap_true
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = text1
@@ -13111,6 +13713,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 4
         score_tip = `Rating 4 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 0 reworked, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close` &&
                  ` look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = text1 ) ).
 
@@ -13134,6 +13737,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 4
         score_tip = `Rating 4 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 0 reworked, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close` &&
                  ` look.`
+        src_ref = `0de93f844445c3da83c231a8b9e7fff937717c1a`
         is_post171 = abap_true
         checked = `CHECKED (2026-07-27): verified in a running system 2026-07-27 - sap.ui.table RowModes renders the regenerated 123-row set; rowMode switching works. **e2e-verified 2026-09-12** (interaction module` &&
                  ` meta/interactions/z2ui5_cl_smpc_app_164.mjs: the rows binding carries the 123-row set, the table boots in Fixed, and picking Auto from the row-mode control (a Select inside the footer's overflow` &&
@@ -13183,6 +13787,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 5
         score_tip = `Rating 5 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 1 reworked, reviewed, live-test). 1 = simple faithful 1:1, 5 = complex / reworked / worth` &&
                  ` a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         is_post171 = abap_true
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = text1
@@ -13224,6 +13829,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 5
         score_tip = `Rating 5 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 0 reworked, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close` &&
                  ` look.`
+        src_ref = `0de93f844445c3da83c231a8b9e7fff937717c1a`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = text1 ) ).
 
@@ -13273,6 +13879,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 5
         score_tip = `Rating 5 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 1 reworked, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close` &&
                  ` look.`
+        src_ref = `0de93f844445c3da83c231a8b9e7fff937717c1a`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = text1 ) ).
 
@@ -13308,6 +13915,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 5
         score_tip = `Rating 5 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 0 reworked, reviewed, live-test). 1 = simple faithful 1:1, 5 = complex / reworked / worth` &&
                  ` a close look.`
+        src_ref = `0de93f844445c3da83c231a8b9e7fff937717c1a`
         is_post171 = abap_true
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = text1
@@ -13328,6 +13936,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 4
         score_tip = `Rating 4 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 1 reworked, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close` &&
                  ` look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = text1 ) ).
 
@@ -13352,6 +13961,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 5
         score_tip = `Rating 5 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 1 reworked, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close` &&
                  ` look.`
+        src_ref = `0de93f844445c3da83c231a8b9e7fff937717c1a`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = text1 ) ).
 
@@ -13374,6 +13984,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
       ( module = `sap.ui.table`       control = `sap.ui.table.TreeTable`                name = `TreeTable.JSONTreeBinding`                                 class = `cl_smpc_app_248` path = `src/01/02/z2ui5_cl_smpc_app_248.clas.abap`
         score = 4
         score_tip = `Rating 4 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 3 noted, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = text1 ) ).
 
@@ -13393,6 +14004,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 4
         score_tip = `Rating 4 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 1 reworked, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close` &&
                  ` look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = text1 ) ).
 
@@ -13421,6 +14033,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 5
         score_tip = `Rating 5 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 1 reworked, reviewed, live-test). 1 = simple faithful 1:1, 5 = complex / reworked / worth` &&
                  ` a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.22.0`
         is_post171 = abap_true
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
@@ -13441,6 +14054,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
       ( module = `sap.ui.unified`     control = `sap.ui.unified.Calendar`               name = `CalendarCalendarType`                                      class = `cl_smpc_app_151` path = `src/01/02/z2ui5_cl_smpc_app_151.clas.abap`
         score = 3
         score_tip = `Rating 3 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 1 noted, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.22.0`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = text1 ) ).
@@ -13474,6 +14088,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 5
         score_tip = `Rating 5 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 1 reworked, reviewed, live-test). 1 = simple faithful 1:1, 5 = complex / reworked / worth` &&
                  ` a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.22.0`
         is_post171 = abap_true
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
@@ -13525,6 +14140,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 4
         score_tip = `Rating 4 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 0 reworked, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close` &&
                  ` look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.22.0`
         is_post171 = abap_true
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
@@ -13558,6 +14174,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 4
         score_tip = `Rating 4 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 0 reworked, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close` &&
                  ` look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.22.0`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = text1 ) ).
@@ -13577,6 +14194,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
       ( module = `sap.ui.unified`     control = `sap.ui.unified.Calendar`               name = `CalendarMultipleMonth`                                     class = `cl_smpc_app_304` path = `src/02/02/z2ui5_cl_smpc_app_304.clas.abap`
         score = 4
         score_tip = `Rating 4 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 3 noted, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.22.0`
         is_post171 = abap_true
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
@@ -13600,6 +14218,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
       ( module = `sap.ui.unified`     control = `sap.ui.unified.Calendar`               name = `CalendarSingleDaySelection`                                class = `cl_smpc_app_139` path = `src/02/02/z2ui5_cl_smpc_app_139.clas.abap`
         score = 3
         score_tip = `Rating 3 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 2 noted, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.22.0`
         is_post171 = abap_true
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
@@ -13629,6 +14248,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 4
         score_tip = `Rating 4 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 0 reworked, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close` &&
                  ` look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.22.0`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = text1 ) ).
@@ -13660,6 +14280,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 5
         score_tip = `Rating 5 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 0 reworked, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close` &&
                  ` look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.22.0`
         is_post171 = abap_true
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
@@ -13692,6 +14313,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
       ( module = `sap.ui.unified`     control = `sap.ui.unified.CalendarDateInterval`   name = `CalendarDateIntervalBasic`                                 class = `cl_smpc_app_177` path = `src/01/02/z2ui5_cl_smpc_app_177.clas.abap`
         score = 3
         score_tip = `Rating 3 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 3 noted, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.30.0`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = text1 ) ).
@@ -13716,6 +14338,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
       ( module = `sap.ui.unified`     control = `sap.ui.unified.CalendarLegend`         name = `CalendarLegendNavigation`                                  class = `cl_smpc_app_240` path = `src/02/02/z2ui5_cl_smpc_app_240.clas.abap`
         score = 3
         score_tip = `Rating 3 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 3 noted, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.22.0`
         is_post171 = abap_true
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
@@ -13736,6 +14359,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 4
         score_tip = `Rating 4 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 3 noted, reviewed, live-test). 1 = simple faithful 1:1, 5 = complex / reworked / worth a` &&
                  ` close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.48.0`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = text1 ) ).
@@ -13752,6 +14376,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 4
         score_tip = `Rating 4 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 3 noted, reviewed, live-test). 1 = simple faithful 1:1, 5 = complex / reworked / worth a` &&
                  ` close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.48.0`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = text1 ) ).
@@ -13773,6 +14398,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 4
         score_tip = `Rating 4 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 2 noted, reviewed, live-test). 1 = simple faithful 1:1, 5 = complex / reworked / worth a` &&
                  ` close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.48.0`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = text1 ) ).
@@ -13799,6 +14425,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 5
         score_tip = `Rating 5 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 1 reworked, reviewed, live-test). 1 = simple faithful 1:1, 5 = complex / reworked / worth` &&
                  ` a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.48.0`
         is_post171 = abap_true
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
@@ -13828,6 +14455,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 4
         score_tip = `Rating 4 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 2 noted, reviewed, live-test). 1 = simple faithful 1:1, 5 = complex / reworked / worth a` &&
                  ` close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.21.1`
         is_post171 = abap_true
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
@@ -13840,6 +14468,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
       ( module = `sap.ui.unified`     control = `sap.ui.unified.Currency`               name = `CurrencyInTable`                                           class = `cl_smpc_app_171` path = `src/01/02/z2ui5_cl_smpc_app_171.clas.abap`
         score = 2
         score_tip = `Rating 2 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 1 noted, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.21.1`
         checked = `CHECKED (2026-07-27): verified in a running system 2026-07-27 - nested transactionAmount/size + currency bindings resolve at runtime (u:Currency renders values) **e2e-verified 2026-09-12**` &&
                  ` (interaction module meta/interactions/z2ui5_cl_smpc_app_171.mjs: the nested transactionAmount/size + currency paths resolve into a u:Currency per row (560.67 EUR, USD) and the Float-typed exchange` &&
@@ -13864,6 +14493,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
       ( module = `sap.ui.unified`     control = `sap.ui.unified.FileUploader`           name = `FileUploaderBasic`                                         class = `cl_smpc_app_126` path = `src/01/02/z2ui5_cl_smpc_app_126.clas.abap`
         score = 3
         score_tip = `Rating 3 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 2 noted, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close look.`
+        src_ref = `0de93f844445c3da83c231a8b9e7fff937717c1a`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = text1 ) ).
 
@@ -13890,6 +14520,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 5
         score_tip = `Rating 5 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 0 reworked, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close` &&
                  ` look.`
+        src_ref = `0de93f844445c3da83c231a8b9e7fff937717c1a`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = text1 ) ).
 
@@ -13910,6 +14541,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 4
         score_tip = `Rating 4 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 0 reworked, reviewed, live-test). 1 = simple faithful 1:1, 5 = complex / reworked / worth` &&
                  ` a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.21.0`
         is_post171 = abap_true
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
@@ -13939,6 +14571,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 5
         score_tip = `Rating 5 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 0 reworked, reviewed, live-test). 1 = simple faithful 1:1, 5 = complex / reworked / worth` &&
                  ` a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.21.0`
         is_post171 = abap_true
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
@@ -13960,6 +14593,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 4
         score_tip = `Rating 4 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 3 noted, reviewed, live-test). 1 = simple faithful 1:1, 5 = complex / reworked / worth a` &&
                  ` close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.21.0`
         is_post171 = abap_true
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
@@ -13988,6 +14622,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
       ( module = `sap.uxap`           control = `sap.uxap.BlockBase`                    name = `BlockBaseBlockInBlock`                                     class = `cl_smpc_app_409` path = `src/01/03/z2ui5_cl_smpc_app_409.clas.abap`
         score = 4
         score_tip = `Rating 4 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: 2 reworked, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close look.`
+        src_ref = `0de93f844445c3da83c231a8b9e7fff937717c1a`
         since = `1.26`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = text1 ) ).
@@ -14016,6 +14651,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 5
         score_tip = `Rating 5 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 2 reworked, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close` &&
                  ` look.`
+        src_ref = `0de93f844445c3da83c231a8b9e7fff937717c1a`
         since = `1.26`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = text1 ) ).
@@ -14048,6 +14684,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 5
         score_tip = `Rating 5 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 2 reworked, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close` &&
                  ` look.`
+        src_ref = `0de93f844445c3da83c231a8b9e7fff937717c1a`
         since = `1.26`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = text1 ) ).
@@ -14056,6 +14693,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
       ( module = `sap.uxap`           control = `sap.uxap.HeaderFacetPattern`           name = `ObjectPageSectionShowTitle`                                class = `cl_smpc_app_200` path = `src/02/03/z2ui5_cl_smpc_app_200.clas.abap`
         score = 3
         score_tip = `Rating 3 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 1 noted, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close look.`
+        src_ref = `61b67281830ed7f71376e33b695c33a58d8f01b2`
         ui5_only = abap_true
         is_post171 = abap_true
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
@@ -14114,6 +14752,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 5
         score_tip = `Rating 5 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 1 reworked, reviewed, live-test). 1 = simple faithful 1:1, 5 = complex / reworked / worth` &&
                  ` a close look.`
+        src_ref = `0de93f844445c3da83c231a8b9e7fff937717c1a`
         ui5_only = abap_true
         is_post171 = abap_true
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
@@ -14131,6 +14770,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
       ( module = `sap.uxap`           control = `sap.uxap.ModelMapping`                 name = `BoundModelMapping`                                         class = `cl_smpc_app_230` path = `src/01/03/z2ui5_cl_smpc_app_230.clas.abap`
         score = 2
         score_tip = `Rating 2 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: 1 noted, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close look.`
+        src_ref = `61b67281830ed7f71376e33b695c33a58d8f01b2`
         since = `1.26`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = text1 ) ).
@@ -14149,6 +14789,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
       ( module = `sap.uxap`           control = `sap.uxap.ModelMapping`                 name = `MPModelMapping`                                            class = `cl_smpc_app_411` path = `src/01/03/z2ui5_cl_smpc_app_411.clas.abap`
         score = 3
         score_tip = `Rating 3 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: 1 reworked, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close look.`
+        src_ref = `0de93f844445c3da83c231a8b9e7fff937717c1a`
         since = `1.26`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = text1 ) ).
@@ -14168,6 +14809,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 4
         score_tip = `Rating 4 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 1 reworked, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close` &&
                  ` look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = text1 ) ).
 
@@ -14199,6 +14841,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 4
         score_tip = `Rating 4 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 1 reworked, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close` &&
                  ` look.`
+        src_ref = `0de93f844445c3da83c231a8b9e7fff937717c1a`
         is_post171 = abap_true
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = text1
@@ -14232,6 +14875,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 5
         score_tip = `Rating 5 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 1 reworked, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close` &&
                  ` look.`
+        src_ref = `0de93f844445c3da83c231a8b9e7fff937717c1a`
         since = `1.26`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = text1 ) ).
@@ -14259,6 +14903,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 5
         score_tip = `Rating 5 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 1 reworked, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close` &&
                  ` look.`
+        src_ref = `0de93f844445c3da83c231a8b9e7fff937717c1a`
         since = `1.26`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = text1 ) ).
@@ -14278,6 +14923,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 4
         score_tip = `Rating 4 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 1 reworked, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close` &&
                  ` look.`
+        src_ref = `61b67281830ed7f71376e33b695c33a58d8f01b2`
         since = `1.26`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = text1 ) ).
@@ -14311,6 +14957,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 5
         score_tip = `Rating 5 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 0 reworked, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close` &&
                  ` look.`
+        src_ref = `0de93f844445c3da83c231a8b9e7fff937717c1a`
         since = `1.26`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = text1 ) ).
@@ -14346,6 +14993,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 5
         score_tip = `Rating 5 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 1 reworked, reviewed, live-test). 1 = simple faithful 1:1, 5 = complex / reworked / worth` &&
                  ` a close look.`
+        src_ref = `0de93f844445c3da83c231a8b9e7fff937717c1a`
         since = `1.26`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = text1 ) ).
@@ -14373,6 +15021,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 4
         score_tip = `Rating 4 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 1 reworked, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close` &&
                  ` look.`
+        src_ref = `0de93f844445c3da83c231a8b9e7fff937717c1a`
         since = `1.26`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = text1 ) ).
@@ -14397,6 +15046,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 4
         score_tip = `Rating 4 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 1 reworked, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close` &&
                  ` look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = text1 ) ).
 
@@ -14404,6 +15054,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
       ( module = `sap.uxap`           control = `sap.uxap.ObjectPageHeaderContent`      name = `HeaderContent`                                             class = `cl_smpc_app_216` path = `src/01/03/z2ui5_cl_smpc_app_216.clas.abap`
         score = 2
         score_tip = `Rating 2 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 1 noted, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close look.`
+        src_ref = `61b67281830ed7f71376e33b695c33a58d8f01b2`
         since = `1.30`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = `NOTE: The view is a 1:1 static rebuild - every ObjectStatus/ObjectNumber/Label/Text/ProgressIndicator/ObjectAttribute/Button/Tokenizer value is a literal, exactly as in the original` &&
@@ -14425,6 +15076,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 4
         score_tip = `Rating 4 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 1 reworked, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close` &&
                  ` look.`
+        src_ref = `61b67281830ed7f71376e33b695c33a58d8f01b2`
         since = `1.30`
         is_post171 = abap_true
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
@@ -14452,6 +15104,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 5
         score_tip = `Rating 5 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 1 reworked, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close` &&
                  ` look.`
+        src_ref = `0de93f844445c3da83c231a8b9e7fff937717c1a`
         since = `1.26`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = text1 ) ).
@@ -14470,6 +15123,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 3
         score_tip = `Rating 3 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 1 reworked, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close` &&
                  ` look.`
+        src_ref = `61b67281830ed7f71376e33b695c33a58d8f01b2`
         since = `1.26`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = text1 ) ).
@@ -14506,6 +15160,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 5
         score_tip = `Rating 5 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 2 reworked, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close` &&
                  ` look.`
+        src_ref = `0de93f844445c3da83c231a8b9e7fff937717c1a`
         since = `1.26`
         is_post171 = abap_true
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
@@ -14554,6 +15209,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 5
         score_tip = `Rating 5 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 2 reworked, reviewed, live-test). 1 = simple faithful 1:1, 5 = complex / reworked / worth` &&
                  ` a close look.`
+        src_ref = `0de93f844445c3da83c231a8b9e7fff937717c1a`
         since = `1.26`
         is_post171 = abap_true
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
@@ -14589,6 +15245,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 5
         score_tip = `Rating 5 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 2 reworked, reviewed, live-test). 1 = simple faithful 1:1, 5 = complex / reworked / worth` &&
                  ` a close look.`
+        src_ref = `0de93f844445c3da83c231a8b9e7fff937717c1a`
         since = `1.26`
         is_post171 = abap_true
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
@@ -14616,6 +15273,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 5
         score_tip = `Rating 5 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 1 reworked, reviewed, live-test). 1 = simple faithful 1:1, 5 = complex / reworked / worth` &&
                  ` a close look.`
+        src_ref = `0de93f844445c3da83c231a8b9e7fff937717c1a`
         since = `1.26`
         is_post171 = abap_true
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
@@ -14644,6 +15302,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 5
         score_tip = `Rating 5 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 1 reworked, reviewed, live-test). 1 = simple faithful 1:1, 5 = complex / reworked / worth` &&
                  ` a close look.`
+        src_ref = `0de93f844445c3da83c231a8b9e7fff937717c1a`
         since = `1.26`
         is_post171 = abap_true
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
@@ -14670,6 +15329,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 4
         score_tip = `Rating 4 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 1 reworked, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close` &&
                  ` look.`
+        src_ref = `0de93f844445c3da83c231a8b9e7fff937717c1a`
         since = `1.26`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = text1 ) ).
@@ -14689,6 +15349,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 3
         score_tip = `Rating 3 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 0 reworked, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close` &&
                  ` look.`
+        src_ref = `0de93f844445c3da83c231a8b9e7fff937717c1a`
         since = `1.26`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = text1 ) ).
@@ -14727,6 +15388,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 5
         score_tip = `Rating 5 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 2 reworked, reviewed, live-test). 1 = simple faithful 1:1, 5 = complex / reworked / worth` &&
                  ` a close look.`
+        src_ref = `0de93f844445c3da83c231a8b9e7fff937717c1a`
         since = `1.26`
         is_post171 = abap_true
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
@@ -14756,6 +15418,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 5
         score_tip = `Rating 5 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 2 reworked, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close` &&
                  ` look.`
+        src_ref = `0de93f844445c3da83c231a8b9e7fff937717c1a`
         since = `1.26`
         is_post171 = abap_true
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
@@ -14801,6 +15464,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 5
         score_tip = `Rating 5 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 2 reworked, reviewed, live-test). 1 = simple faithful 1:1, 5 = complex / reworked / worth` &&
                  ` a close look.`
+        src_ref = `0de93f844445c3da83c231a8b9e7fff937717c1a`
         since = `1.26`
         is_post171 = abap_true
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
@@ -14839,6 +15503,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 5
         score_tip = `Rating 5 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 2 noted, reviewed, live-test). 1 = simple faithful 1:1, 5 = complex / reworked / worth a` &&
                  ` close look.`
+        src_ref = `0de93f844445c3da83c231a8b9e7fff937717c1a`
         since = `1.26`
         is_post171 = abap_true
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
@@ -14874,6 +15539,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 5
         score_tip = `Rating 5 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 2 reworked, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close` &&
                  ` look.`
+        src_ref = `0de93f844445c3da83c231a8b9e7fff937717c1a`
         since = `1.26`
         is_post171 = abap_true
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
@@ -14915,6 +15581,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 5
         score_tip = `Rating 5 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 3 reworked, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close` &&
                  ` look.`
+        src_ref = `0de93f844445c3da83c231a8b9e7fff937717c1a`
         since = `1.26`
         is_post171 = abap_true
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
@@ -14938,6 +15605,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 4
         score_tip = `Rating 4 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 1 reworked, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close` &&
                  ` look.`
+        src_ref = `0de93f844445c3da83c231a8b9e7fff937717c1a`
         since = `1.26`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = text1 ) ).
@@ -14971,6 +15639,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 5
         score_tip = `Rating 5 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 2 reworked, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close` &&
                  ` look.`
+        src_ref = `0de93f844445c3da83c231a8b9e7fff937717c1a`
         since = `1.26`
         is_post171 = abap_true
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
@@ -15009,6 +15678,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 5
         score_tip = `Rating 5 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 2 reworked, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close` &&
                  ` look.`
+        src_ref = `0de93f844445c3da83c231a8b9e7fff937717c1a`
         since = `1.26`
         is_post171 = abap_true
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
@@ -15045,6 +15715,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 4
         score_tip = `Rating 4 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 1 reworked, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close` &&
                  ` look.`
+        src_ref = `0de93f844445c3da83c231a8b9e7fff937717c1a`
         since = `1.26`
         is_post171 = abap_true
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
@@ -15079,6 +15750,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 5
         score_tip = `Rating 5 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 3 reworked, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close` &&
                  ` look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = text1 ) ).
 
@@ -15086,6 +15758,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
       ( module = `sap.uxap`           control = `sap.uxap.ObjectPageLayout`             name = `SingleView`                                                class = `cl_smpc_app_161` path = `src/01/03/z2ui5_cl_smpc_app_161.clas.abap`
         score = 2
         score_tip = `Rating 2 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: 1 noted, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close look.`
+        src_ref = `0de93f844445c3da83c231a8b9e7fff937717c1a`
         since = `1.26`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = `NOTE: Wall-break for sap.uxap: the original blocks aggregation holds a custom BlockBase control (blockcolor:BlockBlue from the sample's SharedBlocks JS). A BlockBase is only a lazy-loading wrapper` &&
@@ -15107,6 +15780,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 3
         score_tip = `Rating 3 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 1 reworked, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close` &&
                  ` look.`
+        src_ref = `61b67281830ed7f71376e33b695c33a58d8f01b2`
         since = `1.26`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = text1 ) ).
@@ -15115,6 +15789,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
       ( module = `sap.uxap`           control = `sap.uxap.ObjectPageSubSection`         name = `ObjectPageSubSectionBackground`                            class = `cl_smpc_app_293` path = `src/02/03/z2ui5_cl_smpc_app_293.clas.abap`
         score = 2
         score_tip = `Rating 2 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close look.`
+        src_ref = `0de93f844445c3da83c231a8b9e7fff937717c1a`
         since = `1.26`
         is_post171 = abap_true
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
@@ -15137,6 +15812,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
       ( module = `sap.uxap`           control = `sap.uxap.ObjectPageSubSection`         name = `ObjectPageSubSectionHiddenTitle`                           class = `cl_smpc_app_245` path = `src/01/03/z2ui5_cl_smpc_app_245.clas.abap`
         score = 3
         score_tip = `Rating 3 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 2 noted, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close look.`
+        src_ref = `61b67281830ed7f71376e33b695c33a58d8f01b2`
         since = `1.26`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = text1 ) ).
@@ -15164,6 +15840,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 5
         score_tip = `Rating 5 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 2 reworked, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close` &&
                  ` look.`
+        src_ref = `0de93f844445c3da83c231a8b9e7fff937717c1a`
         since = `1.26`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = text1 ) ).
@@ -15194,6 +15871,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 5
         score_tip = `Rating 5 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 2 reworked, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close` &&
                  ` look.`
+        src_ref = `0de93f844445c3da83c231a8b9e7fff937717c1a`
         since = `1.26`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = text1 ) ).
@@ -15212,6 +15890,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 3
         score_tip = `Rating 3 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 1 reworked, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close` &&
                  ` look.`
+        src_ref = `61b67281830ed7f71376e33b695c33a58d8f01b2`
         since = `1.26`
         checked = `CHECKED (2026-11-15): verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note`
         notes = text1 ) ).

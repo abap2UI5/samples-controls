@@ -115,13 +115,19 @@ node scripts/pattern-lint.mjs               # distilled-lesson gate
   Control → the control's OpenUI5 API reference
   (`DEMOKIT`=`https://sdk.openui5.org`/api/`<entity>`),
   Sample → the sample's source folder in the OpenUI5 repository
-  (`OPENUI5`=`https://github.com/SAP/openui5`/tree/`OPENUI5_REF`/src/…/demokit/sample/`<Name>`),
+  (`OPENUI5`=`https://github.com/SAP/openui5`/tree/`<ref>`/src/…/demokit/sample/`<Name>`)
+  — for a PORTED sample `<ref>` is the commit `ui5/archive-lock.json` locks its
+  archive to (the original the port was rebuilt from), for an unported one
+  `OPENUI5_REF` (`master`); the overview app's source link follows the same
+  rule through the row's `src_ref`,
   Sample ↗ → the live OpenUI5 fullscreen sample runner
   (`DEMOKIT`/resources/…/index.html?sap-ui-xx-sample-id=…&sap-ui-xx-sample-lib=…),
   ABAP → the generated `.clas.abap` (`REPO`/`REF`).
 
 The `generate-result` workflow (`workflow_dispatch` + weekly) shallow-clones
-OpenUI5, refreshes `ui5/universe.json`, regenerates coverage + overview, stamps
+OpenUI5, refreshes `ui5/universe.json`, compares the archived originals with
+the checkout (`check-upstream-drift.mjs --openui5`, writing `ui5/drift.json`
+and locking any unit without an entry), regenerates coverage + overview, stamps
 the `<!-- last-run -->` timestamp into `README.md`, and opens a pull request.
 The overview app must stay abaplint-clean (§6) — it lives in `src/` and is part
 of every CI build.

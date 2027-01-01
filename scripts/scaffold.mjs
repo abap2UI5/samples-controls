@@ -27,6 +27,7 @@ import { fileURLToPath } from 'url';
 import { libFolder, catFolder, CAT_CTEXT, LIB_CTEXT } from './lib-packages.mjs';
 import { isSkippedDir } from './lib/src-tree.mjs';
 import { clipAtWord } from './lib/clip.mjs';
+import { lockUnit } from './lib/archive-lock.mjs';
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const META = path.join(ROOT, 'meta');
@@ -394,6 +395,14 @@ for (const rel of templateFiles) {
   const dst = path.join(ui5Dest, rel);
   fs.mkdirSync(path.dirname(dst), { recursive: true });
   fs.copyFileSync(path.join(templateDir, rel), dst);
+}
+// the archive is dated the moment it is taken: the OpenUI5 commit these files
+// came from, and a digest of them (ui5/archive-lock.json, which
+// check-upstream-drift gates). templateDir is <checkout>/src/<lib>/test/…
+{
+  const checkout = templateDir.slice(0, templateDir.lastIndexOf(`${path.sep}src${path.sep}${lib}${path.sep}`));
+  const entry = lockUnit(ROOT, `${lib}/${name}`, checkout);
+  console.log(`  archive locked at OpenUI5 ${entry.commit ? entry.commit.slice(0, 8) : `(no commit - ${entry.reason})`}`);
 }
 
 console.log(`\nnext steps:`);
