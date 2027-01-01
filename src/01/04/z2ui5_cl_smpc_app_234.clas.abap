@@ -1,6 +1,6 @@
 " @keywords flexiblecolumnlayout flexible column layout sap.f master-detail table label columnlistitem text button
 " @summary Clicking on a link in a column opens the next column.
-" @origin sap.f.sample.FlexibleColumnLayoutSimple - https://sdk.openui5.org/entity/sap.f.FlexibleColumnLayout/sample/sap.f.sample.FlexibleColumnLayoutSimple (status: checked - verified in a running system)
+" @origin sap.f.sample.FlexibleColumnLayoutSimple - https://sdk.openui5.org/entity/sap.f.FlexibleColumnLayout/sample/sap.f.sample.FlexibleColumnLayoutSimple (evidence: live 2026-11-15 - part of a collective run)
 CLASS z2ui5_cl_smpc_app_234 DEFINITION PUBLIC.
 
   PUBLIC SECTION.

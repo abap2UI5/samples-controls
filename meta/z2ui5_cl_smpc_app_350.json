@@ -9,10 +9,16 @@
     "event_t_arg": true,
     "note": "control_global ICON_POOL registerFont in the init branch registers the SAP-icons-TNT collection"
   },
-  "status": "checked",
-  "checked": {
-    "date": "2026-11-15",
-    "note": "verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note"
+  "evidence": {
+    "read": {
+      "date": "2026-08-21",
+      "code": "8bd0b60d6c6c"
+    },
+    "live": {
+      "date": "2026-11-15",
+      "scope": "collective",
+      "code": "eb501fbb9128"
+    }
   },
   "render_smoke": {
     "skip": true,

@@ -1,6 +1,6 @@
 " @keywords objectpageheader object header sap.uxap childobjectpage objectpagelayout objectpageheaderactionbutton breadcrumbs link verticallayout objectstatus text
 " @summary This is an example of an ObjectPage Child page.
-" @origin sap.uxap.sample.ChildObjectPage - https://sdk.openui5.org/entity/sap.uxap.ObjectPageHeader/sample/sap.uxap.sample.ChildObjectPage (status: checked - verified in a running system)
+" @origin sap.uxap.sample.ChildObjectPage - https://sdk.openui5.org/entity/sap.uxap.ObjectPageHeader/sample/sap.uxap.sample.ChildObjectPage (evidence: live 2026-11-15 - part of a collective run)
 CLASS z2ui5_cl_smpc_app_416 DEFINITION PUBLIC.
 
   PUBLIC SECTION.

@@ -9,10 +9,16 @@
     "event_t_arg": true,
     "note": "every press shows a static client-composed toast (control_global MESSAGE_TOAST.show, fixed text 'Fire press') - roundtrip-free, so the app is init-only"
   },
-  "status": "checked",
-  "checked": {
-    "date": "2026-11-15",
-    "note": "verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note"
+  "evidence": {
+    "read": {
+      "date": "2026-08-13",
+      "code": "f2e0a3c06e16"
+    },
+    "live": {
+      "date": "2026-11-15",
+      "scope": "collective",
+      "code": "a4bbd5d39b19"
+    }
   },
   "deviations": [
     {

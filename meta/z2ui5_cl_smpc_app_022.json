@@ -9,10 +9,13 @@
     "event_t_arg": true,
     "note": "follow_up_action cs_event-binding_call: compound filter groups on the items binding (apply_filter, and re-issued from view_display via filter_issue)"
   },
-  "status": "checked",
-  "checked": {
-    "date": "2026-07-20",
-    "note": "verified in a running system - human live check 2026-07-20 following the interaction checklist (all listed checks passed); live-checked reference example for: compound binding_call filter, curated formatter module, two-way facet selection"
+  "evidence": {
+    "live": {
+      "date": "2026-07-20",
+      "scope": "port",
+      "code": "43146343a1e8",
+      "note": "verified in a running system - human live check 2026-07-20 following the interaction checklist (all listed checks passed); live-checked reference example for: compound binding_call filter, curated formatter module, two-way facet selection"
+    }
   },
   "deviations": [
     {

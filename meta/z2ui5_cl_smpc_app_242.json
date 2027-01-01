@@ -9,8 +9,18 @@
     "event_t_arg": true,
     "note": "the To-buttons carry their target page id as an event arg (NAV) and the backend calls navCon.to via follow_up_action( cs_event-control_by_id t_arg = navCon/to/<target>/<animation> ); Back calls navCon.back(); navigationFinished shows a client-composed MessageToast built from the resolved page title"
   },
-  "status": "reviewed",
-  "checked": null,
+  "evidence": {
+    "read": {
+      "date": "2026-08-13",
+      "code": "213eefa2f693"
+    },
+    "live": {
+      "date": "2026-11-15",
+      "scope": "collective",
+      "code": "341c034c13ba"
+    }
+  },
+  "holdout": true,
   "deviations": [
     {
       "type": "POST_171",

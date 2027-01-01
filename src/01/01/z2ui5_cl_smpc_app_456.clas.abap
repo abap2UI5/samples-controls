@@ -1,6 +1,6 @@
 " @keywords input sap.m inputassistedtwovalues verticallayout label listitem
 " @summary This example shows how to easily implement an assisted input with two-value suggestions.
-" @origin sap.m.sample.InputAssistedTwoValues - https://sdk.openui5.org/entity/sap.m.Input/sample/sap.m.sample.InputAssistedTwoValues (status: checked - verified in a running system)
+" @origin sap.m.sample.InputAssistedTwoValues - https://sdk.openui5.org/entity/sap.m.Input/sample/sap.m.sample.InputAssistedTwoValues (evidence: live 2026-11-15 - part of a collective run)
 CLASS z2ui5_cl_smpc_app_456 DEFINITION PUBLIC.
 
   PUBLIC SECTION.

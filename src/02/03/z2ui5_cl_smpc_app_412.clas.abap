@@ -1,6 +1,6 @@
 " @keywords headerfacetpattern header facet pattern sap.uxap objectpagewithlinksandobjectstatus objectpagelayout objectpagedynamicheadertitle title hbox vbox avatar
 " @summary ObjectPage sample with header content arranged using containers, called facets, Links, RatingIndicator and ObjectStatus.
-" @origin sap.uxap.sample.ObjectPageWithLinksAndObjectStatus - https://sdk.openui5.org/entity/sap.uxap.HeaderFacetPattern/sample/sap.uxap.sample.ObjectPageWithLinksAndObjectStatus (status: checked - verified in a running system)
+" @origin sap.uxap.sample.ObjectPageWithLinksAndObjectStatus - https://sdk.openui5.org/entity/sap.uxap.HeaderFacetPattern/sample/sap.uxap.sample.ObjectPageWithLinksAndObjectStatus (evidence: live 2026-11-15 - part of a collective run)
 CLASS z2ui5_cl_smpc_app_412 DEFINITION PUBLIC.
 
   PUBLIC SECTION.

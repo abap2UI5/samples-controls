@@ -1,6 +1,6 @@
 " @keywords commandexecution command execution sap.ui.core commands app popover toolbar button toolbarspacer input panel
 " @summary This example demonstrates how to define shortcuts using commands in your application
-" @origin sap.ui.core.sample.Commands - https://sdk.openui5.org/entity/sap.ui.core.CommandExecution/sample/sap.ui.core.sample.Commands (status: checked - verified in a running system)
+" @origin sap.ui.core.sample.Commands - https://sdk.openui5.org/entity/sap.ui.core.CommandExecution/sample/sap.ui.core.sample.Commands (evidence: live 2026-11-15 - part of a collective run)
 CLASS z2ui5_cl_smpc_app_232 DEFINITION PUBLIC.
 
   PUBLIC SECTION.

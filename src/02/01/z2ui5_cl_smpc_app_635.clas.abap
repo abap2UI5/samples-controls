@@ -1,6 +1,6 @@
 " @keywords illustratedmessage illustrated message sap.m illustratedmessageinpagecustom simpleform label select item text button
 " @summary The available properties of the IllustratedMessage are configurable in this sample. The available illustrations are from the 'custom' illustration set.
-" @origin sap.m.sample.IllustratedMessageInPageCustom - https://sdk.openui5.org/entity/sap.m.IllustratedMessage/sample/sap.m.sample.IllustratedMessageInPageCustom (status: checked - verified in a running system)
+" @origin sap.m.sample.IllustratedMessageInPageCustom - https://sdk.openui5.org/entity/sap.m.IllustratedMessage/sample/sap.m.sample.IllustratedMessageInPageCustom (evidence: live 2026-11-15 - part of a collective run)
 CLASS z2ui5_cl_smpc_app_635 DEFINITION PUBLIC.
 
   PUBLIC SECTION.

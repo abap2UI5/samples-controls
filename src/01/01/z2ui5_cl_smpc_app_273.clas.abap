@@ -1,6 +1,6 @@
 " @keywords dialog sap.m dialogmessage verticallayout button text
 " @summary Creating a dialog for showing UI messages. The possible messages types are: 'None', 'Success', 'Warning' and 'Error'.
-" @origin sap.m.sample.DialogMessage - https://sdk.openui5.org/entity/sap.m.Dialog/sample/sap.m.sample.DialogMessage (status: checked - verified in a running system)
+" @origin sap.m.sample.DialogMessage - https://sdk.openui5.org/entity/sap.m.Dialog/sample/sap.m.sample.DialogMessage (evidence: live 2026-08-02 - run in a system; code changed since)
 CLASS z2ui5_cl_smpc_app_273 DEFINITION PUBLIC.
 
   PUBLIC SECTION.

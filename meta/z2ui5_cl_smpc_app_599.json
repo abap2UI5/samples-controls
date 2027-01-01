@@ -9,10 +9,12 @@
     "event_t_arg": false,
     "note": "the two toggles write two bound properties - no frontend action, no event argument"
   },
-  "status": "checked",
-  "checked": {
-    "date": "2026-11-15",
-    "note": "verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note"
+  "evidence": {
+    "live": {
+      "date": "2026-11-15",
+      "scope": "collective",
+      "code": "0d82294ab3dc"
+    }
   },
   "deviations": [
     {

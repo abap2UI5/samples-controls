@@ -17,7 +17,7 @@ TRAINING.md; for what abap2UI5 can express see CAPABILITIES.md._
 |---|---|
 | Ports | **670** sidecars in `meta/` (src/01 OpenUI5 <= 1.71: 401 · src/02 OpenUI5 > 1.71: 269) |
 | Per library | sap.f: 46 · sap.m: 431 · sap.tnt: 17 · sap.ui: 131 · sap.uxap: 45 |
-| Status ladder | 0 `generated` · 12 `reviewed` · 658 `checked` (live-verified) |
+| Evidence | **670** run live — 59 per port, 611 as part of a collective run · **355** read against the original · 0 with none · code changed since: 140 of the live, 343 of the read (`node scripts/evidence.mjs --stale` lists them) · the nightly e2e drives 400 and only boots 270 |
 | Deviations | 10 DROPPED_171 · 214 IMPROVISED · 2068 NOTE · 396 POST_171 |
 | Open LIVE_TESTs | **0 ports** carry at least one `LIVE_TEST` deviation — the automated close path is the e2e interaction harness (AGENTS §6 `e2e_smoke`) |
 | Declared gate skips | 2 structural-diff · 6 render-smoke · 0 data-fidelity · 1 property-gate (each re-verified per run — a stale skip FAILS) |

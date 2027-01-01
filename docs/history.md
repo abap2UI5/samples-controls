@@ -7,7 +7,61 @@ same-change discipline as AGENTS.md §10). The current point-in-time state
 [STATUS.md](../STATUS.md). Numbers quoted inside these sections are snapshots
 of their date and are NOT kept current._
 
-## 2027-01-01 (latest) — a deviation declares with `target`, not with its prose
+## 2027-01-01 (latest) — evidence instead of a ladder: what was done, when, and on which code
+
+The sidecar carried `status` (generated / reviewed / checked) and
+`checked: {date, note}`. A rung says how far a port got. It does not say what
+was looked at: 599 ports reached `checked` in one commit on a collective
+statement (2026-11-15), 270 `checked` ports have no interaction the nightly
+run could repeat, and the rule "a code change to a checked port resets it"
+(AGENTS section 10) was prose nobody could check - a port kept its rung
+through every later sweep.
+
+**Now:** `evidence: { read: {date, code}, live: {date, scope, code, note?} }`.
+`scope` is `port` or `collective`; `code` is a hash of the class without
+comments, indentation and blank lines (`scripts/lib/evidence.mjs`). Whether
+the class still IS that code is computed on every run and printed - in the
+`" @origin` line, `SAMPLES.md`, `STATUS.md`, the overview popover - as `code
+changed since`. Whether the nightly e2e drives a port or only boots it is
+derived from `meta/interactions/`. `catalogue.json` keeps its `status` word,
+derived, because its entry shape is a contract with two other catalogues.
+
+**Bootstrap from the history, not from today.** Each piece of evidence was
+given the hash of the class AT THE COMMIT THAT ATTESTED IT: for `live`, the
+commit that first wrote the port's check date into its sidecar (096126dd for
+the collective run); for `read`, the first commit in which the sidecar said
+`reviewed`. Stamping today's code would have certified 670 classes nobody
+re-ran. Result:
+
+| | ports | code changed since |
+|---|---|---|
+| run live, per port | 59 | 59 |
+| run live, collective | 611 | 81 |
+| read against the original | 355 | 343 |
+
+So all 59 individually checked ports were changed after their check, and 343
+of 355 reviews are of code that has since been swept (statement rewrites,
+API renames, the 702 fixes). None of that was visible yesterday.
+
+- **The 12 spent hold-out ports** (098, 100, 101, 103, 153, 154, 210, 212,
+  229, 237, 242, 243) get `live` collective evidence of 2026-11-15: the
+  journal of that day says every sample was run and that they stayed
+  `reviewed` only because `validate-meta` refused a checked hold-out sample.
+  That rule is replaced by `holdout: true` on the sidecar, which is what
+  keeps a port out of the training pairs.
+- **`node scripts/evidence.mjs`** prints the table, `--stale` the list,
+  `stamp <class> read|live` records new evidence with the hash of the class
+  as it is.
+- **`export-training-pairs`** exports ports run live; `--fresh` narrows that
+  to the 520 whose code is still the code that was run.
+- **`close-live-tests`** no longer appends `**e2e-verified <date>**` to the
+  deviation text.
+- The five demo apps in `ui5/demoapps.json` carry `evidence` in the same
+  shape.
+- The `" @origin` line of all 675 ports changed wording (`status: …` →
+  `evidence: …`); no other line of any class did.
+
+## 2027-01-01 — a deviation declares with `target`, not with its prose
 
 The three gates that accept a declared difference all found it by SEARCHING
 the deviation text: the property gate for a member name as a substring of a

@@ -1,6 +1,6 @@
 " @keywords input sap.m types verticallayout label
 " @summary Input type corresponds to the type attribute of the HTML input tag. On touch devices, it controls the keyboard layout. On desktop, the effect of this setting is browser dependent.
-" @origin sap.m.sample.InputTypes - https://sdk.openui5.org/entity/sap.m.Input/sample/sap.m.sample.InputTypes (status: checked - verified in a running system)
+" @origin sap.m.sample.InputTypes - https://sdk.openui5.org/entity/sap.m.Input/sample/sap.m.sample.InputTypes (evidence: live 2026-11-15 - part of a collective run)
 CLASS z2ui5_cl_smpc_app_159 DEFINITION PUBLIC.
 
   PUBLIC SECTION.

@@ -22,6 +22,7 @@ import { portPath, catFolder, libFolder, sampleLib, CAT_CTEXT, LIB_CTEXT } from 
 import { walkFiles } from './lib/src-tree.mjs';
 import { loadDemoApps } from './lib/demoapps.mjs';
 import { TARGET_RE, TARGET_GATES, API_TYPES } from './lib/deviation-targets.mjs';
+import { EVIDENCE_KINDS, LIVE_SCOPES, evidenceOf } from './lib/evidence.mjs';
 import { cmpVersion, MIN_UI5 } from './lib-universe.mjs';
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -29,14 +30,14 @@ const SRC = path.join(ROOT, 'src');
 const META = path.join(ROOT, 'meta');
 const UI5 = path.join(ROOT, 'ui5');
 
-const STATUS = ['generated', 'reviewed', 'checked'];
+const evidenceTally = { read: { n: 0, stale: 0 }, live: { n: 0, stale: 0 }, none: 0 };
 const DEV_TYPES = ['IMPROVISED', 'POST_171', 'DROPPED_171', 'LIVE_TEST', 'SUBSET_DATA', 'NOTE'];
 
 /* Every key a sidecar may carry. A typo'd escape hatch (`structural_dif`,
  * `render_smok`) used to be silently ignored — the gate then ran as if
  * nothing was declared, which reads as "covered" when it is not. */
 const KNOWN_KEYS = new Set([
-  'class', 'sample', 'entity', 'file', 'batch', 'audit', 'status', 'checked',
+  'class', 'sample', 'entity', 'file', 'batch', 'audit', 'evidence', 'holdout',
   'deviations', 'render_smoke', 'data_fidelity', 'structural_diff',
   'property_gate', 'e2e_smoke',
 ]);
@@ -60,9 +61,9 @@ const PROSE_BUDGET = { long: 1919, dated: 870 };
 const prose = { long: 0, dated: 0 };
 const undatedPost171 = [];
 
-/* Hold-out samples (TRAINING.md): regenerated from scratch to measure the
- * generator — a hold-out port must never be promoted to `checked`, or the
- * measurement would train on its own yardstick. Was prose-only until now. */
+/* Hold-out samples (TRAINING.md): never used as prompt examples, so a fresh
+ * generation of one measures the generator. A port of one carries
+ * `holdout: true`. */
 const HOLDOUT = new Set(
   JSON.parse(fs.readFileSync(path.join(UI5, 'holdout.json'), 'utf8')).samples,
 );
@@ -147,19 +148,18 @@ for (const sf of sidecars.sort()) {
   try { m = JSON.parse(fs.readFileSync(path.join(META, sf), 'utf8')); }
   catch (e) { err(`${sf}: invalid JSON — ${e.message}`); continue; }
 
-  /* `checked` is REQUIRED, as `null` while the port is generated/reviewed
-   * (AGENTS §5 documents exactly that shape). It was listed in KNOWN_KEYS and
-   * validated when present, but never required — and 621 of 622 sidecars
-   * carried it anyway, so the one that did not (app 308) read as "nobody has
-   * decided" where every other file says "not live-checked yet". An absent
-   * optional key and an explicit null are the same to a reader who knows the
-   * schema and different to everyone else; making it required removes the
-   * question. */
-  for (const k of ['class', 'sample', 'entity', 'file', 'batch', 'audit', 'status', 'checked', 'deviations']) {
+  /* `evidence` is REQUIRED, as `{}` while nobody has read or run the port.
+   * An absent key and an empty object are the same to a reader who knows the
+   * schema and different to everyone else - and `status` / `checked`, which
+   * it replaces, are refused by name so an old sidecar says what to do. */
+  for (const k of ['class', 'sample', 'entity', 'file', 'batch', 'audit', 'evidence', 'deviations']) {
     if (m[k] === undefined) {
       err(`${sf}: missing field "${k}"`
-        + (k === 'checked' ? ' — write `"checked": null` while the port is not live-verified (AGENTS §5)' : ''));
+        + (k === 'evidence' ? ' — write `"evidence": {}` while the port is neither read nor run (AGENTS §5)' : ''));
     }
+  }
+  for (const k of ['status', 'checked']) {
+    if (m[k] !== undefined) err(`${sf}: "${k}" is retired - what is known about a port is recorded as "evidence": { "read": {date, code}, "live": {date, scope, code} } (scripts/lib/evidence.mjs)`);
   }
   /* Every string in a sidecar is ONE LINE. `generate-overview.mjs` bakes this
    * prose into ABAP backtick literals, and an ABAP string literal cannot span
@@ -289,15 +289,35 @@ for (const sf of sidecars.sort()) {
     }
   }
 
-  if (m.status && !STATUS.includes(m.status)) err(`${sf}: unknown status "${m.status}"`);
-  if (m.status === 'checked' && m.sample && HOLDOUT.has(m.sample)) {
-    err(`${sf}: hold-out sample "${m.sample}" must never be checked (TRAINING.md — the measurement would train on its own yardstick)`);
+  /* evidence: what somebody did, when, and on which code. The shape is held
+   * here; whether it still describes the class is computed further down,
+   * where the source is read, and is REPORTED, never an error - a port that
+   * changed after its check has not become wrong, its check has become old. */
+  if (m.evidence !== undefined) {
+    if (!m.evidence || typeof m.evidence !== 'object' || Array.isArray(m.evidence)) err(`${sf}: "evidence" must be an object ({} when there is none)`);
+    else {
+      for (const kind of Object.keys(m.evidence)) {
+        if (!EVIDENCE_KINDS.includes(kind)) { err(`${sf}: unknown evidence "${kind}" (known: ${EVIDENCE_KINDS.join(', ')})`); continue; }
+        const e = m.evidence[kind];
+        if (!e || typeof e !== 'object') { err(`${sf}: evidence.${kind} must be an object`); continue; }
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(e.date || '')) err(`${sf}: evidence.${kind}.date must be YYYY-MM-DD`);
+        if (!/^[0-9a-f]{12}$/.test(e.code || '')) err(`${sf}: evidence.${kind}.code must be the 12-hex code hash of the class the evidence was taken on (node scripts/evidence.mjs stamp ${m.class || '<class>'} ${kind})`);
+        const allowed = kind === 'live' ? ['date', 'code', 'scope', 'note'] : ['date', 'code'];
+        for (const k of Object.keys(e)) if (!allowed.includes(k)) err(`${sf}: unknown evidence.${kind} field "${k}"`);
+        if (kind === 'live' && !LIVE_SCOPES.includes(e.scope)) err(`${sf}: evidence.live.scope must be one of ${LIVE_SCOPES.join(', ')} - "port" when this port was opened and tried, "collective" when it was part of a run recorded as a whole`);
+      }
+    }
   }
-  if (m.status === 'checked' && !m.checked?.date) {
-    err(`${sf}: status "${m.status}" requires a checked {date, note}`);
-  }
-  if (m.checked && !/^\d{4}-\d{2}-\d{2}$/.test(m.checked.date || '')) {
-    err(`${sf}: checked.date must be YYYY-MM-DD`);
+  /* A hold-out port says so itself. The rule used to be "a hold-out sample
+   * must never be `checked`" - which kept 12 ports that HAD been run at
+   * `reviewed`, a statement about the generator's yardstick filed as a
+   * statement about the port. `holdout: true` keeps the port out of the
+   * training pairs (export-training-pairs) and leaves its evidence alone. */
+  if (m.holdout !== undefined && m.holdout !== true) err(`${sf}: "holdout" is true or absent`);
+  if (m.sample && HOLDOUT.has(m.sample) !== (m.holdout === true)) {
+    err(HOLDOUT.has(m.sample)
+      ? `${sf}: "${m.sample}" is in ui5/holdout.json - the sidecar must carry "holdout": true (it keeps the port out of the training pairs)`
+      : `${sf}: "holdout": true, but "${m.sample}" is not in ui5/holdout.json`);
   }
   // GROUP-nested samples (AGENTS §1, since 2026-07-26) are named
   // <Group>.<Child> after .sample. — the name part may carry dots
@@ -349,6 +369,15 @@ for (const sf of sidecars.sort()) {
     const abs = path.join(ROOT, m.file);
     if (!fs.existsSync(abs)) err(`${sf}: file "${m.file}" does not exist`);
     else if (path.basename(abs, '.clas.abap') !== m.class) err(`${sf}: file does not match class`);
+    else if (m.evidence && typeof m.evidence === 'object') {
+      const ev = evidenceOf(m, fs.readFileSync(abs, 'utf8'));
+      for (const kind of EVIDENCE_KINDS) {
+        if (!ev[kind]) continue;
+        evidenceTally[kind].n++;
+        if (ev[kind].stale) evidenceTally[kind].stale++;
+      }
+      if (!ev.read && !ev.live) evidenceTally.none++;
+    }
     // ports live in src/<category>/<library>/ (AGENTS §3). Both levels are a
     // pure function of the sidecar — the category from entity library +
     // POST_171, the library from the entity's second-level namespace — so the
@@ -478,22 +507,23 @@ let interactionGaps = [];
     }
   }
   const modSet = new Set(mods);
-  /* the real debt: ports with no module at all, by status. A port is counted
-   * on the rung its sidecar claims, which is what makes the split worth
-   * printing — see the block comment above. */
-  const byStatus = new Map(STATUS.map((s) => [s, { ports: 0, gaps: 0 }]));
+  /* the real debt: ports with no module at all, by what is known about them
+   * (the ladder word its evidence amounts to) - which is what makes the
+   * split worth printing: see the block comment above. */
+  const RUNGS = ['live, per port', 'live, collective', 'read only', 'no evidence'];
+  const rungOf = (meta) => (meta?.evidence?.live ? (meta.evidence.live.scope === 'port' ? RUNGS[0] : RUNGS[1]) : meta?.evidence?.read ? RUNGS[2] : RUNGS[3]);
+  const byRung = new Map(RUNGS.map((r) => [r, { ports: 0, gaps: 0 }]));
   for (const cls of sidecarSet) {
-    const meta = metaByClass.get(cls);
-    const row = byStatus.get(meta?.status) ?? byStatus.get('generated');
+    const row = byRung.get(rungOf(metaByClass.get(cls)));
     row.ports += 1;
     if (!modSet.has(cls)) { row.gaps += 1; interactionGaps.push(cls); }
   }
   interactionGaps.sort();
-  const total = [...byStatus.values()].reduce((n, r) => n + r.ports, 0);
+  const total = [...byRung.values()].reduce((n, r) => n + r.ports, 0);
   if (interactionGaps.length) {
-    const split = STATUS.map((st) => `${byStatus.get(st).gaps}/${byStatus.get(st).ports} ${st}`).join(' · ');
+    const split = RUNGS.filter((r) => byRung.get(r).ports).map((r) => `${byRung.get(r).gaps}/${byRung.get(r).ports} ${r}`).join(' · ');
     console.log(`note: ${interactionGaps.length} of ${total} port(s) (${Math.round((interactionGaps.length / total) * 100)}%) have no meta/interactions/<class>.mjs — ${split}`
-      + ' (advisory: the nightly e2e proves nothing about these beyond boot+render; the two rungs that claim verification carry the least of it)');
+      + ' (advisory: the nightly e2e proves nothing about these beyond boot+render - and a collective live check names no path either)');
   }
   /* The LIVE_TEST view this advisory used to BE, kept while it can still say
    * something: a port carrying an open LIVE_TEST with no module has no
@@ -534,6 +564,7 @@ for (const k of ['long', 'dated']) {
     console.log(`note: ${prose[k]} ${what}, below the pinned ${PROSE_BUDGET[k]} - lower PROSE_BUDGET.${k} in scripts/validate-meta.mjs in this change`);
   }
 }
+console.log(`note: evidence - ${evidenceTally.live.n} port(s) run live (${evidenceTally.live.stale} on code that has changed since), ${evidenceTally.read.n} read against the original (${evidenceTally.read.stale} changed since), ${evidenceTally.none} with none (advisory: stale evidence is old, not wrong - re-read or re-run the port and stamp it with node scripts/evidence.mjs)`);
 if (undatedPost171.length) console.log(`note: ${undatedPost171.length} POST_171 deviation(s) name no release ("since": null) - ${[...new Set(undatedPost171)].join(', ')} (advisory)`);
 
 console.log(`validate-meta: ${sidecars.length} sidecars, ${ports.length} ports, ${errors} error(s)${interactionGaps.length ? ` (${interactionGaps.length} port(s) with no e2e interaction module, advisory)` : ''}.`);

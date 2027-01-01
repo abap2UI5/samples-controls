@@ -13,6 +13,17 @@ import path from 'path';
 import { cmpVersion, MIN_UI5 } from '../lib-universe.mjs';
 import { DEMO_FOLDER, demoAppOf } from './demoapps.mjs';
 import { loadArchiveLock, lockedCommit } from './archive-lock.mjs';
+import { evidenceOf, evidenceLabel } from './evidence.mjs';
+
+/** `LIVE 2026-07-20: <note>` / `READ 2026-08-13` / '' - upper-cased head, the
+ *  form the popover has always shown a check in. */
+function evidenceText(m, src) {
+  const ev = evidenceOf(m, src || null);
+  if (!ev.live && !ev.read) return '';
+  const label = evidenceLabel(ev);
+  const head = label.replace(/^(live|read)/, (w) => w.toUpperCase());
+  return ev.live?.note ? `${head}: ${ev.live.note}` : head;
+}
 
 /* Text order from a FIXED locale: a bare localeCompare( ) collates in the
  * locale of whoever runs the generator (sv_SE puts 'Ä' after 'z'), so the
@@ -112,7 +123,7 @@ for (const mf of fs.readdirSync(META)) {
   const loc = src ? src.split('\n').length : 0;
   const nInteract = (src.match(/_event(_client)?\s*\(|follow_up_action\s*\(/g) || []).length;
   const nControls = (src.match(/->\s*(ele|tag)\s*\(/g) || []).length;
-  const discussed = !!m.checked;
+  const discussed = !!m.evidence?.live;
   const cxComplexity =
       (loc > 220 ? 1 : loc > 120 ? 0.6 : loc > 60 ? 0.3 : 0) +
       (nInteract >= 8 ? 0.7 : nInteract >= 3 ? 0.4 : nInteract >= 1 ? 0.2 : 0) +
@@ -145,7 +156,9 @@ for (const mf of fs.readdirSync(META)) {
     // the OpenUI5 commit the archived original was taken from - what the
     // "sample source" link opens, instead of whatever master holds today
     src_ref: lockedCommit(archiveLock, module, name) || '',
-    checked: m.checked ? `CHECKED (${m.checked.date}): ${m.checked.note}` : '',
+    // the port's evidence as the popover shows it (scripts/lib/evidence.mjs);
+    // a per-port live check keeps its own note
+    checked: evidenceText(m, src),
     notes: (m.deviations || []).map((d) => `${DEV_LABEL[d.type] ?? d.type}: ${d.what}`).join(' // '),
     post171: (m.deviations || []).filter((d) => d.type === 'POST_171').map((d) => d.what).join(' // '),
     since,

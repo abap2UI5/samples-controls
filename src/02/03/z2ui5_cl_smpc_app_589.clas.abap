@@ -1,6 +1,6 @@
 " @keywords objectpagelayout object layout sap.uxap objectpageblockviewtypes objectpageaccessiblelandmarkinfo objectpageheader objectpageheaderactionbutton breadcrumbs link verticallayout horizontallayout
 " @summary ObjectPage sample with blocks that use different view types
-" @origin sap.uxap.sample.ObjectPageBlockViewTypes - https://sdk.openui5.org/entity/sap.uxap.ObjectPageLayout/sample/sap.uxap.sample.ObjectPageBlockViewTypes (status: checked - verified in a running system)
+" @origin sap.uxap.sample.ObjectPageBlockViewTypes - https://sdk.openui5.org/entity/sap.uxap.ObjectPageLayout/sample/sap.uxap.sample.ObjectPageBlockViewTypes (evidence: live 2026-11-15 - part of a collective run)
 CLASS z2ui5_cl_smpc_app_589 DEFINITION PUBLIC.
 
   PUBLIC SECTION.

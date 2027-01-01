@@ -169,8 +169,8 @@ longer "curated samples graduate out of this repo" for demo kit rebuilds —
 those stay here, and only three kinds remain in the samples repo: a **1.71-safe
 variant** of a sample whose port here declares `POST_171` (that repo is
 downported to 702), a sample in our **hold-out set** (`ui5/holdout.json`), and
-a **free-style control demo** with no single demo kit original. A `checked`
-port here is still the reviewed artifact; it just no longer moves.
+a **free-style control demo** with no single demo kit original. A port that
+was run live here is still the reviewed artifact; it just no longer moves.
 
 ---
 
@@ -469,7 +469,7 @@ What a sidecar would have carried lives in two places instead:
   `npm run demoapps -- --openui5 <checkout>` from the same `docuindex.json`
   files the sample descriptions come from, plus two blocks this repository
   owns: `ports`, mapping each class to the app it rebuilds and its
-  verification rung (`generated` / `reviewed` / `checked`, the port ladder),
+  `evidence` (the same shape a sidecar carries, §5),
   and `skipped`, recording per app WHY it is deliberately not rebuilt — an
   app in neither is simply not done yet. `generate-summary`,
   `generate-origin`, `generate-samples-md`, `generate-catalogue` and
@@ -623,9 +623,11 @@ source of truth:
                "event_t_arg": true },           // passes t_arg in ANY event wire?
                                                 // both flags are DERIVED-checked
                                                 // against the class by validate-meta
-  "status":  "generated",                       // generated|reviewed|checked
-  "checked": { "date": "2026-07-15", "note": "verified in a running system - ..." },
-                                                // ^ "checked": null while status is generated/reviewed
+  "evidence": {                                 // {} while nobody has read or run it
+    "read": { "date": "2026-08-13", "code": "54b14ee82703" },
+    "live": { "date": "2026-07-20", "scope": "port",        // port | collective
+              "code": "9a67c36f2917", "note": "..." } },    // note: optional
+  "holdout": true,                              // only on a port of a hold-out sample
   "deviations": [ { "type": "POST_171",       // IMPROVISED|POST_171|DROPPED_171|LIVE_TEST|NOTE
                     "since": "1.94",          // POST_171 / DROPPED_171: the release
                     "target": ["api:sap.m.Input.showClearIcon"],
@@ -646,10 +648,23 @@ source of truth:
   and coverage read only `meta/` (§7). `node scripts/validate-meta.mjs` checks
   schema + referential integrity (file/template exist, file sits in a
   library package) and runs in CI.
-- A human live check promotes `status` to `checked` and fills `checked`
-  directly in the sidecar; `reviewed` is a manual promotion too. (There is no
-  `golden` status — the category was retired; former golden ports are plain
-  `checked`, and any port may be refactored to the current conventions.)
+- **`evidence` records what somebody did, and on which code** — there is no
+  status ladder. `read`: the port was read against the archived original.
+  `live`: it was run in a system — `scope: "port"` when this port was opened
+  and tried, `"collective"` when it was part of a run recorded as a whole,
+  naming no per-port path (the 611 of 2026-11-15). `code` is the hash of the
+  class the day the evidence was taken (`scripts/lib/evidence.mjs`: comments,
+  indentation and blank lines do not count). Stamp it with the class in hand:
+  `node scripts/evidence.mjs stamp <class> read|live`.
+- **Everything else is derived, never stored**: *code changed since* (the
+  class no longer hashes to `code` — reported by `validate-meta`, printed in
+  the `" @origin` line, `SAMPLES.md` and `STATUS.md`; old evidence is old,
+  not an error), *e2e interaction* vs *e2e boot only* (a
+  `meta/interactions/<class>.mjs` exists), and the three words
+  `generated` / `reviewed` / `checked` that `catalogue.json` keeps publishing
+  for its consumers (`statusOf`: live → checked, read → reviewed).
+- A port of a hold-out sample carries `"holdout": true`, which keeps it out
+  of the training pairs; its evidence is recorded like any other port's.
 - The abapGit `<DESCRIPT>` follows `<library> - <short description>`, kept
   within ABAP's 60-char limit — the form `scaffold.mjs` emits (e.g.
   `sap.ui.unified - CurrencyInTable`).
@@ -1593,12 +1608,13 @@ e2e gotchas in `e2e-debugging`, generator gotchas in `regenerate-artefacts`).
   works**, and that is the transport the pipeline (`generate-result`,
   `scaffold`, the metadata refresh) uses anyway. Before declaring a task
   blocked on network access, try the transport the tooling itself uses.
-- **A code change to a `checked` port invalidates the check** — `checked`
-  certifies the code that was live-verified, not the class name. Any
-  behavioral rework of a `checked` port resets `status` to `generated`
-  (keep the historical check as context inside a `LIVE_TEST` deviation) or
-  restamps `checked` after a fresh live run (app 003 once showed green in the
-  overview while its central interaction path was unverified).
+- **A code change ages a port's evidence by itself** — evidence carries the
+  hash of the code it was taken on, so a reworked port reads `code changed
+  since` everywhere without anybody resetting anything (app 003 once showed
+  green in the overview while its central interaction path was unverified;
+  that was the ladder). After a fresh read or live run, stamp it again:
+  `node scripts/evidence.mjs stamp <class> live`. Never copy a `code` value
+  by hand, and never stamp a port you did not read or run.
 - **Every PUBLIC attribute is persisted app state** — the framework serializes
   it into the draft on every round-trip and parses it back on the next one, and
   the whole model also travels to the browser on every render. So data that
@@ -1676,13 +1692,14 @@ there. (It is not in the shared table because only a port has an origin —
 `samples` and `samples-stack` write no such line.)
 
 It is **generated** from the sidecar alone: `npm run origin` writes
-`" @origin <sample> - <demo kit page> (status: checked|reviewed|generated)`
-under the summary line of every port, and `npm run check:origin` holds it to
-`meta/<class>.json`. The SAPUI5-only collection in `src/03` has no sidecar and
+`" @origin <sample> - <demo kit page> (evidence: live <date> - … | read <date> - … | none - …)`
+under the summary line of every port — with `; code changed since` when the
+class is no longer the code the evidence was taken on — and
+`npm run check:origin` holds it to `meta/<class>.json`. The SAPUI5-only collection in `src/03` has no sidecar and
 no line; the overview app writes its own header. Until this line existed, 15
 of 637 ports named their original anywhere in the source, and none said
-whether it had been run - the 208 `generated` ports read exactly like the 59
-`checked` ones to somebody copying a class out of ADT.
+whether it had been run - the 208 machine-written ports read exactly like the
+59 that had been tried in a system to somebody copying a class out of ADT.
 
 `" @summary` is **fetched**, not written. The sentence the demo kit prints
 under a sample title says what the sample demonstrates, and it was never in

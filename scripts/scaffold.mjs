@@ -335,7 +335,7 @@ const meta = {
   file: relFile,
   batch,
   audit: { frontend_action: false, event_t_arg: false },
-  status: 'generated',
+  evidence: {},
   checked: null,
   deviations: startDeviations,
 };

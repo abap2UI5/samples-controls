@@ -9,10 +9,16 @@
     "event_t_arg": true,
     "note": "binding_call filter on the dialog binding + control_by_id open( searchValue )"
   },
-  "status": "checked",
-  "checked": {
-    "date": "2026-11-15",
-    "note": "verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note"
+  "evidence": {
+    "read": {
+      "date": "2026-08-21",
+      "code": "b6d2aeb62cd8"
+    },
+    "live": {
+      "date": "2026-11-15",
+      "scope": "collective",
+      "code": "e3d9aa8fc8a7"
+    }
   },
   "deviations": [
     {

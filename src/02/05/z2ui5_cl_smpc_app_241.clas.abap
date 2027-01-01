@@ -1,6 +1,6 @@
 " @keywords sidenavigation side navigation sap.tnt sidenavigationpressevent vbox hbox button checkbox navigationlist navigationlistitem dialog
 " @summary SideNavigation with press event parameters and preventDefault.
-" @origin sap.tnt.sample.SideNavigationPressEvent - https://sdk.openui5.org/entity/sap.tnt.SideNavigation/sample/sap.tnt.sample.SideNavigationPressEvent (status: checked - verified in a running system)
+" @origin sap.tnt.sample.SideNavigationPressEvent - https://sdk.openui5.org/entity/sap.tnt.SideNavigation/sample/sap.tnt.sample.SideNavigationPressEvent (evidence: live 2026-11-15 - part of a collective run)
 CLASS z2ui5_cl_smpc_app_241 DEFINITION PUBLIC.
 
   PUBLIC SECTION.

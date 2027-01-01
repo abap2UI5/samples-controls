@@ -1,6 +1,6 @@
 " @keywords sidepanel side panel sap.f button vbox label switch select listitem text sidepanelitem
 " @summary Demonstrates the basic usage of Side Panel.
-" @origin sap.f.sample.SidePanel - https://sdk.openui5.org/entity/sap.f.SidePanel/sample/sap.f.sample.SidePanel (status: checked - verified in a running system)
+" @origin sap.f.sample.SidePanel - https://sdk.openui5.org/entity/sap.f.SidePanel/sample/sap.f.sample.SidePanel (evidence: live 2026-11-15 - part of a collective run)
 CLASS z2ui5_cl_smpc_app_663 DEFINITION PUBLIC.
 
   PUBLIC SECTION.

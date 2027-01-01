@@ -1,6 +1,6 @@
 " @keywords column sap.m allows define specific properties table overflowtoolbar title toolbarspacer combobox item
 " @summary The table shares many features with the list and, in addition, introduces columns. The table is fully responsive and can hide columns or shown them in-place if the screen space is not sufficient.
-" @origin sap.m.sample.Table - https://sdk.openui5.org/entity/sap.m.Column/sample/sap.m.sample.Table (status: checked - verified in a running system)
+" @origin sap.m.sample.Table - https://sdk.openui5.org/entity/sap.m.Column/sample/sap.m.sample.Table (evidence: live 2026-07-20 - run in a system; code changed since)
 CLASS z2ui5_cl_smpc_app_009 DEFINITION PUBLIC.
 
   PUBLIC SECTION.

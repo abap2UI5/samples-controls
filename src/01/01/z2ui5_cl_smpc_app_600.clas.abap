@@ -1,6 +1,6 @@
 " @keywords tree sap.m treednd dragdropinfo standardtreeitem
 " @summary This example shows drag-and-drop capability.
-" @origin sap.m.sample.TreeDnD - https://sdk.openui5.org/entity/sap.m.Tree/sample/sap.m.sample.TreeDnD (status: checked - verified in a running system)
+" @origin sap.m.sample.TreeDnD - https://sdk.openui5.org/entity/sap.m.Tree/sample/sap.m.sample.TreeDnD (evidence: live 2026-11-15 - part of a collective run)
 CLASS z2ui5_cl_smpc_app_600 DEFINITION PUBLIC.
 
   PUBLIC SECTION.

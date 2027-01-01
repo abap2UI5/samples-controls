@@ -9,10 +9,13 @@
     "event_t_arg": true,
     "note": "control_by_id toggleBy anchored to the button (same as app 016) for open/close; control_global MESSAGE_TOAST.show composes the item-selected toast on the frontend (template `Action triggered on item: {0}`, {0} filled by ${$parameters>/item}.getText()) - both roundtrip-free, so the app is init-only"
   },
-  "status": "checked",
-  "checked": {
-    "date": "2026-07-22",
-    "note": "verified in a running system 2026-07-22: the Menu opens anchored to the button (openBy) and the selected item text resolves via ${$parameters>/item}.getText()."
+  "evidence": {
+    "live": {
+      "date": "2026-07-22",
+      "scope": "port",
+      "code": "581ddce4f73c",
+      "note": "verified in a running system 2026-07-22: the Menu opens anchored to the button (openBy) and the selected item text resolves via ${$parameters>/item}.getText()."
+    }
   },
   "deviations": [
     {

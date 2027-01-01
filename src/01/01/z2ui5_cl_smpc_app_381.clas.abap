@@ -1,6 +1,6 @@
 " @keywords icontabbar icon tab bar sap.m icontabbarnoicons icontabfilter text
 " @summary In this example, the Icon Tab Bar tabs display text only.
-" @origin sap.m.sample.IconTabBarNoIcons - https://sdk.openui5.org/entity/sap.m.IconTabBar/sample/sap.m.sample.IconTabBarNoIcons (status: checked - verified in a running system)
+" @origin sap.m.sample.IconTabBarNoIcons - https://sdk.openui5.org/entity/sap.m.IconTabBar/sample/sap.m.sample.IconTabBarNoIcons (evidence: live 2026-11-15 - part of a collective run)
 CLASS z2ui5_cl_smpc_app_381 DEFINITION PUBLIC.
 
   PUBLIC SECTION.

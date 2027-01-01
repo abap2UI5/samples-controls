@@ -23,6 +23,7 @@
  * Run:  node scripts/probes/faked-event-value-audit.mjs
  */
 import fs from 'fs'; import path from 'path';
+import { statusOf } from '../lib/evidence.mjs';
 const META='meta', UI5='ui5';
 const walk=(d,o=[])=>{for(const n of fs.readdirSync(d)){const f=path.join(d,n);
  if(fs.statSync(f).isDirectory())walk(f,o); else o.push(f);} return o;};
@@ -72,7 +73,7 @@ for (const f of fs.readdirSync(META)) {
   const composed = /\{0\}|\$event|\$\{\$parameters|\$\{\$source|message_toast_display\( \|/.test(abap)
                 || /get_event_arg\(/.test(abap)
                 || /=\s*\|[^|\n]*\{[^}\n]*\}[^|\n]*\|/.test(abap);
-  if (!composed) rows.push([m.class.slice(-3), m.status, m.sample, dyn[0].replace(/\s+/g,' ').slice(0,90)]);
+  if (!composed) rows.push([m.class.slice(-3), statusOf(m), m.sample, dyn[0].replace(/\s+/g,' ').slice(0,90)]);
 }
 rows.sort();
 console.log('candidates:', rows.length);

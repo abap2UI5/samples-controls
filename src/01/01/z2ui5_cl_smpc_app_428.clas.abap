@@ -1,6 +1,6 @@
 " @keywords headercontainer header container sap.m headercontainernodividers numericcontent invisibletext
 " @summary The Header Container without divider lines.
-" @origin sap.m.sample.HeaderContainerNoDividers - https://sdk.openui5.org/entity/sap.m.HeaderContainer/sample/sap.m.sample.HeaderContainerNoDividers (status: checked - verified in a running system)
+" @origin sap.m.sample.HeaderContainerNoDividers - https://sdk.openui5.org/entity/sap.m.HeaderContainer/sample/sap.m.sample.HeaderContainerNoDividers (evidence: live 2026-11-15 - part of a collective run)
 CLASS z2ui5_cl_smpc_app_428 DEFINITION PUBLIC.
 
   PUBLIC SECTION.

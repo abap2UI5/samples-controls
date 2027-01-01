@@ -1,6 +1,6 @@
 " @keywords multicombobox multi combo box sap.m verticallayout item
 " @summary Choose one or more out of multiple options with the MultiComboBox control.
-" @origin sap.m.sample.MultiComboBox - https://sdk.openui5.org/entity/sap.m.MultiComboBox/sample/sap.m.sample.MultiComboBox (status: checked - verified in a running system)
+" @origin sap.m.sample.MultiComboBox - https://sdk.openui5.org/entity/sap.m.MultiComboBox/sample/sap.m.sample.MultiComboBox (evidence: live 2026-11-15 - part of a collective run; code changed since)
 CLASS z2ui5_cl_smpc_app_490 DEFINITION PUBLIC.
 
   PUBLIC SECTION.

@@ -1,6 +1,6 @@
 " @keywords productswitch product switch sap.f productswitchnavigation verticallayout button text responsivepopover productswitchitem
 " @summary This sample demonstrates the navigation behavior of Product Switch, configurable by the app developer.
-" @origin sap.f.sample.ProductSwitchNavigation - https://sdk.openui5.org/entity/sap.f.ProductSwitch/sample/sap.f.sample.ProductSwitchNavigation (status: checked - verified in a running system)
+" @origin sap.f.sample.ProductSwitchNavigation - https://sdk.openui5.org/entity/sap.f.ProductSwitch/sample/sap.f.sample.ProductSwitchNavigation (evidence: live 2026-11-15 - part of a collective run)
 CLASS z2ui5_cl_smpc_app_165 DEFINITION PUBLIC.
 
   PUBLIC SECTION.

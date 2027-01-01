@@ -1,6 +1,6 @@
 " @keywords draftindicator draft indicator sap.m semanticpagedraftindicator fullscreenpage addaction flagaction favoriteaction messagesindicator messagepopover messageitem
 " @summary Integration of Draft Indicator inside Semantic Page
-" @origin sap.m.sample.SemanticPageDraftIndicator - https://sdk.openui5.org/entity/sap.m.DraftIndicator/sample/sap.m.sample.SemanticPageDraftIndicator (status: checked - verified in a running system)
+" @origin sap.m.sample.SemanticPageDraftIndicator - https://sdk.openui5.org/entity/sap.m.DraftIndicator/sample/sap.m.sample.SemanticPageDraftIndicator (evidence: live 2026-11-15 - part of a collective run)
 CLASS z2ui5_cl_smpc_app_448 DEFINITION PUBLIC.
 
   PUBLIC SECTION.

@@ -9,10 +9,16 @@
     "event_t_arg": true,
     "note": "toggle is wired roundtrip-free via follow_up_action( control_global, MESSAGE_TOAST.show )"
   },
-  "status": "checked",
-  "checked": {
-    "date": "2026-11-15",
-    "note": "verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note"
+  "evidence": {
+    "read": {
+      "date": "2026-08-13",
+      "code": "2a6a477dbc70"
+    },
+    "live": {
+      "date": "2026-11-15",
+      "scope": "collective",
+      "code": "46ae7892bec6"
+    }
   },
   "deviations": [
     {

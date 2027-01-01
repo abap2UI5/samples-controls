@@ -9,10 +9,13 @@
     "event_t_arg": true,
     "note": "control_by_id toggleBy anchored to the button"
   },
-  "status": "checked",
-  "checked": {
-    "date": "2026-07-22",
-    "note": "verified in a running system 2026-07-22: the button toggles the MessagePopover open/closed (toggleBy) and lists the five messages."
+  "evidence": {
+    "live": {
+      "date": "2026-07-22",
+      "scope": "port",
+      "code": "1bed16f57f82",
+      "note": "verified in a running system 2026-07-22: the button toggles the MessagePopover open/closed (toggleBy) and lists the five messages."
+    }
   },
   "deviations": [
     {

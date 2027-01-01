@@ -36,6 +36,7 @@ import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import { statements, methodAt, lineAt } from '../lib/abap-statements.mjs';
+import { statusOf } from '../lib/evidence.mjs';
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const META = path.join(ROOT, 'meta');
@@ -60,7 +61,7 @@ for (const f of fs.readdirSync(META).sort()) {
       line: lineAt(src, at),
       chars: text.length,
       lines: text.split('\n').length,
-      status: m.status,
+      status: statusOf(m),
     });
   }
 }

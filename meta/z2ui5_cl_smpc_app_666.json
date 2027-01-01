@@ -9,10 +9,12 @@
     "event_t_arg": true,
     "note": "the trigger press round-trips and on_event builds the fragment's ResponsivePopover with the f:ProductSwitch, anchored by id via popover_display (the app-165 shape); fnChange toasts and redirects off ${$parameters>/itemPressed}.getTargetSrc() through two chained client actions; the phone-only Close endButton closes with popover_close."
   },
-  "status": "checked",
-  "checked": {
-    "date": "2026-11-15",
-    "note": "verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note"
+  "evidence": {
+    "live": {
+      "date": "2026-11-15",
+      "scope": "collective",
+      "code": "565db55cc85b"
+    }
   },
   "deviations": [
     {

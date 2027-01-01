@@ -1,6 +1,6 @@
 " @keywords grid sap.ui.layout gridproperties html verticallayout messagestrip title formattedtext slider
 " @summary You can see how the different properties of the sap.ui.layout.Grid affect it's final appearance.
-" @origin sap.ui.layout.sample.GridProperties - https://sdk.openui5.org/entity/sap.ui.layout.Grid/sample/sap.ui.layout.sample.GridProperties (status: checked - verified in a running system)
+" @origin sap.ui.layout.sample.GridProperties - https://sdk.openui5.org/entity/sap.ui.layout.Grid/sample/sap.ui.layout.sample.GridProperties (evidence: live 2026-11-15 - part of a collective run)
 CLASS z2ui5_cl_smpc_app_345 DEFINITION PUBLIC.
 
   PUBLIC SECTION.

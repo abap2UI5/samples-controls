@@ -1,6 +1,6 @@
 " @keywords pdfviewer sap.m pdfviewermultiple scrollcontainer flexbox button flexitemdata
 " @summary Two PDF viewer frames displayed side by side. The second frame has the property isTrustedSource set to false which opens the PDF viewer with the displayType set to Link
-" @origin sap.m.sample.PDFViewerMultiple - https://sdk.openui5.org/entity/sap.m.PDFViewer/sample/sap.m.sample.PDFViewerMultiple (status: checked - verified in a running system)
+" @origin sap.m.sample.PDFViewerMultiple - https://sdk.openui5.org/entity/sap.m.PDFViewer/sample/sap.m.sample.PDFViewerMultiple (evidence: live 2026-11-15 - part of a collective run)
 CLASS z2ui5_cl_smpc_app_442 DEFINITION PUBLIC.
 
   PUBLIC SECTION.

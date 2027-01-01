@@ -1,6 +1,6 @@
 " @keywords splitter sap.ui.layout splitternested1 app splitterlayoutdata button
 " @summary Nested Splitter example with 7 content areas
-" @origin sap.ui.layout.sample.SplitterNested1 - https://sdk.openui5.org/entity/sap.ui.layout.Splitter/sample/sap.ui.layout.sample.SplitterNested1 (status: checked - verified in a running system)
+" @origin sap.ui.layout.sample.SplitterNested1 - https://sdk.openui5.org/entity/sap.ui.layout.Splitter/sample/sap.ui.layout.sample.SplitterNested1 (evidence: live 2026-11-15 - part of a collective run)
 CLASS z2ui5_cl_smpc_app_266 DEFINITION PUBLIC.
 
   PUBLIC SECTION.

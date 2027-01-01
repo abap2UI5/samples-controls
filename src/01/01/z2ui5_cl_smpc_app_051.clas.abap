@@ -1,6 +1,6 @@
 " @keywords text sap.m embedding vbox
 " @summary The text control can be used for embedding longer paragraphs of text into your application, that need text wrapping.
-" @origin sap.m.sample.Text - https://sdk.openui5.org/entity/sap.m.Text/sample/sap.m.sample.Text (status: checked - verified in a running system)
+" @origin sap.m.sample.Text - https://sdk.openui5.org/entity/sap.m.Text/sample/sap.m.sample.Text (evidence: live 2026-11-15 - part of a collective run)
 CLASS z2ui5_cl_smpc_app_051 DEFINITION PUBLIC.
 
   PUBLIC SECTION.

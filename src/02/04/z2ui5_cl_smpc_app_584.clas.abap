@@ -1,6 +1,6 @@
 " @keywords flexiblecolumnlayout flexible column layout sap.f shellbarwithflexiblecolumnlayout shellbar menu menuitem avatar dynamicpage dynamicpagetitle
 " @summary Example of Shell Bar in combination with Flexible Column Layout.
-" @origin sap.f.sample.ShellBarWithFlexibleColumnLayout - https://sdk.openui5.org/entity/sap.f.FlexibleColumnLayout/sample/sap.f.sample.ShellBarWithFlexibleColumnLayout (status: checked - verified in a running system)
+" @origin sap.f.sample.ShellBarWithFlexibleColumnLayout - https://sdk.openui5.org/entity/sap.f.FlexibleColumnLayout/sample/sap.f.sample.ShellBarWithFlexibleColumnLayout (evidence: live 2026-11-15 - part of a collective run; code changed since)
 CLASS z2ui5_cl_smpc_app_584 DEFINITION PUBLIC.
 
   PUBLIC SECTION.

@@ -118,8 +118,8 @@ are listed as out of scope; a control newer than UI5 1.71 is ported into
    `✗` an out-of-scope one (deprecated control, or not an app view).
 
 Nothing graduates out of here. Since 2026-08-12 this repository is the home of
-the demo kit rebuilds (AGENTS.md §1) — `checked` is the top rung of the quality
-ladder, not a hand-off. Only three kinds of control sample live in the
+the demo kit rebuilds (AGENTS.md §1) — a port that was run live stays here; it
+is not handed off. Only three kinds of control sample live in the
 hand-maintained [abap2UI5/samples](https://github.com/abap2UI5/samples)
 repository instead: a **1.71-safe variant** of a sample whose port here has to
 declare `POST_171` (that repo is downported to 7.02), a sample in this

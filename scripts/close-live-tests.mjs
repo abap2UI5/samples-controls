@@ -47,7 +47,6 @@ const interactions = new Set(fs.existsSync(INTERACTIONS_DIR)
   ? fs.readdirSync(INTERACTIONS_DIR).filter((f) => f.endsWith('.mjs')).map((f) => f.replace(/\.mjs$/, ''))
   : []);
 
-const today = new Date().toISOString().slice(0, 10);
 let closed = 0;
 const candidates = [];
 
@@ -70,14 +69,11 @@ for (const f of fs.readdirSync(META).filter((f) => /app_\d+\.json$/.test(f)).sor
   for (const d of m.deviations) {
     if (d.type !== 'LIVE_TEST') continue;
     d.type = 'NOTE';
-    // APPEND, never prefix — the original wording stays verbatim either way (so
-    // every substring a gate matches against keeps matching), but a prefix
-    // leaves the entry reading "live-verified …: Unverified in a running
-    // system: …", which says both things at once and is exactly what a reader
-    // checking whether a wire is covered must not have to untangle. It stated
-    // itself 23 times before this was fixed on 2026-08-21. The house form is
-    // app 264's: what was unverified, then the verification.
-    d.what = `${d.what} **e2e-verified ${today}** (nightly e2e interaction, meta/interactions/${m.class}.mjs).`;
+    // The text stays as it is. It used to get `**e2e-verified <date>**`
+    // appended - a date and a sentence of history in a field meant to say
+    // what differs (validate-meta pins both counts now). That the nightly
+    // run drives this port is a fact derived from meta/interactions/, and
+    // SAMPLES.md / STATUS.md print it as `e2e interaction`.
   }
   fs.writeFileSync(p, JSON.stringify(m, null, 2) + '\n');
   closed++;

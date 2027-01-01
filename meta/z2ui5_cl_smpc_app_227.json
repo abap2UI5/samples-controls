@@ -9,10 +9,16 @@
     "event_t_arg": true,
     "note": "init-only, roundtrip-free like app 060: the button press wires control_by_id openBy anchored to the button ($event.oSource.sId); each MenuItem/MenuTextFieldItem select composes its toast on the frontend via control_global MESSAGE_TOAST.show (template + ${$parameters>/item}.getText()/getValue()), so there is no on_event"
   },
-  "status": "checked",
-  "checked": {
-    "date": "2026-11-15",
-    "note": "verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note"
+  "evidence": {
+    "read": {
+      "date": "2026-08-13",
+      "code": "15eb671a03f0"
+    },
+    "live": {
+      "date": "2026-11-15",
+      "scope": "collective",
+      "code": "e2eda716d319"
+    }
   },
   "deviations": [
     {

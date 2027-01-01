@@ -30,7 +30,7 @@ scripts.**
 - **`SAMPLES.md`** — the human catalogue: one row per port (the title
   `**<entity>** — <demo kit sample name>` from the sidecar and
   `ui5/descriptions.json` via `scripts/lib/sample-names.mjs`, `@summary`,
-  `@keywords`, the verification marker from the sidecar's `status`), grouped
+  `@keywords`, the evidence phrase from the sidecar — `✓ live <date> · e2e interaction`, with `code changed since` when the class moved after it), grouped
   by UI5 library (`scripts/generate-samples-md.mjs`). Its row shape is a
   contract shared with the two sibling repositories — see AGENTS.md §7 before
   changing it.
@@ -92,7 +92,7 @@ node scripts/pattern-lint.mjs               # distilled-lesson gate
 ```
 
 - **`validate-meta.mjs`** checks the `meta/<class>.json` sidecars — the source
-  of truth for sample/entity/status/checked/deviations (§5); `meta/` sits
+  of truth for sample/entity/evidence/deviations (§5); `meta/` sits
   outside `src/` so abapGit ignores it. See TRAINING.md.
 - **`structural-diff.mjs`** compares each port's builder-emitted view structure
   (controls + attribute names) against its archived original view.xml and fails

@@ -1,6 +1,6 @@
 " @keywords objectheader object header sap.m objectheadercondensed objectattribute
 " @summary The Object Header is shown in condensed mode with title, number, number unit and one attribute.
-" @origin sap.m.sample.ObjectHeaderCondensed - https://sdk.openui5.org/entity/sap.m.ObjectHeader/sample/sap.m.sample.ObjectHeaderCondensed (status: checked - verified in a running system)
+" @origin sap.m.sample.ObjectHeaderCondensed - https://sdk.openui5.org/entity/sap.m.ObjectHeader/sample/sap.m.sample.ObjectHeaderCondensed (evidence: live 2026-11-15 - part of a collective run)
 CLASS z2ui5_cl_smpc_app_201 DEFINITION PUBLIC.
 
   PUBLIC SECTION.

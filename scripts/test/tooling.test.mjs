@@ -786,8 +786,7 @@ function makeMetaRoot(scripts = []) {
     file: 'src/01/01/z2ui5_cl_smpc_app_001.clas.abap',
     batch: 'b01',
     audit: { frontend_action: false, event_t_arg: false },
-    status: 'generated',
-    checked: null,
+    evidence: {},
     deviations: [{ type: 'NOTE', what: 'the fixture port declares nothing interesting' }],
   });
 
@@ -941,25 +940,51 @@ test('validate-meta: the audit flags are derived from the class, not believed', 
   }
 });
 
-test('validate-meta: `checked` is required, as null while the port is not live-verified', () => {
+test('validate-meta: `evidence` is required and shaped, the retired ladder keys are refused', () => {
   const { root, sidecar } = makeMetaRoot(['validate-meta.mjs']);
   try {
     const meta = JSON.parse(fs.readFileSync(sidecar, 'utf8'));
-    delete meta.checked;
-    writeJson(sidecar, meta);
-    const missing = runIn(root, 'validate-meta.mjs');
-    assert.equal(missing.code, 1, 'an absent `checked` must fail');
-    assert.match(missing.out, /missing field "checked" — write `"checked": null`/);
+    const check = (m) => { writeJson(sidecar, m); return runIn(root, 'validate-meta.mjs'); };
 
-    meta.checked = null;
-    writeJson(sidecar, meta);
-    assert.equal(runIn(root, 'validate-meta.mjs').code, 0, 'an explicit null is the documented shape');
+    const { evidence, ...without } = meta;
+    const missing = check(without);
+    assert.equal(missing.code, 1, 'an absent `evidence` must fail');
+    assert.match(missing.out, /missing field "evidence" — write `"evidence": \{\}`/);
+    assert.equal(check(meta).code, 0, 'an empty object is the documented shape');
 
-    meta.status = 'checked';
+    const old = check({ ...meta, status: 'checked', checked: { date: '2026-07-20', note: 'x' } });
+    assert.equal(old.code, 1);
+    assert.match(old.out, /"status" is retired/);
+    assert.match(old.out, /"checked" is retired/);
+
+    // a date and the code it was taken on, and for a live check its scope
+    let r = check({ ...meta, evidence: { live: { date: '2026-07-20', code: 'abcdefabcdef' } } });
+    assert.match(r.out, /evidence\.live\.scope must be one of port, collective/);
+    r = check({ ...meta, evidence: { read: { date: 'yesterday', code: 'nope' } } });
+    assert.match(r.out, /evidence\.read\.date must be YYYY-MM-DD/);
+    assert.match(r.out, /evidence\.read\.code must be the 12-hex code hash/);
+    r = check({ ...meta, evidence: { seen: { date: '2026-07-20', code: 'abcdefabcdef' } } });
+    assert.match(r.out, /unknown evidence "seen"/);
+
+    // evidence on code the class no longer is: reported, not an error
+    r = check({ ...meta, evidence: { live: { date: '2026-07-20', scope: 'port', code: 'abcdefabcdef' } } });
+    assert.equal(r.code, 0, r.out);
+    assert.match(r.out, /evidence - 1 port\(s\) run live \(1 on code that has changed since\)/);
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test('validate-meta: a hold-out port says so itself, and only a hold-out port does', () => {
+  const { root, sidecar } = makeMetaRoot(['validate-meta.mjs']);
+  try {
+    const meta = JSON.parse(fs.readFileSync(sidecar, 'utf8'));
+    writeJson(sidecar, { ...meta, holdout: true });
+    assert.match(runIn(root, 'validate-meta.mjs').out, /"holdout": true, but "sap\.m\.sample\.FixtureGood" is not in ui5\/holdout\.json/);
+    writeJson(path.join(root, 'ui5', 'holdout.json'), { samples: ['sap.m.sample.FixtureGood'] });
+    assert.equal(runIn(root, 'validate-meta.mjs').code, 0);
     writeJson(sidecar, meta);
-    const promoted = runIn(root, 'validate-meta.mjs');
-    assert.equal(promoted.code, 1, 'status checked with checked:null must fail');
-    assert.match(promoted.out, /requires a checked \{date, note\}/);
+    assert.match(runIn(root, 'validate-meta.mjs').out, /the sidecar must carry "holdout": true/);
   } finally {
     fs.rmSync(root, { recursive: true, force: true });
   }
@@ -1026,7 +1051,7 @@ test('validate-meta: interaction coverage is reported over the PORT set, split b
     // reached 0
     const bare = runIn(root, 'validate-meta.mjs');
     assert.equal(bare.code, 0);
-    assert.match(bare.out, /1 of 1 port\(s\) \(100%\) have no meta\/interactions\/<class>\.mjs — 1\/1 generated · 0\/0 reviewed · 0\/0 checked/);
+    assert.match(bare.out, /1 of 1 port\(s\) \(100%\) have no meta\/interactions\/<class>\.mjs — 1\/1 no evidence/);
 
     fs.mkdirSync(path.join(root, 'meta', 'interactions'), { recursive: true });
     fs.writeFileSync(path.join(root, 'meta', 'interactions', `${cls}.mjs`),
@@ -1314,7 +1339,7 @@ test('generate-status: the state block counts every escape hatch, not two of the
     // the one missing: property_gate names the finding TYPES it suppresses
     assert.match(out, /\| Declared gate skips \| 0 structural-diff · 1 render-smoke · 0 data-fidelity · 1 property-gate \(each re-verified per run/);
     assert.match(out, /\| Ports \| \*\*1\*\* sidecars/);
-    assert.match(out, /\| Status ladder \| 1 `generated` · 0 `reviewed` · 0 `checked`/);
+    assert.match(out, /\| Evidence \| \*\*0\*\* run live — 0 per port, 0 as part of a collective run · \*\*0\*\* read against the original · 1 with none/);
     assert.ok(out.startsWith('# fixture\n'), 'only the marked block is rewritten');
     assert.ok(out.trimEnd().endsWith('tail'), 'the hand-maintained backlog below survives');
   } finally {
@@ -1343,7 +1368,7 @@ test('generate-catalogue: --check is a real gate, and the entry carries the join
 
     // the drift the gate exists for: a sidecar changes and nobody regenerates
     const meta = JSON.parse(fs.readFileSync(path.join(root, 'meta', `${cls}.json`), 'utf8'));
-    meta.status = 'reviewed';
+    meta.evidence = { read: { date: '2026-08-01', code: 'abcdefabcdef' } };
     writeJson(path.join(root, 'meta', `${cls}.json`), meta);
     const stale = runIn(root, 'generate-catalogue.mjs', '--check');
     assert.equal(stale.code, 1, 'a stale catalogue must fail');
@@ -1850,7 +1875,7 @@ test('generate-status: the hold-out row counts reserved, spent and recorded prob
     assert.match(out, /\*\*2\*\* reserved samples/);
     assert.match(out, /\*\*1\*\* spent as measurements \(now ordinary ports: 001\)/, 'a ported hold-out is spent');
     assert.match(out, /1 probe section\(s\) in \[docs\/history.md\]\(docs\/history.md\): "Hold-out probe #1 \(2026-01-01\) — fixture baseline"/);
-    assert.ok(!/promoted to `checked`/.test(out), 'the fixture port is generated, so no warning');
+    assert.match(out, /\*\*1 without `holdout: true`\*\* \(z2ui5_cl_smpc_app_001\)/, 'a spent hold-out whose sidecar does not say so is named');
 
     // regenerating is a no-op: the block is a function of meta/, holdout.json and the journal
     const before = out;
@@ -2013,7 +2038,7 @@ test('e2e-smoke and validate-meta read the demo apps from ui5/demoapps.json', as
     fs.symlinkSync(path.join(REPO, 'node_modules'), path.join(root, 'node_modules'), 'dir');
     fs.writeFileSync(path.join(root, 'ui5', 'demoapps.json'), JSON.stringify({
       apps: { fixtureApp: { name: 'Fixture App' } },
-      ports: { z2ui5_cl_smpc_demo_777: { app: 'fixtureApp', status: 'generated' } },
+      ports: { z2ui5_cl_smpc_demo_777: { app: 'fixtureApp', evidence: {} } },
     }));
     const listed = run(root, 'e2e-smoke.mjs', '--list-demo-apps');
     assert.equal(listed.code, 0, listed.out);

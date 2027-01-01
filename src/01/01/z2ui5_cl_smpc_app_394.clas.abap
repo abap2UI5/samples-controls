@@ -1,6 +1,6 @@
 " @keywords flexbox flex box sap.m flexboxopposingalignment panel button
 " @summary In this Flex Box the items are aligned at opposing ends of the container with justifyContent set to 'SpaceBetween'.
-" @origin sap.m.sample.FlexBoxOpposingAlignment - https://sdk.openui5.org/entity/sap.m.FlexBox/sample/sap.m.sample.FlexBoxOpposingAlignment (status: checked - verified in a running system)
+" @origin sap.m.sample.FlexBoxOpposingAlignment - https://sdk.openui5.org/entity/sap.m.FlexBox/sample/sap.m.sample.FlexBoxOpposingAlignment (evidence: live 2026-11-15 - part of a collective run)
 CLASS z2ui5_cl_smpc_app_394 DEFINITION PUBLIC.
 
   PUBLIC SECTION.

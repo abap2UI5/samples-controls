@@ -23,6 +23,7 @@ import {
   loadUniverseSnapshot, loadPropertiesControls, loadEntityOverrides,
 } from './lib-universe.mjs';
 import { CAT_CTEXT, LIB_CTEXT } from './lib-packages.mjs';
+import { evidenceOf } from './lib/evidence.mjs';
 
 /* Text order from a FIXED locale: a bare localeCompare( ) collates in the
  * locale of whoever runs the generator (sv_SE puts 'Ä' after 'z'), so the
@@ -42,7 +43,9 @@ for (const mf of fs.readdirSync(META).sort()) {
   ports.push(JSON.parse(fs.readFileSync(path.join(META, mf), 'utf8')));
 }
 
-const statusCount = { generated: 0, reviewed: 0, checked: 0 };
+// what is known about the ports (scripts/lib/evidence.mjs) - counted against
+// the classes as they are now, so "code changed since" is today's fact
+const ev = { live: 0, port: 0, collective: 0, liveStale: 0, read: 0, readStale: 0, none: 0, driven: 0 };
 const devCount = {};
 const liveTestPorts = new Set();
 const catCount = {}; // src/01 -> n  (UI5 flavour x release, AGENTS §3)
@@ -61,7 +64,13 @@ const libCount = {}; // sap.m -> n
 const HATCHES = ['structural_diff', 'render_smoke', 'data_fidelity', 'property_gate'];
 const skipCount = Object.fromEntries(HATCHES.map((h) => [h, 0]));
 for (const p of ports) {
-  statusCount[p.status] = (statusCount[p.status] || 0) + 1;
+  {
+    const e = evidenceOf(p, fs.readFileSync(path.join(ROOT, p.file), 'utf8'));
+    if (e.live) { ev.live++; ev[e.live.scope]++; if (e.live.stale) ev.liveStale++; }
+    if (e.read) { ev.read++; if (e.read.stale) ev.readStale++; }
+    if (!e.live && !e.read) ev.none++;
+    if (fs.existsSync(path.join(META, 'interactions', `${p.class}.mjs`))) ev.driven++;
+  }
   for (const d of p.deviations || []) {
     devCount[d.type] = (devCount[d.type] || 0) + 1;
     if (d.type === 'LIVE_TEST') liveTestPorts.add(p.class);
@@ -100,7 +109,7 @@ for (const p of ports) {
 // progress"): ui5/holdout.json reserves samples that are never used as prompt
 // references and never enter a batch; a probe generates them from scratch
 // and scores the run. A hold-out that has been ported is SPENT - it is an
-// ordinary port from then on (never promoted to `checked`), and the only
+// ordinary port from then on (its sidecar says `holdout: true`), and the only
 // record of what it measured is the probe section in docs/history.md. Three
 // facts, all derivable: how many are reserved, how many are spent (a sidecar
 // names the sample), and where the results are written (the journal's
@@ -108,7 +117,7 @@ for (const p of ports) {
 const HOLDOUT = path.join(ROOT, 'ui5', 'holdout.json');
 const holdout = fs.existsSync(HOLDOUT) ? (JSON.parse(fs.readFileSync(HOLDOUT, 'utf8')).samples || []) : [];
 const spent = ports.filter((p) => holdout.includes(p.sample)).sort((a, b) => collate(a.class, b.class));
-const spentChecked = spent.filter((p) => p.status === 'checked');
+const spentUnmarked = spent.filter((p) => p.holdout !== true);
 const HISTORY = path.join(ROOT, 'docs', 'history.md');
 const probeSections = fs.existsSync(HISTORY)
   ? [...fs.readFileSync(HISTORY, 'utf8').matchAll(/^## (.*hold-?out.*probe.*)$/gim)].map((m) => m[1].trim())
@@ -130,7 +139,7 @@ lines.push('| Aspect | State |');
 lines.push('|---|---|');
 lines.push(`| Ports | **${ports.length}** sidecars in \`meta/\` (${catLine}) |`);
 lines.push(`| Per library | ${libLine} |`);
-lines.push(`| Status ladder | ${statusCount.generated} \`generated\` · ${statusCount.reviewed} \`reviewed\` · ${statusCount.checked} \`checked\` (live-verified) |`);
+lines.push(`| Evidence | **${ev.live}** run live — ${ev.port} per port, ${ev.collective} as part of a collective run · **${ev.read}** read against the original · ${ev.none} with none · code changed since: ${ev.liveStale} of the live, ${ev.readStale} of the read (\`node scripts/evidence.mjs --stale\` lists them) · the nightly e2e drives ${ev.driven} and only boots ${ports.length - ev.driven} |`);
 lines.push(`| Deviations | ${devLine} |`);
 lines.push(`| Open LIVE_TESTs | **${liveTestPorts.size} ports** carry at least one \`LIVE_TEST\` deviation — the automated close path is the e2e interaction harness (AGENTS §6 \`e2e_smoke\`) |`);
 const skipLine = HATCHES.map((h) => `${skipCount[h]} ${h.replace('_', '-')}`).join(' · ');
@@ -142,7 +151,7 @@ const spentLine = spent.length
 const probeLine = probeSections.length
   ? `${probeSections.length} probe section(s) in [docs/history.md](docs/history.md): ${probeSections.map((s) => `"${s}"`).join(' · ')}`
   : 'no probe section in docs/history.md yet';
-lines.push(`| Hold-out set (generator KPI) | **${holdout.length}** reserved samples in \`ui5/holdout.json\` · ${spentLine}${spentChecked.length ? ` · **${spentChecked.length} promoted to \`checked\` — a hold-out port must never be** (${spentChecked.map((p) => p.class).join(', ')})` : ''} · results: ${probeLine} — the measurement TRAINING.md "Measuring progress" defines, and the one number that still measures the generator with the portable backlog closed |`);
+lines.push(`| Hold-out set (generator KPI) | **${holdout.length}** reserved samples in \`ui5/holdout.json\` · ${spentLine}${spentUnmarked.length ? ` · **${spentUnmarked.length} without \`holdout: true\`** (${spentUnmarked.map((p) => p.class).join(', ')})` : ''} · results: ${probeLine} — the measurement TRAINING.md "Measuring progress" defines, and the one number that still measures the generator with the portable backlog closed |`);
 // --- upstream drift: the archive against OpenUI5 ---------------------------------
 // ui5/drift.json is written by scripts/check-upstream-drift.mjs from an OpenUI5
 // checkout (weekly, in generate-result); this block only prints what it found.

@@ -1,6 +1,6 @@
 " @keywords icontabbar icon tab bar sap.m icontabbarprocess icontabfilter icontabseparator table overflowtoolbar label column
 " @summary In this example, the Icon Tab Bar is used to apply filters on the same content along a business process.
-" @origin sap.m.sample.IconTabBarProcess - https://sdk.openui5.org/entity/sap.m.IconTabBar/sample/sap.m.sample.IconTabBarProcess (status: checked - verified in a running system)
+" @origin sap.m.sample.IconTabBarProcess - https://sdk.openui5.org/entity/sap.m.IconTabBar/sample/sap.m.sample.IconTabBarProcess (evidence: live 2026-11-15 - part of a collective run; code changed since)
 CLASS z2ui5_cl_smpc_app_618 DEFINITION PUBLIC.
 
   PUBLIC SECTION.

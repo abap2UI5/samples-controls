@@ -9,10 +9,13 @@
     "event_t_arg": true,
     "note": "each breadcrumb link toasts `{0} has been activated` roundtrip-free via control_global MESSAGE_TOAST.show ({0} filled by ${$source>/text}); the app is now init-only"
   },
-  "status": "checked",
-  "checked": {
-    "date": "2026-07-20",
-    "note": "verified in a running system - human live check 2026-07-20 following the interaction checklist (all listed checks passed); RESTAMP after the 2026-07-16 rework (link toast + instant separator switch confirmed)"
+  "evidence": {
+    "live": {
+      "date": "2026-07-20",
+      "scope": "port",
+      "code": "2b8750008dcb",
+      "note": "verified in a running system - human live check 2026-07-20 following the interaction checklist (all listed checks passed); RESTAMP after the 2026-07-16 rework (link toast + instant separator switch confirmed)"
+    }
   },
   "deviations": [
     {

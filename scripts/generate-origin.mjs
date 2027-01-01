@@ -16,18 +16,20 @@
  *
  * So a third generated line, under the two:
  *
- *   " @origin sap.m.sample.ActionListItem - https://sdk.openui5.org/entity/sap.m.ActionListItem/sample/sap.m.sample.ActionListItem (status: checked - verified in a running system)
+ *   " @origin sap.m.sample.ActionListItem - https://sdk.openui5.org/entity/sap.m.ActionListItem/sample/sap.m.sample.ActionListItem (evidence: live 2026-07-20 - run in a system)
  *
  * the demo kit sample, the URL of its page in the demo kit - the same page
- * api.md links - and the sidecar's status, spelled out so the class explains
- * its own rung: `checked - verified in a running system`, `reviewed - read
- * against the original, not run`, `generated - machine-written, not yet
- * reviewed`. A plain `"` comment, like the two above it:
+ * api.md links - and the sidecar's evidence, spelled out so the class says
+ * what is known about it: `live <date> - run in a system`, `live <date> -
+ * part of a collective run`, `read <date> - read against the original, not
+ * run`, `none - machine-written, not yet read or run`, each with `; code
+ * changed since` when the class no longer is the code the evidence was taken
+ * on. A plain `"` comment, like the two above it:
  * not ABAP Doc, so the pattern-lint rule against `"!` in a port is untouched
  * and SLIN/ATC see nothing. Nothing here is invented - every word comes out
- * of the sidecar, and `--check` holds the line to it, so a port whose status
- * moves in meta/ without a regeneration turns this gate red rather than
- * lying in the class.
+ * of the sidecar, and `--check` holds the line to it, so a port whose
+ * evidence moves in meta/ - or whose code moves under its evidence - without
+ * a regeneration turns this gate red rather than lying in the class.
  *
  * The src/04 demo apps get the same line from the other source this repository
  * keeps: ui5/demoapps.json names the app a class rebuilds and how far it is
@@ -47,6 +49,7 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 import { walkFiles } from './lib/src-tree.mjs';
 import { isDemoApp, demoAppOf } from './lib/demoapps.mjs';
+import { evidenceOf } from './lib/evidence.mjs';
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const CHECK = process.argv.includes('--check');
@@ -60,15 +63,36 @@ const pageOf = (entity, sample) => `${DEMOKIT}/entity/${entity}/sample/${sample}
  * its whole header. */
 const GENERATED = 'z2ui5_cl_smpc_app_000';
 
-/* The status word, and what it means, IN the class: a reader in ADT has no
- * TRAINING.md to look the ladder up in, and `(status: generated)` alone told
- * 208 ports' readers nothing they could act on. Since 2026-09-12 the line
- * spells the rung out - the same three sentences the sidecar schema uses. */
-const STATUSES = new Map([
-  ['generated', 'generated - machine-written, not yet reviewed'],
-  ['reviewed', 'reviewed - read against the original, not run'],
-  ['checked', 'checked - verified in a running system'],
-]);
+/* What is known about the port, IN the class: a reader in ADT has no sidecar
+ * and no TRAINING.md. Until 2027-01 this was the ladder word (`status:
+ * checked - verified in a running system`), which said how far a port got and
+ * not on which code - a port rewritten after its check kept the sentence. The
+ * line now carries the evidence itself (scripts/lib/evidence.mjs): what was
+ * done, when, and whether the class has changed since. The e2e half of the
+ * label stays out of the class: it depends on a file under meta/, and a
+ * class header that moves when a test is added is churn in 670 files. */
+const EXPLAIN = {
+  port: 'run in a system',
+  collective: 'part of a collective run',
+  read: 'read against the original, not run',
+  none: 'none - machine-written, not yet read or run',
+};
+/** The parenthesis, in falling length: explained, bare, and - for the two
+ *  sample ids that leave no room at all - without the word `evidence`. */
+function evidenceForms(meta, source) {
+  const ev = evidenceOf(meta, source);
+  const best = ev.live ? 'live' : ev.read ? 'read' : null;
+  if (!best) return [`(evidence: ${EXPLAIN.none})`, '(evidence: none)'];
+  const what = best === 'live' ? EXPLAIN[ev.live.scope] : EXPLAIN.read;
+  const head = `${best} ${ev[best].date}`;
+  const stale = ev[best].stale;
+  return [
+    `(evidence: ${head} - ${what}${stale ? '; code changed since' : ''})`,
+    `(evidence: ${head}${stale ? '; code changed since' : ''})`,
+    `(${head}${stale ? ', changed since' : ''})`,
+    `(${head}${stale ? ', stale' : ''})`,
+  ];
+}
 
 const problems = [];
 let write = 0;
@@ -89,29 +113,27 @@ for (const file of walkFiles(path.join(ROOT, 'src'), '.clas.abap')) {
       problems.push(`${cls}: sits in src/04 but ui5/demoapps.json names no app for it - add it to the \`ports\` block`);
       continue;
     }
-    if (!STATUSES.has(app.status)) {
-      problems.push(`${cls}: ui5/demoapps.json gives it the status "${app.status}" - use generated, reviewed or checked`);
-      continue;
-    }
-    line = `" @origin demo app ${app.name} (${app.key}) - ${DEMOKIT}/demoapps (status: ${STATUSES.get(app.status)})`;
+    line = `" @origin demo app ${app.name} (${app.key}) - ${DEMOKIT}/demoapps ${evidenceForms(app, source)[0]}`;
   }
 
   const metaPath = path.join(ROOT, 'meta', `${cls}.json`);
   if (!line && !fs.existsSync(metaPath)) { skipped += 1; continue; }   // the src/03 collection
   const meta = line ? {} : JSON.parse(fs.readFileSync(metaPath, 'utf8'));
 
-  if (!line && (!meta.sample || !meta.entity || !STATUSES.has(meta.status))) {
-    problems.push(`${cls}: the sidecar names no sample, no entity or no known status - nothing to write an @origin line from`);
+  if (!line && (!meta.sample || !meta.entity || !meta.evidence)) {
+    problems.push(`${cls}: the sidecar names no sample, no entity or no evidence - nothing to write an @origin line from`);
     continue;
   }
-  /* The explained status is the line; the bare word is the fallback for the
-   * one sample id long enough to push the explained form over abaplint's 255
+  /* The explained evidence is the line; the shorter forms are the fallback
+   * for the sample ids long enough to push it over abaplint's 255
    * (sap.ui.table.sample.TreeTable.HierarchyMaintenanceJSONTreeBinding, app
-   * 365, lands at 260). Its meaning is on every sibling line, and a status
-   * word is better than no line. */
+   * 365, and the p13n samples). The meaning is on every sibling line, and a
+   * short line is better than none. */
   const head = line ? '' : `" @origin ${meta.sample} - ${pageOf(meta.entity, meta.sample)}`;
-  if (!line) line = `${head} (status: ${STATUSES.get(meta.status)})`;
-  if (head && line.length > 255) line = `${head} (status: ${meta.status})`;
+  if (!line) {
+    const forms = evidenceForms(meta, source).map((f) => `${head} ${f}`);
+    line = forms.find((f) => f.length <= 255) || forms[forms.length - 1];
+  }
   if (line.length > 255) {
     problems.push(`${cls}: the @origin line would be ${line.length} characters, over abaplint's 255`);
     continue;
@@ -138,7 +160,7 @@ for (const file of walkFiles(path.join(ROOT, 'src'), '.clas.abap')) {
 }
 
 console.log(CHECK
-  ? `origin: ${already} port(s) name their demo kit sample and their status; ${skipped} collection class(es) carry no sidecar and no line`
+  ? `origin: ${already} port(s) name their demo kit sample and their evidence; ${skipped} collection class(es) carry no sidecar and no line`
   : `origin: ${write} written, ${already} already current, ${skipped} collection class(es) skipped`);
 
 if (problems.length) {

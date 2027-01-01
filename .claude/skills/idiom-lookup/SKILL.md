@@ -68,8 +68,9 @@ renders blank with no error at all.
 > the `sdk.openui5.org` rule — verify each seeded value against the sample's
 > actual mock, not the neighbour.
 
-Read the 2–3 nearest ones before writing a new port. Prefer `checked` ports
-(live-verified) as references:
+Read the 2–3 nearest ones before writing a new port. Prefer ports run live
+**per port** and unchanged since (`node scripts/evidence.mjs --stale` lists the
+ones whose code moved after their check) as references:
 
 | App | Sample | Shows |
 |-----|--------|-------|

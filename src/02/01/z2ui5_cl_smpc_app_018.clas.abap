@@ -1,6 +1,6 @@
 " @keywords datetimepicker date time picker sap.m enables users select panel label text simpleform
 " @summary With the DateTimePicker a Date can be entered or selected including the time part.
-" @origin sap.m.sample.DateTimePicker - https://sdk.openui5.org/entity/sap.m.DateTimePicker/sample/sap.m.sample.DateTimePicker (status: checked - verified in a running system)
+" @origin sap.m.sample.DateTimePicker - https://sdk.openui5.org/entity/sap.m.DateTimePicker/sample/sap.m.sample.DateTimePicker (evidence: live 2026-07-20 - run in a system; code changed since)
 CLASS z2ui5_cl_smpc_app_018 DEFINITION PUBLIC.
 
   PUBLIC SECTION.

@@ -656,7 +656,7 @@ the scannable summary of those.
 - **A formatter is business logic — port the whole rule, units included.**
   `Formatter.weightState`'s boundaries are 1 and 5 KILOGRAMS and it divides a
   `G` row by 1000 first; apps 377/298 compared the raw measure against
-  1000/2000 and mis-coloured 66 of 123 rows. Copy from a `checked` sibling
+  1000/2000 and mis-coloured 66 of 123 rows. Copy from a live-checked sibling
   (app 009 had it right) rather than from the nearest port.
 - **Check literal texts against THIS sample's own files.** Apps 357/360 took
   two column headers from a neighbouring sample's `metadata.xml` while their

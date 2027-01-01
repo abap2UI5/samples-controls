@@ -9,10 +9,16 @@
     "event_t_arg": true,
     "note": "every button press carries the pressed control's own text - control_global MESSAGE_TOAST.show with a {0} template filled by ${$source>/text} - and the ActionSheet is a real fragment anchored via popover_display. Corrected 2026-08-21: the note still described per-button HARDCODED text and pointed at an IMPROVISED deviation that no longer exists, contradicting the deviation beside it."
   },
-  "status": "checked",
-  "checked": {
-    "date": "2026-11-15",
-    "note": "verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note"
+  "evidence": {
+    "read": {
+      "date": "2026-08-21",
+      "code": "2f13299c3f1f"
+    },
+    "live": {
+      "date": "2026-11-15",
+      "scope": "collective",
+      "code": "0afdc050c7f1"
+    }
   },
   "deviations": [
     {

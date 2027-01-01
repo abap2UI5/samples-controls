@@ -5,7 +5,6 @@
   "file": "src/01/z2ui5_cl_smpc_app_002.clas.abap",
   "batch": "b01",
   "audit": { "frontend_action": false, "event_t_arg": false },
-  "status": "generated",
-  "checked": null,
+  "evidence": {},
   "deviations": []
 }

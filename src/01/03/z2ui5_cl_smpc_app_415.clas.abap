@@ -1,6 +1,6 @@
 " @keywords objectpageheader object header sap.uxap objectpageheaderwithallcontrols objectpagelayout objectpageheaderactionbutton breadcrumbs link verticallayout objectstatus text
 " @summary This is an example of an ObjectPageHeader containing all possible controls in it.
-" @origin sap.uxap.sample.ObjectPageHeaderWithAllControls - https://sdk.openui5.org/entity/sap.uxap.ObjectPageHeader/sample/sap.uxap.sample.ObjectPageHeaderWithAllControls (status: checked - verified in a running system)
+" @origin sap.uxap.sample.ObjectPageHeaderWithAllControls - https://sdk.openui5.org/entity/sap.uxap.ObjectPageHeader/sample/sap.uxap.sample.ObjectPageHeaderWithAllControls (evidence: live 2026-11-15 - part of a collective run)
 CLASS z2ui5_cl_smpc_app_415 DEFINITION PUBLIC.
 
   PUBLIC SECTION.

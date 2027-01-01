@@ -9,10 +9,16 @@
     "event_t_arg": true,
     "note": "GENERIC_TAG_PRESS carries $event.oSource.sId and builds the Card popover fragment shown anchored via client->popover_display( xml = ... by_id = ... ); TOGGLE_FOOTER flips the showFooter model flag and re-renders"
   },
-  "status": "checked",
-  "checked": {
-    "date": "2026-11-15",
-    "note": "verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note"
+  "evidence": {
+    "read": {
+      "date": "2026-08-13",
+      "code": "b554fc80cb43"
+    },
+    "live": {
+      "date": "2026-11-15",
+      "scope": "collective",
+      "code": "c6f6dd482c15"
+    }
   },
   "deviations": [
     {

@@ -9,8 +9,18 @@
     "event_t_arg": true,
     "note": "each button press builds a core:FragmentDefinition ResponsivePopover server-side and shows it anchored via client->popover_display( xml = ... by_id = $event.oSource.sId ); the action/footer buttons close it via follow_up_action( cs_event-popover_close )"
   },
-  "status": "reviewed",
-  "checked": null,
+  "evidence": {
+    "read": {
+      "date": "2026-08-13",
+      "code": "9db141143ab2"
+    },
+    "live": {
+      "date": "2026-11-15",
+      "scope": "collective",
+      "code": "dba07ab7c8e1"
+    }
+  },
+  "holdout": true,
   "deviations": [
     {
       "type": "POST_171",

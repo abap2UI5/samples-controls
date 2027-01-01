@@ -1,6 +1,6 @@
 " @keywords infolabel info label sap.tnt status labels scrollcontainer flexbox text
 " @summary InfoLabel with all available color schemes
-" @origin sap.tnt.sample.InfoLabel - https://sdk.openui5.org/entity/sap.tnt.InfoLabel/sample/sap.tnt.sample.InfoLabel (status: checked - verified in a running system)
+" @origin sap.tnt.sample.InfoLabel - https://sdk.openui5.org/entity/sap.tnt.InfoLabel/sample/sap.tnt.sample.InfoLabel (evidence: live 2026-11-15 - part of a collective run)
 CLASS z2ui5_cl_smpc_app_113 DEFINITION PUBLIC.
 
   PUBLIC SECTION.

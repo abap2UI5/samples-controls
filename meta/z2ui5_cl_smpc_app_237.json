@@ -8,8 +8,18 @@
     "frontend_action": true,
     "event_t_arg": true
   },
-  "status": "reviewed",
-  "checked": null,
+  "evidence": {
+    "read": {
+      "date": "2026-08-13",
+      "code": "891ef4d8854f"
+    },
+    "live": {
+      "date": "2026-11-15",
+      "scope": "collective",
+      "code": "b36db9fe8f76"
+    }
+  },
+  "holdout": true,
   "deviations": [
     {
       "type": "NOTE",

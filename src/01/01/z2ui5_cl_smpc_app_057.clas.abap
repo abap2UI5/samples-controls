@@ -1,6 +1,6 @@
 " @keywords inputlistitem input list item sap.m items hosting switch checkbox radiobutton select hbox
 " @summary Use the Input List Item on phones to build form like user interfaces.
-" @origin sap.m.sample.InputListItem - https://sdk.openui5.org/entity/sap.m.InputListItem/sample/sap.m.sample.InputListItem (status: checked - verified in a running system)
+" @origin sap.m.sample.InputListItem - https://sdk.openui5.org/entity/sap.m.InputListItem/sample/sap.m.sample.InputListItem (evidence: live 2026-11-15 - part of a collective run)
 CLASS z2ui5_cl_smpc_app_057 DEFINITION PUBLIC.
 
   PUBLIC SECTION.

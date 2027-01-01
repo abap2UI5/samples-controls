@@ -54,6 +54,7 @@
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
+import { statusOf } from '../lib/evidence.mjs';
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const META = path.join(ROOT, 'meta');
@@ -113,7 +114,7 @@ for (const m of metas) {
     if (!names.size) continue;
     hits++;
     const claim = d.what.match(CLAIM)[0];
-    console.log(`${m.class} [${m.status}] ${d.type} — claims "${claim}" and names ${[...names].join(', ')}`);
+    console.log(`${m.class} [${statusOf(m)}] ${d.type} — claims "${claim}" and names ${[...names].join(', ')}`);
     console.log(`    none of those is on the framework's denylist. Check whether the ARGUMENTS can travel`);
     console.log(`    (string/int/bool/controlId/anchor), and whether an AGGREGATION would do instead. (${m.sample})`);
   }

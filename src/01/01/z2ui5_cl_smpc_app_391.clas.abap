@@ -1,6 +1,6 @@
 " @keywords segmentedbutton segmented button sap.m segmentedbuttonli list inputlistitem segmentedbuttonitem
 " @summary Segmented Button used in Input List Item component
-" @origin sap.m.sample.SegmentedButtonLI - https://sdk.openui5.org/entity/sap.m.SegmentedButton/sample/sap.m.sample.SegmentedButtonLI (status: checked - verified in a running system)
+" @origin sap.m.sample.SegmentedButtonLI - https://sdk.openui5.org/entity/sap.m.SegmentedButton/sample/sap.m.sample.SegmentedButtonLI (evidence: live 2026-11-15 - part of a collective run)
 CLASS z2ui5_cl_smpc_app_391 DEFINITION PUBLIC.
 
   PUBLIC SECTION.

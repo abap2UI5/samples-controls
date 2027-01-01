@@ -9,10 +9,13 @@
     "event_t_arg": true,
     "note": "every event (press, itemSelected, defaultAction/-Accept, beforeMenuOpen) toasts roundtrip-free via control_global MESSAGE_TOAST.show - the two dynamic ones compose a template (`{0} Pressed` + $event.oSource.sId, `Action triggered on item: {0}` + ${$parameters>/item}.getText()), so the app is init-only"
   },
-  "status": "checked",
-  "checked": {
-    "date": "2026-07-22",
-    "note": "verified in a running system 2026-07-22: itemSelected/press/defaultAction/beforeMenuOpen all fire their toasts and the item text resolves."
+  "evidence": {
+    "live": {
+      "date": "2026-07-22",
+      "scope": "port",
+      "code": "6ad76ef5d87c",
+      "note": "verified in a running system 2026-07-22: itemSelected/press/defaultAction/beforeMenuOpen all fire their toasts and the item text resolves."
+    }
   },
   "deviations": [
     {

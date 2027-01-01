@@ -9,10 +9,12 @@
     "event_t_arg": true,
     "note": "the pressed product / supplier and the search query travel with the events"
   },
-  "status": "checked",
-  "checked": {
-    "date": "2026-11-15",
-    "note": "verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note"
+  "evidence": {
+    "live": {
+      "date": "2026-11-15",
+      "scope": "collective",
+      "code": "03cf5fe264fe"
+    }
   },
   "deviations": [
     {

@@ -1,6 +1,6 @@
 " @keywords blockbase block base sap.uxap blockbaseeventing html objectpagelayout objectpageheader objectpagesection objectpagesubsection vbox button
 " @summary Uses of a block that is firing a dummy event
-" @origin sap.uxap.sample.BlockBaseEventing - https://sdk.openui5.org/entity/sap.uxap.BlockBase/sample/sap.uxap.sample.BlockBaseEventing (status: checked - verified in a running system)
+" @origin sap.uxap.sample.BlockBaseEventing - https://sdk.openui5.org/entity/sap.uxap.BlockBase/sample/sap.uxap.sample.BlockBaseEventing (evidence: live 2026-11-15 - part of a collective run)
 CLASS z2ui5_cl_smpc_app_410 DEFINITION PUBLIC.
 
   PUBLIC SECTION.

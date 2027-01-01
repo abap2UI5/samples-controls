@@ -1,6 +1,6 @@
 " @keywords fixflex fix flex sap.ui.layout fixflexhorizontal html image text
 " @summary Shows a FixFlex control with a horizontal layout.
-" @origin sap.ui.layout.sample.FixFlexHorizontal - https://sdk.openui5.org/entity/sap.ui.layout.FixFlex/sample/sap.ui.layout.sample.FixFlexHorizontal (status: checked - verified in a running system)
+" @origin sap.ui.layout.sample.FixFlexHorizontal - https://sdk.openui5.org/entity/sap.ui.layout.FixFlex/sample/sap.ui.layout.sample.FixFlexHorizontal (evidence: live 2026-11-15 - part of a collective run)
 CLASS z2ui5_cl_smpc_app_219 DEFINITION PUBLIC.
 
   PUBLIC SECTION.

@@ -1,6 +1,6 @@
 " @keywords combobox combo box sap.m comboboxvalidation verticallayout label item
 " @summary The combo box control could be restricted to allow selection only from the items in the list.
-" @origin sap.m.sample.ComboBoxValidation - https://sdk.openui5.org/entity/sap.m.ComboBox/sample/sap.m.sample.ComboBoxValidation (status: checked - verified in a running system)
+" @origin sap.m.sample.ComboBoxValidation - https://sdk.openui5.org/entity/sap.m.ComboBox/sample/sap.m.sample.ComboBoxValidation (evidence: live 2026-11-15 - part of a collective run)
 CLASS z2ui5_cl_smpc_app_475 DEFINITION PUBLIC.
 
   PUBLIC SECTION.

@@ -1,6 +1,6 @@
 " @keywords semanticpage semantic sap.m.semantic master-detail actions splitcontainer masterpage pageaccessiblelandmarkinfo sortselect item filteraction groupaction
 " @summary Semantic Page Master/Detail
-" @origin sap.m.sample.SemanticPage - https://sdk.openui5.org/entity/sap.m.semantic.SemanticPage/sample/sap.m.sample.SemanticPage (status: checked - verified in a running system)
+" @origin sap.m.sample.SemanticPage - https://sdk.openui5.org/entity/sap.m.semantic.SemanticPage/sample/sap.m.sample.SemanticPage (evidence: live 2026-11-15 - part of a collective run)
 CLASS z2ui5_cl_smpc_app_107 DEFINITION PUBLIC.
 
   PUBLIC SECTION.

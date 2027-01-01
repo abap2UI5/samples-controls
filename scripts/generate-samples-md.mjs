@@ -48,7 +48,7 @@
  * full name each collection class states in its own `@summary`.
  *
  * The one addition this repository makes to that shape is a TRAILING block per
- * row — `<br><sub>✓ checked · 2 deviations</sub>` — carrying the sidecar's
+ * row — `<br><sub>✓ live 2026-07-20 · e2e interaction · 2 deviations</sub>` — carrying the sidecar's
  * verification status, which used to live only in meta/<class>.json and
  * STATUS.md, invisible to anybody browsing the catalogue. It is safe against
  * the shared parser BY ITS DESIGN, not by luck: mcp-server matches the blocks
@@ -67,6 +67,7 @@ import { fileURLToPath } from 'url';
 import { readDescript } from './lib/descript.mjs';
 import { walkFiles } from './lib/src-tree.mjs';
 import { isDemoApp, demoAppOf, loadDemoApps } from './lib/demoapps.mjs';
+import { statusOf, evidenceOf, evidenceLabel } from './lib/evidence.mjs';
 import { sampleNames } from './lib/sample-names.mjs';
 
 /* Text order from a FIXED locale: a bare localeCompare( ) collates in the
@@ -139,7 +140,11 @@ function scan() {
       sapui5: collection,
       demo: Boolean(demo),
       overview: cls === 'z2ui5_cl_smpc_app_000',
-      status: meta?.status || demo?.status || '',
+      status: meta || demo ? statusOf(meta || demo) : '',
+      // what is known about the port, as one phrase (scripts/lib/evidence.mjs)
+      evidence: meta || demo
+        ? evidenceLabel(evidenceOf(meta || demo, source), fs.existsSync(path.join(ROOT, 'meta', 'interactions', `${cls}.mjs`)))
+        : '',
       devCount: (meta?.deviations || []).length,
     });
   }
@@ -171,7 +176,7 @@ const demoapps = all.filter((s) => s.demo);
 /* The verification marker — the sidecar's status ladder, one symbol each,
  * defined in the legend at the top of the page. The SAPUI5 collection carries
  * none: those classes have no sidecar because they are not ports. */
-const MARK = { checked: '✓ checked', reviewed: '◐ reviewed', generated: '○ generated' };
+const MARK = { checked: '✓', reviewed: '◐', generated: '○' };
 
 const row = (s) => {
   /* `**<entity>** — <demo kit sample name>`, the shared `title — sub` row
@@ -183,7 +188,7 @@ const row = (s) => {
   /* Only ever AFTER a keywords block — the shared parser reads the first
    * <sub> block as the keywords (see the header comment). */
   const mark = keywords && MARK[s.status]
-    ? `<br><sub>${MARK[s.status]}${s.devCount ? ` · ${s.devCount} deviation${s.devCount === 1 ? '' : 's'}` : ''}</sub>`
+    ? `<br><sub>${MARK[s.status]} ${s.evidence}${s.devCount ? ` · ${s.devCount} deviation${s.devCount === 1 ? '' : 's'}` : ''}</sub>`
     : '';
   return `| ${head}${summary}${keywords}${mark} | [\`${s.cls.toUpperCase()}\`](${s.rel}) |`;
 };
@@ -263,9 +268,11 @@ this repository with [abapGit](https://abapgit.org), then open
 the whole sample.
 
 **How far each one is verified** — the small marker closing a row:
-✓ \`checked\`, a human watched this port run in a real system ·
-◐ \`reviewed\`, read against its original, not yet run ·
-○ \`generated\`, machine-written and not yet reviewed.
+✓ \`live\`, run in a real system - this port on its own, or \`(collective)\` as part of a run recorded as a whole ·
+◐ \`read\`, read against its original, not yet run ·
+○ no evidence, machine-written.
+\`code changed since\` means the class is no longer the code that evidence was taken on;
+\`e2e interaction\` means the nightly run drives the port, \`e2e boot only\` that it only starts and renders it.
 \`· n deviations\` counts the declared, typed differences from the original —
 what each one is lives in the port's \`meta/<class>.json\`, and
 [STATUS.md](STATUS.md) carries the corpus-wide tallies. The SAPUI5 collection

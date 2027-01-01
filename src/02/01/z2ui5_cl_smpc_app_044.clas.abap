@@ -1,6 +1,6 @@
 " @keywords pdfviewer sap.m pdf viewer opening popup dialog carousel image
 " @summary A PDF viewer opening as a popup dialog.
-" @origin sap.m.sample.PDFViewerPopup - https://sdk.openui5.org/entity/sap.m.PDFViewer/sample/sap.m.sample.PDFViewerPopup (status: checked - verified in a running system)
+" @origin sap.m.sample.PDFViewerPopup - https://sdk.openui5.org/entity/sap.m.PDFViewer/sample/sap.m.sample.PDFViewerPopup (evidence: live 2026-07-20 - run in a system; code changed since)
 CLASS z2ui5_cl_smpc_app_044 DEFINITION PUBLIC.
 
   PUBLIC SECTION.

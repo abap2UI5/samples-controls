@@ -1,6 +1,6 @@
 " @keywords cssgrid sap.ui.layout.cssgrid gridtemplaterows html slider panel overflowtoolbar title simpleform label combobox item
 " @summary Example of setting gridTemplateRows and gridTemplateColumns properties.
-" @origin sap.ui.layout.sample.GridTemplateRows - https://sdk.openui5.org/entity/sap.ui.layout.cssgrid.CSSGrid/sample/sap.ui.layout.sample.GridTemplateRows (status: checked - verified in a running system)
+" @origin sap.ui.layout.sample.GridTemplateRows - https://sdk.openui5.org/entity/sap.ui.layout.cssgrid.CSSGrid/sample/sap.ui.layout.sample.GridTemplateRows (evidence: live 2026-11-15 - part of a collective run)
 CLASS z2ui5_cl_smpc_app_349 DEFINITION PUBLIC.
 
   PUBLIC SECTION.

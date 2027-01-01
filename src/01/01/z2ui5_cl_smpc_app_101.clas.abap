@@ -1,6 +1,6 @@
 " @keywords wizard sap.m multi-step product creation navcontainer wizardstep messagestrip text hbox segmentedbutton segmentedbuttonitem
 " @summary The Wizard is useful for breaking down complex tasks into smaller steps.
-" @origin sap.m.sample.Wizard - https://sdk.openui5.org/entity/sap.m.Wizard/sample/sap.m.sample.Wizard (status: reviewed - read against the original, not run)
+" @origin sap.m.sample.Wizard - https://sdk.openui5.org/entity/sap.m.Wizard/sample/sap.m.sample.Wizard (evidence: live 2026-11-15 - part of a collective run)
 CLASS z2ui5_cl_smpc_app_101 DEFINITION PUBLIC.
 
   PUBLIC SECTION.

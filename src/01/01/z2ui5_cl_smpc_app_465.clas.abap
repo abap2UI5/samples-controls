@@ -1,6 +1,6 @@
 " @keywords icontabbar icon tab bar sap.m icontabbaroverflowselectlist icontabfilter text
 " @summary In this example when there is not enough space for all tab items to fit on the screen, the rest are displayed in an overflow select list for easier selection.
-" @origin sap.m.sample.IconTabBarOverflowSelectList - https://sdk.openui5.org/entity/sap.m.IconTabBar/sample/sap.m.sample.IconTabBarOverflowSelectList (status: checked - verified in a running system)
+" @origin sap.m.sample.IconTabBarOverflowSelectList - https://sdk.openui5.org/entity/sap.m.IconTabBar/sample/sap.m.sample.IconTabBarOverflowSelectList (evidence: live 2026-11-15 - part of a collective run)
 CLASS z2ui5_cl_smpc_app_465 DEFINITION PUBLIC.
 
   PUBLIC SECTION.

@@ -1,6 +1,6 @@
 " @keywords textarea text area sap.m textareamaxlength verticallayout
 " @summary Shows the behavior of the control with the new showExceededText property (since 1.48) and maxLength = true
-" @origin sap.m.sample.TextAreaMaxLength - https://sdk.openui5.org/entity/sap.m.TextArea/sample/sap.m.sample.TextAreaMaxLength (status: checked - verified in a running system)
+" @origin sap.m.sample.TextAreaMaxLength - https://sdk.openui5.org/entity/sap.m.TextArea/sample/sap.m.sample.TextAreaMaxLength (evidence: live 2026-11-15 - part of a collective run)
 CLASS z2ui5_cl_smpc_app_485 DEFINITION PUBLIC.
 
   PUBLIC SECTION.

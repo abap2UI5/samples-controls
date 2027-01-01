@@ -1,6 +1,6 @@
 " @keywords tokenizer sap.m tokenizermultiline verticallayout text token
 " @summary Tokenizer with Multi-line support and Clear All button
-" @origin sap.m.sample.TokenizerMultiLine - https://sdk.openui5.org/entity/sap.m.Tokenizer/sample/sap.m.sample.TokenizerMultiLine (status: checked - verified in a running system)
+" @origin sap.m.sample.TokenizerMultiLine - https://sdk.openui5.org/entity/sap.m.Tokenizer/sample/sap.m.sample.TokenizerMultiLine (evidence: live 2026-11-15 - part of a collective run)
 CLASS z2ui5_cl_smpc_app_432 DEFINITION PUBLIC.
 
   PUBLIC SECTION.

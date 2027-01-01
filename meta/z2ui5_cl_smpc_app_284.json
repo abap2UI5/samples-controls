@@ -9,10 +9,16 @@
     "event_t_arg": true,
     "note": "control_by_id navigateBack on the popup's MessageView"
   },
-  "status": "checked",
-  "checked": {
-    "date": "2026-11-15",
-    "note": "verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note"
+  "evidence": {
+    "read": {
+      "date": "2026-08-21",
+      "code": "2d87f4a1e3eb"
+    },
+    "live": {
+      "date": "2026-11-15",
+      "scope": "collective",
+      "code": "548e79bc9135"
+    }
   },
   "deviations": [
     {

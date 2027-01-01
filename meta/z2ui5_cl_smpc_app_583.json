@@ -9,10 +9,12 @@
     "event_t_arg": true,
     "note": "control_global MESSAGE_TOAST composed from the pressed ProductSwitchItem; the switcher button id anchors the popover"
   },
-  "status": "checked",
-  "checked": {
-    "date": "2026-11-15",
-    "note": "verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note"
+  "evidence": {
+    "live": {
+      "date": "2026-11-15",
+      "scope": "collective",
+      "code": "a825b5493eb8"
+    }
   },
   "deviations": [
     {

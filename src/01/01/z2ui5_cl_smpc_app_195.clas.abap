@@ -1,6 +1,6 @@
 " @keywords list sap.m listfooter standardlistitem
 " @summary With the 'footerText' property you can set a message that is shown at the very end of the list.
-" @origin sap.m.sample.ListFooter - https://sdk.openui5.org/entity/sap.m.List/sample/sap.m.sample.ListFooter (status: checked - verified in a running system)
+" @origin sap.m.sample.ListFooter - https://sdk.openui5.org/entity/sap.m.List/sample/sap.m.sample.ListFooter (evidence: live 2026-11-15 - part of a collective run)
 CLASS z2ui5_cl_smpc_app_195 DEFINITION PUBLIC.
 
   PUBLIC SECTION.
