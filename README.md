@@ -29,7 +29,15 @@ how to express a control in ABAP? Its sample is already here — or on its way.
 #### Try it in 60 seconds
 
 1. Install [abap2UI5](https://github.com/abap2UI5/abap2UI5).
-2. Pull this repository with [abapGit](https://abapgit.org). What arrives:
+2. Pull this repository with [abapGit](https://abapgit.org) — one of two
+   branches:
+   - **`core`** for a quick start: `src/01` only, the ports for OpenUI5
+     ≤ 1.71 that every system renders, and an overview app that lists exactly
+     those. Rebuilt from `main` on every push; standard ABAP.
+   - **`main`** for everything — expect the activation to take a few minutes.
+
+   Both install the same class names, so switch the branch in abapGit rather
+   than installing both. What arrives from `main`:
    **one class per sample or app, in four folders** — `src/01` (the ports for
    OpenUI5 ≤ 1.71, what every system renders), `src/02` (the ports that need
    a UI5 runtime newer than 1.71: they install and activate on any release,
@@ -39,10 +47,9 @@ how to express a control in ABAP? Its sample is already here — or on its way.
    applications, one class each); the live counts are in
    [STATUS.md](STATUS.md). ABAP-wise every
    class is Cloud-ready and runs from NetWeaver 7.02 on, see
-   [Compatibility](#compatibility). There are no per-library branches yet
+   [Compatibility](#compatibility). There are no per-library branches
    (unlike [samples-stack](https://github.com/abap2UI5/samples-stack), which
-   ships one branch per package) — pulling the whole repository is the one
-   way in, so expect the activation to take a few minutes.
+   ships one branch per package) — `core` is the one smaller cut.
 3. Start **`z2ui5_cl_smpc_app_000`** — every sample in one searchable
    table: each row links the original UI5 sample and its ABAP rebuild, and
    one click starts the app right in your system.

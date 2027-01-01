@@ -870,7 +870,8 @@ CLASS ${CLASS} IMPLEMENTATION.
                         )->tag( \`Button\`
                             )->a( n = \`text\`    t = |Demo apps ({ lines( t_demo ) })|
                             )->a( n = \`icon\`    v = \`sap-icon://product\`
-                            )->a( n = \`tooltip\` v = \`The UI5 demo apps - whole applications, one class each\`
+                            )->a( n = \`tooltip\` v = \`The UI5 demo apps - whole applications, one class each\`${demos.length ? '' : `
+                            )->a( n = \`visible\` v = \`false\``}
                             )->a( n = \`press\`   v = client->_event( \`DEMO_APPS\` )
                         )->tag( \`Label\`
                             )->a( n = \`text\` v = \`Shell\`

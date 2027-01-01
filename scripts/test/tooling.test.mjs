@@ -2388,3 +2388,34 @@ test('json-to-abap: rowsToAbapValue splits a long table into VALUE #( BASE ) sta
   // a short table stays one statement
   assert.equal(rowsToAbapValue(rows.slice(0, 2), undefined, { var: 't_rows' }).match(/VALUE #\(/g).length, 1);
 });
+
+/* ------------------------------------------------------------ build-core */
+
+/* The `core` branch is src/01 and an overview of src/01. Run over the real
+ * repository: the fixture has no overview app to generate, and what matters
+ * is exactly that the real tree stays a clean cut. */
+test('build-core: the tree is src/01 plus an overview that lists exactly those ports', () => {
+  const out = fs.mkdtempSync(path.join(os.tmpdir(), 'core-'));
+  try {
+    const r = spawnSync('node', [path.join(REPO, 'scripts', 'build-core.mjs'), '--out', out], { encoding: 'utf8' });
+    assert.equal(r.status, 0, `${r.stdout}${r.stderr}`);
+
+    assert.deepEqual(fs.readdirSync(out).sort(), ['.abapgit.xml', 'LICENSE', 'README.md', 'src']);
+    assert.deepEqual(fs.readdirSync(path.join(out, 'src')).sort(),
+      ['01', 'package.devc.xml', 'z2ui5_cl_smpc_app_000.clas.abap', 'z2ui5_cl_smpc_app_000.clas.xml']);
+
+    const inCore = fs.readdirSync(path.join(REPO, 'meta'))
+      .filter((f) => /^z2ui5_cl_smpc_app_\d+\.json$/.test(f))
+      .map((f) => JSON.parse(fs.readFileSync(path.join(REPO, 'meta', f), 'utf8')))
+      .filter((m) => m.file.startsWith('src/01/'));
+    assert.match(r.stdout, new RegExp(`z2ui5_cl_smpc_app_000: ${inCore.length} apps across \\d+ controls, 0 demo apps`));
+    for (const m of inCore) assert.ok(fs.existsSync(path.join(out, m.file)), `${m.file} is on the branch`);
+
+    // a second run into the same folder must not silently merge two states
+    const again = spawnSync('node', [path.join(REPO, 'scripts', 'build-core.mjs'), '--out', out], { encoding: 'utf8' });
+    assert.equal(again.status, 2);
+    assert.match(again.stderr, /is not empty/);
+  } finally {
+    fs.rmSync(out, { recursive: true, force: true });
+  }
+});

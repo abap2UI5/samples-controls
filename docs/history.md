@@ -7,7 +7,30 @@ same-change discipline as AGENTS.md §10). The current point-in-time state
 [STATUS.md](../STATUS.md). Numbers quoted inside these sections are snapshots
 of their date and are NOT kept current._
 
-## 2027-01-01 (latest) — the hold-out probe is a script, and the hold-out samples are backlog
+## 2027-01-01 (latest) — a `core` branch: src/01 and an overview of it
+
+"Try it in 60 seconds" ended in "pulling the whole repository is the one way
+in, so expect the activation to take a few minutes": 690 classes for somebody
+who wants to see how one control is written.
+
+**Now:** `.github/workflows/build-core.yaml` pushes the branch `core` on every
+push to main - `src/01` (401 ports, the ones every system renders), the
+overview app generated for exactly those
+(`generate-overview.mjs --only src/01 --out <dir>`; its demo-apps button is
+hidden, there are none on the branch), `.abapgit.xml`, `LICENSE` and a short
+README. `scripts/build-core.mjs` builds the tree; the workflow lints it with
+main's `abaplint.jsonc` before pushing and reuses the tree-push step of
+`build-rename` (second parent = the main commit, no push without a change).
+
+- **Checked here:** the tree builds (401 classes + the overview, 811 files),
+  abaplint reports 0 issues on it with the abap2UI5 dependency resolved, and
+  main's own overview is byte-identical after the change. **Not checked:**
+  the workflow itself - it runs on main only, so its first run is the merge.
+- No 702, cloud or `/Z2UI5/` variant of `core`; each is a matrix row away.
+- `check:overview` (the 1.71 property gate on the overview) was not run on
+  the core variant; it differs from main's by one `visible = false`.
+
+## 2027-01-01 — the hold-out probe is a script, and the hold-out samples are backlog
 
 Probes #1 and #2 (2026-07-19, 2026-07-26) were run by hand from a protocol in
 prose, and there was no third: five months and 400 ports later nobody knew

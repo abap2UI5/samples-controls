@@ -16,6 +16,10 @@
  * and the DESCRIPT, so the sidecar stays the one source).
  *
  * Run:  node scripts/generate-overview.mjs
+ *       node scripts/generate-overview.mjs --only src/01 --out <dir>
+ *         (the overview of ONE category folder, written into <dir> instead
+ *          of src/ - what scripts/build-core.mjs puts on the `core` branch;
+ *          the demo apps live in src/04 and are left out with it)
  *       node scripts/generate-overview.mjs --update-entities
  *         (rebuilds ui5/openui5-entities.json from the installed @openui5
  *          sources - needs node_modules; see the oracle comment below)
@@ -34,8 +38,13 @@ const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const SRC = path.join(ROOT, 'src');
 const META = path.join(ROOT, 'meta');
 const CLASS = 'z2ui5_cl_smpc_app_000';
-const OUT_ABAP = path.join(SRC, `${CLASS}.clas.abap`);
-const OUT_XML = path.join(SRC, `${CLASS}.clas.xml`);
+const arg = (name) => (process.argv.includes(name) ? process.argv[process.argv.indexOf(name) + 1] : null);
+const ONLY = arg('--only');
+const OUT_DIR = arg('--out') ? path.resolve(arg('--out')) : SRC;
+if (ONLY && !/^src\/\d\d$/.test(ONLY)) { console.error('--only takes a category folder: src/01'); process.exit(2); }
+if (ONLY && OUT_DIR === SRC) { console.error('--only needs --out <dir>: src/ always carries the overview of every port'); process.exit(2); }
+const OUT_ABAP = path.join(OUT_DIR, `${CLASS}.clas.abap`);
+const OUT_XML = path.join(OUT_DIR, `${CLASS}.clas.xml`);
 
 // control availability from the sample-universe snapshot (same source as the
 // coverage docs): the release a control appeared in + whether it is deprecated
@@ -67,9 +76,9 @@ const { controls: OPENUI5_CONTROLS, inOpenUI5 } = openui5Membership({
 // deprecation strikethrough then match the authoritative scope verdict.
 for (const [k, s] of uniMap) uniMap.set(k, enrichFromProperties(OPENUI5_CONTROLS, s));
 
-const apps = buildApps({ ROOT, META, uniMap, inOpenUI5 });
+const apps = buildApps({ ROOT, META, uniMap, inOpenUI5 }).filter((a) => !ONLY || a.file.startsWith(`${ONLY}/`));
 // the src/04 demo apps have no sidecar (AGENTS §3) - their own table, from ui5/demoapps.json
-const demos = buildDemoApps({ ROOT });
+const demos = ONLY ? [] : buildDemoApps({ ROOT });
 
 const { abap, xml } = emitOverview({ apps, demos, CLASS });
 

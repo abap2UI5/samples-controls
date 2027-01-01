@@ -896,6 +896,16 @@ the ABAP on main. `abap-702` and `auto-downport` now ask
   never reports blocks the merge — which is why this is a guard inside the job
   rather than a `paths:` filter on the trigger.
 
+**The `core` branch.** `build-core.yaml` pushes `src/01` plus an overview app
+that lists only those ports to the branch `core` on every push to main - the
+quick way in for somebody who does not want to activate 690 classes. The tree
+is `scripts/build-core.mjs` (`node scripts/generate-overview.mjs --only src/01
+--out <dir>` for the one generated file); it is linted with main's
+`abaplint.jsonc` before the push. It exists because every class stands alone:
+a port in `src/01` that starts to need a class outside it breaks this branch,
+and the lint step is what says so. Standard ABAP only - no 702, cloud or
+namespace variant.
+
 **Namespace rename.** `npm run rename` (`check-rename` on every pull request)
 and the manual `build-rename` workflow are abap2UI5's namespace rename for
 this corpus - `.github/scripts/rename.mjs`, the same file in every repository
