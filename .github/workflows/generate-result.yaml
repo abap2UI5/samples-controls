@@ -111,7 +111,7 @@ jobs:
     # original. It runs BEFORE coverage and the overview, which link every
     # ported sample at the commit the lock names.
     - name: Compare the archived originals with OpenUI5
-      run: node scripts/check-upstream-drift.mjs --openui5 ./openui5
+      run: node scripts/check-upstream-drift.mjs --openui5 ./openui5 --impact
 
     - name: Regenerate coverage (README + api.md)
       env:

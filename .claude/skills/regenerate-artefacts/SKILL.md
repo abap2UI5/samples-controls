@@ -126,8 +126,9 @@ node scripts/pattern-lint.mjs               # distilled-lesson gate
 
 The `generate-result` workflow (`workflow_dispatch` + weekly) shallow-clones
 OpenUI5, refreshes `ui5/universe.json`, compares the archived originals with
-the checkout (`check-upstream-drift.mjs --openui5`, writing `ui5/drift.json`
-and locking any unit without an entry), regenerates coverage + overview, stamps
+the checkout (`check-upstream-drift.mjs --openui5 --impact`, writing `ui5/drift.json`
+with each drifted unit sorted by whether its port still passes the gates
+against today's original, and locking any unit without an entry), regenerates coverage + overview, stamps
 the `<!-- last-run -->` timestamp into `README.md`, and opens a pull request.
 The overview app must stay abaplint-clean (§6) — it lives in `src/` and is part
 of every CI build.

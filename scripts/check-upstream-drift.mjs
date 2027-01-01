@@ -29,6 +29,10 @@
  *       lock entry, every entry has a unit, each digest matches the files on
  *       disk, drift.json names only units that exist. Exit 1 otherwise.
  *
+ *   node scripts/check-upstream-drift.mjs --list [fail|pass]
+ *       OFFLINE: print drift.json as a worklist - the units whose port no
+ *       longer passes its gates first, with the port and the gate.
+ *
  *   node scripts/check-upstream-drift.mjs --openui5 <checkout>
  *       compare every unit with the checkout, rewrite ui5/drift.json, and
  *       lock every unit that has no entry yet: at HEAD when it is identical,
@@ -45,12 +49,30 @@
  *       the new original: structural_diff and data_fidelity judge structure
  *       and seeded data, not a changed label text or a controller's logic.
  *
+ *   node scripts/check-upstream-drift.mjs --openui5 <checkout> --impact
+ *       sort the drifted units by what the drift DOES to the port. A copy of
+ *       the tree gets today's originals laid over the archive, and the three
+ *       gates that hold a port to its original (structural_diff,
+ *       data_fidelity, view_gates without rendering) run over it. Per unit,
+ *       `impact` in drift.json then says one of two things:
+ *         fail  the port no longer matches today's original - a gate names
+ *               it. The port has to change, or declare the difference.
+ *         pass  the gates cannot tell the two originals apart for this port.
+ *               What changed is something they do not read: a controller's
+ *               logic, a text, a file no port rebuilds. Re-read, then
+ *               `--refresh <unit>`.
+ *       Mock data is laid over in a pass of its own, so a port that fails
+ *       because products.json moved is not charged to its sample. Nothing
+ *       in the working tree is touched. A run without --impact writes no
+ *       `impact`, and STATUS.md says it was not measured.
+ *
  * `$OPENUI5_DIR` works in place of --openui5, as it does for
  * generate-coverage.mjs. A unit key is the archive path below ui5/:
  * `sap.m/Switch`, `mock/products.json`, `demoapps/sap.m/cart`.
  */
 
 import fs from 'fs';
+import os from 'os';
 import path from 'path';
 import { execFileSync } from 'child_process';
 import { fileURLToPath } from 'url';
@@ -58,6 +80,8 @@ import {
   listUnits, compareUnit, checkoutReaders, isRelevantKind, unitDigest,
 } from './lib/archive-units.mjs';
 import { loadDemoApps } from './lib/demoapps.mjs';
+import { attribute, capture, FIDELITY_GATES } from './lib/probe-attribute.mjs';
+import { assignImpact, judged, newFindings } from './lib/drift-impact.mjs';
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const UI5 = path.join(ROOT, 'ui5');
@@ -74,6 +98,7 @@ const flag = (name) => {
 const CHECKOUT = flag('--openui5') || process.env.OPENUI5_DIR || null;
 const refreshAt = argv.indexOf('--refresh');
 const REFRESH = refreshAt < 0 ? null : argv.slice(refreshAt + 1).filter((a) => !a.startsWith('--'));
+const IMPACT = argv.includes('--impact');
 
 const collate = (a, b) => (a < b ? -1 : a > b ? 1 : 0);
 const readJson = (f, fallback) => (fs.existsSync(f) ? JSON.parse(fs.readFileSync(f, 'utf8')) : fallback);
@@ -108,6 +133,9 @@ function offlineCheck() {
   const drift = readJson(DRIFT, null);
   for (const d of drift?.drifted || []) {
     if (!byKey.has(d.unit)) errors.push(`drift.json names ${d.unit}, which is not archived — regenerate it with --openui5 <checkout>`);
+    for (const cls of Object.keys(d.impact?.failing || {})) {
+      if (!fs.existsSync(path.join(META, `${cls}.json`))) errors.push(`drift.json: ${d.unit} charges ${cls}, which is not a port — regenerate it with --openui5 <checkout> --impact`);
+    }
   }
   for (const e of errors) console.error(`check-upstream-drift: ${e}`);
   const n = drift ? drift.counts.drifted : 0;
@@ -115,6 +143,26 @@ function offlineCheck() {
     + (drift ? `, ${n} drifted against ${drift.upstream.commit.slice(0, 8)} (${drift.upstream.committed}; advisory)` : ', no drift.json yet')
     + `, ${errors.length} error(s)`);
   process.exit(errors.length ? 1 : 0);
+}
+
+// --- the worklist, offline ------------------------------------------------------
+if (argv.includes('--list')) {
+  const drift = readJson(DRIFT, null);
+  if (!drift) { console.error('check-upstream-drift: no ui5/drift.json yet — run it with --openui5 <checkout> --impact'); process.exit(1); }
+  const only = flag('--list');
+  const want = ['fail', 'pass'].includes(only) ? only : null;
+  const rank = (d) => (d.impact?.gates === 'fail' ? 0 : d.impact?.gates === 'pass' ? 1 : 2);
+  const rows = drift.drifted.filter((d) => !want || d.impact?.gates === want).sort((a, b) => rank(a) - rank(b) || collate(a.unit, b.unit));
+  if (!drift.counts.impact) console.log('(impact not measured in the last run — every unit is listed as unjudged; rerun with --openui5 <checkout> --impact)');
+  for (const d of rows) {
+    const what = d.impact?.gates === 'fail'
+      ? `FAIL  ${Object.entries(d.impact.failing).slice(0, 4).map(([c, g]) => `${c.replace('z2ui5_cl_smpc_', '')} ${g.join('+')}`).join(', ')}${Object.keys(d.impact.failing).length > 4 ? ` … (${Object.keys(d.impact.failing).length} ports, all in ui5/drift.json)` : ''}`
+      : d.impact?.gates === 'pass' ? `pass  ${(d.ports.length ? d.ports : d.usedBy || []).map((c) => c.replace('z2ui5_cl_smpc_', '')).join(', ')}`
+        : `—     ${d.gone ? 'gone upstream' : d.kind}`;
+    console.log(`${d.unit.padEnd(46)} ${what}  [${[...new Set(d.files.map((f) => f.kind))].sort().join(', ')}]`);
+  }
+  console.log(`\n${rows.length} unit(s) against OpenUI5 ${drift.upstream.commit.slice(0, 8)} (${drift.upstream.committed}). FAIL: the port has to change or declare the difference. pass: the gates read no difference — re-read the port, then --refresh <unit>.`);
+  process.exit(0);
 }
 
 if (!CHECKOUT) offlineCheck();
@@ -204,15 +252,18 @@ const lockOf = (u, commit, committed, reason) => ({
   digest: unitDigest(u),
 });
 
-function refresh(unit, cmp) {
+/* `base` is the tree to write into: this repository, or the copy --impact
+ * judges (the unit's paths are absolute, so they are re-rooted). */
+function refresh(unit, cmp, base = ROOT) {
+  const at = (abs) => path.join(base, path.relative(ROOT, abs));
   for (const f of cmp.files) {
     if (unit.kind === 'mock') {
       // the snapshot keeps its normalised form: rewrite the DATA, 1-space indented
       const up = atHead.read(unit.upstream);
-      fs.writeFileSync(unit.file, `${JSON.stringify(JSON.parse(up.toString('utf8').replace(/^\uFEFF/, '')), null, 1)}\n`);
+      fs.writeFileSync(at(unit.file), `${JSON.stringify(JSON.parse(up.toString('utf8').replace(/^\uFEFF/, '')), null, 1)}\n`);
       continue;
     }
-    const abs = path.join(unit.dir, f.file);
+    const abs = at(path.join(unit.dir, f.file));
     if (f.change === 'removed') { fs.rmSync(abs); continue; }
     fs.mkdirSync(path.dirname(abs), { recursive: true });
     fs.writeFileSync(abs, atHead.read(`${unit.upstream}/${f.file}`));
@@ -315,6 +366,47 @@ for (const key of Object.keys(lock.units)) {
   if (!units.some((u) => u.key === key)) delete lock.units[key];
 }
 
+// --- impact: what the drift does to the port ------------------------------------
+/* The gates take their root from where the script lies, so they need a tree
+ * of their own: `scripts/` and `ui5/` copied (a symlinked script resolves to
+ * the real one, and with it to the real archive), everything else linked -
+ * the gates only read it. */
+function impactTree() {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'drift-impact-'));
+  for (const name of fs.readdirSync(ROOT)) {
+    if (name === '.git') continue;
+    const from = path.join(ROOT, name);
+    if (name === 'scripts' || name === 'ui5') fs.cpSync(from, path.join(dir, name), { recursive: true });
+    else fs.symlinkSync(from, path.join(dir, name), fs.statSync(from).isDirectory() ? 'dir' : 'file');
+  }
+  return dir;
+}
+function failing(dir) {
+  const out = new Map();       // class -> [gate id]
+  for (const g of FIDELITY_GATES) {
+    // through a file, never a pipe - a long gate report arrives cut off otherwise
+    for (const cls of attribute(capture(g.cmd[0], g.cmd.slice(1), { cwd: dir }).output, g.find).keys()) {
+      if (!out.has(cls)) out.set(cls, []);
+      out.get(cls).push(g.id);
+    }
+  }
+  return out;
+}
+let impactCounts = null;
+if (IMPACT) {
+  const pass = (pick) => {
+    const dir = impactTree();
+    try {
+      const before = failing(dir);
+      for (const d of drifted.filter((x) => judged(x) && pick(x))) {
+        refresh(units.find((x) => x.key === d.unit), { files: d.files }, dir);
+      }
+      return newFindings(before, failing(dir));
+    } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+  };
+  impactCounts = assignImpact(drifted, pass((d) => d.kind !== 'mock'), pass((d) => d.kind === 'mock'));
+}
+
 writeJson(LOCK, {
   note: 'Generated by scripts/check-upstream-drift.mjs — do not edit. Per archived unit: the OpenUI5 commit whose tree the archive equals (null with a reason where none is known) and a digest of the archived text files. api.md and the overview app link the commit; the digest fails `npm run gates` when an archived file is edited.',
   repo: REPO_URL,
@@ -330,6 +422,7 @@ writeJson(DRIFT, {
     relevant: drifted.filter((d) => d.relevant).length,
     ports: new Set(drifted.flatMap((d) => d.ports)).size,
     portsRelevant: new Set(drifted.filter((d) => d.relevant).flatMap((d) => d.ports)).size,
+    ...(impactCounts ? { impact: impactCounts } : {}),
   },
   drifted,
 });
@@ -337,4 +430,5 @@ writeJson(DRIFT, {
 console.log(`check-upstream-drift: ${units.length} archived units against OpenUI5 ${String(HEAD).slice(0, 8)} (${headDate}) — ${identical} identical, ${drifted.length} drifted (${drifted.filter((d) => d.relevant).length} in a file a port rebuilds)`
   + (missing.length ? `, ${missing.length} gone upstream (${missing.join(', ')})` : '')
   + (refreshed ? `, ${refreshed} refreshed` : '')
-  + `; ${locked} newly locked, ${unlocked} without a commit`);
+  + `; ${locked} newly locked, ${unlocked} without a commit`
+  + (impactCounts ? `; impact: ${impactCounts.fail} unit(s) whose port no longer passes its gates against today's original (${impactCounts.portsFailing} port(s)), ${impactCounts.pass} the gates cannot tell apart, ${impactCounts.unjudged} not judged` : ''));

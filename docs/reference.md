@@ -497,6 +497,16 @@ commit whose tree the archive equals and a digest of the archived files;
   rewrites `ui5/drift.json`, and the `STATUS.md` state block prints the counts.
   **Drift is advisory** — a port is green against its *archived* original; the
   file is the worklist for re-reading a port against today's.
+- **`--impact`** (with `--openui5`) sorts the list by what the drift does to
+  the port. A copy of the tree gets today's originals laid over the archive
+  and `structural_diff`, `data_fidelity` and `view_gates` (no render) run
+  over it; each drifted unit then carries `impact`: **`fail`** with the port
+  and the gate - the port no longer matches today's original and has to
+  change or declare the difference - or **`pass`**: the gates read no
+  difference, so what moved is something they do not read (a controller's
+  logic, a text, a comment) and the port needs a re-read, not a fix. Mock
+  data is laid over in a pass of its own. `--list [fail|pass]` prints the
+  worklist offline.
 - **`--refresh safe`** takes upstream's files for the units where only
   `manifest.json` / `Component.js` moved. **`--refresh <unit>` is a statement
   that the port was re-read against the new original** — `structural_diff`

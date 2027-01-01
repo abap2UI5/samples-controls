@@ -169,6 +169,9 @@ const DRIFT = path.join(ROOT, 'ui5', 'drift.json');
 const drift = fs.existsSync(DRIFT) ? JSON.parse(fs.readFileSync(DRIFT, 'utf8')) : null;
 const driftLine = drift
   ? `**${drift.counts.drifted}** of ${drift.counts.units} archived originals differ from OpenUI5 \`${drift.upstream.commit.slice(0, 8)}\` (${drift.upstream.committed}) · **${drift.counts.portsRelevant}** port(s) whose original changed in a view, a fragment, a controller or its data · per file in [ui5/drift.json](ui5/drift.json), the commit each archive was taken from in [ui5/archive-lock.json](ui5/archive-lock.json) — advisory: the worklist for re-reading a port against today's original`
+    + (drift.counts.impact
+      ? ` · against today's original **${drift.counts.impact.fail}** unit(s) (${drift.counts.impact.portsFailing} port(s)) no longer pass their gates, ${drift.counts.impact.pass} the gates cannot tell apart (\`node scripts/check-upstream-drift.mjs --list\`)`
+      : ' · impact on the ports not measured in the last run (`--impact`)')
   : 'not measured yet — run `node scripts/check-upstream-drift.mjs --openui5 <checkout>`';
 lines.push(`| Upstream drift | ${driftLine} |`);
 lines.push('');

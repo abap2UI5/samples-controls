@@ -23,7 +23,7 @@ TRAINING.md; for what abap2UI5 can express see CAPABILITIES.md._
 | Declared gate skips | 2 structural-diff · 6 render-smoke · 0 data-fidelity · 1 property-gate (each re-verified per run — a stale skip FAILS) |
 | Out-of-scope ported samples | `z2ui5_cl_smpc_app_076 (sap.m.sample.NotificationListItem — deprecated)` · `z2ui5_cl_smpc_app_077 (sap.m.sample.NotificationListGroup — deprecated)` · `z2ui5_cl_smpc_app_121 (sap.m.sample.UploadSet — deprecated)` · `z2ui5_cl_smpc_app_291 (sap.m.sample.NotificationListGroupBindings — deprecated)` · `z2ui5_cl_smpc_app_444 (sap.m.sample.MaxNumberOfNotificationsReached — deprecated)` · `z2ui5_cl_smpc_app_520 (sap.m.sample.NotificationListGroupLazyLoading — deprecated)` — all decided KEEP permanently 2026-07-30 (per-app rationale in ui5/scope-exceptions.json, revertible); the source-backed scope gate stays hard for NEW undecided entries |
 | Hold-out set (generator KPI) | **24** samples in `ui5/holdout.json` · **12** ported (098, 100, 101, 103, 153, 154, 210, 212, 229, 237, 242, 243) · no scored probe in docs/probes/ yet (`node scripts/holdout-probe.mjs prepare`, then `score`) · 3 earlier probe section(s) in [docs/history.md](docs/history.md): "2027-01-01 — the hold-out probe is a script, and the hold-out samples are backlog" · "Hold-out probe #2 (2026-07-26) — fidelity way up, syntax is the new frontier" · "Hold-out regeneration probe #1 (2026-07-19) — baseline set" |
-| Upstream drift | **109** of 679 archived originals differ from OpenUI5 `e3efbd9b` (2026-12-18) · **108** port(s) whose original changed in a view, a fragment, a controller or its data · per file in [ui5/drift.json](ui5/drift.json), the commit each archive was taken from in [ui5/archive-lock.json](ui5/archive-lock.json) — advisory: the worklist for re-reading a port against today's original |
+| Upstream drift | **109** of 679 archived originals differ from OpenUI5 `e3efbd9b` (2026-12-18) · **108** port(s) whose original changed in a view, a fragment, a controller or its data · per file in [ui5/drift.json](ui5/drift.json), the commit each archive was taken from in [ui5/archive-lock.json](ui5/archive-lock.json) — advisory: the worklist for re-reading a port against today's original · against today's original **23** unit(s) (86 port(s)) no longer pass their gates, 84 the gates cannot tell apart (`node scripts/check-upstream-drift.mjs --list`) |
 
 _Coverage per library (ported / in scope) is generated into the [README](README.md#coverage); one row per sample in [api.md](api.md)._
 
@@ -496,6 +496,16 @@ same cut AGENTS §10 already makes between the rule and the war story._
   port that should follow the change is an ordinary rework. Nothing here is a
   gate failure: every port is still green against the original it was rebuilt
   from, and the api.md / overview links now open exactly that one.
+  **The list is sorted since 2027-01-01** (`--impact`: today's originals laid
+  over a copy of the archive, the three fidelity gates run over it;
+  `node scripts/check-upstream-drift.mjs --list`). **22 sample units are
+  REWORK** - their port no longer passes `structural_diff` or `data_fidelity`
+  against today's original (the notification list samples, the two
+  PDFViewer and two FileUploader samples, four `sap.uxap` pages, `Switch`,
+  `Wizard`, …). **84 are RE-READ only**: the gates read no difference, so
+  what moved is a controller's logic, a text or a comment
+  (`sap.f/DynamicPageAnalyticalTable`'s view gained a 16-line comment and
+  nothing else). Start with the 22.
   Two findings came out of the first run that are not drift:
   - **`ui5/mock/products.json` is not what OpenUI5 ships.** Same 123 products,
     122 of them field-identical - but in a different ORDER from row 48 on
@@ -507,7 +517,9 @@ same cut AGENTS §10 already makes between the rule and the war story._
     the ID sequence was verified against upstream. Every port that inlines the
     collection was checked against the ARCHIVE by `data_fidelity`, so the
     ports agree with each other and with the archive - what is open is which
-    of the two orders a port should show. No commit holds the file as
+    of the two orders a port should show. The impact pass puts a number on
+    it: with upstream's file in place, **64 ports fail `data_fidelity`**
+    (13,539 field differences). It is one decision, not 64 reworks. No commit holds the file as
     archived, so its lock carries no commit.
   - **Six more units match no upstream commit** (`sap.f/DynamicPageResponsiveAvatar`,
     `sap.tnt/InfoLabelInTable`, `sap.ui.core/Commands`,

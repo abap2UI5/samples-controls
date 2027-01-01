@@ -7,7 +7,48 @@ same-change discipline as AGENTS.md §10). The current point-in-time state
 [STATUS.md](../STATUS.md). Numbers quoted inside these sections are snapshots
 of their date and are NOT kept current._
 
-## 2027-01-01 (latest) — second pass over the evidence change: what it left behind
+## 2027-01-01 (latest) — the drift list is sorted: 22 ports to rework, 84 to re-read
+
+`ui5/drift.json` named 109 archived originals that OpenUI5 has edited since,
+and said of each only WHICH files moved. That is a list nobody can start on:
+a controller that swapped `indexOf( ) < 0` for `includes( )` and a view that
+gained three rows of controls read the same.
+
+**`check-upstream-drift.mjs --openui5 <checkout> --impact`** asks the gates.
+A copy of the tree (`scripts/` and `ui5/` copied, the rest linked) gets
+today's originals laid over the archive, and `structural_diff`,
+`data_fidelity` and `view_gates` (no render) run over it. Each drifted unit
+then carries `impact`:
+
+| | Units | Means |
+|---|---|---|
+| `fail` | 23 | a gate names the port: it no longer matches today's original. Rework, or declare the difference |
+| `pass` | 84 | the gates read no difference - what moved is something they do not read (controller logic, a text, a comment). Re-read, then `--refresh <unit>` |
+| not judged | 2 | the two demo apps (`check:apps` reads no archive) |
+
+22 of the 23 are sample units with one port each (17 `structural_diff`, 4
+`data_fidelity`, one both). The 23rd is `mock/products.json`: laid over in a
+pass of its own, it fails **64 ports** - the open finding about the
+snapshot's row order, now with its size. `--list [fail|pass]` prints the
+worklist offline; STATUS.md carries the counts; `generate-result` runs it
+weekly. The verdict logic is `scripts/lib/drift-impact.mjs`, with tests.
+
+`pass` is NOT "safe to refresh": `sap.f/DynamicPageAnalyticalTable` passes
+because its view gained a comment, `sap.ui.table/Basic` passes with a
+controller whose logic was rewritten. The gates cannot tell those apart, and
+this does not pretend to.
+
+**Found on the way: a gate's report over a pipe arrives cut off.** The first
+three runs charged the mock with 2, 3 and 64 ports. The gates end with
+`process.exit( )` right after printing, a pipe write is asynchronous on
+Linux, and whatever is not flushed is lost - so any report over 64 KB was
+truncated at a point that depends on timing. `holdout-probe score` read its
+gates the same way; a probe with many findings would have under-counted
+them. Both now capture through a file (`capture( )` in
+`scripts/lib/probe-attribute.mjs`, with a test that prints 400 KB and
+exits).
+
+## 2027-01-01 — second pass over the evidence change: what it left behind
 
 A read of everything that still spoke of the status ladder after it was
 replaced by evidence, and of what the AGENTS.md budget had broken.

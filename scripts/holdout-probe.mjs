@@ -44,7 +44,7 @@ import path from 'path';
 import crypto from 'crypto';
 import { spawnSync } from 'child_process';
 import { fileURLToPath } from 'url';
-import { attribute } from './lib/probe-attribute.mjs';
+import { attribute, capture, FIDELITY_GATES } from './lib/probe-attribute.mjs';
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const argv = process.argv.slice(2);
@@ -194,9 +194,7 @@ const GATES = [
   { id: 'chains', cmd: ['npm', 'run', '--silent', 'check:chains'], find: /\.clas\.abap:\d+/ },
   { id: 'pattern_lint', cmd: ['node', 'scripts/pattern-lint.mjs'], find: /\b(ERROR|WARN(ING)?)\b/ },
   { id: 'validate_meta', cmd: ['node', 'scripts/validate-meta.mjs'], find: /^ERROR / },
-  { id: 'structural_diff', cmd: ['node', 'scripts/structural-diff.mjs', '--strict'], find: /^\s+! UNDECLARED|! STALE|original id\(s\) absent/ },
-  { id: 'data_fidelity', cmd: ['node', 'scripts/data-fidelity.mjs'], find: /^ERROR / },
-  { id: 'view_gates', cmd: ['node', 'scripts/view-gates.mjs', '--strict', '--no-render'], render: ['node', 'scripts/view-gates.mjs', '--strict'], find: /^FAIL\b/ },
+  ...FIDELITY_GATES,
 ];
 function score() {
   if (!fs.existsSync(MANIFEST)) die(`${MANIFEST} not found - run \`prepare\` first`);
@@ -218,8 +216,8 @@ function score() {
   // was. validate-meta names the right path; move the class there before
   // anything is counted.
   {
-    const r = sh('node', ['scripts/validate-meta.mjs'], { cwd: DIR });
-    for (const [, cls, from, to] of r.stdout.matchAll(/^ERROR (z2ui5_cl_smpc_app_\d+)\.json: file "([^"]+)" must be "([^"]+)"/gm)) {
+    const r = capture('node', ['scripts/validate-meta.mjs'], { cwd: DIR });
+    for (const [, cls, from, to] of r.output.matchAll(/^ERROR (z2ui5_cl_smpc_app_\d+)\.json: file "([^"]+)" must be "([^"]+)"/gm)) {
       const s = manifest.samples.find((x) => x.class === cls);
       if (!s || from !== s.file) continue;
       for (const ext of ['.abap', '.xml']) fs.renameSync(path.join(DIR, from.replace(/\.abap$/, ext)), path.join(DIR, to.replace(/\.abap$/, ext)));
@@ -233,8 +231,9 @@ function score() {
   const gateRuns = {};
   for (const g of GATES) {
     const c = render && g.render ? g.render : g.cmd;
-    const r = sh(c[0], c.slice(1), { cwd: DIR });
-    const found = attribute(`${r.stdout}\n${r.stderr}`, g.find);
+    // through a file: a gate's output over a pipe arrives cut off (lib/probe-attribute.mjs)
+    const r = capture(c[0], c.slice(1), { cwd: DIR });
+    const found = attribute(r.output, g.find);
     gateRuns[g.id] = { exit: r.status, command: c.join(' ') };
     for (const s of manifest.samples) s.gates[g.id] = found.get(s.class) || 0;
     // a gate that fails without naming a probe port has failed on something

@@ -248,8 +248,10 @@ never edited to fit ABAP.
   unit the OpenUI5 commit the archive equals and a digest of the files;
   `ui5/drift.json` lists what OpenUI5 has edited since. Both are written by
   `scripts/check-upstream-drift.mjs` only. Offline (in `npm run gates`) it
-  fails a hand-edited or unlocked unit; `--openui5 <dir>` (weekly in
-  `generate-result`) rewrites the drift list. **Drift is advisory.**
+  fails a hand-edited or unlocked unit; `--openui5 <dir> --impact` (weekly in
+  `generate-result`) rewrites the drift list and sorts it by whether the
+  port still passes its gates against today's original (`--list`). **Drift
+  is advisory.**
   `--refresh safe` takes upstream's files where only `manifest.json` /
   `Component.js` moved; **`--refresh <unit>` is a statement that the port was
   re-read against the new original** — green gates do not say so. `api.md`

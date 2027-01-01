@@ -11,7 +11,13 @@
   "drifted": 109,
   "relevant": 109,
   "ports": 108,
-  "portsRelevant": 108
+  "portsRelevant": 108,
+  "impact": {
+   "fail": 23,
+   "pass": 84,
+   "unjudged": 2,
+   "portsFailing": 86
+  }
  },
  "drifted": [
   {
@@ -75,7 +81,204 @@
      "kind": "data",
      "change": "changed"
     }
-   ]
+   ],
+   "impact": {
+    "gates": "fail",
+    "failing": {
+     "z2ui5_cl_smpc_app_009": [
+      "data_fidelity"
+     ],
+     "z2ui5_cl_smpc_app_022": [
+      "data_fidelity"
+     ],
+     "z2ui5_cl_smpc_app_039": [
+      "data_fidelity"
+     ],
+     "z2ui5_cl_smpc_app_074": [
+      "data_fidelity"
+     ],
+     "z2ui5_cl_smpc_app_081": [
+      "data_fidelity"
+     ],
+     "z2ui5_cl_smpc_app_083": [
+      "data_fidelity"
+     ],
+     "z2ui5_cl_smpc_app_164": [
+      "data_fidelity"
+     ],
+     "z2ui5_cl_smpc_app_170": [
+      "data_fidelity"
+     ],
+     "z2ui5_cl_smpc_app_174": [
+      "data_fidelity"
+     ],
+     "z2ui5_cl_smpc_app_199": [
+      "data_fidelity"
+     ],
+     "z2ui5_cl_smpc_app_207": [
+      "data_fidelity"
+     ],
+     "z2ui5_cl_smpc_app_210": [
+      "data_fidelity"
+     ],
+     "z2ui5_cl_smpc_app_214": [
+      "data_fidelity"
+     ],
+     "z2ui5_cl_smpc_app_224": [
+      "data_fidelity"
+     ],
+     "z2ui5_cl_smpc_app_225": [
+      "data_fidelity"
+     ],
+     "z2ui5_cl_smpc_app_235": [
+      "data_fidelity"
+     ],
+     "z2ui5_cl_smpc_app_238": [
+      "data_fidelity"
+     ],
+     "z2ui5_cl_smpc_app_245": [
+      "data_fidelity"
+     ],
+     "z2ui5_cl_smpc_app_247": [
+      "data_fidelity"
+     ],
+     "z2ui5_cl_smpc_app_276": [
+      "data_fidelity"
+     ],
+     "z2ui5_cl_smpc_app_277": [
+      "data_fidelity"
+     ],
+     "z2ui5_cl_smpc_app_285": [
+      "data_fidelity"
+     ],
+     "z2ui5_cl_smpc_app_290": [
+      "data_fidelity"
+     ],
+     "z2ui5_cl_smpc_app_298": [
+      "data_fidelity"
+     ],
+     "z2ui5_cl_smpc_app_352": [
+      "data_fidelity"
+     ],
+     "z2ui5_cl_smpc_app_355": [
+      "data_fidelity"
+     ],
+     "z2ui5_cl_smpc_app_359": [
+      "data_fidelity"
+     ],
+     "z2ui5_cl_smpc_app_377": [
+      "data_fidelity"
+     ],
+     "z2ui5_cl_smpc_app_420": [
+      "data_fidelity"
+     ],
+     "z2ui5_cl_smpc_app_429": [
+      "data_fidelity"
+     ],
+     "z2ui5_cl_smpc_app_438": [
+      "data_fidelity"
+     ],
+     "z2ui5_cl_smpc_app_446": [
+      "data_fidelity"
+     ],
+     "z2ui5_cl_smpc_app_468": [
+      "data_fidelity"
+     ],
+     "z2ui5_cl_smpc_app_480": [
+      "data_fidelity"
+     ],
+     "z2ui5_cl_smpc_app_483": [
+      "data_fidelity"
+     ],
+     "z2ui5_cl_smpc_app_488": [
+      "data_fidelity"
+     ],
+     "z2ui5_cl_smpc_app_492": [
+      "data_fidelity"
+     ],
+     "z2ui5_cl_smpc_app_497": [
+      "data_fidelity"
+     ],
+     "z2ui5_cl_smpc_app_498": [
+      "data_fidelity"
+     ],
+     "z2ui5_cl_smpc_app_499": [
+      "data_fidelity"
+     ],
+     "z2ui5_cl_smpc_app_502": [
+      "data_fidelity"
+     ],
+     "z2ui5_cl_smpc_app_503": [
+      "data_fidelity"
+     ],
+     "z2ui5_cl_smpc_app_505": [
+      "data_fidelity"
+     ],
+     "z2ui5_cl_smpc_app_507": [
+      "data_fidelity"
+     ],
+     "z2ui5_cl_smpc_app_508": [
+      "data_fidelity"
+     ],
+     "z2ui5_cl_smpc_app_510": [
+      "data_fidelity"
+     ],
+     "z2ui5_cl_smpc_app_515": [
+      "data_fidelity"
+     ],
+     "z2ui5_cl_smpc_app_521": [
+      "data_fidelity"
+     ],
+     "z2ui5_cl_smpc_app_522": [
+      "data_fidelity"
+     ],
+     "z2ui5_cl_smpc_app_523": [
+      "data_fidelity"
+     ],
+     "z2ui5_cl_smpc_app_524": [
+      "data_fidelity"
+     ],
+     "z2ui5_cl_smpc_app_525": [
+      "data_fidelity"
+     ],
+     "z2ui5_cl_smpc_app_557": [
+      "data_fidelity"
+     ],
+     "z2ui5_cl_smpc_app_558": [
+      "data_fidelity"
+     ],
+     "z2ui5_cl_smpc_app_570": [
+      "data_fidelity"
+     ],
+     "z2ui5_cl_smpc_app_571": [
+      "data_fidelity"
+     ],
+     "z2ui5_cl_smpc_app_572": [
+      "data_fidelity"
+     ],
+     "z2ui5_cl_smpc_app_574": [
+      "data_fidelity"
+     ],
+     "z2ui5_cl_smpc_app_576": [
+      "data_fidelity"
+     ],
+     "z2ui5_cl_smpc_app_595": [
+      "data_fidelity"
+     ],
+     "z2ui5_cl_smpc_app_607": [
+      "data_fidelity"
+     ],
+     "z2ui5_cl_smpc_app_612": [
+      "data_fidelity"
+     ],
+     "z2ui5_cl_smpc_app_613": [
+      "data_fidelity"
+     ],
+     "z2ui5_cl_smpc_app_621": [
+      "data_fidelity"
+     ]
+    }
+   }
   },
   {
    "unit": "sap.f/AvatarGroup",
@@ -120,7 +323,15 @@
      "kind": "fragment",
      "change": "changed"
     }
-   ]
+   ],
+   "impact": {
+    "gates": "fail",
+    "failing": {
+     "z2ui5_cl_smpc_app_662": [
+      "data_fidelity"
+     ]
+    }
+   }
   },
   {
    "unit": "sap.f/DynamicPageAnalyticalTable",
@@ -145,7 +356,10 @@
      "kind": "view",
      "change": "changed"
     }
-   ]
+   ],
+   "impact": {
+    "gates": "pass"
+   }
   },
   {
    "unit": "sap.f/DynamicPageFreeStyle",
@@ -170,7 +384,10 @@
      "kind": "view",
      "change": "changed"
     }
-   ]
+   ],
+   "impact": {
+    "gates": "pass"
+   }
   },
   {
    "unit": "sap.f/DynamicPageResponsiveAvatar",
@@ -195,7 +412,10 @@
      "kind": "view",
      "change": "changed"
     }
-   ]
+   ],
+   "impact": {
+    "gates": "pass"
+   }
   },
   {
    "unit": "sap.f/DynamicPageWithStickySubheader",
@@ -220,7 +440,10 @@
      "kind": "view",
      "change": "changed"
     }
-   ]
+   ],
+   "impact": {
+    "gates": "pass"
+   }
   },
   {
    "unit": "sap.f/DynamicPageWithWizard",
@@ -245,7 +468,10 @@
      "kind": "view",
      "change": "changed"
     }
-   ]
+   ],
+   "impact": {
+    "gates": "pass"
+   }
   },
   {
    "unit": "sap.f/FlexibleColumnLayoutColumnResize",
@@ -295,7 +521,10 @@
      "kind": "view",
      "change": "changed"
     }
-   ]
+   ],
+   "impact": {
+    "gates": "pass"
+   }
   },
   {
    "unit": "sap.f/FlexibleColumnLayoutLandmarkInfo",
@@ -350,7 +579,10 @@
      "kind": "view",
      "change": "changed"
     }
-   ]
+   ],
+   "impact": {
+    "gates": "pass"
+   }
   },
   {
    "unit": "sap.f/FlexibleColumnLayoutLandmarkInfoArrow",
@@ -405,7 +637,10 @@
      "kind": "view",
      "change": "changed"
     }
-   ]
+   ],
+   "impact": {
+    "gates": "pass"
+   }
   },
   {
    "unit": "sap.f/FlexibleColumnLayoutSimple",
@@ -460,7 +695,10 @@
      "kind": "view",
      "change": "changed"
     }
-   ]
+   ],
+   "impact": {
+    "gates": "pass"
+   }
   },
   {
    "unit": "sap.f/FlexibleColumnLayoutWithFullscreenPage",
@@ -530,7 +768,10 @@
      "kind": "view",
      "change": "changed"
     }
-   ]
+   ],
+   "impact": {
+    "gates": "pass"
+   }
   },
   {
    "unit": "sap.f/FlexibleColumnLayoutWithOneColumnStart",
@@ -600,7 +841,10 @@
      "kind": "view",
      "change": "changed"
     }
-   ]
+   ],
+   "impact": {
+    "gates": "pass"
+   }
   },
   {
    "unit": "sap.f/FlexibleColumnLayoutWithTwoColumnStart",
@@ -670,7 +914,10 @@
      "kind": "view",
      "change": "changed"
     }
-   ]
+   ],
+   "impact": {
+    "gates": "pass"
+   }
   },
   {
    "unit": "sap.f/ProductSwitchItemWithImageSrc",
@@ -700,7 +947,10 @@
      "kind": "view",
      "change": "changed"
     }
-   ]
+   ],
+   "impact": {
+    "gates": "pass"
+   }
   },
   {
    "unit": "sap.f/ProductSwitchNavigation",
@@ -735,7 +985,10 @@
      "kind": "fragment",
      "change": "changed"
     }
-   ]
+   ],
+   "impact": {
+    "gates": "pass"
+   }
   },
   {
    "unit": "sap.f/SemanticPage",
@@ -760,7 +1013,10 @@
      "kind": "view",
      "change": "changed"
     }
-   ]
+   ],
+   "impact": {
+    "gates": "pass"
+   }
   },
   {
    "unit": "sap.f/SemanticPageFreeStyle",
@@ -785,7 +1041,10 @@
      "kind": "view",
      "change": "changed"
     }
-   ]
+   ],
+   "impact": {
+    "gates": "pass"
+   }
   },
   {
    "unit": "sap.f/ShellBarProductSwitch",
@@ -820,7 +1079,10 @@
      "kind": "view",
      "change": "changed"
     }
-   ]
+   ],
+   "impact": {
+    "gates": "pass"
+   }
   },
   {
    "unit": "sap.f/ShellBarWithFlexibleColumnLayout",
@@ -890,7 +1152,10 @@
      "kind": "view",
      "change": "changed"
     }
-   ]
+   ],
+   "impact": {
+    "gates": "pass"
+   }
   },
   {
    "unit": "sap.m/ButtonWithBadge",
@@ -910,7 +1175,15 @@
      "kind": "view",
      "change": "changed"
     }
-   ]
+   ],
+   "impact": {
+    "gates": "fail",
+    "failing": {
+     "z2ui5_cl_smpc_app_249": [
+      "structural_diff"
+     ]
+    }
+   }
   },
   {
    "unit": "sap.m/ImageErrorWithIllustration",
@@ -930,7 +1203,10 @@
      "kind": "view",
      "change": "changed"
     }
-   ]
+   ],
+   "impact": {
+    "gates": "pass"
+   }
   },
   {
    "unit": "sap.m/ImageModeBackground",
@@ -950,7 +1226,10 @@
      "kind": "view",
      "change": "changed"
     }
-   ]
+   ],
+   "impact": {
+    "gates": "pass"
+   }
   },
   {
    "unit": "sap.m/MaxNumberOfNotificationsReached",
@@ -965,7 +1244,15 @@
      "kind": "view",
      "change": "changed"
     }
-   ]
+   ],
+   "impact": {
+    "gates": "fail",
+    "failing": {
+     "z2ui5_cl_smpc_app_444": [
+      "structural_diff"
+     ]
+    }
+   }
   },
   {
    "unit": "sap.m/MessageStripWithEnableFormattedText",
@@ -985,7 +1272,10 @@
      "kind": "view",
      "change": "changed"
     }
-   ]
+   ],
+   "impact": {
+    "gates": "pass"
+   }
   },
   {
    "unit": "sap.m/NotificationListGroup",
@@ -1000,7 +1290,15 @@
      "kind": "view",
      "change": "changed"
     }
-   ]
+   ],
+   "impact": {
+    "gates": "fail",
+    "failing": {
+     "z2ui5_cl_smpc_app_077": [
+      "structural_diff"
+     ]
+    }
+   }
   },
   {
    "unit": "sap.m/NotificationListGroupBindings",
@@ -1015,7 +1313,15 @@
      "kind": "view",
      "change": "changed"
     }
-   ]
+   ],
+   "impact": {
+    "gates": "fail",
+    "failing": {
+     "z2ui5_cl_smpc_app_291": [
+      "structural_diff"
+     ]
+    }
+   }
   },
   {
    "unit": "sap.m/NotificationListGroupLazyLoading",
@@ -1030,7 +1336,15 @@
      "kind": "view",
      "change": "changed"
     }
-   ]
+   ],
+   "impact": {
+    "gates": "fail",
+    "failing": {
+     "z2ui5_cl_smpc_app_520": [
+      "structural_diff"
+     ]
+    }
+   }
   },
   {
    "unit": "sap.m/NotificationListItem",
@@ -1045,7 +1359,15 @@
      "kind": "view",
      "change": "changed"
     }
-   ]
+   ],
+   "impact": {
+    "gates": "fail",
+    "failing": {
+     "z2ui5_cl_smpc_app_076": [
+      "structural_diff"
+     ]
+    }
+   }
   },
   {
    "unit": "sap.m/PDFViewerEmbedded",
@@ -1065,7 +1387,15 @@
      "kind": "view",
      "change": "changed"
     }
-   ]
+   ],
+   "impact": {
+    "gates": "fail",
+    "failing": {
+     "z2ui5_cl_smpc_app_288": [
+      "structural_diff"
+     ]
+    }
+   }
   },
   {
    "unit": "sap.m/PDFViewerMultiple",
@@ -1085,7 +1415,15 @@
      "kind": "view",
      "change": "changed"
     }
-   ]
+   ],
+   "impact": {
+    "gates": "fail",
+    "failing": {
+     "z2ui5_cl_smpc_app_442": [
+      "structural_diff"
+     ]
+    }
+   }
   },
   {
    "unit": "sap.m/PDFViewerPopup",
@@ -1100,7 +1438,10 @@
      "kind": "controller",
      "change": "changed"
     }
-   ]
+   ],
+   "impact": {
+    "gates": "pass"
+   }
   },
   {
    "unit": "sap.m/StandardListItemInfo",
@@ -1125,7 +1466,15 @@
      "kind": "manifest",
      "change": "changed"
     }
-   ]
+   ],
+   "impact": {
+    "gates": "fail",
+    "failing": {
+     "z2ui5_cl_smpc_app_208": [
+      "structural_diff"
+     ]
+    }
+   }
   },
   {
    "unit": "sap.m/Switch",
@@ -1140,7 +1489,15 @@
      "kind": "view",
      "change": "changed"
     }
-   ]
+   ],
+   "impact": {
+    "gates": "fail",
+    "failing": {
+     "z2ui5_cl_smpc_app_050": [
+      "structural_diff"
+     ]
+    }
+   }
   },
   {
    "unit": "sap.m/TableMultiSelectMode",
@@ -1155,7 +1512,10 @@
      "kind": "controller",
      "change": "changed"
     }
-   ]
+   ],
+   "impact": {
+    "gates": "pass"
+   }
   },
   {
    "unit": "sap.m/Wizard",
@@ -1170,7 +1530,15 @@
      "kind": "view",
      "change": "changed"
     }
-   ]
+   ],
+   "impact": {
+    "gates": "fail",
+    "failing": {
+     "z2ui5_cl_smpc_app_101": [
+      "structural_diff"
+     ]
+    }
+   }
   },
   {
    "unit": "sap.tnt/InfoLabelInTable",
@@ -1190,7 +1558,10 @@
      "kind": "manifest",
      "change": "changed"
     }
-   ]
+   ],
+   "impact": {
+    "gates": "pass"
+   }
   },
   {
    "unit": "sap.tnt/SideNavigationSearch",
@@ -1205,7 +1576,10 @@
      "kind": "controller",
      "change": "changed"
     }
-   ]
+   ],
+   "impact": {
+    "gates": "pass"
+   }
   },
   {
    "unit": "sap.ui.core/BasicThemeParameters",
@@ -1220,7 +1594,10 @@
      "kind": "data",
      "change": "added"
     }
-   ]
+   ],
+   "impact": {
+    "gates": "pass"
+   }
   },
   {
    "unit": "sap.ui.core/Commands",
@@ -1240,7 +1617,10 @@
      "kind": "manifest",
      "change": "changed"
     }
-   ]
+   ],
+   "impact": {
+    "gates": "pass"
+   }
   },
   {
    "unit": "sap.ui.layout/DynamicSideContent",
@@ -1255,7 +1635,10 @@
      "kind": "view",
      "change": "changed"
     }
-   ]
+   ],
+   "impact": {
+    "gates": "pass"
+   }
   },
   {
    "unit": "sap.ui.layout/DynamicSideContentPosition",
@@ -1270,7 +1653,10 @@
      "kind": "view",
      "change": "changed"
     }
-   ]
+   ],
+   "impact": {
+    "gates": "pass"
+   }
   },
   {
    "unit": "sap.ui.layout/GridAutoFlow",
@@ -1285,7 +1671,10 @@
      "kind": "js",
      "change": "changed"
     }
-   ]
+   ],
+   "impact": {
+    "gates": "pass"
+   }
   },
   {
    "unit": "sap.ui.layout/GridData",
@@ -1310,7 +1699,10 @@
      "kind": "view",
      "change": "changed"
     }
-   ]
+   ],
+   "impact": {
+    "gates": "pass"
+   }
   },
   {
    "unit": "sap.ui.layout/GridInfo",
@@ -1340,7 +1732,16 @@
      "kind": "view",
      "change": "changed"
     }
-   ]
+   ],
+   "impact": {
+    "gates": "fail",
+    "failing": {
+     "z2ui5_cl_smpc_app_194": [
+      "structural_diff",
+      "data_fidelity"
+     ]
+    }
+   }
   },
   {
    "unit": "sap.ui.layout/GridProperties",
@@ -1365,7 +1766,10 @@
      "kind": "view",
      "change": "changed"
     }
-   ]
+   ],
+   "impact": {
+    "gates": "pass"
+   }
   },
   {
    "unit": "sap.ui.layout/GridXL",
@@ -1395,7 +1799,15 @@
      "kind": "view",
      "change": "changed"
     }
-   ]
+   ],
+   "impact": {
+    "gates": "fail",
+    "failing": {
+     "z2ui5_cl_smpc_app_226": [
+      "data_fidelity"
+     ]
+    }
+   }
   },
   {
    "unit": "sap.ui.layout/Splitter",
@@ -1410,7 +1822,10 @@
      "kind": "view",
      "change": "changed"
     }
-   ]
+   ],
+   "impact": {
+    "gates": "pass"
+   }
   },
   {
    "unit": "sap.ui.layout/Splitter4",
@@ -1425,7 +1840,10 @@
      "kind": "view",
      "change": "changed"
     }
-   ]
+   ],
+   "impact": {
+    "gates": "pass"
+   }
   },
   {
    "unit": "sap.ui.layout/SplitterNested1",
@@ -1440,7 +1858,10 @@
      "kind": "view",
      "change": "changed"
     }
-   ]
+   ],
+   "impact": {
+    "gates": "pass"
+   }
   },
   {
    "unit": "sap.ui.table/Aggregations",
@@ -1455,7 +1876,10 @@
      "kind": "controller",
      "change": "changed"
     }
-   ]
+   ],
+   "impact": {
+    "gates": "pass"
+   }
   },
   {
    "unit": "sap.ui.table/Basic",
@@ -1470,7 +1894,10 @@
      "kind": "controller",
      "change": "changed"
     }
-   ]
+   ],
+   "impact": {
+    "gates": "pass"
+   }
   },
   {
    "unit": "sap.ui.table/ColumnResizing",
@@ -1490,7 +1917,10 @@
      "kind": "manifest",
      "change": "changed"
     }
-   ]
+   ],
+   "impact": {
+    "gates": "pass"
+   }
   },
   {
    "unit": "sap.ui.table/Filtering",
@@ -1505,7 +1935,10 @@
      "kind": "controller",
      "change": "changed"
     }
-   ]
+   ],
+   "impact": {
+    "gates": "pass"
+   }
   },
   {
    "unit": "sap.ui.table/Menus",
@@ -1520,7 +1953,10 @@
      "kind": "controller",
      "change": "changed"
     }
-   ]
+   ],
+   "impact": {
+    "gates": "pass"
+   }
   },
   {
    "unit": "sap.ui.table/MultiSelectionPlugin",
@@ -1535,7 +1971,15 @@
      "kind": "data",
      "change": "removed"
     }
-   ]
+   ],
+   "impact": {
+    "gates": "fail",
+    "failing": {
+     "z2ui5_cl_smpc_app_356": [
+      "data_fidelity"
+     ]
+    }
+   }
   },
   {
    "unit": "sap.ui.table/OData2",
@@ -1555,7 +1999,15 @@
      "kind": "data",
      "change": "removed"
     }
-   ]
+   ],
+   "impact": {
+    "gates": "fail",
+    "failing": {
+     "z2ui5_cl_smpc_app_358": [
+      "data_fidelity"
+     ]
+    }
+   }
   },
   {
    "unit": "sap.ui.table/RowAction",
@@ -1570,7 +2022,10 @@
      "kind": "controller",
      "change": "changed"
     }
-   ]
+   ],
+   "impact": {
+    "gates": "pass"
+   }
   },
   {
    "unit": "sap.ui.table/RowModes",
@@ -1585,7 +2040,10 @@
      "kind": "controller",
      "change": "changed"
     }
-   ]
+   ],
+   "impact": {
+    "gates": "pass"
+   }
   },
   {
    "unit": "sap.ui.table/Selection",
@@ -1600,7 +2058,10 @@
      "kind": "controller",
      "change": "changed"
     }
-   ]
+   ],
+   "impact": {
+    "gates": "pass"
+   }
   },
   {
    "unit": "sap.ui.table/Sorting",
@@ -1615,7 +2076,10 @@
      "kind": "controller",
      "change": "changed"
     }
-   ]
+   ],
+   "impact": {
+    "gates": "pass"
+   }
   },
   {
    "unit": "sap.ui.table/TableFreeze",
@@ -1630,7 +2094,10 @@
      "kind": "controller",
      "change": "changed"
     }
-   ]
+   ],
+   "impact": {
+    "gates": "pass"
+   }
   },
   {
    "unit": "sap.ui.table/TreeTable.HierarchyMaintenanceJSONTreeBinding",
@@ -1645,7 +2112,10 @@
      "kind": "controller",
      "change": "changed"
     }
-   ]
+   ],
+   "impact": {
+    "gates": "pass"
+   }
   },
   {
    "unit": "sap.ui.unified/FileUploaderBasic",
@@ -1660,7 +2130,15 @@
      "kind": "view",
      "change": "changed"
     }
-   ]
+   ],
+   "impact": {
+    "gates": "fail",
+    "failing": {
+     "z2ui5_cl_smpc_app_126": [
+      "structural_diff"
+     ]
+    }
+   }
   },
   {
    "unit": "sap.ui.unified/FileUploaderComplex",
@@ -1680,7 +2158,15 @@
      "kind": "manifest",
      "change": "changed"
     }
-   ]
+   ],
+   "impact": {
+    "gates": "fail",
+    "failing": {
+     "z2ui5_cl_smpc_app_246": [
+      "structural_diff"
+     ]
+    }
+   }
   },
   {
    "unit": "sap.uxap/AlternativeProfileObjectPageHeader",
@@ -1710,7 +2196,10 @@
      "kind": "fragment",
      "change": "changed"
     }
-   ]
+   ],
+   "impact": {
+    "gates": "pass"
+   }
   },
   {
    "unit": "sap.uxap/AnchorBar",
@@ -1749,7 +2238,15 @@
      "kind": "view",
      "change": "changed"
     }
-   ]
+   ],
+   "impact": {
+    "gates": "fail",
+    "failing": {
+     "z2ui5_cl_smpc_app_586": [
+      "structural_diff"
+     ]
+    }
+   }
   },
   {
    "unit": "sap.uxap/AnchorBarNoPopover",
@@ -1769,7 +2266,10 @@
      "kind": "view",
      "change": "changed"
     }
-   ]
+   ],
+   "impact": {
+    "gates": "pass"
+   }
   },
   {
    "unit": "sap.uxap/AnchorBarWithNumbers",
@@ -1794,7 +2294,10 @@
      "kind": "view",
      "change": "changed"
     }
-   ]
+   ],
+   "impact": {
+    "gates": "pass"
+   }
   },
   {
    "unit": "sap.uxap/BlockBaseBlockInBlock",
@@ -1839,7 +2342,15 @@
      "kind": "view",
      "change": "changed"
     }
-   ]
+   ],
+   "impact": {
+    "gates": "fail",
+    "failing": {
+     "z2ui5_cl_smpc_app_409": [
+      "structural_diff"
+     ]
+    }
+   }
   },
   {
    "unit": "sap.uxap/BlockBaseEventing",
@@ -1879,7 +2390,10 @@
      "kind": "view",
      "change": "changed"
     }
-   ]
+   ],
+   "impact": {
+    "gates": "pass"
+   }
   },
   {
    "unit": "sap.uxap/BoundModelMapping",
@@ -1914,7 +2428,10 @@
      "kind": "view",
      "change": "changed"
     }
-   ]
+   ],
+   "impact": {
+    "gates": "pass"
+   }
   },
   {
    "unit": "sap.uxap/ChildObjectPage",
@@ -1939,7 +2456,10 @@
      "kind": "view",
      "change": "changed"
     }
-   ]
+   ],
+   "impact": {
+    "gates": "pass"
+   }
   },
   {
    "unit": "sap.uxap/HeaderContent",
@@ -1964,7 +2484,10 @@
      "kind": "view",
      "change": "changed"
     }
-   ]
+   ],
+   "impact": {
+    "gates": "pass"
+   }
   },
   {
    "unit": "sap.uxap/KPIObjectPageHeader",
@@ -1989,7 +2512,10 @@
      "kind": "view",
      "change": "changed"
     }
-   ]
+   ],
+   "impact": {
+    "gates": "pass"
+   }
   },
   {
    "unit": "sap.uxap/MPModelMapping",
@@ -2024,7 +2550,10 @@
      "kind": "view",
      "change": "changed"
     }
-   ]
+   ],
+   "impact": {
+    "gates": "pass"
+   }
   },
   {
    "unit": "sap.uxap/ObjectPageBeforeNavigate",
@@ -2049,7 +2578,10 @@
      "kind": "view",
      "change": "changed"
     }
-   ]
+   ],
+   "impact": {
+    "gates": "pass"
+   }
   },
   {
    "unit": "sap.uxap/ObjectPageBlockBase",
@@ -2074,7 +2606,10 @@
      "kind": "view",
      "change": "changed"
     }
-   ]
+   ],
+   "impact": {
+    "gates": "pass"
+   }
   },
   {
    "unit": "sap.uxap/ObjectPageBlockViewTypes",
@@ -2099,7 +2634,15 @@
      "kind": "view",
      "change": "changed"
     }
-   ]
+   ],
+   "impact": {
+    "gates": "fail",
+    "failing": {
+     "z2ui5_cl_smpc_app_589": [
+      "structural_diff"
+     ]
+    }
+   }
   },
   {
    "unit": "sap.uxap/ObjectPageDynamicSideContentBtn",
@@ -2129,7 +2672,10 @@
      "kind": "view",
      "change": "changed"
     }
-   ]
+   ],
+   "impact": {
+    "gates": "pass"
+   }
   },
   {
    "unit": "sap.uxap/ObjectPageFormFocusableInput",
@@ -2159,7 +2705,10 @@
      "kind": "view",
      "change": "changed"
     }
-   ]
+   ],
+   "impact": {
+    "gates": "pass"
+   }
   },
   {
    "unit": "sap.uxap/ObjectPageFormLayout",
@@ -2192,7 +2741,10 @@
      "kind": "view",
      "change": "changed"
     }
-   ]
+   ],
+   "impact": {
+    "gates": "pass"
+   }
   },
   {
    "unit": "sap.uxap/ObjectPageHeaderContentPriorities",
@@ -2212,7 +2764,10 @@
      "kind": "view",
      "change": "changed"
     }
-   ]
+   ],
+   "impact": {
+    "gates": "pass"
+   }
   },
   {
    "unit": "sap.uxap/ObjectPageHeaderExpanded",
@@ -2237,7 +2792,10 @@
      "kind": "view",
      "change": "changed"
     }
-   ]
+   ],
+   "impact": {
+    "gates": "pass"
+   }
   },
   {
    "unit": "sap.uxap/ObjectPageHeaderWithAllControls",
@@ -2272,7 +2830,10 @@
      "kind": "fragment",
      "change": "changed"
     }
-   ]
+   ],
+   "impact": {
+    "gates": "pass"
+   }
   },
   {
    "unit": "sap.uxap/ObjectPageLazyLoadingWithoutBlocks",
@@ -2297,7 +2858,10 @@
      "kind": "view",
      "change": "changed"
     }
-   ]
+   ],
+   "impact": {
+    "gates": "pass"
+   }
   },
   {
    "unit": "sap.uxap/ObjectPageOnJSON",
@@ -2322,7 +2886,10 @@
      "kind": "view",
      "change": "changed"
     }
-   ]
+   ],
+   "impact": {
+    "gates": "pass"
+   }
   },
   {
    "unit": "sap.uxap/ObjectPageOnJSONWithLazyLoading",
@@ -2347,7 +2914,10 @@
      "kind": "view",
      "change": "changed"
     }
-   ]
+   ],
+   "impact": {
+    "gates": "pass"
+   }
   },
   {
    "unit": "sap.uxap/ObjectPageProgressRatingIndicators",
@@ -2367,7 +2937,10 @@
      "kind": "view",
      "change": "changed"
     }
-   ]
+   ],
+   "impact": {
+    "gates": "pass"
+   }
   },
   {
    "unit": "sap.uxap/ObjectPageResetSelectedSection",
@@ -2392,7 +2965,10 @@
      "kind": "view",
      "change": "changed"
     }
-   ]
+   ],
+   "impact": {
+    "gates": "pass"
+   }
   },
   {
    "unit": "sap.uxap/ObjectPageResponsiveAvatar",
@@ -2417,7 +2993,10 @@
      "kind": "view",
      "change": "changed"
     }
-   ]
+   ],
+   "impact": {
+    "gates": "pass"
+   }
   },
   {
    "unit": "sap.uxap/ObjectPageSection",
@@ -2437,7 +3016,10 @@
      "kind": "view",
      "change": "changed"
     }
-   ]
+   ],
+   "impact": {
+    "gates": "pass"
+   }
   },
   {
    "unit": "sap.uxap/ObjectPageSectionShowTitle",
@@ -2457,7 +3039,10 @@
      "kind": "view",
      "change": "changed"
     }
-   ]
+   ],
+   "impact": {
+    "gates": "pass"
+   }
   },
   {
    "unit": "sap.uxap/ObjectPageSelectedSection",
@@ -2482,7 +3067,10 @@
      "kind": "view",
      "change": "changed"
     }
-   ]
+   ],
+   "impact": {
+    "gates": "pass"
+   }
   },
   {
    "unit": "sap.uxap/ObjectPageState",
@@ -2507,7 +3095,10 @@
      "kind": "view",
      "change": "changed"
     }
-   ]
+   ],
+   "impact": {
+    "gates": "pass"
+   }
   },
   {
    "unit": "sap.uxap/ObjectPageSubSection",
@@ -2540,7 +3131,10 @@
      "kind": "view",
      "change": "changed"
     }
-   ]
+   ],
+   "impact": {
+    "gates": "pass"
+   }
   },
   {
    "unit": "sap.uxap/ObjectPageSubSectionBackground",
@@ -2560,7 +3154,10 @@
      "kind": "view",
      "change": "changed"
     }
-   ]
+   ],
+   "impact": {
+    "gates": "pass"
+   }
   },
   {
    "unit": "sap.uxap/ObjectPageSubSectionHiddenTitle",
@@ -2585,7 +3182,10 @@
      "kind": "view",
      "change": "changed"
     }
-   ]
+   ],
+   "impact": {
+    "gates": "pass"
+   }
   },
   {
    "unit": "sap.uxap/ObjectPageSubSectionMultiView",
@@ -2615,7 +3215,10 @@
      "kind": "view",
      "change": "changed"
     }
-   ]
+   ],
+   "impact": {
+    "gates": "pass"
+   }
   },
   {
    "unit": "sap.uxap/ObjectPageSubSectionSized",
@@ -2645,7 +3248,10 @@
      "kind": "view",
      "change": "changed"
     }
-   ]
+   ],
+   "impact": {
+    "gates": "pass"
+   }
   },
   {
    "unit": "sap.uxap/ObjectPageSubSectionWithActions",
@@ -2665,7 +3271,10 @@
      "kind": "view",
      "change": "changed"
     }
-   ]
+   ],
+   "impact": {
+    "gates": "pass"
+   }
   },
   {
    "unit": "sap.uxap/ObjectPageTabNavigationMode",
@@ -2690,7 +3299,10 @@
      "kind": "view",
      "change": "changed"
     }
-   ]
+   ],
+   "impact": {
+    "gates": "pass"
+   }
   },
   {
    "unit": "sap.uxap/ObjectPageTitleOnLeft",
@@ -2715,7 +3327,10 @@
      "kind": "view",
      "change": "changed"
     }
-   ]
+   ],
+   "impact": {
+    "gates": "pass"
+   }
   },
   {
    "unit": "sap.uxap/ObjectPageWithHeaderContainer",
@@ -2735,7 +3350,10 @@
      "kind": "view",
      "change": "changed"
     }
-   ]
+   ],
+   "impact": {
+    "gates": "pass"
+   }
   },
   {
    "unit": "sap.uxap/ObjectPageWithLinksAndObjectStatus",
@@ -2765,7 +3383,15 @@
      "kind": "fragment",
      "change": "changed"
     }
-   ]
+   ],
+   "impact": {
+    "gates": "fail",
+    "failing": {
+     "z2ui5_cl_smpc_app_412": [
+      "structural_diff"
+     ]
+    }
+   }
   },
   {
    "unit": "sap.uxap/ProfileObjectPageHeader",
@@ -2790,7 +3416,10 @@
      "kind": "view",
      "change": "changed"
     }
-   ]
+   ],
+   "impact": {
+    "gates": "pass"
+   }
   },
   {
    "unit": "sap.uxap/SingleView",
@@ -2810,7 +3439,10 @@
      "kind": "manifest",
      "change": "changed"
     }
-   ]
+   ],
+   "impact": {
+    "gates": "pass"
+   }
   }
  ]
 }
