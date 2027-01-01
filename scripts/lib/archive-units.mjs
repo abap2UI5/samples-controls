@@ -17,6 +17,7 @@
  * scripts/scaffold.mjs (which stamps the lock of a unit it archives).
  */
 
+import { cosmeticOnly } from './cosmetic-diff.mjs';
 import fs from 'fs';
 import path from 'path';
 import crypto from 'crypto';
@@ -58,6 +59,10 @@ export function fileKind(rel) {
 /** A manifest or a Component.js describes the sample; it is not what a port
  *  rebuilds. Everything else in a unit can carry behaviour. */
 export const isRelevantKind = (kind) => kind !== 'manifest' && kind !== 'component' && kind !== 'other';
+
+/** Does this changed file carry something a port would have to follow? Not
+ *  when it only describes the sample, and not when the change is cosmetic. */
+export const carriesChange = (f) => f.change !== 'changed' || (isRelevantKind(f.kind) && !f.cosmetic);
 
 /** Text compared modulo what a checkout or an editor changes without anybody
  *  deciding it: BOM, line endings, trailing blanks, the final newline. */
@@ -196,7 +201,13 @@ export function compareUnit(unit, { read, list }) {
     const up = read(`${unit.upstream}/${rel}`);
     if (!up) { files.push({ file: rel, kind: fileKind(rel), change: 'removed' }); continue; }
     any = true;
-    if (normalizeText(fs.readFileSync(abs)) !== normalizeText(up)) files.push({ file: rel, kind: fileKind(rel), change: 'changed' });
+    const here = fs.readFileSync(abs);
+    if (normalizeText(here) !== normalizeText(up)) {
+      const kind = fileKind(rel);
+      // `cosmetic`: the two differ in comments and unread whitespace only
+      // (lib/cosmetic-diff.mjs) - the same view, the same controller
+      files.push({ file: rel, kind, change: 'changed', ...(cosmeticOnly(kind, here.toString('utf8'), up.toString('utf8')) ? { cosmetic: true } : {}) });
+    }
   }
   if (!any && mine.length) return { missing: true, files: [] };
 

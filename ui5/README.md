@@ -53,8 +53,8 @@ one `mock/` file or one demo app:
 to its lock offline: an archived file edited by hand changes the digest and
 fails. `node scripts/check-upstream-drift.mjs --openui5 <checkout>` does the
 comparison and rewrites `drift.json`; the weekly `generate-result` workflow
-runs it with `--impact`. `--list [fail|pass]` prints the result as a worklist. `--refresh safe` takes upstream's `manifest.json` / `Component.js`
-where nothing else moved; `--refresh <unit>` takes a whole unit, and is for
+runs it with `--impact`. `--list [fail|pass]` prints the result as a worklist. `--refresh safe` takes upstream's files
+where only `manifest.json` / `Component.js` moved or the rest differs in comments alone (`"cosmetic": true` on the file); `--refresh <unit>` takes a whole unit, and is for
 after its port has been re-read against the new original.
 
 The **Sample** column of [`../api.md`](../api.md) and the overview app's source

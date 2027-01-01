@@ -1,25 +1,23 @@
 {
-	"_version": "2.0.0",
 	"sap.app": {
 		"id": "sap.uxap.sample.ObjectPageSubSectionHiddenTitle",
 		"applicationVersion": {
 			"version": "1.0.0"
 		},
-		"type": "application",
-		"title": "Application 'ObjectPageSubSectionHiddenTitle'"
-	},
-	"sap.ui": {
-		"technology": "UI5",
-		"deviceTypes": {
-			"desktop": true,
-			"tablet": true,
-			"phone": true
-		}
+		"title": "Subsection with hidden title",
+		"description": "An ObjectPageSection with showTitle=false that hides the section title row so its single subsection (containing a products Table) is promoted and rendered without a section heading; a preceding section shows two subsections with SimpleForms.",
+		"tags": {
+			"keywords": ["sap.uxap.ObjectPageSection", "sap.uxap.ObjectPageSubSection", "show-title", "hidden-title"]
+		},
+		"complexity": "basic"
 	},
 	"sap.ui5": {
-		"rootView": "sap.uxap.sample.ObjectPageSubSectionHiddenTitle.view.ObjectPageSubSectionHiddenTitle",
+		"rootView": {
+			"viewName": "sap.uxap.sample.ObjectPageSubSectionHiddenTitle.view.ObjectPageSubSectionHiddenTitle",
+			"type": "XML",
+			"async": true
+		},
 		"dependencies": {
-			"minUI5Version": "2.0.0",
 			"libs": {
 				"sap.m": {},
 				"sap.ui.core": {},
@@ -31,7 +29,7 @@
 			"sample": {
 				"stretch": true,
 				"files": [
-					"controller/ObjectPageSubSectionHiddenTitle.controller.js",
+                    "controller/ObjectPageSubSectionHiddenTitle.controller.js",
 					"view/ObjectPageSubSectionHiddenTitle.view.xml",
 					"manifest.json"
 				]

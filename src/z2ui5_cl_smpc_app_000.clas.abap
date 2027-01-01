@@ -1276,7 +1276,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 4
         score_tip = `Rating 4 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 0 reworked, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close` &&
                  ` look.`
-        src_ref = `0de93f844445c3da83c231a8b9e7fff937717c1a`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.46`
         is_post171 = abap_true
         checked = `LIVE 2026-11-15 (collective)`
@@ -1300,7 +1300,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 4
         score_tip = `Rating 4 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 0 reworked, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close` &&
                  ` look.`
-        src_ref = `0de93f844445c3da83c231a8b9e7fff937717c1a`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.46`
         is_post171 = abap_true
         checked = `LIVE 2026-11-15 (collective)`
@@ -1325,7 +1325,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 4
         score_tip = `Rating 4 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 0 reworked, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close` &&
                  ` look.`
-        src_ref = `61b67281830ed7f71376e33b695c33a58d8f01b2`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.46`
         checked = `LIVE 2026-11-15 (collective)`
         notes = text1 ) ).
@@ -1403,7 +1403,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 5
         score_tip = `Rating 5 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 0 reworked, reviewed, live-test). 1 = simple faithful 1:1, 5 = complex / reworked / worth` &&
                  ` a close look.`
-        src_ref = `9b26c16b11b131da7944645577028540e219f283`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.46`
         is_post171 = abap_true
         checked = `LIVE 2026-11-15 (collective) · code changed since`
@@ -1967,7 +1967,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 4
         score_tip = `Rating 4 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 3 noted, reviewed, live-test). 1 = simple faithful 1:1, 5 = complex / reworked / worth a` &&
                  ` close look.`
-        src_ref = `0de93f844445c3da83c231a8b9e7fff937717c1a`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.72`
         since_post171 = abap_true
         is_post171 = abap_true
@@ -2018,7 +2018,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
       ( module = `sap.f`              control = `sap.f.semantic.SemanticPage`           name = `SemanticPage`                                              class = `cl_smpc_app_166` path = `src/01/04/z2ui5_cl_smpc_app_166.clas.abap`
         score = 4
         score_tip = `Rating 4 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 2 noted, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close look.`
-        src_ref = `0de93f844445c3da83c231a8b9e7fff937717c1a`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.46.0`
         checked = `LIVE 2026-11-15 (collective)`
         notes = text1 ) ).
@@ -2041,7 +2041,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 5
         score_tip = `Rating 5 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 0 reworked, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close` &&
                  ` look.`
-        src_ref = `0de93f844445c3da83c231a8b9e7fff937717c1a`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.46.0`
         checked = `LIVE 2026-11-15 (collective)`
         notes = text1 ) ).
@@ -11219,7 +11219,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 5
         score_tip = `Rating 5 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 2 reworked, reviewed, live-test). 1 = simple faithful 1:1, 5 = complex / reworked / worth` &&
                  ` a close look.`
-        src_ref = `ed7c080a34d13c3c0971526d48de28ff27e37c19`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.34`
         is_post171 = abap_true
         checked = `LIVE 2026-11-15 (collective) · code changed since`
@@ -12147,6 +12147,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 4
         score_tip = `Rating 4 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 1 reworked, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close` &&
                  ` look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.60`
         checked = `LIVE 2026-11-15 (collective)`
         notes = text1 ) ).
@@ -13170,7 +13171,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
       ( module = `sap.ui.layout`      control = `sap.ui.layout.Grid`                    name = `GridData`                                                  class = `cl_smpc_app_169` path = `src/01/02/z2ui5_cl_smpc_app_169.clas.abap`
         score = 4
         score_tip = `Rating 4 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 3 noted, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close look.`
-        src_ref = `61b67281830ed7f71376e33b695c33a58d8f01b2`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.15.0`
         checked = `LIVE 2026-11-15 (collective)`
         notes = text1 ) ).
@@ -14685,7 +14686,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 5
         score_tip = `Rating 5 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 2 reworked, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close` &&
                  ` look.`
-        src_ref = `0de93f844445c3da83c231a8b9e7fff937717c1a`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.26`
         checked = `LIVE 2026-11-15 (collective)`
         notes = text1 ) ).
@@ -14694,7 +14695,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
       ( module = `sap.uxap`           control = `sap.uxap.HeaderFacetPattern`           name = `ObjectPageSectionShowTitle`                                class = `cl_smpc_app_200` path = `src/02/03/z2ui5_cl_smpc_app_200.clas.abap`
         score = 3
         score_tip = `Rating 3 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 1 noted, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close look.`
-        src_ref = `61b67281830ed7f71376e33b695c33a58d8f01b2`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         ui5_only = abap_true
         is_post171 = abap_true
         checked = `LIVE 2026-11-15 (collective)`
@@ -14771,7 +14772,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
       ( module = `sap.uxap`           control = `sap.uxap.ModelMapping`                 name = `BoundModelMapping`                                         class = `cl_smpc_app_230` path = `src/01/03/z2ui5_cl_smpc_app_230.clas.abap`
         score = 2
         score_tip = `Rating 2 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: 1 noted, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close look.`
-        src_ref = `61b67281830ed7f71376e33b695c33a58d8f01b2`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.26`
         checked = `LIVE 2026-11-15 (collective)`
         notes = text1 ) ).
@@ -14790,7 +14791,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
       ( module = `sap.uxap`           control = `sap.uxap.ModelMapping`                 name = `MPModelMapping`                                            class = `cl_smpc_app_411` path = `src/01/03/z2ui5_cl_smpc_app_411.clas.abap`
         score = 3
         score_tip = `Rating 3 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: 1 reworked, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close look.`
-        src_ref = `0de93f844445c3da83c231a8b9e7fff937717c1a`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.26`
         checked = `LIVE 2026-11-15 (collective)`
         notes = text1 ) ).
@@ -14842,7 +14843,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 4
         score_tip = `Rating 4 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 1 reworked, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close` &&
                  ` look.`
-        src_ref = `0de93f844445c3da83c231a8b9e7fff937717c1a`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         is_post171 = abap_true
         checked = `LIVE 2026-11-15 (collective)`
         notes = text1
@@ -15077,7 +15078,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 4
         score_tip = `Rating 4 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 1 reworked, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close` &&
                  ` look.`
-        src_ref = `61b67281830ed7f71376e33b695c33a58d8f01b2`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.30`
         is_post171 = abap_true
         checked = `LIVE 2026-11-15 (collective)`
@@ -15124,7 +15125,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 3
         score_tip = `Rating 3 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 1 reworked, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close` &&
                  ` look.`
-        src_ref = `61b67281830ed7f71376e33b695c33a58d8f01b2`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.26`
         checked = `LIVE 2026-11-15 (collective)`
         notes = text1 ) ).
@@ -15161,7 +15162,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 5
         score_tip = `Rating 5 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 2 reworked, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close` &&
                  ` look.`
-        src_ref = `0de93f844445c3da83c231a8b9e7fff937717c1a`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.26`
         is_post171 = abap_true
         checked = `LIVE 2026-11-15 (collective)`
@@ -15210,7 +15211,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 5
         score_tip = `Rating 5 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 2 reworked, reviewed, live-test). 1 = simple faithful 1:1, 5 = complex / reworked / worth` &&
                  ` a close look.`
-        src_ref = `0de93f844445c3da83c231a8b9e7fff937717c1a`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.26`
         is_post171 = abap_true
         checked = `LIVE 2026-11-15 (collective)`
@@ -15350,7 +15351,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 3
         score_tip = `Rating 3 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 0 reworked, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close` &&
                  ` look.`
-        src_ref = `0de93f844445c3da83c231a8b9e7fff937717c1a`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.26`
         checked = `LIVE 2026-11-15 (collective)`
         notes = text1 ) ).
@@ -15419,7 +15420,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 5
         score_tip = `Rating 5 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 2 reworked, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close` &&
                  ` look.`
-        src_ref = `0de93f844445c3da83c231a8b9e7fff937717c1a`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.26`
         is_post171 = abap_true
         checked = `LIVE 2026-11-15 (collective)`
@@ -15504,7 +15505,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 5
         score_tip = `Rating 5 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 2 noted, reviewed, live-test). 1 = simple faithful 1:1, 5 = complex / reworked / worth a` &&
                  ` close look.`
-        src_ref = `0de93f844445c3da83c231a8b9e7fff937717c1a`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.26`
         is_post171 = abap_true
         checked = `LIVE 2026-11-15 (collective)`
@@ -15540,7 +15541,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 5
         score_tip = `Rating 5 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 2 reworked, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close` &&
                  ` look.`
-        src_ref = `0de93f844445c3da83c231a8b9e7fff937717c1a`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.26`
         is_post171 = abap_true
         checked = `LIVE 2026-11-15 (collective)`
@@ -15582,7 +15583,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 5
         score_tip = `Rating 5 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 3 reworked, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close` &&
                  ` look.`
-        src_ref = `0de93f844445c3da83c231a8b9e7fff937717c1a`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.26`
         is_post171 = abap_true
         checked = `LIVE 2026-11-15 (collective)`
@@ -15606,7 +15607,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 4
         score_tip = `Rating 4 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 1 reworked, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close` &&
                  ` look.`
-        src_ref = `0de93f844445c3da83c231a8b9e7fff937717c1a`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.26`
         checked = `LIVE 2026-11-15 (collective)`
         notes = text1 ) ).
@@ -15640,7 +15641,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 5
         score_tip = `Rating 5 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 2 reworked, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close` &&
                  ` look.`
-        src_ref = `0de93f844445c3da83c231a8b9e7fff937717c1a`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.26`
         is_post171 = abap_true
         checked = `LIVE 2026-11-15 (collective)`
@@ -15716,7 +15717,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 4
         score_tip = `Rating 4 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 1 reworked, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close` &&
                  ` look.`
-        src_ref = `0de93f844445c3da83c231a8b9e7fff937717c1a`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.26`
         is_post171 = abap_true
         checked = `LIVE 2026-11-15 (collective)`
@@ -15759,7 +15760,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
       ( module = `sap.uxap`           control = `sap.uxap.ObjectPageLayout`             name = `SingleView`                                                class = `cl_smpc_app_161` path = `src/01/03/z2ui5_cl_smpc_app_161.clas.abap`
         score = 2
         score_tip = `Rating 2 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: 1 noted, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close look.`
-        src_ref = `0de93f844445c3da83c231a8b9e7fff937717c1a`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.26`
         checked = `LIVE 2026-11-15 (collective)`
         notes = `NOTE: Wall-break for sap.uxap: the original blocks aggregation holds a custom BlockBase control (blockcolor:BlockBlue from the sample's SharedBlocks JS). A BlockBase is only a lazy-loading wrapper` &&
@@ -15781,7 +15782,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 3
         score_tip = `Rating 3 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 1 reworked, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close` &&
                  ` look.`
-        src_ref = `61b67281830ed7f71376e33b695c33a58d8f01b2`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.26`
         checked = `LIVE 2026-11-15 (collective)`
         notes = text1 ) ).
@@ -15790,7 +15791,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
       ( module = `sap.uxap`           control = `sap.uxap.ObjectPageSubSection`         name = `ObjectPageSubSectionBackground`                            class = `cl_smpc_app_293` path = `src/02/03/z2ui5_cl_smpc_app_293.clas.abap`
         score = 2
         score_tip = `Rating 2 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close look.`
-        src_ref = `0de93f844445c3da83c231a8b9e7fff937717c1a`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.26`
         is_post171 = abap_true
         checked = `LIVE 2026-11-15 (collective)`
@@ -15813,7 +15814,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
       ( module = `sap.uxap`           control = `sap.uxap.ObjectPageSubSection`         name = `ObjectPageSubSectionHiddenTitle`                           class = `cl_smpc_app_245` path = `src/01/03/z2ui5_cl_smpc_app_245.clas.abap`
         score = 3
         score_tip = `Rating 3 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 2 noted, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close look.`
-        src_ref = `61b67281830ed7f71376e33b695c33a58d8f01b2`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.26`
         checked = `LIVE 2026-11-15 (collective)`
         notes = text1 ) ).
@@ -15841,7 +15842,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 5
         score_tip = `Rating 5 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 2 reworked, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close` &&
                  ` look.`
-        src_ref = `0de93f844445c3da83c231a8b9e7fff937717c1a`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.26`
         checked = `LIVE 2026-11-15 (collective)`
         notes = text1 ) ).
@@ -15872,7 +15873,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 5
         score_tip = `Rating 5 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 2 reworked, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close` &&
                  ` look.`
-        src_ref = `0de93f844445c3da83c231a8b9e7fff937717c1a`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.26`
         checked = `LIVE 2026-11-15 (collective)`
         notes = text1 ) ).
@@ -15891,7 +15892,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 3
         score_tip = `Rating 3 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 1 reworked, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close` &&
                  ` look.`
-        src_ref = `61b67281830ed7f71376e33b695c33a58d8f01b2`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.26`
         checked = `LIVE 2026-11-15 (collective)`
         notes = text1 ) ).

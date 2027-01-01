@@ -7,7 +7,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import {
-  listUnits, compareUnit, unitDigest, normalizeText, fileKind, isRelevantKind,
+  listUnits, compareUnit, carriesChange, unitDigest, normalizeText, fileKind, isRelevantKind,
 } from '../lib/archive-units.mjs';
 import { loadArchiveLock, lockedCommit, unitKeyOfSample } from '../lib/archive-lock.mjs';
 
@@ -91,6 +91,24 @@ test('relevance: a manifest or Component.js describes a sample, everything else 
   for (const f of ['view/Page.view.xml', 'F.fragment.xml', 'C.controller.js', 'Formatter.js', 'model/data.json', 'style.css', 'i18n/i18n.properties']) {
     assert.equal(isRelevantKind(fileKind(f)), true, f);
   }
+});
+
+test('relevance: a cosmetic change carries nothing, an added or removed file always does', () => {
+  assert.equal(carriesChange({ file: 'V.view.xml', kind: 'view', change: 'changed' }), true);
+  assert.equal(carriesChange({ file: 'V.view.xml', kind: 'view', change: 'changed', cosmetic: true }), false);
+  assert.equal(carriesChange({ file: 'manifest.json', kind: 'manifest', change: 'changed' }), false);
+  assert.equal(carriesChange({ file: 'manifest.json', kind: 'manifest', change: 'removed' }), true);
+  assert.equal(carriesChange({ file: 'C.controller.js', kind: 'controller', change: 'added' }), true);
+});
+
+test('compare: a view that gained a comment is changed AND cosmetic; one that gained a control is not', () => {
+  const root = fixture({ 'ui5/sap.m/Foo/V.view.xml': '<View>\n\t<Button text="Go"/>\n</View>\n', 'ui5/sap.m/Foo/C.controller.js': 'f(1);\n' });
+  const unit = listUnits(root).find((u) => u.key === 'sap.m/Foo');
+  const up = (files) => ({ read: (p) => (p.slice(unit.upstream.length + 1) in files ? Buffer.from(files[p.slice(unit.upstream.length + 1)]) : null), list: () => Object.keys(files) });
+  const cosmetic = compareUnit(unit, up({ 'V.view.xml': '<!-- why -->\n<View>\n  <Button text="Go" />\n</View>', 'C.controller.js': '// call\nf( 1 );\n' }));
+  assert.deepEqual(cosmetic.files.map((f) => [f.file, f.change, f.cosmetic]), [['C.controller.js', 'changed', true], ['V.view.xml', 'changed', true]]);
+  const real = compareUnit(unit, up({ 'V.view.xml': '<View><Button text="Go"/><Text/></View>', 'C.controller.js': 'f(2);\n' }));
+  assert.deepEqual(real.files.map((f) => [f.file, f.change, f.cosmetic]), [['C.controller.js', 'changed', undefined], ['V.view.xml', 'changed', undefined]]);
 });
 
 test('digest: stable across what normalizeText ignores, moved by an edit; our own files are not part of it', () => {

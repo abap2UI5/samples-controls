@@ -7,7 +7,36 @@ same-change discipline as AGENTS.md §10). The current point-in-time state
 [STATUS.md](../STATUS.md). Numbers quoted inside these sections are snapshots
 of their date and are NOT kept current._
 
-## 2027-01-01 (latest) — a gate's report survives a pipe: blocking stdio at the source
+## 2027-01-01 (latest) — 34 drifted originals were comments: refreshed, drift is 75
+
+Of the 84 drifted units the gates could not tell apart, a share had to be
+nothing at all - OpenUI5 adding a licence header, a block comment above a
+control, JSDoc on a handler. "Changed" byte for byte, the same view and the
+same controller.
+
+`scripts/lib/cosmetic-diff.mjs` decides that on TOKENS, for XML and for
+JavaScript: comments dropped, whitespace counted only where the language
+reads it, attribute values and string / template / regex literals compared
+exactly. It **fails closed** - an unterminated literal, or a `/` that may
+begin a regular expression or be a division, makes the file unreadable, and
+unreadable is never "same". `compareUnit` marks such a file
+`"cosmetic": true`, and `--refresh safe` now takes a unit in which nothing
+carries a change (`carriesChange`): only manifest / Component moved, or the
+rest is cosmetic.
+
+| | Before | After |
+|---|---|---|
+| archived originals that differ from OpenUI5 `e3efbd9b` | 109 | 75 |
+| … whose port fails a gate against today's original | 23 | 23 |
+| … the gates cannot tell apart (re-read) | 84 | 50 |
+
+34 units refreshed (29 of them `sap.uxap`, whose samples gained explanatory
+comments wholesale), 165 files. `structural_diff`, `data_fidelity` and
+`view_gates` are unchanged over the refreshed archive, as they have to be.
+One unit the first, looser measurement had counted
+(`sap.f/DynamicPageWithWizard`) stays drift: its view is not token-equal.
+
+## 2027-01-01 — a gate's report survives a pipe: blocking stdio at the source
 
 The drift impact pass had worked around a truncated gate report in the
 CALLER (read it through a file). The cause was still in every gate: a

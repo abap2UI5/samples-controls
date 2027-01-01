@@ -507,8 +507,15 @@ commit whose tree the archive equals and a digest of the archived files;
   logic, a text, a comment) and the port needs a re-read, not a fix. Mock
   data is laid over in a pass of its own. `--list [fail|pass]` prints the
   worklist offline.
-- **`--refresh safe`** takes upstream's files for the units where only
-  `manifest.json` / `Component.js` moved. **`--refresh <unit>` is a statement
+- **`--refresh safe`** takes upstream's files for the units in which nothing
+  carries a change a port would have to follow: `manifest.json` /
+  `Component.js` moved (they describe a sample; no port rebuilds them), or a
+  view, fragment or controller differs in comments and unread whitespace
+  only. The second is decided on tokens, not by eye
+  (`scripts/lib/cosmetic-diff.mjs`): attribute values and string, template
+  and regex literals are compared exactly, and anything the tokenizer is not
+  sure how to read counts as a difference. Such a file is marked
+  `"cosmetic": true` in `drift.json`. **`--refresh <unit>` is a statement
   that the port was re-read against the new original** — `structural_diff`
   and `data_fidelity` staying green does not say so: they judge structure and
   seeded data, not a changed label or a controller's logic.

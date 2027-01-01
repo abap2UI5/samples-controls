@@ -43,8 +43,11 @@
  *   node scripts/check-upstream-drift.mjs --openui5 <checkout> --refresh safe
  *   node scripts/check-upstream-drift.mjs --openui5 <checkout> --refresh <unit> [<unit> …]
  *       copy the upstream files over the archive and relock at HEAD.
- *       `safe` takes the units whose drift is confined to manifest.json /
- *       Component.js - files that describe a sample and that no port rebuilds.
+ *       `safe` takes the units in which nothing carries a change a port
+ *       would have to follow: manifest.json / Component.js (they describe a
+ *       sample, no port rebuilds them), and a view, fragment or controller
+ *       that differs in comments and unread whitespace only - decided on
+ *       tokens, failing closed (lib/cosmetic-diff.mjs).
  *       Naming a unit is a statement that the port has been re-read against
  *       the new original: structural_diff and data_fidelity judge structure
  *       and seeded data, not a changed label text or a controller's logic.
@@ -78,7 +81,7 @@ import path from 'path';
 import { execFileSync } from 'child_process';
 import { fileURLToPath } from 'url';
 import {
-  listUnits, compareUnit, checkoutReaders, isRelevantKind, unitDigest,
+  listUnits, compareUnit, checkoutReaders, isRelevantKind, carriesChange, unitDigest,
 } from './lib/archive-units.mjs';
 import { loadDemoApps } from './lib/demoapps.mjs';
 import { attribute, capture, FIDELITY_GATES } from './lib/probe-attribute.mjs';
@@ -292,7 +295,9 @@ for (const u of units) {
     drifted.push({ unit: u.key, kind: u.kind, ports: portsOf.get(u.key) || [], ...(usedBy.has(u.key) ? { usedBy: usedBy.get(u.key) } : {}), relevant: true, gone: true, files: [] });
     continue;
   }
-  const safe = cmp.files.length > 0 && cmp.files.every((f) => f.change === 'changed' && !isRelevantKind(f.kind));
+  // safe: nothing in the unit carries a change a port would have to follow -
+  // only files that describe the sample moved, or the rest moved in comments
+  const safe = cmp.files.length > 0 && !cmp.files.some(carriesChange);
   if (cmp.files.length && (wantUnits.has(u.key) || (wantSafe && safe))) {
     refresh(u, cmp);
     cmp = compareUnit(u, atHead);
@@ -314,7 +319,7 @@ for (const u of units) {
     kind: u.kind,
     ports: portsOf.get(u.key) || [],
     ...(usedBy.has(u.key) ? { usedBy: usedBy.get(u.key) } : {}),
-    relevant: cmp.files.some((f) => f.change !== 'changed' || isRelevantKind(f.kind)),
+    relevant: cmp.files.some(carriesChange),
     files: cmp.files,
   });
   if (lock.units[u.key] && lock.units[u.key].digest === unitDigest(u)) continue;

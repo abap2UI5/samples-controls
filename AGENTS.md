@@ -253,7 +253,7 @@ never edited to fit ABAP.
   port still passes its gates against today's original (`--list`). **Drift
   is advisory.**
   `--refresh safe` takes upstream's files where only `manifest.json` /
-  `Component.js` moved; **`--refresh <unit>` is a statement that the port was
+  `Component.js` moved or the rest differs in comments alone; **`--refresh <unit>` is a statement that the port was
   re-read against the new original** — green gates do not say so. `api.md`
   and the overview app link a ported sample's source at the locked commit.
 - **`ui5/` is Apache-2.0, not MIT.** `ui5/LICENSE` and the licence sections of

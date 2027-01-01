@@ -7,14 +7,14 @@
  },
  "counts": {
   "units": 679,
-  "identical": 570,
-  "drifted": 109,
-  "relevant": 109,
-  "ports": 108,
-  "portsRelevant": 108,
+  "identical": 604,
+  "drifted": 75,
+  "relevant": 75,
+  "ports": 74,
+  "portsRelevant": 74,
   "impact": {
    "fail": 23,
-   "pass": 84,
+   "pass": 50,
    "unjudged": 2,
    "portsFailing": 86
   }
@@ -291,7 +291,8 @@
     {
      "file": "controller/AvatarGroup.controller.js",
      "kind": "controller",
-     "change": "changed"
+     "change": "changed",
+     "cosmetic": true
     },
     {
      "file": "manifest.json",
@@ -306,22 +307,26 @@
     {
      "file": "view/AvatarGroup.view.xml",
      "kind": "view",
-     "change": "changed"
+     "change": "changed",
+     "cosmetic": true
     },
     {
      "file": "view/Card.fragment.xml",
      "kind": "fragment",
-     "change": "changed"
+     "change": "changed",
+     "cosmetic": true
     },
     {
      "file": "view/GroupPopover.fragment.xml",
      "kind": "fragment",
-     "change": "changed"
+     "change": "changed",
+     "cosmetic": true
     },
     {
      "file": "view/IndividualPopover.fragment.xml",
      "kind": "fragment",
-     "change": "changed"
+     "change": "changed",
+     "cosmetic": true
     }
    ],
    "impact": {
@@ -344,7 +349,8 @@
     {
      "file": "controller/DynamicPageAnalyticalTable.controller.js",
      "kind": "controller",
-     "change": "changed"
+     "change": "changed",
+     "cosmetic": true
     },
     {
      "file": "manifest.json",
@@ -372,7 +378,8 @@
     {
      "file": "controller/DynamicPageFreeStyle.controller.js",
      "kind": "controller",
-     "change": "changed"
+     "change": "changed",
+     "cosmetic": true
     },
     {
      "file": "manifest.json",
@@ -428,7 +435,8 @@
     {
      "file": "controller/DynamicPageWithStickySubheader.controller.js",
      "kind": "controller",
-     "change": "changed"
+     "change": "changed",
+     "cosmetic": true
     },
     {
      "file": "manifest.json",
@@ -456,7 +464,8 @@
     {
      "file": "controller/DynamicPageWithWizard.controller.js",
      "kind": "controller",
-     "change": "changed"
+     "change": "changed",
+     "cosmetic": true
     },
     {
      "file": "manifest.json",
@@ -494,17 +503,20 @@
     {
      "file": "webapp/controller/Detail.controller.js",
      "kind": "controller",
-     "change": "changed"
+     "change": "changed",
+     "cosmetic": true
     },
     {
      "file": "webapp/controller/FlexibleColumnLayout.controller.js",
      "kind": "controller",
-     "change": "changed"
+     "change": "changed",
+     "cosmetic": true
     },
     {
      "file": "webapp/controller/List.controller.js",
      "kind": "controller",
-     "change": "changed"
+     "change": "changed",
+     "cosmetic": true
     },
     {
      "file": "webapp/view/Detail.view.xml",
@@ -514,259 +526,14 @@
     {
      "file": "webapp/view/FlexibleColumnLayout.view.xml",
      "kind": "view",
-     "change": "changed"
+     "change": "changed",
+     "cosmetic": true
     },
     {
      "file": "webapp/view/List.view.xml",
      "kind": "view",
-     "change": "changed"
-    }
-   ],
-   "impact": {
-    "gates": "pass"
-   }
-  },
-  {
-   "unit": "sap.f/FlexibleColumnLayoutLandmarkInfo",
-   "kind": "sample",
-   "ports": [
-    "z2ui5_cl_smpc_app_449"
-   ],
-   "relevant": true,
-   "files": [
-    {
-     "file": "controller/Detail.controller.js",
-     "kind": "controller",
-     "change": "changed"
-    },
-    {
-     "file": "controller/DetailDetail.controller.js",
-     "kind": "controller",
-     "change": "changed"
-    },
-    {
-     "file": "controller/FlexibleColumnLayout.controller.js",
-     "kind": "controller",
-     "change": "changed"
-    },
-    {
-     "file": "controller/List.controller.js",
-     "kind": "controller",
-     "change": "changed"
-    },
-    {
-     "file": "manifest.json",
-     "kind": "manifest",
-     "change": "changed"
-    },
-    {
-     "file": "view/Detail.view.xml",
-     "kind": "view",
-     "change": "changed"
-    },
-    {
-     "file": "view/DetailDetail.view.xml",
-     "kind": "view",
-     "change": "changed"
-    },
-    {
-     "file": "view/FlexibleColumnLayout.view.xml",
-     "kind": "view",
-     "change": "changed"
-    },
-    {
-     "file": "view/List.view.xml",
-     "kind": "view",
-     "change": "changed"
-    }
-   ],
-   "impact": {
-    "gates": "pass"
-   }
-  },
-  {
-   "unit": "sap.f/FlexibleColumnLayoutLandmarkInfoArrow",
-   "kind": "sample",
-   "ports": [
-    "z2ui5_cl_smpc_app_450"
-   ],
-   "relevant": true,
-   "files": [
-    {
-     "file": "controller/Detail.controller.js",
-     "kind": "controller",
-     "change": "changed"
-    },
-    {
-     "file": "controller/DetailDetail.controller.js",
-     "kind": "controller",
-     "change": "changed"
-    },
-    {
-     "file": "controller/FlexibleColumnLayout.controller.js",
-     "kind": "controller",
-     "change": "changed"
-    },
-    {
-     "file": "controller/List.controller.js",
-     "kind": "controller",
-     "change": "changed"
-    },
-    {
-     "file": "manifest.json",
-     "kind": "manifest",
-     "change": "changed"
-    },
-    {
-     "file": "view/Detail.view.xml",
-     "kind": "view",
-     "change": "changed"
-    },
-    {
-     "file": "view/DetailDetail.view.xml",
-     "kind": "view",
-     "change": "changed"
-    },
-    {
-     "file": "view/FlexibleColumnLayout.view.xml",
-     "kind": "view",
-     "change": "changed"
-    },
-    {
-     "file": "view/List.view.xml",
-     "kind": "view",
-     "change": "changed"
-    }
-   ],
-   "impact": {
-    "gates": "pass"
-   }
-  },
-  {
-   "unit": "sap.f/FlexibleColumnLayoutSimple",
-   "kind": "sample",
-   "ports": [
-    "z2ui5_cl_smpc_app_234"
-   ],
-   "relevant": true,
-   "files": [
-    {
-     "file": "controller/Detail.controller.js",
-     "kind": "controller",
-     "change": "changed"
-    },
-    {
-     "file": "controller/DetailDetail.controller.js",
-     "kind": "controller",
-     "change": "changed"
-    },
-    {
-     "file": "controller/FlexibleColumnLayout.controller.js",
-     "kind": "controller",
-     "change": "changed"
-    },
-    {
-     "file": "controller/List.controller.js",
-     "kind": "controller",
-     "change": "changed"
-    },
-    {
-     "file": "manifest.json",
-     "kind": "manifest",
-     "change": "changed"
-    },
-    {
-     "file": "view/Detail.view.xml",
-     "kind": "view",
-     "change": "changed"
-    },
-    {
-     "file": "view/DetailDetail.view.xml",
-     "kind": "view",
-     "change": "changed"
-    },
-    {
-     "file": "view/FlexibleColumnLayout.view.xml",
-     "kind": "view",
-     "change": "changed"
-    },
-    {
-     "file": "view/List.view.xml",
-     "kind": "view",
-     "change": "changed"
-    }
-   ],
-   "impact": {
-    "gates": "pass"
-   }
-  },
-  {
-   "unit": "sap.f/FlexibleColumnLayoutWithFullscreenPage",
-   "kind": "sample",
-   "ports": [
-    "z2ui5_cl_smpc_app_578"
-   ],
-   "relevant": true,
-   "files": [
-    {
-     "file": "manifest.json",
-     "kind": "manifest",
-     "change": "changed"
-    },
-    {
-     "file": "ui5.yaml",
-     "kind": "other",
-     "change": "changed"
-    },
-    {
-     "file": "webapp/controller/Detail.controller.js",
-     "kind": "controller",
-     "change": "changed"
-    },
-    {
-     "file": "webapp/controller/DetailDetail.controller.js",
-     "kind": "controller",
-     "change": "changed"
-    },
-    {
-     "file": "webapp/controller/DetailDetailDetail.controller.js",
-     "kind": "controller",
-     "change": "changed"
-    },
-    {
-     "file": "webapp/controller/FlexibleColumnLayout.controller.js",
-     "kind": "controller",
-     "change": "changed"
-    },
-    {
-     "file": "webapp/controller/List.controller.js",
-     "kind": "controller",
-     "change": "changed"
-    },
-    {
-     "file": "webapp/view/Detail.view.xml",
-     "kind": "view",
-     "change": "changed"
-    },
-    {
-     "file": "webapp/view/DetailDetail.view.xml",
-     "kind": "view",
-     "change": "changed"
-    },
-    {
-     "file": "webapp/view/DetailDetailDetail.view.xml",
-     "kind": "view",
-     "change": "changed"
-    },
-    {
-     "file": "webapp/view/FlexibleColumnLayout.view.xml",
-     "kind": "view",
-     "change": "changed"
-    },
-    {
-     "file": "webapp/view/List.view.xml",
-     "kind": "view",
-     "change": "changed"
+     "change": "changed",
+     "cosmetic": true
     }
    ],
    "impact": {
@@ -794,37 +561,44 @@
     {
      "file": "webapp/controller/AboutPage.controller.js",
      "kind": "controller",
-     "change": "changed"
+     "change": "changed",
+     "cosmetic": true
     },
     {
      "file": "webapp/controller/Detail.controller.js",
      "kind": "controller",
-     "change": "changed"
+     "change": "changed",
+     "cosmetic": true
     },
     {
      "file": "webapp/controller/DetailDetail.controller.js",
      "kind": "controller",
-     "change": "changed"
+     "change": "changed",
+     "cosmetic": true
     },
     {
      "file": "webapp/controller/FlexibleColumnLayout.controller.js",
      "kind": "controller",
-     "change": "changed"
+     "change": "changed",
+     "cosmetic": true
     },
     {
      "file": "webapp/controller/List.controller.js",
      "kind": "controller",
-     "change": "changed"
+     "change": "changed",
+     "cosmetic": true
     },
     {
      "file": "webapp/view/AboutPage.view.xml",
      "kind": "view",
-     "change": "changed"
+     "change": "changed",
+     "cosmetic": true
     },
     {
      "file": "webapp/view/Detail.view.xml",
      "kind": "view",
-     "change": "changed"
+     "change": "changed",
+     "cosmetic": true
     },
     {
      "file": "webapp/view/DetailDetail.view.xml",
@@ -834,12 +608,14 @@
     {
      "file": "webapp/view/FlexibleColumnLayout.view.xml",
      "kind": "view",
-     "change": "changed"
+     "change": "changed",
+     "cosmetic": true
     },
     {
      "file": "webapp/view/List.view.xml",
      "kind": "view",
-     "change": "changed"
+     "change": "changed",
+     "cosmetic": true
     }
    ],
    "impact": {
@@ -867,37 +643,44 @@
     {
      "file": "webapp/controller/AboutPage.controller.js",
      "kind": "controller",
-     "change": "changed"
+     "change": "changed",
+     "cosmetic": true
     },
     {
      "file": "webapp/controller/Detail.controller.js",
      "kind": "controller",
-     "change": "changed"
+     "change": "changed",
+     "cosmetic": true
     },
     {
      "file": "webapp/controller/DetailDetail.controller.js",
      "kind": "controller",
-     "change": "changed"
+     "change": "changed",
+     "cosmetic": true
     },
     {
      "file": "webapp/controller/FlexibleColumnLayout.controller.js",
      "kind": "controller",
-     "change": "changed"
+     "change": "changed",
+     "cosmetic": true
     },
     {
      "file": "webapp/controller/List.controller.js",
      "kind": "controller",
-     "change": "changed"
+     "change": "changed",
+     "cosmetic": true
     },
     {
      "file": "webapp/view/AboutPage.view.xml",
      "kind": "view",
-     "change": "changed"
+     "change": "changed",
+     "cosmetic": true
     },
     {
      "file": "webapp/view/Detail.view.xml",
      "kind": "view",
-     "change": "changed"
+     "change": "changed",
+     "cosmetic": true
     },
     {
      "file": "webapp/view/DetailDetail.view.xml",
@@ -907,45 +690,14 @@
     {
      "file": "webapp/view/FlexibleColumnLayout.view.xml",
      "kind": "view",
-     "change": "changed"
+     "change": "changed",
+     "cosmetic": true
     },
     {
      "file": "webapp/view/List.view.xml",
      "kind": "view",
-     "change": "changed"
-    }
-   ],
-   "impact": {
-    "gates": "pass"
-   }
-  },
-  {
-   "unit": "sap.f/ProductSwitchItemWithImageSrc",
-   "kind": "sample",
-   "ports": [
-    "z2ui5_cl_smpc_app_666"
-   ],
-   "relevant": true,
-   "files": [
-    {
-     "file": "controller/ProductSwitchItemWithImageSrc.controller.js",
-     "kind": "controller",
-     "change": "changed"
-    },
-    {
-     "file": "manifest.json",
-     "kind": "manifest",
-     "change": "changed"
-    },
-    {
-     "file": "view/ProductSwitchItemWithImageSrc.fragment.xml",
-     "kind": "fragment",
-     "change": "changed"
-    },
-    {
-     "file": "view/ProductSwitchItemWithImageSrc.view.xml",
-     "kind": "view",
-     "change": "changed"
+     "change": "changed",
+     "cosmetic": true
     }
    ],
    "impact": {
@@ -963,7 +715,8 @@
     {
      "file": "controller/ProductSwitchNavigation.controller.js",
      "kind": "controller",
-     "change": "changed"
+     "change": "changed",
+     "cosmetic": true
     },
     {
      "file": "manifest.json",
@@ -978,68 +731,14 @@
     {
      "file": "view/ProductSwitchNavigation.view.xml",
      "kind": "view",
-     "change": "changed"
+     "change": "changed",
+     "cosmetic": true
     },
     {
      "file": "view/ProductSwitchPopover.fragment.xml",
      "kind": "fragment",
-     "change": "changed"
-    }
-   ],
-   "impact": {
-    "gates": "pass"
-   }
-  },
-  {
-   "unit": "sap.f/SemanticPage",
-   "kind": "sample",
-   "ports": [
-    "z2ui5_cl_smpc_app_166"
-   ],
-   "relevant": true,
-   "files": [
-    {
-     "file": "controller/SemanticPage.controller.js",
-     "kind": "controller",
-     "change": "changed"
-    },
-    {
-     "file": "manifest.json",
-     "kind": "manifest",
-     "change": "changed"
-    },
-    {
-     "file": "view/SemanticPage.view.xml",
-     "kind": "view",
-     "change": "changed"
-    }
-   ],
-   "impact": {
-    "gates": "pass"
-   }
-  },
-  {
-   "unit": "sap.f/SemanticPageFreeStyle",
-   "kind": "sample",
-   "ports": [
-    "z2ui5_cl_smpc_app_529"
-   ],
-   "relevant": true,
-   "files": [
-    {
-     "file": "controller/SemanticPageFreeStyle.controller.js",
-     "kind": "controller",
-     "change": "changed"
-    },
-    {
-     "file": "manifest.json",
-     "kind": "manifest",
-     "change": "changed"
-    },
-    {
-     "file": "view/SemanticPageFreeStyle.view.xml",
-     "kind": "view",
-     "change": "changed"
+     "change": "changed",
+     "cosmetic": true
     }
    ],
    "impact": {
@@ -1057,7 +756,8 @@
     {
      "file": "controller/ShellBarProductSwitch.controller.js",
      "kind": "controller",
-     "change": "changed"
+     "change": "changed",
+     "cosmetic": true
     },
     {
      "file": "manifest.json",
@@ -1072,12 +772,14 @@
     {
      "file": "view/ProductSwitchPopover.fragment.xml",
      "kind": "fragment",
-     "change": "changed"
+     "change": "changed",
+     "cosmetic": true
     },
     {
      "file": "view/ShellBarProductSwitch.view.xml",
      "kind": "view",
-     "change": "changed"
+     "change": "changed",
+     "cosmetic": true
     }
    ],
    "impact": {
@@ -1105,37 +807,44 @@
     {
      "file": "webapp/controller/AboutPage.controller.js",
      "kind": "controller",
-     "change": "changed"
+     "change": "changed",
+     "cosmetic": true
     },
     {
      "file": "webapp/controller/Detail.controller.js",
      "kind": "controller",
-     "change": "changed"
+     "change": "changed",
+     "cosmetic": true
     },
     {
      "file": "webapp/controller/DetailDetail.controller.js",
      "kind": "controller",
-     "change": "changed"
+     "change": "changed",
+     "cosmetic": true
     },
     {
      "file": "webapp/controller/FlexibleColumnLayout.controller.js",
      "kind": "controller",
-     "change": "changed"
+     "change": "changed",
+     "cosmetic": true
     },
     {
      "file": "webapp/controller/List.controller.js",
      "kind": "controller",
-     "change": "changed"
+     "change": "changed",
+     "cosmetic": true
     },
     {
      "file": "webapp/view/AboutPage.view.xml",
      "kind": "view",
-     "change": "changed"
+     "change": "changed",
+     "cosmetic": true
     },
     {
      "file": "webapp/view/Detail.view.xml",
      "kind": "view",
-     "change": "changed"
+     "change": "changed",
+     "cosmetic": true
     },
     {
      "file": "webapp/view/DetailDetail.view.xml",
@@ -1145,12 +854,14 @@
     {
      "file": "webapp/view/FlexibleColumnLayout.view.xml",
      "kind": "view",
-     "change": "changed"
+     "change": "changed",
+     "cosmetic": true
     },
     {
      "file": "webapp/view/List.view.xml",
      "kind": "view",
-     "change": "changed"
+     "change": "changed",
+     "cosmetic": true
     }
    ],
    "impact": {
@@ -1564,24 +1275,6 @@
    }
   },
   {
-   "unit": "sap.tnt/SideNavigationSearch",
-   "kind": "sample",
-   "ports": [
-    "z2ui5_cl_smpc_app_407"
-   ],
-   "relevant": true,
-   "files": [
-    {
-     "file": "C.controller.js",
-     "kind": "controller",
-     "change": "changed"
-    }
-   ],
-   "impact": {
-    "gates": "pass"
-   }
-  },
-  {
    "unit": "sap.ui.core/BasicThemeParameters",
    "kind": "sample",
    "ports": [
@@ -1659,52 +1352,6 @@
    }
   },
   {
-   "unit": "sap.ui.layout/GridAutoFlow",
-   "kind": "sample",
-   "ports": [
-    "z2ui5_cl_smpc_app_145"
-   ],
-   "relevant": true,
-   "files": [
-    {
-     "file": "RevealGrid/RevealGrid.js",
-     "kind": "js",
-     "change": "changed"
-    }
-   ],
-   "impact": {
-    "gates": "pass"
-   }
-  },
-  {
-   "unit": "sap.ui.layout/GridData",
-   "kind": "sample",
-   "ports": [
-    "z2ui5_cl_smpc_app_169"
-   ],
-   "relevant": true,
-   "files": [
-    {
-     "file": "controller/GridData.controller.js",
-     "kind": "controller",
-     "change": "changed"
-    },
-    {
-     "file": "manifest.json",
-     "kind": "manifest",
-     "change": "changed"
-    },
-    {
-     "file": "view/GridData.view.xml",
-     "kind": "view",
-     "change": "changed"
-    }
-   ],
-   "impact": {
-    "gates": "pass"
-   }
-  },
-  {
    "unit": "sap.ui.layout/GridInfo",
    "kind": "sample",
    "ports": [
@@ -1715,7 +1362,8 @@
     {
      "file": "controller/GridInfo.controller.js",
      "kind": "controller",
-     "change": "changed"
+     "change": "changed",
+     "cosmetic": true
     },
     {
      "file": "manifest.json",
@@ -1754,7 +1402,8 @@
     {
      "file": "controller/GridProperties.controller.js",
      "kind": "controller",
-     "change": "changed"
+     "change": "changed",
+     "cosmetic": true
     },
     {
      "file": "manifest.json",
@@ -1782,7 +1431,8 @@
     {
      "file": "controller/GridXL.controller.js",
      "kind": "controller",
-     "change": "changed"
+     "change": "changed",
+     "cosmetic": true
     },
     {
      "file": "information.json",
@@ -1797,7 +1447,8 @@
     {
      "file": "view/GridXL.view.xml",
      "kind": "view",
-     "change": "changed"
+     "change": "changed",
+     "cosmetic": true
     }
    ],
    "impact": {
@@ -2189,7 +1840,8 @@
     {
      "file": "view/AlternativeProfileObjectPageHeader.view.xml",
      "kind": "view",
-     "change": "changed"
+     "change": "changed",
+     "cosmetic": true
     },
     {
      "file": "view/PopoverUnsavedChanges.fragment.xml",
@@ -2226,7 +1878,8 @@
     {
      "file": "view/AnchorBar.view.xml",
      "kind": "view",
-     "change": "changed"
+     "change": "changed",
+     "cosmetic": true
     },
     {
      "file": "view/blocks/myBlock.view.xml",
@@ -2249,57 +1902,6 @@
    }
   },
   {
-   "unit": "sap.uxap/AnchorBarNoPopover",
-   "kind": "sample",
-   "ports": [
-    "z2ui5_cl_smpc_app_187"
-   ],
-   "relevant": true,
-   "files": [
-    {
-     "file": "manifest.json",
-     "kind": "manifest",
-     "change": "changed"
-    },
-    {
-     "file": "view/AnchorBarNoPopover.view.xml",
-     "kind": "view",
-     "change": "changed"
-    }
-   ],
-   "impact": {
-    "gates": "pass"
-   }
-  },
-  {
-   "unit": "sap.uxap/AnchorBarWithNumbers",
-   "kind": "sample",
-   "ports": [
-    "z2ui5_cl_smpc_app_587"
-   ],
-   "relevant": true,
-   "files": [
-    {
-     "file": "controller/AnchorBarWithNumbers.controller.js",
-     "kind": "controller",
-     "change": "changed"
-    },
-    {
-     "file": "manifest.json",
-     "kind": "manifest",
-     "change": "changed"
-    },
-    {
-     "file": "view/AnchorBarWithNumbers.view.xml",
-     "kind": "view",
-     "change": "changed"
-    }
-   ],
-   "impact": {
-    "gates": "pass"
-   }
-  },
-  {
    "unit": "sap.uxap/BlockBaseBlockInBlock",
    "kind": "sample",
    "ports": [
@@ -2315,12 +1917,14 @@
     {
      "file": "controller/blocks/Block.js",
      "kind": "js",
-     "change": "changed"
+     "change": "changed",
+     "cosmetic": true
     },
     {
      "file": "controller/blocks/InnerBlock.js",
      "kind": "js",
-     "change": "changed"
+     "change": "changed",
+     "cosmetic": true
     },
     {
      "file": "manifest.json",
@@ -2363,17 +1967,20 @@
     {
      "file": "controller/BlockBaseEventing.controller.js",
      "kind": "controller",
-     "change": "changed"
+     "change": "changed",
+     "cosmetic": true
     },
     {
      "file": "controller/EventingBlock.controller.js",
      "kind": "controller",
-     "change": "changed"
+     "change": "changed",
+     "cosmetic": true
     },
     {
      "file": "controller/blocks/EventingBlock.js",
      "kind": "js",
-     "change": "changed"
+     "change": "changed",
+     "cosmetic": true
     },
     {
      "file": "manifest.json",
@@ -2383,48 +1990,11 @@
     {
      "file": "view/BlockBaseEventing.view.xml",
      "kind": "view",
-     "change": "changed"
+     "change": "changed",
+     "cosmetic": true
     },
     {
      "file": "view/EventingBlock.view.xml",
-     "kind": "view",
-     "change": "changed"
-    }
-   ],
-   "impact": {
-    "gates": "pass"
-   }
-  },
-  {
-   "unit": "sap.uxap/BoundModelMapping",
-   "kind": "sample",
-   "ports": [
-    "z2ui5_cl_smpc_app_230"
-   ],
-   "relevant": true,
-   "files": [
-    {
-     "file": "controller/BoundModelMapping.controller.js",
-     "kind": "controller",
-     "change": "changed"
-    },
-    {
-     "file": "controller/blocks/ModelMappingBlock.js",
-     "kind": "js",
-     "change": "changed"
-    },
-    {
-     "file": "manifest.json",
-     "kind": "manifest",
-     "change": "changed"
-    },
-    {
-     "file": "view/BoundModelMapping.view.xml",
-     "kind": "view",
-     "change": "changed"
-    },
-    {
-     "file": "view/blocks/ModelMappingBlock.view.xml",
      "kind": "view",
      "change": "changed"
     }
@@ -2454,7 +2024,8 @@
     {
      "file": "view/ChildObjectPage.view.xml",
      "kind": "view",
-     "change": "changed"
+     "change": "changed",
+     "cosmetic": true
     }
    ],
    "impact": {
@@ -2482,7 +2053,8 @@
     {
      "file": "view/HeaderContent.view.xml",
      "kind": "view",
-     "change": "changed"
+     "change": "changed",
+     "cosmetic": true
     }
    ],
    "impact": {
@@ -2509,100 +2081,6 @@
     },
     {
      "file": "view/KPIObjectPageHeader.view.xml",
-     "kind": "view",
-     "change": "changed"
-    }
-   ],
-   "impact": {
-    "gates": "pass"
-   }
-  },
-  {
-   "unit": "sap.uxap/MPModelMapping",
-   "kind": "sample",
-   "ports": [
-    "z2ui5_cl_smpc_app_411"
-   ],
-   "relevant": true,
-   "files": [
-    {
-     "file": "controller/ModelMapping.controller.js",
-     "kind": "controller",
-     "change": "changed"
-    },
-    {
-     "file": "controller/blocks/ModelMappingBlock.js",
-     "kind": "js",
-     "change": "changed"
-    },
-    {
-     "file": "manifest.json",
-     "kind": "manifest",
-     "change": "changed"
-    },
-    {
-     "file": "view/ModelMapping.view.xml",
-     "kind": "view",
-     "change": "changed"
-    },
-    {
-     "file": "view/blocks/ModelMappingBlock.view.xml",
-     "kind": "view",
-     "change": "changed"
-    }
-   ],
-   "impact": {
-    "gates": "pass"
-   }
-  },
-  {
-   "unit": "sap.uxap/ObjectPageBeforeNavigate",
-   "kind": "sample",
-   "ports": [
-    "z2ui5_cl_smpc_app_588"
-   ],
-   "relevant": true,
-   "files": [
-    {
-     "file": "controller/ObjectPageBeforeNavigate.controller.js",
-     "kind": "controller",
-     "change": "changed"
-    },
-    {
-     "file": "manifest.json",
-     "kind": "manifest",
-     "change": "changed"
-    },
-    {
-     "file": "view/ObjectPageBeforeNavigate.view.xml",
-     "kind": "view",
-     "change": "changed"
-    }
-   ],
-   "impact": {
-    "gates": "pass"
-   }
-  },
-  {
-   "unit": "sap.uxap/ObjectPageBlockBase",
-   "kind": "sample",
-   "ports": [
-    "z2ui5_cl_smpc_app_408"
-   ],
-   "relevant": true,
-   "files": [
-    {
-     "file": "controller/ObjectPageBlockBase.controller.js",
-     "kind": "controller",
-     "change": "changed"
-    },
-    {
-     "file": "manifest.json",
-     "kind": "manifest",
-     "change": "changed"
-    },
-    {
-     "file": "view/ObjectPageBlockBase.view.xml",
      "kind": "view",
      "change": "changed"
     }
@@ -2688,7 +2166,8 @@
     {
      "file": "controller/ObjectPageFormFocusableInput.controller.js",
      "kind": "controller",
-     "change": "changed"
+     "change": "changed",
+     "cosmetic": true
     },
     {
      "file": "manifest.json",
@@ -2698,7 +2177,8 @@
     {
      "file": "view/ObjectPageFormFocusableInput.view.xml",
      "kind": "view",
-     "change": "changed"
+     "change": "changed",
+     "cosmetic": true
     },
     {
      "file": "view/blocks/BlockBlue.view.xml",
@@ -2724,7 +2204,8 @@
     {
      "file": "controller/ObjectPageFormLayout.controller.js",
      "kind": "controller",
-     "change": "changed"
+     "change": "changed",
+     "cosmetic": true
     },
     {
      "file": "manifest.json",
@@ -2734,33 +2215,11 @@
     {
      "file": "view/ObjectPageFormLayout.view.xml",
      "kind": "view",
-     "change": "changed"
+     "change": "changed",
+     "cosmetic": true
     },
     {
      "file": "view/blocks/BlockBlue.view.xml",
-     "kind": "view",
-     "change": "changed"
-    }
-   ],
-   "impact": {
-    "gates": "pass"
-   }
-  },
-  {
-   "unit": "sap.uxap/ObjectPageHeaderContentPriorities",
-   "kind": "sample",
-   "ports": [
-    "z2ui5_cl_smpc_app_188"
-   ],
-   "relevant": true,
-   "files": [
-    {
-     "file": "manifest.json",
-     "kind": "manifest",
-     "change": "changed"
-    },
-    {
-     "file": "view/ObjectPageHeaderContentPriorities.view.xml",
      "kind": "view",
      "change": "changed"
     }
@@ -2790,7 +2249,8 @@
     {
      "file": "view/ObjectPageHeaderExpanded.view.xml",
      "kind": "view",
-     "change": "changed"
+     "change": "changed",
+     "cosmetic": true
     }
    ],
    "impact": {
@@ -2818,45 +2278,20 @@
     {
      "file": "view/ObjectPageHeaderWithAllControls.view.xml",
      "kind": "view",
-     "change": "changed"
+     "change": "changed",
+     "cosmetic": true
     },
     {
      "file": "view/Popover.fragment.xml",
      "kind": "fragment",
-     "change": "changed"
+     "change": "changed",
+     "cosmetic": true
     },
     {
      "file": "view/PopoverLock.fragment.xml",
      "kind": "fragment",
-     "change": "changed"
-    }
-   ],
-   "impact": {
-    "gates": "pass"
-   }
-  },
-  {
-   "unit": "sap.uxap/ObjectPageLazyLoadingWithoutBlocks",
-   "kind": "sample",
-   "ports": [
-    "z2ui5_cl_smpc_app_592"
-   ],
-   "relevant": true,
-   "files": [
-    {
-     "file": "controller/ObjectPageLazyLoadingWithoutBlocks.controller.js",
-     "kind": "controller",
-     "change": "changed"
-    },
-    {
-     "file": "manifest.json",
-     "kind": "manifest",
-     "change": "changed"
-    },
-    {
-     "file": "view/ObjectPageLazyLoadingWithoutBlocks.view.xml",
-     "kind": "view",
-     "change": "changed"
+     "change": "changed",
+     "cosmetic": true
     }
    ],
    "impact": {
@@ -2874,7 +2309,8 @@
     {
      "file": "controller/ObjectPageOnJSON.controller.js",
      "kind": "controller",
-     "change": "changed"
+     "change": "changed",
+     "cosmetic": true
     },
     {
      "file": "manifest.json",
@@ -2883,57 +2319,6 @@
     },
     {
      "file": "view/ObjectPageOnJSON.view.xml",
-     "kind": "view",
-     "change": "changed"
-    }
-   ],
-   "impact": {
-    "gates": "pass"
-   }
-  },
-  {
-   "unit": "sap.uxap/ObjectPageOnJSONWithLazyLoading",
-   "kind": "sample",
-   "ports": [
-    "z2ui5_cl_smpc_app_593"
-   ],
-   "relevant": true,
-   "files": [
-    {
-     "file": "controller/ObjectPageOnJSONWithLazyLoading.controller.js",
-     "kind": "controller",
-     "change": "changed"
-    },
-    {
-     "file": "manifest.json",
-     "kind": "manifest",
-     "change": "changed"
-    },
-    {
-     "file": "view/ObjectPageOnJSONWithLazyLoading.view.xml",
-     "kind": "view",
-     "change": "changed"
-    }
-   ],
-   "impact": {
-    "gates": "pass"
-   }
-  },
-  {
-   "unit": "sap.uxap/ObjectPageProgressRatingIndicators",
-   "kind": "sample",
-   "ports": [
-    "z2ui5_cl_smpc_app_259"
-   ],
-   "relevant": true,
-   "files": [
-    {
-     "file": "manifest.json",
-     "kind": "manifest",
-     "change": "changed"
-    },
-    {
-     "file": "view/ObjectPageProgressRatingIndicators.view.xml",
      "kind": "view",
      "change": "changed"
     }
@@ -2953,7 +2338,8 @@
     {
      "file": "controller/ObjectPageResetSelectedSection.controller.js",
      "kind": "controller",
-     "change": "changed"
+     "change": "changed",
+     "cosmetic": true
     },
     {
      "file": "manifest.json",
@@ -2962,340 +2348,6 @@
     },
     {
      "file": "view/ObjectPageResetSelectedSection.view.xml",
-     "kind": "view",
-     "change": "changed"
-    }
-   ],
-   "impact": {
-    "gates": "pass"
-   }
-  },
-  {
-   "unit": "sap.uxap/ObjectPageResponsiveAvatar",
-   "kind": "sample",
-   "ports": [
-    "z2ui5_cl_smpc_app_262"
-   ],
-   "relevant": true,
-   "files": [
-    {
-     "file": "controller/ObjectPageResponsiveAvatar.controller.js",
-     "kind": "controller",
-     "change": "changed"
-    },
-    {
-     "file": "manifest.json",
-     "kind": "manifest",
-     "change": "changed"
-    },
-    {
-     "file": "view/ObjectPageResponsiveAvatar.view.xml",
-     "kind": "view",
-     "change": "changed"
-    }
-   ],
-   "impact": {
-    "gates": "pass"
-   }
-  },
-  {
-   "unit": "sap.uxap/ObjectPageSection",
-   "kind": "sample",
-   "ports": [
-    "z2ui5_cl_smpc_app_184"
-   ],
-   "relevant": true,
-   "files": [
-    {
-     "file": "manifest.json",
-     "kind": "manifest",
-     "change": "changed"
-    },
-    {
-     "file": "view/ObjectPageSection.view.xml",
-     "kind": "view",
-     "change": "changed"
-    }
-   ],
-   "impact": {
-    "gates": "pass"
-   }
-  },
-  {
-   "unit": "sap.uxap/ObjectPageSectionShowTitle",
-   "kind": "sample",
-   "ports": [
-    "z2ui5_cl_smpc_app_200"
-   ],
-   "relevant": true,
-   "files": [
-    {
-     "file": "manifest.json",
-     "kind": "manifest",
-     "change": "changed"
-    },
-    {
-     "file": "view/ObjectPageSectionShowTitle.view.xml",
-     "kind": "view",
-     "change": "changed"
-    }
-   ],
-   "impact": {
-    "gates": "pass"
-   }
-  },
-  {
-   "unit": "sap.uxap/ObjectPageSelectedSection",
-   "kind": "sample",
-   "ports": [
-    "z2ui5_cl_smpc_app_594"
-   ],
-   "relevant": true,
-   "files": [
-    {
-     "file": "controller/ObjectPageSelectedSection.controller.js",
-     "kind": "controller",
-     "change": "changed"
-    },
-    {
-     "file": "manifest.json",
-     "kind": "manifest",
-     "change": "changed"
-    },
-    {
-     "file": "view/ObjectPageSelectedSection.view.xml",
-     "kind": "view",
-     "change": "changed"
-    }
-   ],
-   "impact": {
-    "gates": "pass"
-   }
-  },
-  {
-   "unit": "sap.uxap/ObjectPageState",
-   "kind": "sample",
-   "ports": [
-    "z2ui5_cl_smpc_app_595"
-   ],
-   "relevant": true,
-   "files": [
-    {
-     "file": "controller/ObjectPageState.controller.js",
-     "kind": "controller",
-     "change": "changed"
-    },
-    {
-     "file": "manifest.json",
-     "kind": "manifest",
-     "change": "changed"
-    },
-    {
-     "file": "view/ObjectPageState.view.xml",
-     "kind": "view",
-     "change": "changed"
-    }
-   ],
-   "impact": {
-    "gates": "pass"
-   }
-  },
-  {
-   "unit": "sap.uxap/ObjectPageSubSection",
-   "kind": "sample",
-   "ports": [
-    "z2ui5_cl_smpc_app_116"
-   ],
-   "usedBy": [
-    "z2ui5_cl_smpc_app_598"
-   ],
-   "relevant": true,
-   "files": [
-    {
-     "file": "controller/MultiViewBlockCommon.controller.js",
-     "kind": "controller",
-     "change": "changed"
-    },
-    {
-     "file": "controller/blocks/MultiViewBlock.js",
-     "kind": "js",
-     "change": "changed"
-    },
-    {
-     "file": "manifest.json",
-     "kind": "manifest",
-     "change": "changed"
-    },
-    {
-     "file": "view/ObjectPageSubSection.view.xml",
-     "kind": "view",
-     "change": "changed"
-    }
-   ],
-   "impact": {
-    "gates": "pass"
-   }
-  },
-  {
-   "unit": "sap.uxap/ObjectPageSubSectionBackground",
-   "kind": "sample",
-   "ports": [
-    "z2ui5_cl_smpc_app_293"
-   ],
-   "relevant": true,
-   "files": [
-    {
-     "file": "manifest.json",
-     "kind": "manifest",
-     "change": "changed"
-    },
-    {
-     "file": "view/ObjectPageSubSectionBackground.view.xml",
-     "kind": "view",
-     "change": "changed"
-    }
-   ],
-   "impact": {
-    "gates": "pass"
-   }
-  },
-  {
-   "unit": "sap.uxap/ObjectPageSubSectionHiddenTitle",
-   "kind": "sample",
-   "ports": [
-    "z2ui5_cl_smpc_app_245"
-   ],
-   "relevant": true,
-   "files": [
-    {
-     "file": "controller/ObjectPageSubSectionHiddenTitle.controller.js",
-     "kind": "controller",
-     "change": "changed"
-    },
-    {
-     "file": "manifest.json",
-     "kind": "manifest",
-     "change": "changed"
-    },
-    {
-     "file": "view/ObjectPageSubSectionHiddenTitle.view.xml",
-     "kind": "view",
-     "change": "changed"
-    }
-   ],
-   "impact": {
-    "gates": "pass"
-   }
-  },
-  {
-   "unit": "sap.uxap/ObjectPageSubSectionMultiView",
-   "kind": "sample",
-   "ports": [
-    "z2ui5_cl_smpc_app_598"
-   ],
-   "relevant": true,
-   "files": [
-    {
-     "file": "controller/ObjectPageSubSectionMultiView.controller.js",
-     "kind": "controller",
-     "change": "changed"
-    },
-    {
-     "file": "controller/blocks/BlockEmpty.js",
-     "kind": "js",
-     "change": "changed"
-    },
-    {
-     "file": "manifest.json",
-     "kind": "manifest",
-     "change": "changed"
-    },
-    {
-     "file": "view/ObjectPageSubSectionMultiView.view.xml",
-     "kind": "view",
-     "change": "changed"
-    }
-   ],
-   "impact": {
-    "gates": "pass"
-   }
-  },
-  {
-   "unit": "sap.uxap/ObjectPageSubSectionSized",
-   "kind": "sample",
-   "ports": [
-    "z2ui5_cl_smpc_app_599"
-   ],
-   "relevant": true,
-   "files": [
-    {
-     "file": "controller/ObjectPageSubSectionSize.controller.js",
-     "kind": "controller",
-     "change": "changed"
-    },
-    {
-     "file": "controller/blocks/InfoButton.js",
-     "kind": "js",
-     "change": "changed"
-    },
-    {
-     "file": "manifest.json",
-     "kind": "manifest",
-     "change": "changed"
-    },
-    {
-     "file": "view/ObjectPageSubSectionSized.view.xml",
-     "kind": "view",
-     "change": "changed"
-    }
-   ],
-   "impact": {
-    "gates": "pass"
-   }
-  },
-  {
-   "unit": "sap.uxap/ObjectPageSubSectionWithActions",
-   "kind": "sample",
-   "ports": [
-    "z2ui5_cl_smpc_app_178"
-   ],
-   "relevant": true,
-   "files": [
-    {
-     "file": "manifest.json",
-     "kind": "manifest",
-     "change": "changed"
-    },
-    {
-     "file": "view/ObjectPageSubSectionWithActions.view.xml",
-     "kind": "view",
-     "change": "changed"
-    }
-   ],
-   "impact": {
-    "gates": "pass"
-   }
-  },
-  {
-   "unit": "sap.uxap/ObjectPageTabNavigationMode",
-   "kind": "sample",
-   "ports": [
-    "z2ui5_cl_smpc_app_596"
-   ],
-   "relevant": true,
-   "files": [
-    {
-     "file": "controller/ObjectPageTabNavigationMode.controller.js",
-     "kind": "controller",
-     "change": "changed"
-    },
-    {
-     "file": "manifest.json",
-     "kind": "manifest",
-     "change": "changed"
-    },
-    {
-     "file": "view/ObjectPageTabNavigationMode.view.xml",
      "kind": "view",
      "change": "changed"
     }
@@ -3325,30 +2377,8 @@
     {
      "file": "view/ObjectPageTitleOnLeft.view.xml",
      "kind": "view",
-     "change": "changed"
-    }
-   ],
-   "impact": {
-    "gates": "pass"
-   }
-  },
-  {
-   "unit": "sap.uxap/ObjectPageWithHeaderContainer",
-   "kind": "sample",
-   "ports": [
-    "z2ui5_cl_smpc_app_402"
-   ],
-   "relevant": true,
-   "files": [
-    {
-     "file": "manifest.json",
-     "kind": "manifest",
-     "change": "changed"
-    },
-    {
-     "file": "view/ObjectPageWithHeaderContainer.view.xml",
-     "kind": "view",
-     "change": "changed"
+     "change": "changed",
+     "cosmetic": true
     }
    ],
    "impact": {
@@ -3376,7 +2406,8 @@
     {
      "file": "view/ObjectPageWithLinksAndObjectStatus.view.xml",
      "kind": "view",
-     "change": "changed"
+     "change": "changed",
+     "cosmetic": true
     },
     {
      "file": "view/QuickView.fragment.xml",
@@ -3414,30 +2445,8 @@
     {
      "file": "view/ProfileObjectPageHeader.view.xml",
      "kind": "view",
-     "change": "changed"
-    }
-   ],
-   "impact": {
-    "gates": "pass"
-   }
-  },
-  {
-   "unit": "sap.uxap/SingleView",
-   "kind": "sample",
-   "ports": [
-    "z2ui5_cl_smpc_app_161"
-   ],
-   "relevant": true,
-   "files": [
-    {
-     "file": "SingleView.view.xml",
-     "kind": "view",
-     "change": "changed"
-    },
-    {
-     "file": "manifest.json",
-     "kind": "manifest",
-     "change": "changed"
+     "change": "changed",
+     "cosmetic": true
     }
    ],
    "impact": {

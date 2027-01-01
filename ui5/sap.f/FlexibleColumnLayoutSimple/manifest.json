@@ -1,25 +1,29 @@
 {
-	"_version": "2.0.0",
 	"sap.app": {
 		"id": "sap.f.sample.FlexibleColumnLayoutSimple",
 		"applicationVersion": {
 			"version": "1.0.0"
 		},
-		"type": "application",
-		"title": "Application 'FlexibleColumnLayoutSimple'"
-	},
-	"sap.ui": {
-		"technology": "UI5",
-		"deviceTypes": {
-			"desktop": true,
-			"tablet": true,
-			"phone": true
-		}
+		"title": "Flexible Column Layout (with Event Bus)",
+		"description": "The minimal FlexibleColumnLayout pattern: clicking a link in one column uses the EventBus to lazy-load the next view and setLayout to reveal the next column (two- then three-column layouts).",
+		"tags": {
+			"keywords": [
+				"sap.f.FlexibleColumnLayout",
+				"event-bus",
+				"set-layout",
+				"lazy-loading",
+				"column-navigation"
+			]
+		},
+		"complexity": "basic"
 	},
 	"sap.ui5": {
-		"rootView": "sap.f.sample.FlexibleColumnLayoutSimple.view.FlexibleColumnLayout",
+		"rootView": {
+			"viewName": "sap.f.sample.FlexibleColumnLayoutSimple.view.FlexibleColumnLayout",
+			"type": "XML",
+			"async": true
+		},
 		"dependencies": {
-			"minUI5Version": "2.0.0",
 			"libs": {
 				"sap.f": {},
 				"sap.m": {},

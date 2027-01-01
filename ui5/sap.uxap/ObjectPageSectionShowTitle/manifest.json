@@ -1,25 +1,23 @@
 {
-	"_version": "2.0.0",
 	"sap.app": {
 		"id": "sap.uxap.sample.ObjectPageSectionShowTitle",
 		"applicationVersion": {
 			"version": "1.0.0"
 		},
-		"type": "application",
-		"title": "Application 'ObjectPageSectionShowTitle'"
-	},
-	"sap.ui": {
-		"technology": "UI5",
-		"deviceTypes": {
-			"desktop": true,
-			"tablet": true,
-			"phone": true
-		}
+		"title": "ObjectPage with Hidden Section Titles",
+		"description": "An ObjectPageLayout demonstrating ObjectPageSection with subsections that have showTitle=false; a snapped heading with Avatar+title is used in the DynamicHeaderTitle, with SimpleForm blocks and a Table directly in subsections without the BlockBase abstraction.",
+		"tags": {
+			"keywords": ["sap.uxap.ObjectPageSection", "show-title", "simple-form", "dynamic-header-title", "snapped-heading"]
+		},
+		"complexity": "intermediate"
 	},
 	"sap.ui5": {
-		"rootView": "sap.uxap.sample.ObjectPageSectionShowTitle.view.ObjectPageSectionShowTitle",
+		"rootView": {
+			"viewName": "sap.uxap.sample.ObjectPageSectionShowTitle.view.ObjectPageSectionShowTitle",
+			"type": "XML",
+			"async": true
+		},
 		"dependencies": {
-			"minUI5Version": "2.0.0",
 			"libs": {
 				"sap.m": {},
 				"sap.ui.core": {},
