@@ -82,8 +82,8 @@ from `ui5/universe.json` by `generate-coverage.mjs` (`scopeOf`). A control
 **newer than UI5 1.71** is in scope too (maintainer decision 2026-10-20 — it
 was out of scope before, which left 48 samples of Avatar, IllustratedMessage,
 DynamicDateRange, SidePanel, p13n, UploadSetwithTable & co. unported): its
-port keeps the control 1:1 and declares it as a **`POST_171` deviation naming
-the control**, which files the port under `src/02` (§3). `generate-coverage.mjs`
+port keeps the control 1:1 and declares it as a **`POST_171` deviation
+targeting the control** (`"target": ["api:<control>"]`), which files the port under `src/02` (§3). `generate-coverage.mjs`
 fails a port of a post-1.71 control without that deviation, and the scaffolder
 writes it for you. Out-of-scope samples stay listed in `api.md` (marked `✗`) but are
 **never ported**; `node scripts/generate-coverage.mjs --backlog` prints the
@@ -626,9 +626,21 @@ source of truth:
   "status":  "generated",                       // generated|reviewed|checked
   "checked": { "date": "2026-07-15", "note": "verified in a running system - ..." },
                                                 // ^ "checked": null while status is generated/reviewed
-  "deviations": [ { "type": "IMPROVISED", "what": "..." } ]
+  "deviations": [ { "type": "POST_171",       // IMPROVISED|POST_171|DROPPED_171|LIVE_TEST|NOTE
+                    "since": "1.94",          // POST_171 / DROPPED_171: the release
+                    "target": ["api:sap.m.Input.showClearIcon"],
+                                              // ^ what a GATE is asked to accept
+                    "what": "..." } ]         // prose for a reader - short, no history
 }
 ```
+
+- **A gate reads a deviation's `target`, never its prose.** `api:…` excuses a
+  version finding of the property gate (POST_171 / DROPPED_171 only),
+  `view:…` a structural difference, `asset:…` / `data:…` a data-fidelity
+  finding. Matching is exact; an undeclared finding prints the target to
+  write; a target nothing asks for is stale and fails. `since` is required on
+  a `POST_171`. The table of targets is in the run-the-gates skill, the
+  matching in `scripts/lib/deviation-targets.mjs`.
 
 - The generator writes the sidecar **together with** the class; overview app
   and coverage read only `meta/` (§7). `node scripts/validate-meta.mjs` checks
@@ -649,10 +661,10 @@ source of truth:
 - The **control** must not be deprecated — samples whose control is
   deprecated are **out of scope** (§1) and never enter a batch. A control
   newer than 1.71 is in scope and kept 1:1, declared as a `POST_171`
-  deviation naming the control (§1, §3). **Members (properties/aggregations/associations/events)
+  deviation targeting the control (§1, §3). **Members (properties/aggregations/associations/events)
   newer than 1.71 ARE kept when the original uses them — 1:1 fidelity wins**
   (policy decision). Every such member must be declared with a `POST_171`
-  deviation naming it (the `property_gate` enforces this via
+  deviation targeting it — `api:<control>.<member>` (the `property_gate` enforces this via
   `ui5/properties.json`); the app then needs a UI5 release ≥ that member's
   version to render it. `DROPPED_171` remains only for the rare member that
   genuinely cannot be expressed.
@@ -1496,22 +1508,15 @@ e2e gotchas in `e2e-debugging`, generator gotchas in `regenerate-artefacts`).
   attribute value) must be escaped `\{ … \}` or view creation crashes (app 028;
   the linter rules `unescaped-brace-in-style` / `collapsed-brace-in-style`
   gate the `<style>` case via `view_gates`).
-- **A deviation text is also a gate escape — rewriting it can un-declare a
-  diff.** `structural-diff` (and `data-fidelity`) accept a difference only
-  while some sidecar deviation *names* it. Converting a `LIVE_TEST` to a
-  `NOTE` and rewriting the prose therefore silently re-opens every diff that
-  sentence covered (apps 176/213/214: three undeclared
-  `attr missing Slider.liveChange` findings the moment the verified text
-  replaced the one naming the dropped attribute). When you rewrite a
-  deviation, keep the naming clause and run `structural-diff --strict` in the
-  same change. The name counts only as a **whole word** (since 2026-10-08,
-  in `data-fidelity` for a declared VALUE too):
-  "ToggleButton" does not declare `Button`, "onSelectionChange" does not
-  declare `selectionChange`, and a plural does not name the control - write
-  "two Button controls", not "two Buttons". The substring match before it hid
-  19 undeclared differences, and app 609's sidecar claimed an
-  `editable="false"` its port did not carry - the claim itself declared the
-  missing attribute.
+- **A deviation's `target` is the gate escape — its text is not.** Until
+  2027-01 `structural-diff`, `data-fidelity` and the property gate searched
+  the deviation PROSE for the name of a finding, so rewriting a sentence
+  could silently re-open a diff (apps 176/213/214) and an unrelated sentence
+  could silently close one (`da` inside "data", app 134; "Text" in a note
+  about a Slider, app 269). The three matches were each narrowed after an
+  accident and stayed searches. A deviation now lists what it excuses in
+  `target`; a target no finding asks for is stale and fails. Rewrite `what`
+  freely - and keep it short.
 - **A `POST_171` is checked in both directions now.** It always *excused* a
   version finding; since 2026-08-24 `view-gates` also asks whether the claim is
   true, and reports `unfounded-post171` when a deviation says

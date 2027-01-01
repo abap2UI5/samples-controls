@@ -9,7 +9,10 @@
     "event_t_arg": false
   },
   "status": "checked",
-  "checked": {"date": "2026-11-15", "note": "verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note"},
+  "checked": {
+    "date": "2026-11-15",
+    "note": "verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note"
+  },
   "deviations": [
     {
       "type": "NOTE",
@@ -17,18 +20,36 @@
     },
     {
       "type": "NOTE",
+      "target": [
+        "view:Button",
+        "view:Input",
+        "view:Label"
+      ],
       "what": "quickActionPress dialog: the controller-built sap.m.Dialog is expressed as a core:FragmentDefinition shown via client->popup_display. Its Dialog, Label, Input and Button controls are extra vs the archived V.view.xml, which declares none of them; the two Inputs are two-way bound (create_name/create_icon) instead of read imperatively via Element.getElementById(...).getValue()."
     },
     {
       "type": "NOTE",
+      "target": [
+        "view:NavigationListItem"
+      ],
       "what": "the Create button does sideNavigation.getItem().addItem( new NavigationListItem({ text, expanded: true, icon }) ), so the main tnt:NavigationList is a BOUND aggregation here (the app-241 pattern): the four static tnt:NavigationListItem entries (Home/Building/Mileage/Transport) collapse into one bound template, so three NavigationListItem controls are missing vs the original count, and creating appends a row with the same defaults ('New Navigation Item' / sap-icon://building). The rows bind with omit_initial_paths for EXPANDED so an item that does not set it keeps the control default."
     },
     {
       "type": "POST_171",
+      "since": "1.133",
+      "target": [
+        "api:sap.tnt.NavigationListItem"
+      ],
       "what": "NavigationListItem.selectable (@since 1.116) is kept 1:1 (selectable=false on the Quick Create and External Link fixedItem entries). @since verified in sap.tnt/src/sap/tnt/NavigationListItem.js."
     },
     {
       "type": "POST_171",
+      "since": "1.133",
+      "target": [
+        "api:sap.tnt.NavigationListItem.ariaHasPopup",
+        "api:sap.tnt.NavigationListItem.design",
+        "view:Dialog"
+      ],
       "what": "NavigationListItem.design=\"Action\" and NavigationListItem.ariaHasPopup=\"Dialog\" (both @since 1.133) are kept 1:1 on the Quick Create item. @since verified in sap.tnt/src/sap/tnt/NavigationListItem.js."
     },
     {
@@ -37,6 +58,7 @@
     },
     {
       "type": "POST_171",
+      "since": "1.121",
       "what": "sap.tnt.NavigationListItem.expanded is kept 1:1 from the original view. The property PREDATES 1.71, but it now lives on sap.tnt.NavigationListItemBase and its JSDoc there carries @since 1.121, which is the version any scanner reads - the relocated-member residual limit AGENTS section 5 names. Declared by policy 2026-08-21 (scripts/probes/post171-blindspot-probe.mjs); no gate can raise it."
     }
   ]

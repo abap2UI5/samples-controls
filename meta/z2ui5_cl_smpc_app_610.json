@@ -10,14 +10,22 @@
     "note": "the dragged interval's local date parts, the appointment's binding path and the copy flag travel with each of the three wires"
   },
   "status": "checked",
-  "checked": {"date": "2026-11-15", "note": "verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note"},
+  "checked": {
+    "date": "2026-11-15",
+    "note": "verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note"
+  },
   "deviations": [
     {
       "type": "POST_171",
+      "since": null,
       "what": "sap.m.SinglePlanningCalendar's drag-and-drop members are all newer than the 1.71 floor and are kept for the 1:1 port, since they are the sample: enableAppointmentsDragAndDrop and the appointmentDrop event (@since 1.64 on the control, but the sample's whole subject), enableAppointmentsResize with appointmentResize and enableAppointmentsCreate with appointmentCreate. The port is filed in src/02 for the same reason apps 549-555 are."
     },
     {
       "type": "NOTE",
+      "target": [
+        "view:CalendarAppointment.endDate",
+        "view:CalendarAppointment.startDate"
+      ],
       "what": "the calendar's startDate and every CalendarAppointment date are typed \"object\" and demand a real JS Date. The model keeps ISO strings and Formatter.DateCreateObject converts them at the point of use, which is why the two binding values read differently from the sample's plain {startDate} / {endDate} - same field, one formatter (app 549/553 idiom)."
     },
     {

@@ -14,6 +14,10 @@
   "deviations": [
     {
       "type": "POST_171",
+      "since": "1.84",
+      "target": [
+        "api:sap.m.Button.ariaHasPopup"
+      ],
       "what": "Button.ariaHasPopup (since UI5 1.84.0) is kept 1:1 on the two trigger buttons (ariaHasPopup='Dialog'); the app needs a UI5 release >= 1.84 to render it."
     },
     {
@@ -38,6 +42,10 @@
     },
     {
       "type": "POST_171",
+      "since": "1.129",
+      "target": [
+        "api:sap.m.ResponsivePopover.footer"
+      ],
       "what": "Found on 2026-08-21, when view-gates stopped letting ANY deviation excuse a version finding: a NOTE that merely contained the member's name had been satisfying the gate, and only POST_171 / DROPPED_171 carry that claim. sap.m.ResponsivePopover.footer is @since 1.129 and is kept 1:1 (the sample's second popover has a footer Toolbar). This is an AGGREGATION, and the gate is explicit about the consequence below the floor: UI5 resolves an unknown tag as a control class instead, and the 404 takes the WHOLE view down rather than just that part - so the app needs UI5 >= 1.129, not merely renders without a footer. The excusing NOTE was about handleResponsivePopoverFooterPress, a HANDLER name that happens to contain the word."
     }
   ]

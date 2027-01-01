@@ -9,7 +9,10 @@
     "event_t_arg": true
   },
   "status": "checked",
-  "checked": {"date": "2026-11-15", "note": "verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note"},
+  "checked": {
+    "date": "2026-11-15",
+    "note": "verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note"
+  },
   "deviations": [
     {
       "type": "NOTE",
@@ -21,6 +24,10 @@
     },
     {
       "type": "POST_171",
+      "since": "1.78",
+      "target": [
+        "api:INVISIBLE_MESSAGE.announce"
+      ],
       "what": "INVISIBLE_MESSAGE.announce is a control_global frontend action since UI5 1.78 - newer than the 1.71 floor and the reason ui5/scope-exceptions.json keeps this post-1.71 sample at all. Below 1.78 the lazy require returns undefined and the dispatch hits its \"not available\" guard: the status Text still updates, the announcement itself does not happen. The app needs a UI5 release >= 1.78 - which sap.ui.core.InvisibleMessage, @since 1.78 itself, already requires."
     }
   ]

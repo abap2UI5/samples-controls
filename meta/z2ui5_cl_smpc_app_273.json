@@ -16,6 +16,11 @@
   "deviations": [
     {
       "type": "NOTE",
+      "target": [
+        "view:Button",
+        "view:Dialog",
+        "view:Text"
+      ],
       "what": "the original builds its five Message Dialogs imperatively in the controller (new Dialog({type: Message, title, state, content: new Text(...), beginButton: new Button(...)}).open()); the port expresses each as a core:FragmentDefinition popup shown via client->popup_display on the button press event - the CAPABILITIES.md 1:1 path for controller-built Dialogs (app 019 precedent). Every fragment control is therefore EXTRA vs the archived V.view.xml, which holds only the five trigger Buttons: Dialog, Text and the dialog's own OK Button (Button 5 -> 6, Dialog 0 -> 1, Text 0 -> 1 per open dialog)."
     },
     {

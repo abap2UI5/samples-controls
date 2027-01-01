@@ -9,7 +9,10 @@
     "event_t_arg": true
   },
   "status": "checked",
-  "checked": {"date": "2026-11-15", "note": "verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note"},
+  "checked": {
+    "date": "2026-11-15",
+    "note": "verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note"
+  },
   "deviations": [
     {
       "type": "IMPROVISED",
@@ -17,6 +20,10 @@
     },
     {
       "type": "NOTE",
+      "target": [
+        "view:Menu",
+        "view:MenuItem"
+      ],
       "what": "onToggleContextMenu creates a sap.m.Menu with two MenuItems in JavaScript on press and destroys it again. The port declares the same Menu in the List's contextMenu aggregation and rebuilds the view on the toggle, so the subtree is emitted only while the button is pressed (app 436 precedent); structural-diff therefore reports the Menu and each of its two MenuItem controls as control extra."
     },
     {

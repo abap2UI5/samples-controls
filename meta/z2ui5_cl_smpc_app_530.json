@@ -9,14 +9,23 @@
     "event_t_arg": true
   },
   "status": "checked",
-  "checked": {"date": "2026-11-15", "note": "verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note"},
+  "checked": {
+    "date": "2026-11-15",
+    "note": "verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note"
+  },
   "deviations": [
     {
       "type": "NOTE",
+      "target": [
+        "view:Slider.liveChange"
+      ],
       "what": "onSliderMoved calls setWidth( value + '%' ) on all TEN toolbars on every liveChange. The port reproduces it without a round-trip: the Slider value is two-way bound and every OverflowToolbar carries the expression binding width={= ${viewport} + '%' }, so the Slider.liveChange attribute is dropped and ten width attributes are added."
     },
     {
       "type": "IMPROVISED",
+      "target": [
+        "view:CommandExecution"
+      ],
       "what": "The view declares a core:CommandExecution in mvc:dependents and the Share button presses it with press=\"cmd:Share\". abap2UI5 has no controller to hold a command, so the CommandExecution is dropped (structural-diff reports it missing) and the Share button's press carries the shareAction toast itself. The toast text is the sample's 'Share action' once instead of repeated 42 times."
     },
     {

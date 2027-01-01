@@ -9,14 +9,28 @@
     "event_t_arg": false
   },
   "status": "checked",
-  "checked": {"date": "2026-11-15", "note": "verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note"},
+  "checked": {
+    "date": "2026-11-15",
+    "note": "verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note"
+  },
   "deviations": [
     {
       "type": "NOTE",
+      "target": [
+        "view:Column",
+        "view:ColumnListItem",
+        "view:ObjectIdentifier",
+        "view:ObjectNumber",
+        "view:Table",
+        "view:Text"
+      ],
       "what": "onInit creates the sap.m.sample.Table COMPONENT, hides its header toolbar and inserts its Table into the empty l:VerticalLayout of this view. abap2UI5 has no component reuse, so the same table is declared inline in that layout - without the header toolbar the original hides anyway. structural-diff therefore reports the whole table as control extra (Table, 5 Columns, ColumnListItem, ObjectIdentifier, two ObjectNumber controls and the column header Text controls): the original's view carries only the empty layout."
     },
     {
       "type": "NOTE",
+      "target": [
+        "view:ComboBox.selectionChange"
+      ],
       "what": "onChange switches the table's showOverlay on (the 'outdated' state the sample is named after), onSearch filters by the selected supplier and takes it off, onReset clears filter, overlay and selection. The overlay is a bound property here and the filter is applied on the bound table in ABAP (thin frontend - the press is a round-trip anyway); the ComboBox gets a bound selectedKey the original does not have, because the port needs the value on the server. The original wires BOTH change and selectionChange on the ComboBox to the same handler; the port keeps change only, so structural-diff reports attr missing ComboBox.selectionChange - a selection is a change here too."
     },
     {

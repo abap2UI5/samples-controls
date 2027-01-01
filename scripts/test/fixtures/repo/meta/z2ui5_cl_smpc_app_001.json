@@ -8,6 +8,6 @@
   "status": "generated",
   "checked": null,
   "deviations": [
-    { "type": "NOTE", "what": "drops the original Text.wrapping attribute - the fixture's declared diff" }
+    { "type": "NOTE", "target": ["view:Text.wrapping"], "what": "drops the original Text.wrapping attribute - the fixture's declared diff" }
   ]
 }

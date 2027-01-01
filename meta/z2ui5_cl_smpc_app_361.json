@@ -9,10 +9,16 @@
     "event_t_arg": true
   },
   "status": "checked",
-  "checked": {"date": "2026-11-15", "note": "verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note"},
+  "checked": {
+    "date": "2026-11-15",
+    "note": "verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note"
+  },
   "deviations": [
     {
       "type": "NOTE",
+      "target": [
+        "view:Switch.change"
+      ],
       "what": "Three of the four controller setters become bound properties. The behaviour Select's selectedKey and the Table's selectionBehavior share one field, and the Switch's state and the Table's enableSelectAll share another - so onBehaviourModeChange and onSwitchChange disappear and their wires with them: the behaviour Select keeps no change attribute and the Switch loses Switch.change entirely (the only attribute structural-diff reports missing). onSelectionModeChange is the one that KEEPS its change wire, because it is not a plain setter: it REFUSES the deprecated All mode with a MessageToast and leaves the table on its previous mode. The port therefore keeps the Select's key and the Table's selectionMode as two separate fields and copies one into the other in the handler, snapping the Select back when All was picked - exactly the original's behaviour."
     },
     {

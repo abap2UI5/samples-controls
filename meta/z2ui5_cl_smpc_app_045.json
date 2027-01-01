@@ -9,10 +9,16 @@
     "event_t_arg": false
   },
   "status": "checked",
-  "checked": {"date": "2026-11-15", "note": "verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note"},
+  "checked": {
+    "date": "2026-11-15",
+    "note": "verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note"
+  },
   "deviations": [
     {
       "type": "NOTE",
+      "target": [
+        "view:RangeSlider.range"
+      ],
       "what": "the sample binds the composite RangeSlider \"range\" property (an array [low, high] - range=\"{/RS1}\" / range=\"0,100\"). abap2UI5 binds scalar ABAP fields, so each range is expressed as the equivalent value / value2 properties the control keeps in sync - identical rendering."
     }
   ]

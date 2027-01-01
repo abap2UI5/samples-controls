@@ -9,10 +9,17 @@
     "event_t_arg": false
   },
   "status": "checked",
-  "checked": {"date": "2026-11-15", "note": "verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note"},
+  "checked": {
+    "date": "2026-11-15",
+    "note": "verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note"
+  },
   "deviations": [
     {
       "type": "NOTE",
+      "target": [
+        "view:Input.fieldWidth",
+        "view:Input.type"
+      ],
       "what": "the sample writes type=\"{Text}\" and fieldWidth=\"{60%}\" on the Quantity Input. Both are PATH bindings, not literals: no such property exists in its model, so both resolve to undefined and the Input renders with its defaults (type Text, fieldWidth 50%). Carrying them over would mean binding to a field the rows do not have - which the property gate rejects, and rightly so - and would change nothing on screen, so the two attributes are dropped (attr missing Input.type, Input.fieldWidth)."
     },
     {

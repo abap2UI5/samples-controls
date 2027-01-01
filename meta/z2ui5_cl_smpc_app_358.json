@@ -9,10 +9,20 @@
     "event_t_arg": false
   },
   "status": "checked",
-  "checked": {"date": "2026-11-15", "note": "verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note"},
+  "checked": {
+    "date": "2026-11-15",
+    "note": "verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note"
+  },
   "deviations": [
     {
       "type": "IMPROVISED",
+      "target": [
+        "view:Column",
+        "view:Currency",
+        "view:Label",
+        "view:Table.columns",
+        "view:Text"
+      ],
       "what": "The original binds the Table.columns aggregation to the OData METAMODEL and builds every Column in a JS factory (columnFactory), so its view declares no columns at all. A control-returning factory is the capability boundary CAPABILITIES marks as not expressible - and the decision it makes belongs in the backend anyway (thin frontend). The port therefore drops the Table.columns binding attribute and writes out the twenty-one Columns the factory produces from the sample's own metadata.xml, with the same rules: visible unless sap:visible=\"false\" or a unit-of-measure / currency-code semantic, the width derived from maxLength (>50 -> 15rem, >9 -> 10rem, else 5rem, absent maxLength counting as 10), sortProperty / filterProperty only where sap:sortable / sap:filterable is true, End alignment for the Edm.Decimal columns, the sap:label as the header text, and a u:Currency template for the one property whose sap:unit carries the currency-code semantic (Price over CurrencyCode) - every other one a plain non-wrapping Text. structural-diff therefore reports 21 extra Column, 21 extra m:Label, 20 extra m:Text and one extra u:Currency, all of them the controller-built ones."
     },
     {

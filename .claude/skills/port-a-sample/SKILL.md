@@ -534,10 +534,10 @@ The **control** must not be deprecated — otherwise the sample is out of scope
 and is never ported (pre-check with `node scripts/scope-of.mjs <entity>`);
 never silently substitute a different control. A **control** newer than 1.71
 is in scope since 2026-10-20: it is kept 1:1 and declared as a `POST_171`
-deviation naming the control (the scaffolder writes it), which files the port
+deviation targeting the control (`api:<control>` — the scaffolder writes it), which files the port
 under `src/02` (AGENTS §1, §3). **Members** (properties/aggregations/associations/events) newer than
 1.71 ARE kept when the original uses them — 1:1 fidelity wins (AGENTS §5) —
-and each one is declared as a `POST_171` deviation naming the member (app 040
+and each one is declared as a `POST_171` deviation targeting the member (`api:<control>.<member>`; app 040
 keeps `showClearIcon` @1.94 that way; the app then needs a UI5 release ≥ that
 member's version to render it). `DROPPED_171` remains only for the rare
 member that genuinely cannot be expressed.
@@ -584,11 +584,33 @@ with a closed `type` vocabulary so deviations stay countable:
   pure-render test decides only the *prefix-drop* case; dropping an artifact is
   lossy by definition. (Apps 230 ModelMapping, 232 CommandExecution, 233 i18n.)
 
-The `what` text carries the full explanation. Keep the array **empty** for a
-faithful 1:1 port. Still add the inline `"` comment at the exact spot of each
-deviation in the ABAP code; the sidecar is the scannable summary of those —
-the structural diff (§6) matches undeclared view differences against exactly
-these entries.
+Keep the array **empty** for a faithful 1:1 port. Still add the inline `"`
+comment at the exact spot of each deviation in the ABAP code; the sidecar is
+the scannable summary of those.
+
+**An entry has up to four keys:**
+
+```jsonc
+{ "type": "POST_171",                       // the closed vocabulary above
+  "since": "1.94",                          // POST_171 (required) / DROPPED_171: the release
+  "target": ["api:sap.m.Input.showClearIcon"],   // what a gate is asked to accept
+  "what": "showClearIcon is kept 1:1 - the sample is about it." }
+```
+
+- **`target` is what the gates read — never the prose.** Each entry names one
+  thing a gate would otherwise fail: `api:<control>.<member>` (or
+  `api:<control>`, `api:sap-icon://<name>`) for a member newer than 1.71,
+  `view:<Control>` / `view:<Control>.<attr>` / `view:#<id>` for a structural
+  difference, `asset:<file>` / `data:<field>` for data. Run the gate first: an
+  undeclared finding prints the exact `"target"` to write. A target nothing
+  asks for is **stale and fails** — remove it when the difference is gone.
+  The full table is in the run-the-gates skill.
+- **`what` is two or three sentences: what differs from the original, and
+  why.** No dates, no "corrected on…", no account of how the port got there —
+  that is `docs/history.md`. `validate-meta` pins the number of texts over
+  300 characters and the number carrying a date; a new one fails.
+- A deviation with no `target` is fine: most `NOTE`s declare nothing a gate
+  sees.
 
 
 #### Porting gotchas (distilled lessons — same discipline as AGENTS.md §10)

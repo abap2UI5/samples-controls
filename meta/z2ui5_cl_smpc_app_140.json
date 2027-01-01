@@ -20,10 +20,17 @@
     },
     {
       "type": "POST_171",
+      "since": "1.98",
+      "target": [
+        "api:sap.m.Label.showColon"
+      ],
       "what": "sap.m.Label.showColon is used (since UI5 1.98). The BlockLayout entity itself is in scope; showColon renders the label's trailing colon 1:1."
     },
     {
       "type": "NOTE",
+      "target": [
+        "view:HTML"
+      ],
       "what": "The sample's own resources/sample.css is archived and injected since 2026-08-21 through an added core:HTML style leaf (no counterpart in the original view). The view carries customCellImageBackground and the rule behind it - the white text and the night-sky background - was missing entirely. Its background-image is relative in the original and is absolutized to the OpenUI5 host per the asset-URL rule, like every other image in this corpus. Found by scripts/probes/orphan-style-class-probe.mjs."
     },
     {

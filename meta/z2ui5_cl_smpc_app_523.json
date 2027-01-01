@@ -9,10 +9,18 @@
     "event_t_arg": true
   },
   "status": "checked",
-  "checked": {"date": "2026-11-15", "note": "verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note"},
+  "checked": {
+    "date": "2026-11-15",
+    "note": "verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note"
+  },
   "deviations": [
     {
       "type": "POST_171",
+      "since": "1.119",
+      "target": [
+        "api:sap.m.plugins.CellSelector",
+        "api:sap.m.plugins.CopyProvider"
+      ],
       "what": "sap.m.plugins.CellSelector is @since 1.119 and sap.m.plugins.CopyProvider is @since 1.110 (its visible property @since 1.114, the enabled property it inherits from sap.m.plugins.PluginBase @since 1.73) - all newer than the 1.71 floor. Both plugins are kept 1:1, so the port is filed under src/02. The view's core:require needs UI5 >= 1.74, which the plugins already exceed."
     },
     {
@@ -25,10 +33,16 @@
     },
     {
       "type": "NOTE",
+      "target": [
+        "view:CheckBox.select"
+      ],
       "what": "onVisibleChange / onEnabledChange / onSparseChange call three setters on the CopyProvider. The three CheckBoxes are two-way bound to three flags here instead, and the CopyProvider's visible / enabled / copySparse bind the same flags, so a tick reaches the plugin with no roundtrip; the three CheckBox.select attributes are dropped."
     },
     {
       "type": "NOTE",
+      "target": [
+        "view:OverflowToolbarButton"
+      ],
       "what": "onInit appends the CopyProvider's own copy button (getCopyButton( ), an OverflowToolbarButton the plugin builds in JS) to the toolbar. The port declares that button at the same place instead - an extra OverflowToolbarButton with the plugin's icon and 'Copy' text - and wires its press to copySelectionData(true) on the plugin through a control_by_id frontend action, which runs inside the click, as the clipboard API requires. Its visible and enabled follow the two flags; the plugin's own button is additionally disabled while nothing is selected, which the declared one is not (a copy with nothing selected does nothing). Ctrl+C on a selection is the plugin's own and needs nothing."
     },
     {

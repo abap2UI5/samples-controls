@@ -9,7 +9,10 @@
     "event_t_arg": true
   },
   "status": "checked",
-  "checked": {"date": "2026-11-15", "note": "verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note"},
+  "checked": {
+    "date": "2026-11-15",
+    "note": "verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note"
+  },
   "deviations": [
     {
       "type": "NOTE",
@@ -17,6 +20,10 @@
     },
     {
       "type": "POST_171",
+      "since": "1.132",
+      "target": [
+        "api:sap.m.ViewSettingsDialog.beforeClose"
+      ],
       "what": "ViewSettingsDialog.beforeClose is @since 1.132 - newer than the 1.71 floor. It is the event the original's handleBeforeClose hangs on to veto closing while the DatePicker is invalid, so a faithful port cannot drop it; the app needs a UI5 release >= 1.132 for that third dialog."
     },
     {
@@ -41,6 +48,9 @@
     },
     {
       "type": "NOTE",
+      "target": [
+        "view:HTML"
+      ],
       "what": "The sample's own style.css is injected since 2026-08-21 through an added core:HTML style leaf (no counterpart in the original view). It was archived but never reached the view, so the SegmentedButton's vsdSetting margin and the DatePicker's vsd-dp insets did nothing - a class name with no rule behind it, the gap apps 122/124/133 closed. Found by scripts/probes/orphan-style-class-probe.mjs."
     }
   ]

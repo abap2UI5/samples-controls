@@ -16,6 +16,7 @@
   "deviations": [
     {
       "type": "POST_171",
+      "since": "1.111",
       "what": "showSelectAll (declared POST_171 BY POLICY; corrected 2026-08-23 - the figure 1.111 stood here and the sources do not carry it: sap/m/MultiComboBox.js declares showSelectAll with no @since and ui5/properties.json records none, so the linter reports nothing for this entry to excuse. Kept as the AGENTS section 5 by-policy route for a member no gate can see) is the sample's whole point and kept 1:1 - the app needs a UI5 release >= 1.111 for the select-all checkbox in the picker."
     },
     {

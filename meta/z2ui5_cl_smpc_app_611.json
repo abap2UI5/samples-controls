@@ -10,10 +10,17 @@
     "note": "the selected day travels with the calendar's select; the popover is served by popover_display"
   },
   "status": "checked",
-  "checked": {"date": "2026-11-15", "note": "verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note"},
+  "checked": {
+    "date": "2026-11-15",
+    "note": "verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note"
+  },
   "deviations": [
     {
       "type": "POST_171",
+      "since": "1.152",
+      "target": [
+        "api:sap.ui.unified.DateTypeRange.ariaHasPopup"
+      ],
       "what": "sap.ui.unified.DateTypeRange.ariaHasPopup is @since 1.152.0 - newer than the 1.71 floor, but kept for the 1:1 port because it is the entire subject of the sample. The app needs a UI5 release >= 1.152; below it the attribute is an unknown setting. Until the 2026-09-27 bump to @abap2ui5/linter 0.8.0 and the @openui5 runtime 1.152.0 it was also newer than the corpus's pinned control metadata, so the port carried a property_gate skip (unknown-property) and a render_smoke skip for it; the bump made both stale and they were removed, so the property gate now judges the attribute as the version finding this deviation excuses."
     },
     {

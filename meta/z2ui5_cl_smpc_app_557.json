@@ -10,14 +10,24 @@
     "note": "follow_up_action cs_event-binding_call: compound filter groups on the items binding (apply_filter, and re-issued from view_display via filter_issue)"
   },
   "status": "checked",
-  "checked": {"date": "2026-11-15", "note": "verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note"},
+  "checked": {
+    "date": "2026-11-15",
+    "note": "verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note"
+  },
   "deviations": [
     {
       "type": "POST_171",
+      "since": "1.76",
+      "target": [
+        "api:sap.m.FacetFilterList.search"
+      ],
       "what": "one post-1.71 member is kept for the 1:1 port: the FacetFilterList search event (since UI5 1.76), which is the whole point of this sample - it is what lets the application replace the list's built-in filtering with its own."
     },
     {
       "type": "NOTE",
+      "target": [
+        "view:ObjectIdentifier.text"
+      ],
       "what": "lists=\"{/ProductCollectionStats/Filters}\" stays BOUND here (unlike app 235, which unrolled the same collection into two static lists): the FacetFilterList is a template over T_FILTERS and its items come from the group's own nested VALUES table, so the port keeps the original's two-level binding shape. The stats entries carry only type + values (no key field), so the original's key=\"{key}\" resolves undefined against the same mock and the port leaves KEY empty; the value objects carry text + data, so the item template binds counter to {COUNT} and - like app 235 - key to {TEXT}."
     },
     {
@@ -30,6 +40,9 @@
     },
     {
       "type": "NOTE",
+      "target": [
+        "view:FacetFilterItem"
+      ],
       "what": "selection transport - every FacetFilterItem binds selected two-way; on the FacetFilter confirm (and on reset) the backend reads/clears the flags and re-filters. This is the documented 1:1 path (CAPABILITIES.md marks controller-read FacetFilter/List multi-select as expressible, with app 022 as its evidence port). handleFacetFilterReset also drops the per-list search filters, which the port does by restoring the untouched master list."
     },
     {
@@ -42,10 +55,17 @@
     },
     {
       "type": "NOTE",
+      "target": [
+        "view:ComboBox.change"
+      ],
       "what": "the appended demo table's own controller logic is expressed the way app 235 expresses it: Table.sticky is bound to an ABAP string table maintained from the CheckBox round-trip (the app-009 pattern), the ComboBox selectedKey is bound two-way and popinLayout is an expression over it (so the ComboBox change attribute is not emitted), and the ToggleButton's pressed flag drives the info toolbar's visible expression."
     },
     {
       "type": "DROPPED_171",
+      "target": [
+        "view:ColumnAIAction",
+        "view:ToggleButton.press"
+      ],
       "what": "the p:ColumnAIAction column plugin of the appended sap.m.sample.Table view (sap.m.plugins, far newer than UI5 1.71) is dropped with its dependents aggregation and press toast - the plugin class does not exist on a 1.71 runtime, so keeping it would crash view creation there."
     },
     {

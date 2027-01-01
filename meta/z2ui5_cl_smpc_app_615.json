@@ -10,10 +10,16 @@
     "note": "titlePress is a roundtrip-free follow_up_action control_by_id openBy over $event.oSource.sId (the fragment popover, declared inline in dependents); titleSelectorPress is a plain event with no t_arg"
   },
   "status": "checked",
-  "checked": {"date": "2026-11-15", "note": "verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note"},
+  "checked": {
+    "date": "2026-11-15",
+    "note": "verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note"
+  },
   "deviations": [
     {
       "type": "NOTE",
+      "target": [
+        "view:ObjectHeader.binding"
+      ],
       "what": "The ObjectHeader binds the fixed record {/ProductCollection/3} with the binding attribute. The port seeds exactly those row-3 fields at the default-model root and binds them absolutely, so icon, iconAlt, intro, title, number, numberUnit and all five ObjectAttribute texts read the same mock values. The record is a fixed index, so no bind_element follow-up is needed (abap2UI5 has one, cs_event-bind_element, for the per-row case) and the binding attribute itself has no counterpart; the relative {Field} form is NOT kept, because without an element binding on the view it would resolve against nothing and render empty."
     },
     {

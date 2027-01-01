@@ -9,10 +9,19 @@
     "event_t_arg": true
   },
   "status": "checked",
-  "checked": {"date": "2026-11-15", "note": "verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note"},
+  "checked": {
+    "date": "2026-11-15",
+    "note": "verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note"
+  },
   "deviations": [
     {
       "type": "POST_171",
+      "since": "1.92",
+      "target": [
+        "api:sap.m.Avatar",
+        "api:sap.m.Button.ariaHasPopup",
+        "api:sap.m.QuickViewPage.avatar"
+      ],
       "what": "sap.m.Button ariaHasPopup is @since 1.84.0, the QuickViewPage avatar aggregation @since 1.92, sap.m.Avatar itself @since 1.73 and Avatar badgeIcon @since 1.77 - all newer than the 1.71 floor. The sample exists to show the avatar configuration, so every one is kept and the port is filed under src/02."
     },
     {
@@ -29,10 +38,16 @@
     },
     {
       "type": "NOTE",
+      "target": [
+        "data:icon"
+      ],
       "what": "The company page's tile image is the sample's own test-resources file (sap-logo.png), re-hosted on sdk.openui5.org; onAfterRendering's imperative aria-haspopup attribute is the declarative Button.ariaHasPopup the view already sets."
     },
     {
       "type": "NOTE",
+      "target": [
+        "view:QuickView.navigate"
+      ],
       "what": "The fragment wires QuickView.navigate to .onNavigate, but the sample's controller declares no onNavigate method - the wire is dead in the original. The port drops it rather than inventing behaviour for it (structural-diff reports QuickView.navigate as attr missing)."
     },
     {

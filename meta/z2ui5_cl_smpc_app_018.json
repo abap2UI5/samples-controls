@@ -36,26 +36,45 @@
     },
     {
       "type": "POST_171",
+      "since": "1.95",
+      "target": [
+        "api:sap.m.DateTimePicker.showCurrentDateButton"
+      ],
       "what": "showCurrentDateButton (since UI5 1.95) on DTP2 is kept for the 1:1 port."
     },
     {
       "type": "POST_171",
+      "since": "1.98",
+      "target": [
+        "api:sap.m.DateTimePicker.showCurrentTimeButton"
+      ],
       "what": "showCurrentTimeButton (since UI5 1.98) on DTP2 and DTP11 is kept for the 1:1 port."
     },
     {
       "type": "POST_171",
+      "since": "1.99",
+      "target": [
+        "api:sap.m.DateTimePicker.showTimezone",
+        "api:sap.m.DateTimePicker.timezone"
+      ],
       "what": "showTimezone (since UI5 1.99) on DTP8 and DTP11 is kept for the 1:1 port."
     },
     {
       "type": "POST_171",
+      "since": "1.99",
       "what": "timezone (since UI5 1.99) on DTP8 is kept for the 1:1 port."
     },
     {
       "type": "POST_171",
+      "since": "1.99",
+      "target": [
+        "api:sap.ui.model.odata.type.DateTimeWithTimezone"
+      ],
       "what": "sap.ui.model.odata.type.DateTimeWithTimezone (since UI5 1.99) as the binding type of DTP10 and DTP11 is kept for the 1:1 port."
     },
     {
       "type": "POST_171",
+      "since": "1.99",
       "what": "core:require of the z2ui5/model/formatter module on the view root needs UI5 >= 1.74; with the DateTimeWithTimezone binding type above the app needs a UI5 release >= 1.99 overall."
     }
   ]

@@ -20,6 +20,9 @@
     },
     {
       "type": "NOTE",
+      "target": [
+        "view:ComboBox.change"
+      ],
       "what": "the controller's onPopinLayoutChanged (ComboBox change handler running a PopinLayout switch with a Block default) is expressed as bound properties instead of a round-trip (the recipe's 'prefer a bindable property' rule (.claude/skills/port-a-sample/SKILL.md; the linter enforces it as settable-property-via-action)): the ComboBox's change attribute is dropped, its selectedKey is bound two-way, and the Table gains a popinLayout expression binding that reproduces the switch including its Block default."
     },
     {
@@ -32,6 +35,11 @@
     },
     {
       "type": "DROPPED_171",
+      "since": "1.136",
+      "target": [
+        "view:ColumnAIAction",
+        "view:ToggleButton.press"
+      ],
       "what": "the p:ColumnAIAction column plugin (sap.m.plugins, since UI5 1.136 - far newer than 1.71) is dropped with its dependents aggregation, the xmlns:p namespace and the press toast - the plugin class does not exist on a 1.71 runtime, so keeping it would break view creation there (same decision as app 022)."
     },
     {

@@ -10,10 +10,25 @@
     "note": "the two subsection action buttons toast round-trip-free; the two header buttons come back to the backend, which owns the state"
   },
   "status": "checked",
-  "checked": {"date": "2026-11-15", "note": "verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note"},
+  "checked": {
+    "date": "2026-11-15",
+    "note": "verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note"
+  },
   "deviations": [
     {
       "type": "IMPROVISED",
+      "target": [
+        "view:GeneralInfo",
+        "view:Input",
+        "view:Label",
+        "view:MixedBlock",
+        "view:ModelMapping",
+        "view:MultiViewBlock",
+        "view:SimpleEdit",
+        "view:SimpleForm",
+        "view:Text",
+        "view:Title"
+      ],
       "what": "four of this sample's five block types are NOT in the demo kit archive and their content therefore cannot be read: bl:GeneralInfo comes from sap.uxap.sample.Headers.block (a Headers sample the demo kit does not publish) and edit:SimpleEdit / mb:MixedBlock / sample:MultiViewBlock from sap.uxap.testblocks.objectpageblock / .mixedblock / .multiview - UI5 TEST resources, referenced by this one view and by sap/uxap/BlockBase.js's documentation, and shipped nowhere else. The port therefore improvises three of them, each labelled in the view and in a core:Title: GeneralInfo becomes a read-only Name / Job / Location form over the MyEmployee record its own ModelMapping names, SimpleEdit an editable Name / Job form, MixedBlock a form that mixes a read-only Text with an Input (which is what its name says). The fourth, sample:MultiViewBlock, is NOT invented: sap.uxap.sample.ObjectPageSubSection ships a block of the same name in its own folder (view/blocks/MultiViewBlockCollapsed.view.xml - app 116 ports it), so its Collapsed view, a Location form with Country France and Subsidiary SAP France, is inlined for all four occurrences. That is the missing/extra pairing: eight blocks out, eight forms:SimpleForm in, with the core:Title / m:Text / m:Input / m:Label they contain."
     },
     {
@@ -22,6 +37,11 @@
     },
     {
       "type": "DROPPED_171",
+      "since": "1.151",
+      "target": [
+        "view:ObjectPageSection.icon",
+        "view:ObjectPageSubSection.icon"
+      ],
       "what": "the view sets icon='sap-icon://employee' on the first ObjectPageSection and icon='sap-icon://employee-pane' on its first ObjectPageSubSection. NEITHER control has ever had an icon property (it is not in the 1.71 metadata and not in 1.151 either) - upstream those two attributes are silently ignored, and XMLView would log them as unknown settings. They are dropped rather than reproduced."
     },
     {

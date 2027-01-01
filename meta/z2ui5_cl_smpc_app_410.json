@@ -9,14 +9,24 @@
     "event_t_arg": true
   },
   "status": "checked",
-  "checked": {"date": "2026-11-15", "note": "verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note"},
+  "checked": {
+    "date": "2026-11-15",
+    "note": "verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note"
+  },
   "deviations": [
     {
       "type": "IMPROVISED",
+      "target": [
+        "view:EventingBlock",
+        "view:VBox"
+      ],
       "what": "Block-content inlining with a folded block event (app 187/239/261 precedent, CAPABILITIES 'Custom BlockBase blocks in a sap.uxap.ObjectPageLayout'): the blocks aggregation holds the sample's own BlockBase control sample:EventingBlock (xmlns:sample='sap.uxap.sample.BlockBaseEventing.controller.blocks', id='block', dummy='onDummy'), a lazy-loading wrapper around EventingBlock.view.xml whose JS declares a custom 'dummy' event. The block controller's onInnerDummy delegates the inner Button press to the parent block (this.oParentBlock.fireDummy(oEvent.getParameters())) so the outside world sees the event as fired by the block itself, and the main controller's onDummy shows MessageToast 'dummy event fired by control ' + oEvent.getSource().getId() - the point of the sample. abap2UI5 has no custom-control layer, so the block is inlined and the two-hop eventing indirection folds to one thin-frontend wire: the Button press round-trips as event DUMMY carrying $event.oSource.getParent().getParent().sId - the runtime id of the outer m:VBox, which stands in for the block and carries its id 'block', the exact analogue of oParentBlock - and on_event composes the same toast text server-side via message_toast_display. Absent as a result: the sample:EventingBlock control with its id and dummy attributes."
     },
     {
       "type": "IMPROVISED",
+      "target": [
+        "view:HTML"
+      ],
       "what": "The EventingBlock view's content is two nested html:div wrappers (class='dummyContainer1' and class='dummyContainer2') around the Button. A core:HTML leaf carries markup in a string attribute only and cannot wrap a UI5 control (app 239 precedent), so each html:div becomes an m:VBox carrying the same CSS class - the injected stylesheet's .dummyContainer2 rule (display:inline-block) then overrides the FlexBox display exactly as it styles the original div, so the inner container shrink-wraps the Button. The two m:VBox controls are extra vs the original views (the html:div elements themselves are lowercase, aggregation-level in the diff)."
     },
     {
@@ -25,6 +35,9 @@
     },
     {
       "type": "NOTE",
+      "target": [
+        "view:View.width"
+      ],
       "what": "Namespace representation and block-root fold (app 239 precedent): EventingBlock.view.xml declares sap.m as its default xmlns, so its Button is bare there; the single port view keeps the main view's default xmlns sap.uxap, so the inlined button is m:Button - control counts are prefix-sensitive in structural-diff, the bare Button (with its text and press attributes) reads as missing with m:Button in its place. The block's own root mvc:View wrapper is dropped with the content-only inlining, so its width='100%' attribute (attr View.width) is absent; the main view root keeps height='100%'."
     },
     {

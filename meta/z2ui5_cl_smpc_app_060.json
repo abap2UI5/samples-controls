@@ -17,6 +17,10 @@
   "deviations": [
     {
       "type": "POST_171",
+      "since": "1.84",
+      "target": [
+        "api:sap.m.Button.ariaHasPopup"
+      ],
       "what": "Button.ariaHasPopup (since UI5 1.84) is newer than 1.71 but kept for the 1:1 port - the app needs a UI5 release >= 1.84 to render it."
     },
     {

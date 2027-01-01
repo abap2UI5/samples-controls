@@ -7,7 +7,50 @@ same-change discipline as AGENTS.md §10). The current point-in-time state
 [STATUS.md](../STATUS.md). Numbers quoted inside these sections are snapshots
 of their date and are NOT kept current._
 
-## 2027-01-01 (latest) — the archive gets a date: upstream drift measured, 99 manifests refreshed, every source link pinned
+## 2027-01-01 (latest) — a deviation declares with `target`, not with its prose
+
+The three gates that accept a declared difference all found it by SEARCHING
+the deviation text: the property gate for a member name as a substring of a
+`POST_171`, `structural-diff` for a control or attribute name as a whole word
+in any deviation or the CHECKED note, `data-fidelity` for a file name, a value
+or a backticked field. Each had been narrowed after an accident (icon `da`
+inside "data"; a NOTE about what `liveChange` does excusing a post-1.71
+`liveChange`; "ToggleButton" declaring `Button`; the word "Text" in a note
+about a Slider excusing a truncated feed text) - and each narrowing kept it a
+search. Two consequences stayed: rewriting a sentence could re-open a diff,
+and nobody could say which deviation covered which finding.
+
+**Now:** a deviation lists what it excuses in `target` - `api:…`, `view:…`,
+`asset:…`, `data:…` (`scripts/lib/deviation-targets.mjs`) - and the gates
+match that exactly. A target no finding asks for is stale and fails in the
+gate that owns the prefix. `since` carries the release on a `POST_171` /
+`DROPPED_171`; the overview model reads it instead of taking the highest
+`X.Y` token out of the prose.
+
+**Migration, mechanical and measured.** Each gate was run once with a recorder
+on its old match: 2,046 version findings (all declared, 657 of them by more
+than one deviation), 1,239 structural differences incl. 9 lost ids (all
+declared, none by the CHECKED note alone), 11 assets and 2 data fields. Each
+finding was attributed to ONE deviation - the one naming the member itself
+before one naming only the control, then by type (IMPROVISED, DROPPED_171,
+POST_171, LIVE_TEST, NOTE), then by position - and written as 1,750 targets
+on 865 deviations in 650 sidecars. After the switch: the same three gates, 0
+undeclared, 0 stale. The attribution is a heuristic where several deviations
+named the same thing; the gates cannot tell, a reader can.
+
+- **`since`**: 352 from the findings a deviation covers, 46 from the highest
+  post-1.71 release in its text; where both existed and disagreed (26), the
+  higher one. Two `POST_171` have none (`null`) - STATUS.md says why.
+- **`data-fidelity` got stricter on the way.** A file name occurring in a
+  deviation used to switch off BOTH asset checks for that file; 95 of the 106
+  uses were not needed for anything. Now a target is consulted only when a
+  check fails.
+- **The prose ratchet.** 1,919 texts over 300 characters, 870 with a date:
+  pinned in `validate-meta`, new ones fail, old ones stay (STATUS.md).
+- Sidecars are written as plain `JSON.stringify(…, null, 2)` now; 601 of them
+  carried an inline `checked` object from the collective run of 2026-11-15.
+
+## 2027-01-01 — the archive gets a date: upstream drift measured, 99 manifests refreshed, every source link pinned
 
 A concept review asked what happens to a 1:1 rebuild when its original moves.
 Nothing did: `ui5/<lib>/<Sample>/` is a snapshot taken when the port was

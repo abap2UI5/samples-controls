@@ -9,7 +9,10 @@
     "event_t_arg": true
   },
   "status": "checked",
-  "checked": {"date": "2026-11-15", "note": "verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note"},
+  "checked": {
+    "date": "2026-11-15",
+    "note": "verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note"
+  },
   "deviations": [
     {
       "type": "NOTE",
@@ -25,6 +28,14 @@
     },
     {
       "type": "POST_171",
+      "since": "1.92",
+      "target": [
+        "api:sap.m.GenericTile.appShortcut",
+        "api:sap.m.GenericTile.frameType=OneByHalf",
+        "api:sap.m.GenericTile.frameType=TwoByHalf",
+        "api:sap.m.GenericTile.systemInfo",
+        "api:sap.m.GenericTile.url"
+      ],
       "what": "GenericTile frameType=\"OneByHalf\" and frameType=\"TwoByHalf\" are @since 1.83, url is @since 1.76 and appShortcut / systemInfo are @since 1.92 - all newer than the 1.71 floor. The sample is built on exactly these members (the launch-tile shapes, the tile as a link and the two info lines), so they are kept and the port is filed under src/02."
     },
     {
@@ -33,6 +44,9 @@
     },
     {
       "type": "NOTE",
+      "target": [
+        "view:HTML"
+      ],
       "what": "The sample's manifest loads a style.css whose single rule is `.tileLayout { float: left; }`, and all eleven tiles carry that class. The port injects the rule through a core:HTML style leaf (the app-028 form) - without it the class resolves to nothing and the launch tiles stack vertically instead of floating into a tile wall."
     }
   ]

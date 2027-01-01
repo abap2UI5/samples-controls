@@ -9,18 +9,33 @@
     "event_t_arg": true
   },
   "status": "checked",
-  "checked": {"date": "2026-11-15", "note": "verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note"},
+  "checked": {
+    "date": "2026-11-15",
+    "note": "verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note"
+  },
   "deviations": [
     {
       "type": "POST_171",
+      "since": "1.72",
+      "target": [
+        "api:sap.ui.table.RowSettings.navigated",
+        "view:RowSettings"
+      ],
       "what": "sap.ui.table.RowSettings.navigated (@since 1.72) is used 1:1 - it is the property the sample's 'Toggle Navigated Indicators' button drives. Newer than UI5 1.71; declared per the fidelity-first property-171 policy, so the app needs a UI5 release >= 1.72."
     },
     {
       "type": "NOTE",
+      "target": [
+        "view:RowAction",
+        "view:RowActionItem"
+      ],
       "what": "The original builds a DIFFERENT RowAction template per mode in the controller (five handlers returning a fresh RowAction with its RowActionItems, handed to setRowActionTemplate/setRowActionCount). Building controls at runtime is the capability boundary CAPABILITIES marks as not expressible, and the decision behind it is data, so the port declares the UNION of the items once - Navigation, Delete, Attachment, Search, Edit, Analyze - and switches them with bound visible flags plus a bound rowActionCount that the backend sets from the picked mode. Every mode renders exactly the items the original's handler would return: Navigation (1 action), Navigation & Delete, Navigation & Custom (the Edit item), Multiple Actions (all four), No Actions (count 0). The Navigation item keeps the original's per-row visible=\"{Available}\" condition, ANDed with the mode flag in an expression binding. structural-diff sees the rowActionTemplate subtree - the RowAction and its six RowActionItem controls - as added controls, which is what the controller built."
     },
     {
       "type": "NOTE",
+      "target": [
+        "view:ToggleButton.press"
+      ],
       "what": "onNavIndicatorsToggle sets or destroys a RowSettings template; the port declares the RowSettings once and makes its navigated an expression binding over the ToggleButton's two-way bound state AND the row's own NavigatedState - so the toggle needs no handler at all and its press attribute goes away. The original marks the SECOND product as navigated (i === 1), which the model reproduces."
     },
     {

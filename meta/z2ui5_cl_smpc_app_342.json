@@ -9,10 +9,17 @@
     "event_t_arg": false
   },
   "status": "checked",
-  "checked": {"date": "2026-11-15", "note": "verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note"},
+  "checked": {
+    "date": "2026-11-15",
+    "note": "verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note"
+  },
   "deviations": [
     {
       "type": "NOTE",
+      "target": [
+        "view:Card",
+        "view:GridContainerItemLayoutData"
+      ],
       "what": "The original's GridContainer is empty in the view and the controller creates the Cards in JS (new Card({ manifest, layoutData: new GridContainerItemLayoutData({ columns, minRows: 4 }), dataMode })) on every submit. The port binds the GridContainer's items aggregation instead and declares the w:Card + f:GridContainerItemLayoutData as its template, so the same cards come out of the model - a thin frontend with no imperative control creation. structural-diff therefore reports the added controls w:Card and f:GridContainerItemLayoutData, which the original view does not contain; they are exactly the controller-built ones."
     },
     {

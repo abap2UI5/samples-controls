@@ -9,14 +9,25 @@
     "event_t_arg": false
   },
   "status": "checked",
-  "checked": {"date": "2026-11-15", "note": "verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note"},
+  "checked": {
+    "date": "2026-11-15",
+    "note": "verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note"
+  },
   "deviations": [
     {
       "type": "POST_171",
+      "since": "1.98",
+      "target": [
+        "api:sap.m.SinglePlanningCalendar.firstDayOfWeek"
+      ],
       "what": "sap.m.SinglePlanningCalendar firstDayOfWeek is @since 1.98 - newer than the 1.71 floor. The first-day-of-week Select IS the sample's second half, so the property is kept and the port is filed under src/02."
     },
     {
       "type": "NOTE",
+      "target": [
+        "view:CalendarAppointment.endDate",
+        "view:CalendarAppointment.startDate"
+      ],
       "what": "The calendar date properties (the SinglePlanningCalendar startDate and every CalendarAppointment startDate and endDate) are typed \"object\" and demand a real JS Date. The model keeps ISO strings and Formatter.DateCreateObject from the curated module converts them at the point of use, the same idiom app 108 uses (needs UI5 >= 1.74)."
     },
     {
@@ -25,6 +36,9 @@
     },
     {
       "type": "NOTE",
+      "target": [
+        "view:Select.change"
+      ],
       "what": "onChange calls setFirstDayOfWeek( Number( key ) ). The property is bindable, so the Select shares its key with the calendar and the change handler is dropped. firstDayOfWeek is an INT property while a Select key is a string, so the calendar binds an expression that multiplies by 1 - the Number( ) conversion the original does in the handler."
     },
     {

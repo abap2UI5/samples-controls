@@ -9,7 +9,10 @@
     "event_t_arg": true
   },
   "status": "checked",
-  "checked": {"date": "2026-11-15", "note": "verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note"},
+  "checked": {
+    "date": "2026-11-15",
+    "note": "verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note"
+  },
   "deviations": [
     {
       "type": "NOTE",
@@ -17,10 +20,21 @@
     },
     {
       "type": "IMPROVISED",
+      "target": [
+        "view:Input",
+        "view:Label",
+        "view:Text",
+        "view:VBox"
+      ],
       "what": "onToggle's third branch destroys the content of the expanding item whose AUTO-GENERATED id ends in 2 and adds a controller-built VBox (a Text 'Dynamically added content', then Label 'Label 1'..'Label 3' each followed by an Input). abap2UI5 builds no controls on the client, so the port declares that VBox, Text, Label and Input content statically inside the third SidePanelItem ('Go to office', the one item the original ships empty). Content of a SidePanelItem is only visible while the item is expanded, by which time the original has added it, so the screen shows the same thing; two things differ. (1) The original recreates the Inputs on every expansion, so typed values are wiped on re-expand - the port's Inputs keep them. (2) The original picks the item by parsing the digits of its auto id (parseInt(oItem.getId().replace(/^\\D+/g, ''))), which counts every control created with the uid token 'item' before it - in a standalone run that is 'Go to office' (__item2), inside the Demo Kit app the counter is shared with the shell's own list items and hardly ever equals 2. The port follows the evident intent, the item at index 2 of the items aggregation, and needs no toggle logic for it."
     },
     {
       "type": "POST_171",
+      "since": "1.109",
+      "target": [
+        "api:sap.f.SidePanel",
+        "api:sap.f.SidePanelItem"
+      ],
       "what": "the SidePanel and SidePanelItem controls (both since UI5 1.107) are newer than 1.71 and are the whole point of this sample - kept 1:1, the app needs a UI5 release >= 1.109: sidePanelResizable is @since 1.109 (SidePanel.js), kept as the sample's subject."
     }
   ]

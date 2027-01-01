@@ -33,6 +33,7 @@ import { checkFiles } from '@abap2ui5/linter';
 import { severityOf } from '@abap2ui5/linter/findings';
 import { badgeEndpoint, runStats } from '@abap2ui5/linter/report';
 import { cmpVersion, MIN_UI5 } from './lib-universe.mjs';
+import { cover, apiKeys, suggest } from './lib/deviation-targets.mjs';
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const META = path.join(ROOT, 'meta');
@@ -402,56 +403,24 @@ const results = await checkFiles([...byFile.keys()], {
   distribution: 'openui5',
 });
 
-/** A deviation excuses a finding when it NAMES what the finding is about -
- *  the same loose match the property gate has always used: the deviation is
- *  prose, and what matters is that a human wrote it down and explained it.
- *  A control is looked up by its local name too, because that is how the
- *  sidecars refer to it ("the NotificationList container control (since UI5
- *  1.90) ... invisible to the member-level property gate"). */
-function declares(meta, finding) {
-  /* `value` carries the name for the findings that have no control/member of
-   * their own — an icon finding names the glyph there and nothing else, so
-   * without it it could never be excused by a deviation, whatever
-   * VERSION_TYPES says.
-   *
-   * Matched as the full `sap-icon://<name>` and NOT as the bare name, because
-   * the match below is a SUBSTRING match: icon names go down to two letters
-   * (`da`, `e-care`, `ai`), and `da` occurs inside "data", "standard" and
-   * "update". App 134 was excused by a NOTE about verbatim Cyrillic homoglyphs
-   * that happened to contain the letters — a deviation silently covering a
-   * finding it never mentioned is worse than no deviation at all. Spell the
-   * URI in the deviation and it is unambiguous.
-   *
-   * A `binding-type-too-new` finding is about the TYPE, not the control or
-   * the property it is bound on - so it is matched by the full type name in
-   * `value` ONLY (dotted, or as the core:require module path). Its member is
-   * typically `value` or `text`, and letting a POST_171 that merely contains
-   * the word "value" excuse a too-new model type is the app-134 mistake
-   * again. */
-  const names = (finding.type === 'binding-type-too-new'
-    ? [finding.value, String(finding.value || '').replace(/\./g, '/')]
-    : [finding.member, finding.control, String(finding.control || '').split('.').pop(),
-      finding.type.startsWith('icon-') ? `sap-icon://${finding.value}` : null])
-    .filter(Boolean)
-    .map((n) => n.toLowerCase());
-  if (!names.length) return false;
-
-  /* Only a POST_171 or DROPPED_171 may excuse a VERSION finding. This is the
-   * whole meaning of those two types — "this member is newer than the floor
-   * and the port keeps it / drops it deliberately" — and until 2026-08-21 any
-   * deviation would do, which made the escape far wider than intended:
-   * app 268 kept ColorPickerPopover.liveChange (@since 1.85) with only a NOTE
-   * that happened to say "the liveChange round-trip keeps the Text …", and
-   * that sentence silently satisfied the gate, leaving a post-1.71 port filed
-   * in src/01. A NOTE describing what a member DOES is not a declaration that
-   * it is too new; the type is what carries that claim, and it is also what
-   * moves the class to src/02. */
-  const relevant = (meta.deviations || [])
-    .filter((d) => d.type === 'POST_171' || d.type === 'DROPPED_171')
-    .map((d) => String(d.what || '').toLowerCase());
-  return relevant.some((text) => names.some((n) => text.includes(n)));
-}
-
+/* A deviation excuses a VERSION finding when it lists the finding among its
+ * `target`s - `api:<control>.<member>`, `api:<control>` for everything on a
+ * control, `api:sap-icon://<name>`, `api:<type>` for a binding's model type
+ * (scripts/lib/deviation-targets.mjs has the whole list and the reasoning).
+ *
+ * It used to be a SUBSTRING search of the deviation's prose, and each of its
+ * three accidents is why the field exists: icon names go down to two letters
+ * and `da` occurs inside "data" (app 134, excused by a NOTE about Cyrillic
+ * homoglyphs); a NOTE that described what liveChange DOES satisfied the gate
+ * for ColorPickerPopover.liveChange and left a post-1.71 port in src/01
+ * (app 268); a POST_171 containing the word "value" would have excused a
+ * too-new model type bound on `value`. A sentence that contains a name is
+ * not a declaration about that name.
+ *
+ * Only a POST_171 or DROPPED_171 may carry an `api:` target - that is the
+ * whole meaning of those two types, and a POST_171 is also what files the
+ * class under src/02. validate-meta refuses the prefix on any other type, so
+ * this gate does not have to ask. */
 let failing = 0;
 let skipped = 0;
 let advisories = 0;
@@ -488,9 +457,14 @@ for (const r of results) {
    * render skip. */
   const gateSkip = meta.property_gate?.skip === true ? meta.property_gate : null;
   const skipUsed = new Set();
+  const targets = cover(meta, 'api');
   for (const f of r.findings) {
     if (ADVISORY_TYPES.has(f.type)) { advisory.push(f); continue; }
-    if (VERSION_TYPES.has(f.type) && declares(meta, f)) continue;
+    if (VERSION_TYPES.has(f.type)) {
+      if (targets.covers(apiKeys(f))) continue;
+      // say what would declare it - the finding's own message only says what is wrong
+      f.message += ` — keep it with a POST_171 (or drop it with a DROPPED_171) carrying ${suggest('api', apiKeys(f))}`;
+    }
     if (gateSkip && gateSkip.types.includes(f.type)) { skipUsed.add(f.type); continue; }
     if (severityOf(f) === 'hint') { advisory.push(f); continue; }
     violations.push(f);
@@ -537,6 +511,17 @@ for (const r of results) {
         });
       }
     }
+  }
+  /* A target no finding asked for. It excuses something that is not there:
+   * the member was removed from the port, renamed, or was never too new (app
+   * 443 declared Text.renderWhitespace, @since 1.51) - and a stale `api:`
+   * target on a POST_171 is also a class filed in src/02 on a claim nothing
+   * backs. Same rule as a stale skip: it fails until it is removed. */
+  for (const t of targets.stale()) {
+    violations.push({
+      type: 'stale-target',
+      message: `a deviation declares "${t}" but no version finding fires for it — remove the target (and the deviation, if that was all it declared)`,
+    });
   }
   if (gateSkip) {
     for (const t of gateSkip.types) {

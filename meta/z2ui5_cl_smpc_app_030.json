@@ -16,6 +16,9 @@
   "deviations": [
     {
       "type": "NOTE",
+      "target": [
+        "view:IconTabBar.expanded"
+      ],
       "what": "the original binds expanded=\"{device>/isNoPhone}\" (a demo-kit helper model); expressed over the framework's device> model as the expression {= !${device>/system/phone} } - same truth value, different binding text. Confirmed on desktop and phone emulation in the 2026-07-20 live check."
     }
   ]

@@ -9,10 +9,16 @@
     "event_t_arg": false
   },
   "status": "checked",
-  "checked": {"date": "2026-11-15", "note": "verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note"},
+  "checked": {
+    "date": "2026-11-15",
+    "note": "verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note"
+  },
   "deviations": [
     {
       "type": "NOTE",
+      "target": [
+        "view:CheckBox.select"
+      ],
       "what": "onCheckBoxSelect walks up from the CheckBox to its table and calls setFixedLayout(selected). Table.fixedLayout is a bindable property, so - per the prefer-a-bindable-property rule - each table binds a flag that its own CheckBox also binds two-way; the CheckBox select attribute is therefore not emitted (attr missing CheckBox.select) and the two tables keep separate flags, exactly as the original's getParent().getParent() walk gives each CheckBox its own table."
     },
     {

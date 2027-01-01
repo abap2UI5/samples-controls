@@ -20,6 +20,10 @@
     },
     {
       "type": "POST_171",
+      "since": "1.125",
+      "target": [
+        "api:sap.m.Carousel.ariaLabelledBy"
+      ],
       "what": "ariaLabelledBy on the Carousel (since UI5 1.125) is newer than 1.71 but kept for the 1:1 port - the app needs a UI5 release >= 1.125 to render it."
     },
     {

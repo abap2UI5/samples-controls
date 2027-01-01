@@ -516,6 +516,27 @@ same cut AGENTS §10 already makes between the rule and the war story._
     2026-06-02 has in that form or place (a `ProductSet.json` resolved into the
     sample folder, a `RevealGrid/RevealGrid.js` copied one level down). Their
     source links fall back to `master`.
+- [ ] **Deviation prose: 1,919 of 2,688 texts run past 300 characters, 870
+  carry a date (pinned 2027-01-01, may only shrink).** A `what` is meant to
+  say what differs from the original and why; over the batches it became
+  where a port's history is told, 1.4 MB of it. `validate-meta` pins both
+  counts (`PROSE_BUDGET`), so a NEW long or dated text fails - the existing
+  ones are not rewritten, because deciding which sentence of a deviation is
+  the deviation is not mechanical. Shortening them is open work: cut to the
+  difference and its reason, move what happened when to `docs/history.md`,
+  lower the budget in the same change.
+- [ ] **App 610 sits in `src/02` on a `POST_171` that names no post-1.71
+  member (found 2027-01-01, while giving every POST_171 its `since`).** Its
+  deviation says the SinglePlanningCalendar drag-and-drop members "are all
+  newer than the 1.71 floor" - `enableAppointmentsDragAndDrop` /
+  `appointmentDrop` (1.64), `enableAppointmentsResize` / `appointmentResize`
+  and `enableAppointmentsCreate` / `appointmentCreate` (1.65) are not, and
+  the same sentence quotes 1.64. The linter reports `minUi5` 1.71 for the
+  class. Either the port belongs in `src/01` (and the deviation becomes a
+  `NOTE`), or the deviation names what really needs the newer release. Its
+  `since` is `null` until then. App 292's `since` is `null` for a different
+  reason - `sap.m.PanelBackgroundDesign.Contrast` carries no `@since` tag; the
+  release has to be read off the OpenUI5 history.
 - [ ] **One open-abap defect is patched in the build and open upstream.**
   It is written up in full — analysis, emitted JS, proposed change — in
   `abap2UI5/abap2UI5`'s

@@ -9,14 +9,25 @@
     "event_t_arg": false
   },
   "status": "checked",
-  "checked": {"date": "2026-11-15", "note": "verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note"},
+  "checked": {
+    "date": "2026-11-15",
+    "note": "verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note"
+  },
   "deviations": [
     {
       "type": "POST_171",
+      "since": "1.76",
+      "target": [
+        "api:sap.m.Table.autoPopinMode"
+      ],
       "what": "sap.m.Table autoPopinMode (since UI5 1.76) kept 1:1 from the original; needs a UI5 release >= 1.76 to render."
     },
     {
       "type": "POST_171",
+      "since": "1.91",
+      "target": [
+        "api:sap.m.plugins.ColumnResizer"
+      ],
       "what": "sap.m.plugins.ColumnResizer (since UI5 1.91) kept 1:1 in the Table dependents aggregation; needs a UI5 release >= 1.91 to render. The Table fixedLayout='Strict' value is also newer than 1.71 (a value-level extension of the 1.22 property, invisible to the property gate; the source JSDoc carries no value-level @since) - covered by the same >= 1.91 floor."
     },
     {

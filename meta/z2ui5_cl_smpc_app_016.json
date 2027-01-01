@@ -17,14 +17,24 @@
   "deviations": [
     {
       "type": "POST_171",
+      "since": "1.86",
+      "target": [
+        "api:sap.m.Button.ariaHasPopup",
+        "api:sap.m.Link.ariaHasPopup"
+      ],
       "what": "Button.ariaHasPopup (since UI5 1.84) is newer than 1.71 but kept for the 1:1 port on both Buttons - the app needs a UI5 release >= 1.84 to render it."
     },
     {
       "type": "POST_171",
+      "since": "1.86",
       "what": "Link.ariaHasPopup (since UI5 1.86) is newer than 1.71 but kept for the 1:1 port - the app needs a UI5 release >= 1.86 to render it."
     },
     {
       "type": "POST_171",
+      "since": "1.97",
+      "target": [
+        "api:sap.m.DatePicker.hideInput"
+      ],
       "what": "DatePicker.hideInput (since UI5 1.97) is newer than 1.71 but kept for the 1:1 port - the sample's central property (the picker input stays hidden, opened only via the anchor controls); openBy is also since 1.97, so the app needs a UI5 release >= 1.97 to render this sample's behavior."
     },
     {

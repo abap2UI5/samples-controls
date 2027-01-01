@@ -24,6 +24,10 @@
     },
     {
       "type": "POST_171",
+      "since": "1.119",
+      "target": [
+        "api:sap.ui.table.Table.rowMode"
+      ],
       "what": "sap.ui.table.Table.rowMode (aggregation, @since 1.119) is used 1:1 (the RowModes sample binds rowMode to the folded 'ui>' state). Newer than UI5 1.71; declared per the property-171 policy. Previously undeclared because the property gate is blind to sap.ui.table (properties.json holds sap.m only); found by the non-sap.m @since audit 2026-07-24."
     },
     {

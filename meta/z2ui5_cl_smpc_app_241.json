@@ -9,22 +9,46 @@
     "event_t_arg": true
   },
   "status": "checked",
-  "checked": {"date": "2026-11-15", "note": "verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note"},
+  "checked": {
+    "date": "2026-11-15",
+    "note": "verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note"
+  },
   "deviations": [
     {
       "type": "POST_171",
+      "since": "1.133",
+      "target": [
+        "api:sap.tnt.NavigationListItem.press"
+      ],
       "what": "NavigationListItemBase.press event (@since 1.133) is the whole point of this sample; wired 1:1 on every NavigationListItem (press) to a backend ITEM_PRESS event. @since verified in fork-openui5/src/sap.tnt/src/sap/tnt/NavigationListItemBase.js:74-79. Requires a UI5 release >= 1.133."
     },
     {
       "type": "POST_171",
+      "since": "1.137",
+      "target": [
+        "api:sap.tnt.NavigationListItem.altKey",
+        "api:sap.tnt.NavigationListItem.ctrlKey",
+        "api:sap.tnt.NavigationListItem.metaKey",
+        "api:sap.tnt.NavigationListItem.shiftKey"
+      ],
       "what": "The press event parameters ctrlKey/shiftKey/altKey/metaKey (@since 1.137) are transported via ${$parameters>/ctrlKey} etc. in the ITEM_PRESS t_arg and echoed into the toast, exactly as the original itemPress reads them. @since verified NavigationListItemBase.js:88-109. Requires a UI5 release >= 1.137 (the property gate is blind to sap.tnt event params)."
     },
     {
       "type": "POST_171",
+      "since": "1.116",
+      "target": [
+        "api:sap.tnt.NavigationListItem.selectable"
+      ],
       "what": "NavigationListItem.selectable (@since 1.116) is used 1:1 (selectable=false) on Link 1/Link 2, Quick Create and External Link. @since verified NavigationListItem.js:101-103."
     },
     {
       "type": "POST_171",
+      "since": "1.133",
+      "target": [
+        "api:sap.tnt.NavigationListItem.ariaHasPopup",
+        "api:sap.tnt.NavigationListItem.design",
+        "view:Dialog"
+      ],
       "what": "NavigationListItem.design=\"Action\" and NavigationListItem.ariaHasPopup=\"Dialog\" (both @since 1.133.0) are kept 1:1 on the Quick Create item. @since verified NavigationListItem.js:131-139."
     },
     {
@@ -33,6 +57,12 @@
     },
     {
       "type": "NOTE",
+      "target": [
+        "view:Button",
+        "view:Input",
+        "view:Label",
+        "view:NavigationListItem"
+      ],
       "what": "quickActionPress dialog: reproduced as a core:FragmentDefinition shown via client->popup_display - the controller-built sap.m.Dialog with two Label + Input pairs (Name/Icon, the Inputs two-way bound to create_name/create_icon) and Create/Cancel Buttons. These Dialog/Label/Input/Button controls are extra vs the original view.xml, which declared none of them. **The Create button now works 1:1 (2026-08-05)**: the original does sideNavigation.getItem().addItem( new NavigationListItem({ text, expanded, icon }) ), so the main NavigationList is a BOUND aggregation here (the app-085/203 pattern) and creating appends a row with the same defaults ('New Navigation Item' / sap-icon://building). Consequently the five static tnt:NavigationListItem declarations became one template plus a nested one for Mileage's children - 4 instead of 9 against the original count - and the rows bind with omit_initial_paths so an item without an icon/href keeps the control default, while SELECTABLE stays outside that list because the two external links must send their explicit false. The earlier 'dynamic addItem is not expressible' rationale is retired."
     },
     {
@@ -41,6 +71,7 @@
     },
     {
       "type": "POST_171",
+      "since": "1.121",
       "what": "sap.tnt.NavigationListItem.expanded is carried by the port's bound item template. Corrected 2026-08-21: this said 'kept 1:1 from the original view', which is not true - no NavigationListItem in the original declares `expanded` at all. The attribute exists here to carry the Create dialog's expanded item, and the SideNavigation's own `expanded` (which the original DOES declare) is a different, base-version property needing no declaration. The property PREDATES 1.71, but it now lives on sap.tnt.NavigationListItemBase and its JSDoc there carries @since 1.121, which is the version any scanner reads - the relocated-member residual limit AGENTS section 5 names. Declared by policy 2026-08-21 (scripts/probes/post171-blindspot-probe.mjs); no gate can raise it."
     },
     {

@@ -10,10 +10,19 @@
     "note": "follow_up_action cs_event-binding_call: compound filter groups on the items binding (apply_filter, and re-issued from view_display via filter_issue)"
   },
   "status": "checked",
-  "checked": {"date": "2026-11-15", "note": "verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note"},
+  "checked": {
+    "date": "2026-11-15",
+    "note": "verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note"
+  },
   "deviations": [
     {
       "type": "NOTE",
+      "target": [
+        "view:FacetFilter.lists",
+        "view:FacetFilterItem",
+        "view:FacetFilterList",
+        "view:ObjectIdentifier.text"
+      ],
       "what": "the bound lists=\"{/ProductCollectionStats/Filters}\" collection is represented as two static FacetFilterLists (Category, SupplierName) - the original's stats model yields exactly these two lists, so this is a faithful equivalent; structural-diff therefore reports the second FacetFilterList as control extra; the facet values inside each list stay bound to a FacetFilterItem template. The stats value objects carry only text + data fields (no key), so the template's key binds {TEXT} (the original's key='{key}' resolves undefined against the same mock) and the counter binds the data value as {COUNT}. This is the type=\"Simple\" variant of the FacetFilter (app 022 ports the near-identical type=\"Light\" FacetFilterLight); the difference is the FacetFilter type plus the confirm handling below."
     },
     {
@@ -26,6 +35,9 @@
     },
     {
       "type": "NOTE",
+      "target": [
+        "view:ComboBox.change"
+      ],
       "what": "the sticky options Label and the three sticky CheckBox controls are BACK (2026-08-05). The earlier rationale - 'neither an array property binding nor a setSticky whitelist entry is a proven path' - was wrong on the first half: app 009 binds Table.sticky to an ABAP string table and is live-verified. This port now uses that same pattern: sticky is bound to t_sticky, each CheckBox round-trips ${$source>/text} + ${$parameters>/selected} and the backend maintains the set (a set operation is backend work; setSticky was whitelisted upstream in the same round for the imperative case, but the bound path is the thin-frontend one). The three controls come from the appended sap.m.sample.Table view, which this port rebuilds inline, so they count as extra against the archived FacetFilter original. The neighbouring onPopinLayoutChanged is unchanged and still expressed as bound properties (the app-009 pattern), so the ComboBox `change` attribute stays dropped: its selectedKey is bound two-way and the Table's popinLayout is an expression binding over it, including the Block default."
     },
     {
@@ -34,6 +46,10 @@
     },
     {
       "type": "DROPPED_171",
+      "target": [
+        "view:ColumnAIAction",
+        "view:ToggleButton.press"
+      ],
       "what": "the p:ColumnAIAction column plugin (sap.m.plugins, far newer than UI5 1.71) is dropped with its dependents aggregation and press toast - the plugin class does not exist on a 1.71 runtime, so keeping it would crash view creation there."
     },
     {

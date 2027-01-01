@@ -10,14 +10,30 @@
     "note": "the five constant-text toasts are round-trip-free control_global actions; only the footer toggle comes back to the backend"
   },
   "status": "checked",
-  "checked": {"date": "2026-11-15", "note": "verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note"},
+  "checked": {
+    "date": "2026-11-15",
+    "note": "verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note"
+  },
   "deviations": [
     {
       "type": "IMPROVISED",
+      "target": [
+        "view:GoalsBlock",
+        "view:GoalsBlockHTML",
+        "view:GoalsBlockJS",
+        "view:GoalsBlockJSON",
+        "view:Image",
+        "view:SimpleForm"
+      ],
       "what": "the sample's subject is that ONE BlockBase can be authored as four different view types, and it shows the same goals block four times: goals:GoalsBlockJS (a TYPED view, GoalsBlockView.js, which builds its SimpleForm in createContent), goals:GoalsBlockJSON (GoalsBlock.view.json, a sap.ui.core.mvc.JSONView), goals:GoalsBlockHTML (GoalsBlock.view.html, an HTMLView with data-sap-ui-type divs) and goals:GoalsBlock (GoalsBlock.view.xml, a plain XMLView). abap2UI5 emits ONE XML view and has no notion of a view type at all, so the four TYPES collapse to one: what each block RENDERS is inlined into its section, and the four section titles ('Typed View', 'JSON View', 'HTML View', 'XML View') are all that is left of the distinction. That is the whole missing/extra pairing - four goals:* blocks out, two forms:SimpleForm plus the JSON view's Image / Button, the HTML view's Panel / Button and the typed view's Button in."
     },
     {
       "type": "IMPROVISED",
+      "target": [
+        "view:Button",
+        "view:Panel",
+        "view:Text"
+      ],
       "what": "GoalsBlock.view.html is not a control tree at all: it is an HTML <template> whose plain <div> carries the sentence 'This is the content of an HTML view', with a second <div data-sap-ui-type=\"sap.m.Panel\"> holding a data-sap-ui-type=\"sap.m.Button\". The two sap.m controls port 1:1 (m:Panel id='myPanel' with m:Button id='Button1'); the bare <div> has no counterpart, so its sentence is carried as an m:Text - the text the browser shows, without the raw element."
     },
     {
@@ -30,10 +46,18 @@
     },
     {
       "type": "NOTE",
+      "target": [
+        "asset:logo_ui5.png"
+      ],
       "what": "GoalsBlock.view.json's Image points at http://www.sap.com/global/ui/images/global/sap-logo.png - a marketing asset on a non-UI5 host, over plain http, which the repo's asset rule does not allow a port to carry. It is replaced by `logo_ui5.png` on the sanctioned sdk.openui5.org host (/resources/sap/ui/documentation/sdk/images/logo_ui5.png), which is the only asset value in this port that the sample's own files do not carry; the sample's point (that a JSON view can declare an Image at all) is unaffected. The remaining three assets (imageID_275314.png, linkedin.png, Twitter.png) point at sdk.openui5.org per the offline asset-URL rule; the original writes them relative."
     },
     {
       "type": "POST_171",
+      "since": "1.127",
+      "target": [
+        "api:sap.uxap.ObjectPageAccessibleLandmarkInfo.headerContentLabel",
+        "view:Label"
+      ],
       "what": "sap.uxap.ObjectPageAccessibleLandmarkInfo.headerContentLabel is @since 1.127.0 - newer than the 1.71 floor but kept for the 1:1 port, since the sample sets every one of the eleven landmark properties precisely to show what the aggregation does. The app needs a UI5 release >= 1.127 for that one label to be applied; the other ten work from 1.61."
     },
     {

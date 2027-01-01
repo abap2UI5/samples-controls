@@ -16,6 +16,10 @@
   "deviations": [
     {
       "type": "NOTE",
+      "target": [
+        "view:Image.src",
+        "view:Image.width"
+      ],
       "what": "the Image src binds {img>/products/pic1} in the original, a JSON image model not available server-side; a static demo image URL is used instead."
     },
     {

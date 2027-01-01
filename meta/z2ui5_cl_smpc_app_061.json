@@ -17,6 +17,10 @@
   "deviations": [
     {
       "type": "POST_171",
+      "since": "1.94",
+      "target": [
+        "api:sap.m.MenuButton.beforeMenuOpen"
+      ],
       "what": "the MenuButton `beforeMenuOpen` event (since UI5 1.94) is kept 1:1 on the five buttons that carry it (four split-mode ones and the menuPosition=RightBottom button, which has no buttonMode at all - the earlier wording said 'the split-mode buttons', which is one button short). menuPosition (1.56), buttonMode and useDefaultActionOnly are <= 1.71."
     },
     {

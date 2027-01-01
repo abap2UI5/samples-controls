@@ -172,7 +172,7 @@ let post171Since = null;
 // Declare a POST_171 deviation later and validate-meta names the folder to
 // move it to.
 const startDeviations = post171Since
-  ? [{ type: 'POST_171', what: `the ${entity} control (since UI5 ${post171Since}) is newer than 1.71 and is the whole point of this sample - kept 1:1, the app needs a UI5 release >= ${post171Since}.` }]
+  ? [{ type: 'POST_171', since: post171Since.replace(/^(\d+\.\d+)\.0$/, '$1'), target: [`api:${entity}`], what: `the ${entity} control (since UI5 ${post171Since}) is newer than 1.71 and is the whole point of this sample - kept 1:1, the app needs a UI5 release >= ${post171Since}.` }]
   : [];
 const libNr = libFolder(lib);
 if (!libNr) {

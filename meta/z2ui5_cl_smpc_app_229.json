@@ -14,6 +14,10 @@
   "deviations": [
     {
       "type": "POST_171",
+      "since": "1.84",
+      "target": [
+        "api:sap.m.Button.ariaHasPopup"
+      ],
       "what": "Button.ariaHasPopup (since UI5 1.84) is kept 1:1 on the two view buttons (ariaHasPopup='Dialog'); the app needs a UI5 release >= 1.84 to render it."
     },
     {

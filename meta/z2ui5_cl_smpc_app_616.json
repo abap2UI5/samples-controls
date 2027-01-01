@@ -10,14 +10,24 @@
     "note": "the three value-state links toast round-trip-free; nothing comes back to the backend"
   },
   "status": "checked",
-  "checked": {"date": "2026-11-15", "note": "verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note"},
+  "checked": {
+    "date": "2026-11-15",
+    "note": "verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note"
+  },
   "deviations": [
     {
       "type": "POST_171",
+      "since": "1.78",
+      "target": [
+        "api:sap.m.ComboBox.formattedValueStateText"
+      ],
       "what": "the formattedValueStateText aggregation of sap.m.ComboBox is @since 1.78 - newer than the 1.71 floor but kept for the 1:1 port, since two of the six ComboBoxes exist to show exactly that (a value-state message carrying one link, and one carrying two). The app needs a UI5 release >= 1.78; below it the lowercase tag resolves as a control class and the 404 takes the whole view down, which is why this is an error rather than a warning."
     },
     {
       "type": "NOTE",
+      "target": [
+        "view:ComboBox.loadItems"
+      ],
       "what": "every one of the six items bindings is declared `suspended: true` and resumed by handleLoadItems on the first open - a lazy-loading trick for a list the model already holds. abap2UI5 sends the rows with the view, so there is nothing to suspend and nothing to resume: the port binds the 70 countries outright and the loadItems wire is dropped. What the user sees is the same list."
     },
     {

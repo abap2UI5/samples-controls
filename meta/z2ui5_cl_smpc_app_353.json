@@ -9,10 +9,17 @@
     "event_t_arg": true
   },
   "status": "checked",
-  "checked": {"date": "2026-11-15", "note": "verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note"},
+  "checked": {
+    "date": "2026-11-15",
+    "note": "verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note"
+  },
   "deviations": [
     {
       "type": "POST_171",
+      "since": "1.121",
+      "target": [
+        "api:sap.m.plugins.ContextMenuSetting"
+      ],
       "what": "sap.m.plugins.ContextMenuSetting (@since 1.121, scope=\"Selection\") is kept 1:1 in both tables' dependents - it is what makes the table's context menu act on the selected row, which the sample's two context menus rely on. Newer than UI5 1.71; declared per the fidelity-first property-171 policy, so the app needs a UI5 release >= 1.121."
     },
     {
@@ -21,6 +28,10 @@
     },
     {
       "type": "NOTE",
+      "target": [
+        "view:DragDropInfo.dragStart",
+        "view:DragInfo.dragStart"
+      ],
       "what": "Both DragInfo/DragDropInfo lose their dragStart attribute: onDragStart only stashes the dragged row's binding context in the drag session so the drop handler can find it again, which is a client-side workaround for something the drop event already carries. The port ships it on the drop instead - ${$parameters>/draggedControl}.getIndex(), plus ${$parameters>/droppedControl}.getIndex() and ${$parameters>/dropPosition} for table 2 - and does the move/reorder arithmetic in ABAP (the app-148 idiom). A fourth argument tells the two cases apart, because table 2 receives both an incoming move and an internal reorder through the same handler: ${$parameters>/draggedControl}.getParent().getId().indexOf('table2') >= 0, an event arg being a full UI5 expression. Client indices are 0-based and ABAP rows 1-based, and every index is range-checked before it is used as a table index - a nonsense index splices harmlessly in JS but dumps in ABAP (the app-148 lesson)."
     },
     {

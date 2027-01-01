@@ -10,10 +10,17 @@
     "note": "the Focus button is a round-trip-free control_by_id / focus action"
   },
   "status": "checked",
-  "checked": {"date": "2026-11-15", "note": "verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note"},
+  "checked": {
+    "date": "2026-11-15",
+    "note": "verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note"
+  },
   "deviations": [
     {
       "type": "NOTE",
+      "target": [
+        "view:BlockBlue",
+        "view:Text"
+      ],
       "what": "Block->content inlining (app 401/416 precedent): the six 'Personal n' sections each hold one blockcolor:BlockBlue, a BlockBase around blocks/BlockBlue.view.xml whose entire body is <html:div style=\"height:4em; background-color: #A9EAFF ; padding: 1rem\">Arbitrary block content...</html:div>. abap2UI5 serves sap.* controls, not raw XHTML, so the div and its inline style go and the sentence it shows is carried as an m:Text - the m:Text 2 vs 8 line, six sections' worth. The six blue boxes are only filler here; what the sample is about is the form in the seventh section."
     },
     {
@@ -22,6 +29,10 @@
     },
     {
       "type": "POST_171",
+      "since": "1.73",
+      "target": [
+        "api:sap.m.Avatar"
+      ],
       "what": "sap.m.Avatar is a control @since 1.73 (kept for 1:1 fidelity, the sample entity sap.uxap.ObjectPageLayout is in scope): the snappedHeading avatar and the headerContent avatar (displaySize='L'). Needs a UI5 runtime >= 1.73."
     },
     {

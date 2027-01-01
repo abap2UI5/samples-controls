@@ -9,14 +9,23 @@
     "event_t_arg": false
   },
   "status": "checked",
-  "checked": {"date": "2026-11-15", "note": "verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note"},
+  "checked": {
+    "date": "2026-11-15",
+    "note": "verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note"
+  },
   "deviations": [
     {
       "type": "NOTE",
+      "target": [
+        "view:Switch.change"
+      ],
       "what": "onHyphenationChange loops over the five Texts and sets wrappingType to Hyphenated or Normal. The port two-way binds the Switch state and gives every Text the same wrappingType expression binding over that flag, so the switch works roundtrip-free and the Switch.change attribute is dropped."
     },
     {
       "type": "NOTE",
+      "target": [
+        "view:Slider.liveChange"
+      ],
       "what": "onSliderMoved sets containerLayout.setWidth(value + '%'). The Slider value is two-way bound and the Panel width follows it in an expression binding; the Slider.liveChange attribute is dropped (app 418 precedent)."
     },
     {

@@ -16,10 +16,17 @@
   "deviations": [
     {
       "type": "NOTE",
+      "target": [
+        "view:Image.mode",
+        "view:Image.width"
+      ],
       "what": "the original binds src/mode to a JSONModel (img>/products, /imageMode); these fixed sample values are inlined here as literals (mode Background, the HT-7777 / HT-6100 demo images). height/width are restored over the device> model, see below."
     },
     {
       "type": "NOTE",
+      "target": [
+        "view:HTML"
+      ],
       "what": "the custom CSS class imageContainer (light blue background) of the box4 HBox is kept and the sample's styles.css injected via a core:HTML content attribute (CAPABILITIES.md CSS row, as apps 028/026; the EXTRA core:HTML control vs the original view). Confirmed rendering via the human visual pass 2026-07-19."
     },
     {

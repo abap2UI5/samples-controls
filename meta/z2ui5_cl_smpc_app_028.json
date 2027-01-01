@@ -16,14 +16,28 @@
   "deviations": [
     {
       "type": "POST_171",
+      "since": "1.83",
+      "target": [
+        "api:sap.m.GenericTile.frameType=OneByHalf",
+        "api:sap.m.GenericTile.frameType=TwoByHalf"
+      ],
       "what": "frameType values OneByHalf / TwoByHalf (since UI5 1.83) are newer than 1.71 but kept for the 1:1 port - the app needs a UI5 release >= 1.83 to render them; OneByOne / TwoByOne (1.71) were never affected."
     },
     {
       "type": "POST_171",
+      "since": "1.92",
+      "target": [
+        "api:sap.m.GenericTile.appShortcut",
+        "api:sap.m.GenericTile.systemInfo"
+      ],
       "what": "systemInfo and appShortcut (since UI5 1.92) are newer than 1.71 but kept for the 1:1 port - the app needs a UI5 release >= 1.92 to render them."
     },
     {
       "type": "POST_171",
+      "since": "1.76",
+      "target": [
+        "api:sap.m.GenericTile.url"
+      ],
       "what": "url on the link tiles (since UI5 1.76) is newer than 1.71 but kept for the 1:1 port - the app needs a UI5 release >= 1.76 to render it."
     },
     {
@@ -32,6 +46,9 @@
     },
     {
       "type": "NOTE",
+      "target": [
+        "view:HTML"
+      ],
       "what": "the custom CSS class tileLayout (float: left) is kept and its style.css injected via a core:HTML content attribute (see CAPABILITIES.md; the EXTRA core:HTML control vs the original view). Confirmed rendering via the human visual pass 2026-07-19."
     }
   ]

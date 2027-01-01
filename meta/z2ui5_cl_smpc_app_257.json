@@ -16,6 +16,12 @@
   "deviations": [
     {
       "type": "POST_171",
+      "since": "1.97",
+      "target": [
+        "api:sap.m.Button.ariaHasPopup",
+        "api:sap.m.DateTimePicker.hideInput",
+        "api:sap.m.Link.ariaHasPopup"
+      ],
       "what": "sap.m.Button.ariaHasPopup (@1.84) and sap.m.Link.ariaHasPopup (@1.86) kept 1:1 on the three anchors; also hideInput on the picker (@1.97 per the 016 precedent). The app needs a UI5 release >= 1.97."
     },
     {

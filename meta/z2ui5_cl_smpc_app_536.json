@@ -9,18 +9,36 @@
     "event_t_arg": true
   },
   "status": "checked",
-  "checked": {"date": "2026-11-15", "note": "verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note"},
+  "checked": {
+    "date": "2026-11-15",
+    "note": "verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note"
+  },
   "deviations": [
     {
       "type": "POST_171",
+      "since": "1.150",
+      "target": [
+        "api:sap.m.PlanningCalendar.primaryCalendarType",
+        "api:sap.m.PlanningCalendar.rowHeaderPress",
+        "api:sap.m.PlanningCalendar.secondaryCalendarType",
+        "api:sap.ui.unified.CalendarAppointment.ariaHasPopup",
+        "view:CalendarAppointment.ariaHasPopup"
+      ],
       "what": "sap.m.PlanningCalendar rowHeaderPress is @since 1.119.0, primaryCalendarType @since 1.108.0 and secondaryCalendarType @since 1.109.0, and sap.ui.unified.CalendarAppointment ariaHasPopup is @since 1.150.0 - all newer than the 1.71 floor. The two calendar-type Selects are what this sample adds over the other PlanningCalendar samples, so every one is kept and the port is filed under src/02."
     },
     {
       "type": "NOTE",
+      "target": [
+        "view:CalendarAppointment.endDate",
+        "view:CalendarAppointment.startDate"
+      ],
       "what": "The calendar date properties (startDate, CalendarAppointment startDate/endDate) are typed \"object\" and demand a real JS Date. The model keeps ISO strings and Formatter.DateCreateObject from the curated module converts them at the point of use, the same idiom app 108 uses (needs UI5 >= 1.74)."
     },
     {
       "type": "NOTE",
+      "target": [
+        "view:Select.change"
+      ],
       "what": "onCalendarTypeSelect and onCalendarSecondaryTypeSelect call setPrimaryCalendarType / setSecondaryCalendarType. Both properties are bindable, so each Select shares its key with the calendar and neither handler needs a round-trip. The secondary Select's None entry means \"no secondary type\" - the original passes undefined, which an expression binding reproduces. onInit's read-back of getPrimaryCalendarType() is the Gregorian default, seeded here. Both Select.change attributes are therefore dropped (structural-diff reports Select.change as attr missing)."
     },
     {

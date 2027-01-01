@@ -16,6 +16,10 @@
   "deviations": [
     {
       "type": "POST_171",
+      "since": "1.117",
+      "target": [
+        "api:sap.m.List.headerLevel"
+      ],
       "what": "headerLevel=\"H2\" on the List (since UI5 1.117) is newer than 1.71 but kept for the 1:1 port - the app needs a UI5 release >= 1.117 to render it."
     }
   ]

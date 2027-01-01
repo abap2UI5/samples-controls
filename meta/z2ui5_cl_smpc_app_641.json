@@ -10,22 +10,39 @@
     "note": "the three anchors open the hidden DynamicDateRange roundtrip-free via follow_up_action( control_by_id, openBy, $event.oSource.sId ) (the app 016 DatePickerHidden idiom); the change handler round-trips operator, value count and the first two values, and the backend composes the toast"
   },
   "status": "checked",
-  "checked": {"date": "2026-11-15", "note": "verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note"},
+  "checked": {
+    "date": "2026-11-15",
+    "note": "verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note"
+  },
   "deviations": [
     {
       "type": "POST_171",
+      "since": "1.92",
+      "target": [
+        "api:sap.m.DynamicDateRange"
+      ],
       "what": "the sap.m.DynamicDateRange control (since UI5 1.92.0) is newer than 1.71 and is the whole point of this sample - kept 1:1, the app needs a UI5 release >= 1.92.0."
     },
     {
       "type": "POST_171",
+      "since": "1.105",
+      "target": [
+        "api:sap.m.DynamicDateRange.hideInput"
+      ],
       "what": "DynamicDateRange.hideInput and DynamicDateRange.openBy (both since UI5 1.105) are the sample's central mechanism - kept 1:1, the app needs a UI5 release >= 1.105."
     },
     {
       "type": "POST_171",
+      "since": "1.86",
+      "target": [
+        "api:sap.m.Button.ariaHasPopup",
+        "api:sap.m.Link.ariaHasPopup"
+      ],
       "what": "Button.ariaHasPopup (since UI5 1.84) is kept 1:1 on both Button controls - the app needs a UI5 release >= 1.84 to render it."
     },
     {
       "type": "POST_171",
+      "since": "1.86",
       "what": "Link.ariaHasPopup (since UI5 1.86) is kept 1:1 - the app needs a UI5 release >= 1.86 to render it."
     },
     {

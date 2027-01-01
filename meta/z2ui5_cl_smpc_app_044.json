@@ -25,6 +25,10 @@
     },
     {
       "type": "POST_171",
+      "since": "1.121",
+      "target": [
+        "view:PDFViewer"
+      ],
       "what": "the PDFViewer property isTrustedSource (since UI5 1.121, backported to maintenance patches down to 1.71.63; the original controller passes isTrustedSource: true) is newer than 1.71 but kept for the 1:1 port - the app needs a UI5 release >= 1.121 (or a patched maintenance release) to render it."
     }
   ]

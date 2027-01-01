@@ -9,10 +9,18 @@
     "event_t_arg": true
   },
   "status": "checked",
-  "checked": {"date": "2026-11-15", "note": "verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note"},
+  "checked": {
+    "date": "2026-11-15",
+    "note": "verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note"
+  },
   "deviations": [
     {
       "type": "POST_171",
+      "since": "1.125",
+      "target": [
+        "api:sap.m.Carousel.ariaLabelledBy",
+        "api:sap.m.CarouselLayout.scrollMode"
+      ],
       "what": "Members newer than 1.71 kept 1:1: sap.m.Carousel.ariaLabelledBy (@1.125) and sap.m.CarouselLayout.scrollMode (@1.121); the CarouselLayout control itself is @1.62. The app needs a UI5 release >= 1.125 to render both."
     },
     {
@@ -21,6 +29,10 @@
     },
     {
       "type": "NOTE",
+      "target": [
+        "view:Input.liveChange",
+        "view:Switch.change"
+      ],
       "what": "Thin-frontend folds, both attribute drops declared: onNumberOfPages - the Input's liveChange attribute is DROPPED, Input.value is two-way bound with an added valueLiveUpdate='true' and CarouselLayout.visiblePagesCount binds the same /PAGESCOUNT field, so typing drives the carousel client-side like the original's per-keystroke setVisiblePagesCount. OnScrollModeChange - the Switch's change attribute is DROPPED, Switch.state is two-way bound and scrollMode is the expression binding {= state ? 'VisiblePages' : 'SinglePage' } over the same field - the original's imperative setScrollMode as a binding. **Corrected 2026-08-23**: it did not. sap.m.Input.value is a string property, so the two-way write-back stored the typed text as a STRING, and CarouselLayout.visiblePagesCount is an int - validateProperty casts implicitly for string properties only, so every keystroke threw '\"5\" is of type string, expected int' out of the binding and the page count never changed. The Input's value now carries type: 'IntegerType' (core:require), which is where the original's Number( sVisiblePageCount ) went."
     },
     {

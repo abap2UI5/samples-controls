@@ -44,6 +44,9 @@
     },
     {
       "type": "NOTE",
+      "target": [
+        "view:DynamicPageTitle.stateChange"
+      ],
       "what": "the DynamicPageTitle stateChange handler (.onStateChange, add/removeSnappedContent of the snapped Carousel as a Carousel-animation workaround) is dropped together with its stateChange attribute - imperative aggregation surgery with no framework equivalent; the snapped/expanded content still switches natively with the DynamicPage header state."
     },
     {

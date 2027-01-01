@@ -16,6 +16,13 @@
   "deviations": [
     {
       "type": "IMPROVISED",
+      "target": [
+        "view:Button.text",
+        "view:Dialog.title",
+        "view:Panel.headerText",
+        "view:Text.text",
+        "view:Title.text"
+      ],
       "what": "the i18n> ResourceModel (i18n/i18n.properties) has no framework i18n mechanism here - all texts (dialog title, section titles/summaries/details, button labels) are inlined as the resolved English literals from the properties file; this covers every i18n>-bound text incl. the Panel headerText 'More Info'."
     },
     {
@@ -24,6 +31,10 @@
     },
     {
       "type": "IMPROVISED",
+      "target": [
+        "view:DivContainer",
+        "view:VBox"
+      ],
       "what": "custom:DivContainer (xmlns:custom=\"sap.ui.documentation\", a demo-kit-internal plain-div wrapper control not shipped in any UI5 library) is rebuilt as a sap.m.VBox with the same class sapUiSmallMargin."
     },
     {

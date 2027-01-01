@@ -80,6 +80,7 @@ import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import { walkFiles } from './lib/src-tree.mjs';
+import { cover, suggest } from './lib/deviation-targets.mjs';
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const META = path.join(ROOT, 'meta');
@@ -259,7 +260,11 @@ for (const mf of fs.readdirSync(META).sort()) {
   // archived binary assets count by file name too
   for (const f of corpusFiles) corpusBasenames.add(path.basename(f));
 
-  const declared = (meta.deviations || []).map((d) => d.what || '').join('\n');
+  // an asset the archive does not hold is declared by `asset:<file name>`
+  // (scripts/lib/deviation-targets.mjs) - until 2027-01 by the file name
+  // occurring anywhere in a deviation's prose, which also switched off the
+  // path check for 95 assets whose deviation merely mentioned them
+  const targets = cover(meta, 'asset');
 
   // --- check every asset literal in the port -------------------------------
   portsChecked++;
@@ -274,19 +279,20 @@ for (const mf of fs.readdirSync(META).sort()) {
     for (const h of BAD_HOSTS) {
       if (tok.includes(h)) err(`${meta.class}: asset on a non-OpenUI5 host (${h}) — use https://sdk.openui5.org: \`${tok}\``);
     }
-    if (declared.includes(base)) continue; // declared deviation covers it
     if (!corpusBasenames.has(base)) {
-      err(`${meta.class}: asset \`${base}\` appears nowhere in the sample's archived files/mocks (ui5/${lib}/${name}/) — wrong-neighbour copy? Fix the value or declare it in a deviation naming \`${base}\``);
+      if (targets.covers([base])) continue; // declared deviation covers it
+      err(`${meta.class}: asset \`${base}\` appears nowhere in the sample's archived files/mocks (ui5/${lib}/${name}/) — wrong-neighbour copy? Fix the value or declare it in a deviation: ${suggest('asset', [base])}`);
       continue;
     }
     if (tok.includes('/')) {
       const ok = [...corpusTokens].some((c) =>
         c === key || c.endsWith(`/${key}`) || key.endsWith(`/${c}`));
-      if (!ok) {
-        err(`${meta.class}: asset path \`${tok}\` does not match any occurrence of \`${base}\` in the sample's archived files/mocks — path/folder differs`);
+      if (!ok && !targets.covers([base])) {
+        err(`${meta.class}: asset path \`${tok}\` does not match any occurrence of \`${base}\` in the sample's archived files/mocks — path/folder differs (or declare it: ${suggest('asset', [base])})`);
       }
     }
   }
+  for (const t of targets.stale()) err(`${meta.class}: a deviation declares "${t}" but the port has no such asset that needs declaring — remove the target`);
 
   // --- stage 2: VALUE-block tables vs mock arrays ---------------------------
   const corpusDocs = [];
@@ -350,31 +356,16 @@ for (const mf of fs.readdirSync(META).sort()) {
     return poolCache;
   };
   const blocks = parseValueBlocks(abap);
-  const declaredLc = declared.toLowerCase();
-  /* A VALUE is specific enough to match loosely — "Notebook Basic 15" occurs in
-   * a deviation only because somebody meant it. A bare FIELD NAME is not:
-   * `text`, `name`, `title`, `icon` are ordinary English, so any deviation
-   * containing one of them excused every mismatch in that field, across every
-   * row. App 269 truncated feed.json row 1's Text from 1273 characters to 212
-   * and data-fidelity reported 0 errors, because an unrelated deviation said
-   * "the Slider and the width hint Text keep their original visibility rules".
-   * (Same shape as the version-finding escape in view-gates, fixed the same
-   * day.) So a field name counts as declared only in a form that IDENTIFIES it
-   * as a field: backticked, or written as the ABAP component in upper case. */
-  /* A value counts only as a WHOLE WORD (since 2026-10-08, the same rule
-   * structural-diff applies to names): not flanked by a letter, digit or
-   * underscore. A substring match let a short value hide inside any prose —
-   * `G` in "Gram", `1` in "1.71", `EUR` in "EURO" — and excused 5 mismatches
-   * across apps 531 and 407 that no deviation actually named. */
-  const wholeWord = (c) => new RegExp(`(?<![\\p{L}\\p{N}_])${String(c).toLowerCase()
-    .replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![\\p{L}\\p{N}_])`, 'u');
-  const isDeclaredValue = (...cands) => cands.some((c) => c && wholeWord(c).test(declaredLc));
-  const isDeclaredField = (f) => !!f && (declaredLc.includes('`' + String(f).toLowerCase() + '`')
-    || new RegExp(`\\b${String(f).toUpperCase()}\\b`).test(declared));
-  const isDeclared = (...cands) => {
-    const f = cands[cands.length - 1];
-    return isDeclaredValue(...cands.slice(0, -1)) || isDeclaredField(f);
-  };
+  /* A seeded value that differs from the mock is declared by `data:<field>`
+   * (the field as the error prints it) - the port's deviation says that this
+   * field is not verbatim and why. Until 2027-01 the rule searched the
+   * deviation prose for the value or the field name, and was narrowed twice:
+   * `text`, `name`, `title` are ordinary English, so any deviation containing
+   * one excused every mismatch in that field (app 269 truncated a 1273
+   * character text to 212 unnoticed), and a short value hid inside any word
+   * (`G` in "Gram", `1` in "1.71"). Two ports use the declaration today. */
+  const dataTargets = cover(meta, 'data');
+  const isDeclared = (...cands) => dataTargets.covers([cands[cands.length - 1]]);
   // each ABAP table block is compared against its ONE best-matching mock
   // array — never against every array that shares field names (a sample may
   // carry its own modified products.json NEXT TO the shared mock, app 010).
@@ -438,7 +429,7 @@ for (const mf of fs.readdirSync(META).sort()) {
           const av = row[f];
           if (typeof mv !== 'string' || av === undefined || av === '') continue;
           if (!sameValue(av, mv) && !isDeclared(av, mv, f)) {
-            err(`${meta.class}: table row ${i + 1} field \`${f}\` = ${JSON.stringify(av)} but the mock ${arr.name} row has ${JSON.stringify(mv)} — data must stay verbatim (declare the field/value in a deviation if intentional)`);
+            err(`${meta.class}: table row ${i + 1} field \`${f}\` = ${JSON.stringify(av)} but the mock ${arr.name} row has ${JSON.stringify(mv)} — data must stay verbatim (if intentional, declare the field in a deviation: ${suggest('data', [f])})`);
           }
         }
       });
@@ -458,7 +449,7 @@ for (const mf of fs.readdirSync(META).sort()) {
           const set = pool.get(f);
           if (av === undefined || av === '' || !set || set.size === 0) continue;
           if (!set.has(normalize(av)) && !isDeclared(av, f)) {
-            err(`${meta.class}: table row ${i + 1} field \`${f}\` = ${JSON.stringify(av)} appears nowhere in the sample's mocks (block of ${block.length} rows, longer than its best match ${arr.name}) — invented/wrong-neighbour data (declare it in a deviation if intentional)`);
+            err(`${meta.class}: table row ${i + 1} field \`${f}\` = ${JSON.stringify(av)} appears nowhere in the sample's mocks (block of ${block.length} rows, longer than its best match ${arr.name}) — invented/wrong-neighbour data (if intentional, declare the field in a deviation: ${suggest('data', [f])})`);
           }
         }
       });
@@ -474,12 +465,13 @@ for (const mf of fs.readdirSync(META).sort()) {
           const set = valuesByField.get(f);
           if (av === undefined || av === '' || !set || set.size === 0) continue;
           if (!set.has(normalize(av)) && !isDeclared(av, f)) {
-            err(`${meta.class}: table row ${i + 1} field \`${f}\` = ${JSON.stringify(av)} appears nowhere in the mock ${arr.name}'s ${keyByNorm.get(f)} values — invented/wrong-neighbour data (declare it in a deviation if intentional)`);
+            err(`${meta.class}: table row ${i + 1} field \`${f}\` = ${JSON.stringify(av)} appears nowhere in the mock ${arr.name}'s ${keyByNorm.get(f)} values — invented/wrong-neighbour data (if intentional, declare the field in a deviation: ${suggest('data', [f])})`);
           }
         }
       });
     }
   }
+  for (const t of dataTargets.stale()) err(`${meta.class}: a deviation declares "${t}" but no seeded value in that field differs from the mock — remove the target`);
 
   // --- optional value-coverage report (informational) ----------------------
   if (REPORT) {

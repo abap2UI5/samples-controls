@@ -29,6 +29,10 @@
     },
     {
       "type": "POST_171",
+      "since": "1.110",
+      "target": [
+        "api:sap.m.SelectDialog.searchPlaceholder"
+      ],
       "what": "sap.m.SelectDialog.searchPlaceholder (since 1.110) is kept 1:1 on the value-help dialog; needs UI5 >= 1.110."
     },
     {

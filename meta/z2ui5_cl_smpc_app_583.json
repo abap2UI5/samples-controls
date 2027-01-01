@@ -10,10 +10,19 @@
     "note": "control_global MESSAGE_TOAST composed from the pressed ProductSwitchItem; the switcher button id anchors the popover"
   },
   "status": "checked",
-  "checked": {"date": "2026-11-15", "note": "verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note"},
+  "checked": {
+    "date": "2026-11-15",
+    "note": "verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note"
+  },
   "deviations": [
     {
       "type": "POST_171",
+      "since": "1.73",
+      "target": [
+        "api:sap.f.ProductSwitch",
+        "api:sap.f.ProductSwitchItem",
+        "api:sap.m.Avatar"
+      ],
       "what": "three post-1.71 controls are kept for the 1:1 port: sap.f.ProductSwitch and sap.f.ProductSwitchItem (both since UI5 1.72), which are what this sample shows, and sap.m.Avatar (since 1.73) in the ShellBar's profile aggregation. App 245 (ProductSwitchNavigation) carries the same pair as a documented scope exception."
     },
     {

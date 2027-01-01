@@ -10,7 +10,10 @@
     "note": "the Slider's liveChange round-trips (check_queue_last + check_no_busy) and the backend sets the VerticalLayout width; both AvatarGroup presses round-trip and on_event builds the individual or the group popover (popover_display anchored at the pressed control's id); the group popover's NavContainer is driven by control_by_id to/back in the popover slot."
   },
   "status": "checked",
-  "checked": {"date": "2026-11-15", "note": "verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note"},
+  "checked": {
+    "date": "2026-11-15",
+    "note": "verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note"
+  },
   "deviations": [
     {
       "type": "NOTE",
@@ -26,10 +29,24 @@
     },
     {
       "type": "IMPROVISED",
+      "target": [
+        "view:Avatar",
+        "view:Card",
+        "view:Fragment",
+        "view:HBox",
+        "view:Label",
+        "view:Text",
+        "view:Title",
+        "view:VBox",
+        "view:VerticalLayout"
+      ],
       "what": "IndividualPopover.fragment.xml and GroupPopover.fragment.xml are built in on_event (popover_display) and Card.fragment.xml is inlined into both, as the original's two core:Fragment references load it twice - so the port carries the Card subtree twice (control extra Card, VerticalLayout, HBox, Avatar, VBox, Title, Text, Label controls) and drops both core:Fragment references. Each popover is rebuilt per press instead of being cached, which also makes oNavCon.to(oMainPage) on every open implicit (a fresh NavContainer starts on its first page). openBy( ).addStyleClass('sapFAvatarGroupPopover') becomes a class attribute on each Popover. onAvatarPress's setContentWidth('450px') is a no-op (the Popover already declares 450px) and its oGroupPopover.focus( ) is dropped; the NavContainer moves with control_by_id to( detail ) / back( ) in the popover slot, the contentHeight follows the bound POPOVER_HEIGHT (375px on the detail page, the computed height after navButtonPress)."
     },
     {
       "type": "NOTE",
+      "target": [
+        "view:Avatar.backgroundColor"
+      ],
       "what": "GroupPopover.fragment.xml binds the grid Avatar's fallbackIcon to {personData>/fallbackIcon} - the individual personData model, not the row's groupedAvatars model - so every grid avatar shows the fallback icon of whichever person was last opened. Ported verbatim as the absolute {/S_PERSON/FALLBACKICON} binding rather than repaired. S_PERSON-BACKGROUNDCOLOR is seeded Accent6 (the sap.m.Avatar default): the empty personData model leaves the property undefined, while an empty string on the enum-typed backgroundColor would make UI5 reject the whole popover."
     },
     {
@@ -38,6 +55,14 @@
     },
     {
       "type": "POST_171",
+      "since": "1.73",
+      "target": [
+        "api:sap.f.AvatarGroup",
+        "api:sap.f.AvatarGroupItem",
+        "api:sap.m.Avatar",
+        "api:sap.m.Page.titleAlignment",
+        "api:sap.m.Popover.titleAlignment"
+      ],
       "what": "the sap.f.AvatarGroup and sap.f.AvatarGroupItem controls (since UI5 1.73) are newer than 1.71 and are the whole point of this sample - kept 1:1. The inlined card also uses sap.m.Avatar (@since 1.73, its press @since 1.73) and the Popover and Page titleAlignment property (@since 1.72), so the app needs a UI5 release >= 1.73."
     }
   ],

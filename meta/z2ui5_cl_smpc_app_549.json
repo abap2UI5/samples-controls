@@ -9,14 +9,27 @@
     "event_t_arg": true
   },
   "status": "checked",
-  "checked": {"date": "2026-11-15", "note": "verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note"},
+  "checked": {
+    "date": "2026-11-15",
+    "note": "verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note"
+  },
   "deviations": [
     {
       "type": "POST_171",
+      "since": "1.150",
+      "target": [
+        "api:sap.m.Button.ariaHasPopup",
+        "api:sap.ui.unified.CalendarAppointment.ariaHasPopup",
+        "view:CalendarAppointment.ariaHasPopup"
+      ],
       "what": "sap.m.Button ariaHasPopup is @since 1.84.0 and sap.ui.unified.CalendarAppointment ariaHasPopup @since 1.150.0 - both newer than the 1.71 floor. Both come straight from the sample, so they are kept and the port is filed under src/02."
     },
     {
       "type": "NOTE",
+      "target": [
+        "view:CalendarAppointment.endDate",
+        "view:CalendarAppointment.startDate"
+      ],
       "what": "The calendar date properties (the SinglePlanningCalendar startDate and every CalendarAppointment startDate and endDate) are typed \"object\" and demand a real JS Date. The model keeps ISO strings and Formatter.DateCreateObject from the curated module converts them at the point of use, the same idiom app 108 uses (needs UI5 >= 1.74)."
     },
     {
@@ -29,6 +42,9 @@
     },
     {
       "type": "NOTE",
+      "target": [
+        "view:ResponsivePopover.title"
+      ],
       "what": "handleEditButton and _createInitialDialogValues open the SAME Modify dialog for an edit and for a create; the port keeps that, with the dialog title and the selected row index deciding which. handleDialogOkButton writes the fields back into the picked row or pushes a new one, and handlePopoverDeleteButton removes the row behind the popover - all three 1:1. The create seed is the sample's own default 9-10 hours of the picked day."
     },
     {
@@ -41,6 +57,10 @@
     },
     {
       "type": "NOTE",
+      "target": [
+        "view:DatePicker.change",
+        "view:DateTimePicker.change"
+      ],
       "what": "The three fragments (Details popover, Modify dialog, Legend popover) are built in chains and shown with popover_display / popup_display. handleViewChange's toast is composed on the client; handleStartDateChange names the new date and keeps its round-trip. The three date-validation helpers (handleDateTimePickerChange, handleDatePickerChange, updateButtonEnabledState) have THREE error branches, not the single \"empty or malformed picker value\" this note used to claim: an empty picker (\"Please pick a date\"), a value the picker could not parse (\"Invalid date\", read off the change event's valid parameter), and - the one the pickers' own required flag can NOT substitute for - an end that is not after the start, which paints BOTH pickers ValueState.Error with \"Start date should be before End date\" and disables the OK button. The port keeps none of the three and always accepts the dialog, so it saves an appointment that ends before it starts. Its sibling app 609 implements the third branch in ABAP (date_check, bound valueState / valueStateText / enabled) because its original has only that one and computes it from the two dates alone; doing the same here additionally needs the change event's valid parameter carried into the wire and would paint both pickers where the original paints one."
     },
     {

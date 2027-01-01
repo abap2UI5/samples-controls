@@ -10,14 +10,30 @@
     "note": "control_by_id navigateBack on the popup's MessageView; the anchor id travels on the button press"
   },
   "status": "checked",
-  "checked": {"date": "2026-11-15", "note": "verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note"},
+  "checked": {
+    "date": "2026-11-15",
+    "note": "verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note"
+  },
   "deviations": [
     {
       "type": "POST_171",
+      "since": "1.84",
+      "target": [
+        "api:sap.m.Button.ariaHasPopup",
+        "view:Button"
+      ],
       "what": "one post-1.71 member is kept for the 1:1 port: Button.ariaHasPopup (since UI5 1.84) on the Messages button, which the sample's own view.xml carries."
     },
     {
       "type": "NOTE",
+      "target": [
+        "view:Bar",
+        "view:Link",
+        "view:MessageItem",
+        "view:MessageView",
+        "view:Popover",
+        "view:Title"
+      ],
       "what": "the sample's view.xml is only the Page with the Messages Button - everything else is built in onInit. The controller-built popover, its customHeader Bar with the nav-back Button and the Title, the MessageView with its MessageItem template and the item's Link, and the Close button are rebuilt 1:1 as a core:FragmentDefinition and shown with client->popover_display( by_id ), anchored to the pressed button exactly as handlePopoverPress's openBy(oEvent.getSource()) does (app 229 idiom). So the popover, Bar, Title, MessageView, MessageItem, Link and the two extra Buttons are extra against the original view.xml."
     },
     {

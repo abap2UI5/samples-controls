@@ -89,25 +89,38 @@ test('structural-diff: declared vs undeclared diffs on the fixture corpus', () =
   }
 });
 
-test('structural-diff: a deviation declares a name only as a whole word, not as a substring', () => {
+test('structural-diff: a deviation declares a difference by its target, never by its prose', () => {
   const root = makeFixtureRoot();
   try {
-    // "ToggleButton" contains "Button" and "subheaderText" contains
-    // "headerText": under substring matching this text declared both of
-    // app_002's diffs without naming either of them
+    // a sentence that names both differences declares neither: the prose is
+    // for a reader (it was a word search until 2027-01, a substring search
+    // before that - "ToggleButton" declared `Button`)
     const metaFile = path.join(root, 'meta', 'z2ui5_cl_smpc_app_002.json');
     const meta = JSON.parse(fs.readFileSync(metaFile, 'utf8'));
-    meta.deviations = [{ type: 'NOTE', what: 'a ToggleButton keeps its subheaderText' }];
+    meta.deviations = [{ type: 'NOTE', what: 'the extra Button, and List.headerText (dropped)' }];
     fs.writeFileSync(metaFile, JSON.stringify(meta, null, 2));
     let r = run(root, 'structural-diff.mjs');
+    assert.match(r.out, /! UNDECLARED\s+attr missing\s+List\.headerText\s+— declare it in a deviation: "target": \["view:List\.headerText"\]/);
+    assert.match(r.out, /! UNDECLARED\s+control extra\s+Button/);
+    // a near-miss target is not the name either
+    meta.deviations = [{ type: 'NOTE', target: ['view:ToggleButton', 'view:List.subheaderText'], what: 'x' }];
+    fs.writeFileSync(metaFile, JSON.stringify(meta, null, 2));
+    r = run(root, 'structural-diff.mjs');
     assert.match(r.out, /! UNDECLARED\s+attr missing\s+List\.headerText/);
     assert.match(r.out, /! UNDECLARED\s+control extra\s+Button/);
-    // naming them as words declares them, punctuation around the name included
-    meta.deviations = [{ type: 'NOTE', what: 'the extra Button, and List.headerText (dropped)' }];
+    assert.match(r.out, /! STALE target "view:ToggleButton"/, 'and a target nothing asks for is reported');
+    // the exact targets declare them
+    meta.deviations = [{ type: 'NOTE', target: ['view:Button', 'view:List.headerText'], what: 'x' }];
     fs.writeFileSync(metaFile, JSON.stringify(meta, null, 2));
     r = run(root, 'structural-diff.mjs');
     assert.match(r.out, /declared\s+attr missing\s+List\.headerText/);
     assert.match(r.out, /declared\s+control extra\s+Button/);
+    assert.doesNotMatch(r.out, /STALE target/);
+    // the control's own target covers an attribute difference on it
+    meta.deviations = [{ type: 'NOTE', target: ['view:Button', 'view:List'], what: 'x' }];
+    fs.writeFileSync(metaFile, JSON.stringify(meta, null, 2));
+    r = run(root, 'structural-diff.mjs');
+    assert.match(r.out, /declared\s+attr missing\s+List\.headerText/);
   } finally {
     fs.rmSync(root, { recursive: true, force: true });
   }
@@ -137,11 +150,11 @@ test('structural-diff: an enum literal is compared per instance, aligned by id',
     // no shared id, no comparison: instances are aligned by id only
     fs.writeFileSync(abapFile, withText('t2', 'Begin'));
     assert.doesNotMatch(run(root, 'structural-diff.mjs').out, /enum value/);
-    // a deviation naming Control.attribute declares it
+    // a deviation targeting Control.attribute declares it
     fs.writeFileSync(abapFile, withText('t1', 'Begin'));
     const metaFile = path.join(root, 'meta', 'z2ui5_cl_smpc_app_001.json');
     const meta = JSON.parse(fs.readFileSync(metaFile, 'utf8'));
-    meta.deviations.push({ type: 'NOTE', what: 'Text.textAlign is Begin on purpose' });
+    meta.deviations.push({ type: 'NOTE', target: ['view:Text.textAlign'], what: 'Text.textAlign is Begin on purpose' });
     fs.writeFileSync(metaFile, JSON.stringify(meta, null, 2));
     r = run(root, 'structural-diff.mjs');
     assert.match(r.out, /declared\s+enum value\s+Text#t1\.textAlign/);
@@ -215,10 +228,12 @@ test('structural-diff: an original id the port lost fails --strict, and --ids pr
     r = run(root, 'structural-diff.mjs', '--strict');
     assert.equal(r.code, 1, 'a lost id fails --strict');
     assert.match(r.out, /1 port\(s\) with lost ids/);
-    // naming the id in a deviation clears it
+    // declaring the id in a deviation clears it
     const metaFile = path.join(root, 'meta', 'z2ui5_cl_smpc_app_001.json');
     const meta = JSON.parse(fs.readFileSync(metaFile, 'utf8'));
-    meta.deviations.push({ type: 'NOTE', what: 'the Text drops its id nameText' });
+    // two findings, two targets: the id itself, and the `id` attribute no
+    // Text in the port carries any more
+    meta.deviations.push({ type: 'NOTE', target: ['view:#nameText', 'view:Text.id'], what: 'the Text drops its id nameText' });
     fs.writeFileSync(metaFile, JSON.stringify(meta, null, 2));
     r = run(root, 'structural-diff.mjs', '--strict');
     assert.doesNotMatch(r.out, /absent from the port/);
@@ -242,29 +257,35 @@ test('data-fidelity: invented value and unknown asset fail, verbatim data passes
   }
 });
 
-test('data-fidelity: a deviation declares a value only as a whole word, not as a substring', () => {
+test('data-fidelity: a deviation declares a field by its target, never by its prose', () => {
   const root = makeFixtureRoot();
   try {
     const metaFile = path.join(root, 'meta', 'z2ui5_cl_smpc_app_002.json');
-    const abapFile = path.join(root, 'src', '01', 'z2ui5_cl_smpc_app_002.clas.abap');
     const meta = JSON.parse(fs.readFileSync(metaFile, 'utf8'));
-    const setDev = (what) => {
-      meta.deviations = [{ type: 'NOTE', what }];
+    const setDev = (dev) => {
+      meta.deviations = [{ type: 'NOTE', ...dev }];
       fs.writeFileSync(metaFile, JSON.stringify(meta, null, 2));
     };
     const finding = /z2ui5_cl_smpc_app_002: table row 2 field `city`/;
-    // a longer word that merely CONTAINS the value does not name it
-    setDev('the Atlantisport fork of the sample');
+    // prose naming the value and the field declares nothing (until 2027-01
+    // the value as a whole word did, and before that any substring: `G`
+    // inside "Gram")
+    setDev({ what: 'row 2 seeds the city Atlantis on purpose - the `city` field' });
     assert.match(run(root, 'data-fidelity.mjs').out, finding);
-    setDev('row 2 seeds the city Atlantis on purpose');
-    assert.doesNotMatch(run(root, 'data-fidelity.mjs').out, finding);
-    // the short-value case the substring match got wrong: a one-letter value
-    // hid inside any prose that contained the letter
-    fs.writeFileSync(abapFile, fs.readFileSync(abapFile, 'utf8').replace('`Atlantis`', '`G`'));
-    setDev('weights are kept in Gram, as the original does');
-    assert.match(run(root, 'data-fidelity.mjs').out, finding);
-    setDev('row 2 seeds the city code G (see above)');
-    assert.doesNotMatch(run(root, 'data-fidelity.mjs').out, finding);
+    // the target does
+    setDev({ target: ['data:city'], what: 'row 2 seeds another city on purpose' });
+    let r = run(root, 'data-fidelity.mjs');
+    assert.doesNotMatch(r.out, finding);
+    // the same for an asset the archive does not hold
+    assert.match(r.out, /asset `wrong-HT-9999\.jpg` appears nowhere/);
+    setDev({ target: ['data:city', 'asset:wrong-HT-9999.jpg'], what: 'x' });
+    r = run(root, 'data-fidelity.mjs');
+    assert.doesNotMatch(r.out, /wrong-HT-9999/);
+    // and a target nothing needs is an error of its own
+    setDev({ target: ['data:city', 'data:name', 'asset:nothing.png'], what: 'x' });
+    r = run(root, 'data-fidelity.mjs');
+    assert.match(r.out, /declares "data:name" but no seeded value in that field differs/);
+    assert.match(r.out, /declares "asset:nothing\.png" but the port has no such asset/);
   } finally {
     fs.rmSync(root, { recursive: true, force: true });
   }

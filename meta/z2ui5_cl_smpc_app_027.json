@@ -16,6 +16,10 @@
   "deviations": [
     {
       "type": "POST_171",
+      "since": "1.97",
+      "target": [
+        "api:sap.m.GenericTag.ariaLabelledBy"
+      ],
       "what": "ariaLabelledBy (since UI5 1.97) on the labeled GenericTag is newer than 1.71 but kept for the 1:1 port - the app needs a UI5 release >= 1.97 to render it."
     },
     {

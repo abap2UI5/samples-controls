@@ -10,14 +10,24 @@
     "note": "the Link in the value state message raises a client-composed MessageToast on the way back (follow_up_action control_global MESSAGE_TOAST show, whose t_arg carries the target and the message); it is the only event the app still carries since the token validator moved to the z2ui5.cc.MultiInputExt companion"
   },
   "status": "checked",
-  "checked": {"date": "2026-11-15", "note": "verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note"},
+  "checked": {
+    "date": "2026-11-15",
+    "note": "verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note"
+  },
   "deviations": [
     {
       "type": "POST_171",
+      "since": "1.78",
+      "target": [
+        "api:sap.m.MultiInput.formattedValueStateText"
+      ],
       "what": "sap.m.MultiInput (through sap.m.InputBase) has the formattedValueStateText aggregation only @since 1.78 - newer than the 1.71 floor, but the third MultiInput exists to demonstrate exactly that value state message with a Link inside it, so it is kept 1:1. The app needs a UI5 release >= 1.78."
     },
     {
       "type": "NOTE",
+      "target": [
+        "view:MultiInputExt"
+      ],
       "what": "the controller registers a JS validator with MultiInput.addValidator( ) on multiInput2 and multiInput3: picking a suggestion row builds a Token whose key is the row's first cell (Name) and whose text is 'key(price cell)'. The bundled z2ui5.cc.MultiInputExt companion installs exactly that validator, so each tabular MultiInput carries one alongside it with TokenKeyCell 0 (Name) and TokenTextCells 3 (the Price cell), and the token is built on the client with the same key and 'Name(Price Currency)' text as the original. The two companion tags are the only addition vs the original view.xml, and the tokens stay client-side exactly as they do there. multiInput4 has no validator in the sample either - a core:Item suggestion becomes a token by itself."
     },
     {

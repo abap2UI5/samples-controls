@@ -21,6 +21,8 @@ import { fileURLToPath } from 'url';
 import { portPath, catFolder, libFolder, sampleLib, CAT_CTEXT, LIB_CTEXT } from './lib-packages.mjs';
 import { walkFiles } from './lib/src-tree.mjs';
 import { loadDemoApps } from './lib/demoapps.mjs';
+import { TARGET_RE, TARGET_GATES, API_TYPES } from './lib/deviation-targets.mjs';
+import { cmpVersion, MIN_UI5 } from './lib-universe.mjs';
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const SRC = path.join(ROOT, 'src');
@@ -38,6 +40,25 @@ const KNOWN_KEYS = new Set([
   'deviations', 'render_smoke', 'data_fidelity', 'structural_diff',
   'property_gate', 'e2e_smoke',
 ]);
+
+/* Every key a deviation may carry - `target` and `since` are what the gates
+ * and the folder rule read; `what` is for a reader. */
+const DEV_KEYS = new Set(['type', 'since', 'target', 'what']);
+
+/* The prose ratchet. A `what` says what differs from the original and why -
+ * two or three sentences. Measured 2027-01-01: 1,919 of 2,688 ran past 300
+ * characters (the longest 3,860) and 870 carried a date: a deviation had
+ * become the place where a port's history is told ("corrected 2026-08-21",
+ * "used to…"), 1.4 MB of it, which every reader of a sidecar - and every
+ * training pair built from one - pays for. History belongs in
+ * docs/history.md.
+ * Rewriting 1,919 texts is not a mechanical job, so the existing ones stay;
+ * what is pinned is that neither count GROWS. A new deviation over the limit
+ * or with a date fails; shortening old ones prints the lower number to pin. */
+const PROSE_LIMIT = 300;
+const PROSE_BUDGET = { long: 1919, dated: 870 };
+const prose = { long: 0, dated: 0 };
+const undatedPost171 = [];
 
 /* Hold-out samples (TRAINING.md): regenerated from scratch to measure the
  * generator — a hold-out port must never be promoted to `checked`, or the
@@ -288,6 +309,40 @@ for (const sf of sidecars.sort()) {
     // SUBSET_DATA retired 2026-07-22: ports must inline the full mock row set
     if (d.type === 'SUBSET_DATA') err(`${sf}: SUBSET_DATA is retired - inline the full mock row set instead`);
     if (!d.what) err(`${sf}: deviation without "what" text`);
+    for (const k of Object.keys(d)) if (!DEV_KEYS.has(k)) err(`${sf}: unknown deviation key "${k}" (known: ${[...DEV_KEYS].join(', ')})`);
+
+    /* `target` - what the deviation asks a gate to excuse
+     * (scripts/lib/deviation-targets.mjs). The gates match on it exactly, so
+     * the shape is held here; whether a target is still NEEDED is the owning
+     * gate's question (a stale one fails there). */
+    if (d.target !== undefined) {
+      if (!Array.isArray(d.target) || !d.target.length) err(`${sf}: deviation "target" must be a non-empty array - drop the key when there is nothing to excuse`);
+      else {
+        for (const t of d.target) {
+          if (typeof t !== 'string' || !TARGET_RE.test(t)) err(`${sf}: deviation target ${JSON.stringify(t)} is not <gate>:<name> with gate one of ${Object.keys(TARGET_GATES).join(', ')}`);
+          else if (t.startsWith('api:') && !API_TYPES.has(d.type)) err(`${sf}: target "${t}" sits on a ${d.type} - only a POST_171 or DROPPED_171 may excuse a version finding (that type is the claim, and a POST_171 is what files the class under src/02)`);
+        }
+        if (new Set(d.target).size !== d.target.length) err(`${sf}: a deviation lists the same target twice`);
+      }
+    }
+
+    /* `since` - the UI5 release the newest thing the deviation names arrived
+     * with. REQUIRED on a POST_171, whose whole claim is "needs more than the
+     * floor"; an explicit null says no release can be named (the count is
+     * reported below). Optional on a DROPPED_171, which also covers dropping
+     * something for a reason other than its age. */
+    if (d.since !== undefined && !API_TYPES.has(d.type)) err(`${sf}: "since" on a ${d.type} - it belongs to POST_171 / DROPPED_171 only`);
+    if (d.type === 'POST_171' && d.since === undefined) err(`${sf}: POST_171 without "since" - name the release (or null when none can be named)`);
+    if (d.since === null) { if (d.type === 'POST_171') undatedPost171.push(m.class); else err(`${sf}: "since": null is for a POST_171 - drop the key`); }
+    else if (d.since !== undefined) {
+      if (typeof d.since !== 'string' || !/^\d+\.\d+(\.\d+)?$/.test(d.since)) err(`${sf}: "since" ${JSON.stringify(d.since)} is not a release like 1.84`);
+      else if (cmpVersion(d.since, MIN_UI5) <= 0) err(`${sf}: ${d.type} "since" ${d.since} is not newer than the ${MIN_UI5} floor - that is not a post-floor deviation`);
+    }
+
+    if (typeof d.what === 'string') {
+      if (d.what.length > PROSE_LIMIT) prose.long++;
+      if (/\b20\d\d-\d\d-\d\d\b/.test(d.what)) prose.dated++;
+    }
   }
   if (m.class && (m.deviations || []).some((d) => d.type === 'LIVE_TEST')) liveTestClasses.push(m.class);
   if (m.file) {
@@ -468,6 +523,18 @@ for (let n = 1; n <= (nums[nums.length - 1] ?? 0); n++) {
     err(`port numbering has a gap at ${String(n).padStart(3, '0')} — renumber the tail (gap-free numbering, regenerate-artefacts)`);
   }
 }
+
+/* the prose ratchet - full runs only see every sidecar, and this script has
+ * no subset mode */
+for (const k of ['long', 'dated']) {
+  const what = k === 'long' ? `deviation text(s) longer than ${PROSE_LIMIT} characters` : 'deviation text(s) carrying a date';
+  if (prose[k] > PROSE_BUDGET[k]) {
+    err(`${prose[k]} ${what}, budget ${PROSE_BUDGET[k]} - a deviation says what differs and why, in two or three sentences; the history of a port goes to docs/history.md`);
+  } else if (prose[k] < PROSE_BUDGET[k]) {
+    console.log(`note: ${prose[k]} ${what}, below the pinned ${PROSE_BUDGET[k]} - lower PROSE_BUDGET.${k} in scripts/validate-meta.mjs in this change`);
+  }
+}
+if (undatedPost171.length) console.log(`note: ${undatedPost171.length} POST_171 deviation(s) name no release ("since": null) - ${[...new Set(undatedPost171)].join(', ')} (advisory)`);
 
 console.log(`validate-meta: ${sidecars.length} sidecars, ${ports.length} ports, ${errors} error(s)${interactionGaps.length ? ` (${interactionGaps.length} port(s) with no e2e interaction module, advisory)` : ''}.`);
 process.exit(errors ? 1 : 0);

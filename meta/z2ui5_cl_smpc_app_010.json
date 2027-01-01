@@ -20,10 +20,18 @@
     },
     {
       "type": "NOTE",
+      "target": [
+        "view:ComboBox.change"
+      ],
       "what": "the controller's onPopinLayoutChanged (byId(idProductsTable).setPopinLayout per the ComboBox selectedKey switch) is a pure client-side path: two-way bound ComboBox selectedKey feeding a popinLayout expression binding with the same GridLarge/GridSmall-else-Block fallback (extra attributes vs the original view, original change handler dropped) - no round-trip, same pattern as app 009; the expression can never emit an empty enum value."
     },
     {
       "type": "NOTE",
+      "target": [
+        "view:Button",
+        "view:Dialog",
+        "view:Text"
+      ],
       "what": "the controller-built sap.m.Dialog of onMessageDialogPress (title Message, type Message, a Text 'Success' as content, an OK beginButton Button that closes it) is rebuilt 1:1 as a core:FragmentDefinition shown via client->popup_display on the ColumnListItem press event; the OK Button closes roundtrip-free via the frontend action follow_up_action( cs_event-popup_close ), and the original's afterClose destroy is the framework's popup lifecycle. The Dialog, its Text and its Button are extra controls vs the original view.xml (controller-created there)."
     },
     {
@@ -32,6 +40,9 @@
     },
     {
       "type": "NOTE",
+      "target": [
+        "view:View.core:require"
+      ],
       "what": "the original derives the ObjectNumber weight state in its frontend Formatter.js (weightState: KG conversion + Success/Warning/Error thresholds). That is business logic, so - abap2UI5 being a thin frontend - it is computed in ABAP model_init into a WEIGHT_STATE field and bound state=\"{WEIGHT_STATE}\", not via a frontend formatter (core:require dropped). Visually 1:1 with the original."
     }
   ]

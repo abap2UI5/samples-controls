@@ -9,14 +9,23 @@
     "event_t_arg": true
   },
   "status": "checked",
-  "checked": {"date": "2026-11-15", "note": "verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note"},
+  "checked": {
+    "date": "2026-11-15",
+    "note": "verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note"
+  },
   "deviations": [
     {
       "type": "NOTE",
+      "target": [
+        "view:MultiComboBox.selectionFinish"
+      ],
       "what": "onSelectionFinish maps the picked MultiComboBox keys onto list.setSticky( ). Both are the same two-way bound table here (selectedKeys and sticky), so the sticky options follow the selection without a round-trip and the MultiComboBox.selectionFinish attribute is dropped."
     },
     {
       "type": "NOTE",
+      "target": [
+        "view:ToggleButton.press"
+      ],
       "what": "onToggleInfoToolbar hides the info toolbar while the button is pressed. The ToggleButton's pressed state is two-way bound and the info toolbar's visible is an expression binding over the same field, so the ToggleButton.press attribute is dropped."
     },
     {

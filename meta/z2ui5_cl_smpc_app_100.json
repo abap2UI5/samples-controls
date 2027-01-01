@@ -21,14 +21,26 @@
     },
     {
       "type": "NOTE",
+      "target": [
+        "view:Avatar.displayShape"
+      ],
       "what": "The navigate toast is simplified to a fixed message (the original shows the clicked link's text via navOrigin, a control reference that is not transportable as an event arg). Elements without an elementType (Generic pages, and the Address/Slogan rows) get the QuickViewGroupElementType default 'text', pages without displayShape (Generic) get the AvatarShape default 'Circle', and every element row seeds target '_blank' (the QuickViewGroupElement.target default) - absent JSON properties must not serialize as empty strings, which would override the UI5 defaults. The EmployeeData icon (a test-resources image) points at the OpenUI5 host."
     },
     {
       "type": "POST_171",
+      "since": "1.92",
+      "target": [
+        "api:sap.m.Avatar",
+        "api:sap.m.QuickViewPage.avatar"
+      ],
       "what": "sap.m.Avatar (control since 1.73) is kept 1:1 as the page icon via the QuickViewPage avatar aggregation, which itself is since UI5 1.92 - so the app needs UI5 >= 1.92 to render the avatar."
     },
     {
       "type": "POST_171",
+      "since": "1.84",
+      "target": [
+        "api:sap.m.Button.ariaHasPopup"
+      ],
       "what": "sap.m.Button.ariaHasPopup (since 1.84) is kept 1:1 on the four trigger buttons; needs UI5 >= 1.84."
     },
     {

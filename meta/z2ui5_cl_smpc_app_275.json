@@ -16,6 +16,9 @@
   "deviations": [
     {
       "type": "NOTE",
+      "target": [
+        "view:HTML"
+      ],
       "what": "the sample's style.css (one rule: .tileLayout floats left) is injected through an extra core:HTML style leaf (app 122/124/270 precedent) - one control the archived Page.view.xml does not have (core:HTML 0 -> 1). The literal braces of the CSS rule are escaped in the ABAP literal because the XMLView parser reads an unescaped brace in an attribute value as a binding."
     },
     {

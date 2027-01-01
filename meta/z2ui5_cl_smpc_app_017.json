@@ -24,10 +24,15 @@
     },
     {
       "type": "POST_171",
+      "since": "1.74",
       "what": "core:require (UI5 >= 1.74) on the view root loads z2ui5/model/formatter for the DRS2 minDate/maxDate Formatter.DateAbapDateToDateObject bindings - the app needs a UI5 release >= 1.74 to render it."
     },
     {
       "type": "POST_171",
+      "since": "1.95",
+      "target": [
+        "api:sap.m.DateRangeSelection.showCurrentDateButton"
+      ],
       "what": "showCurrentDateButton (since UI5 1.95) on DRS3 is newer than 1.71 but kept for the 1:1 port - the app needs a UI5 release >= 1.95 to render it."
     },
     {

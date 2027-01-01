@@ -10,10 +10,16 @@
     "note": "the tile press is a round-trip-free MESSAGE_BOX alert; only the scroll comes back to the backend"
   },
   "status": "checked",
-  "checked": {"date": "2026-11-15", "note": "verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note"},
+  "checked": {
+    "date": "2026-11-15",
+    "note": "verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note"
+  },
   "deviations": [
     {
       "type": "NOTE",
+      "target": [
+        "view:ObjectHeader.binding"
+      ],
       "what": "the ObjectHeader carries binding=\"{/ProductCollection/}\", so every one of its bindings is RELATIVE to that single record. The port folds it to root fields (app 229 idiom): DESCRIPTION, NAME, PRICE, CURRENCYCODE and SUPPLIERNAME, seeded verbatim from the sample's own data.json. The binding attribute itself has no counterpart once the paths are absolute."
     },
     {

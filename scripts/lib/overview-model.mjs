@@ -57,15 +57,15 @@ for (const mf of fs.readdirSync(META)) {
   // sample's required release is no longer a column of its own (dropped
   // 2026-07-29) but is still computed here: it drives the is_post171 flag behind
   // the Hide-newer-than-1.71 filter. It = the control since raised by any
-  // post-1.71 member the port keeps (POST_171 deviations note "since X.YZ").
+  // post-1.71 member the port keeps (the POST_171 deviations' `since`).
   const since = u.since || '';
   let release = since;
-  // the highest version mentioned across ALL the port's POST_171 deviation texts
-  // (every kept newer-than-1.71 member notes its @since). Take every X.Y(.Z)
-  // token, not just "since X.Y" - the texts phrase it many ways
-  // ("since UI5 1.84", "(since 1.97)", ">= 1.74", "OneByOne / TwoByOne (1.71)").
+  // raised by the `since` of every POST_171 the port carries - the release the
+  // kept member arrived with, a field of the deviation (until 2027-01 this
+  // took every X.Y token out of the deviation PROSE and kept the highest,
+  // which read "1.154" off a sentence about the runtime the port was tried on)
   for (const d of devs.filter((x) => x.type === 'POST_171')) {
-    for (const mm of d.what.matchAll(/\b(\d+\.\d+(?:\.\d+)?)\b/g)) release = verMax(release, mm[1]);
+    if (d.since) release = verMax(release, d.since);
   }
   // a since value is coloured orange when it is newer than UI5 1.71
   const overOneSeven = (v) => v !== '' && cmpVersion(v, MIN_UI5) > 0;

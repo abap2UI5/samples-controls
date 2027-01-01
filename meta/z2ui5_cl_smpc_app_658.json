@@ -9,18 +9,38 @@
     "event_t_arg": true
   },
   "status": "checked",
-  "checked": {"date": "2026-11-15", "note": "verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note"},
+  "checked": {
+    "date": "2026-11-15",
+    "note": "verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note"
+  },
   "deviations": [
     {
       "type": "POST_171",
+      "since": "1.124",
+      "target": [
+        "api:sap.m.plugins.UploadSetwithTable",
+        "view:UploadSetwithTable"
+      ],
       "what": "the sap.m.plugins.UploadSetwithTable control (since UI5 1.124) is newer than 1.71 and is the whole point of this sample - kept 1:1 in the table's dependents as plugins:UploadSetwithTable (the original's dotted plugins.UploadSetwithTable under the sap.m default namespace), with its rowConfiguration aggregation; the app needs a UI5 release >= 1.124. Every member it carries (uploadUrl, multiple, cloudFilePickerEnabled, the actions association, beforeUploadStarts, itemRenamed, uploadCompleted) is as new as the plugin."
     },
     {
       "type": "POST_171",
+      "since": "1.125",
+      "target": [
+        "api:sap.m.upload.ActionsPlaceholder",
+        "api:sap.m.upload.UploadItemConfiguration",
+        "view:UploadItemConfiguration"
+      ],
       "what": "the plugin's companion controls are kept 1:1 and are post-1.71 too: sap.m.upload.ActionsPlaceholder (@since 1.120, with placeholderFor - the toolbar slot the plugin renders its upload button into) and sap.m.upload.UploadItemConfiguration (@since 1.124; fileNamePath, mediaTypePath, urlPath, previewablePath and fileSizePath @1.124, isTrustedSourcePath @1.125), written upload:UploadItemConfiguration for the original's dotted upload.UploadItemConfiguration."
     },
     {
       "type": "POST_171",
+      "since": "1.77",
+      "target": [
+        "api:sap.m.Column.importance",
+        "api:sap.m.Table.autoPopinMode",
+        "api:sap.m.Table.hiddenInPopin"
+      ],
       "what": "sap.m.Column importance (@since 1.76) on the File Name and action columns, and sap.m.Table autoPopinMode (@since 1.76) and hiddenInPopin (@since 1.77), are kept 1:1 from the original table, as is its growing='true'."
     },
     {
