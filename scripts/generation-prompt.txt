@@ -129,7 +129,7 @@ Rules:
 - Must pass abaplint for ABAP_STANDARD, ABAP_CLOUD and ABAP_702 (downport).
 - The class carries NO ABAP Doc header. Write the port's sidecar
   meta/z2ui5_cl_smpc_app_<n>.json instead (sample, entity, file, batch, audit,
-  status, deviations) - see AGENTS.md section 5 and the port-a-sample guide; validate with
+  evidence - leave it {} -, deviations) - see AGENTS.md section 5 and the port-a-sample guide; validate with
   node scripts/validate-meta.mjs.
 - Any runtime asset URLs the sample uses (test-resources / resources images)
   also point at the OpenUI5 host (sdk.openui5.org), never SAPUI5.

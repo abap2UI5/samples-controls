@@ -138,6 +138,9 @@ const ports = walkFiles(SRC)
   .filter((f) => f.endsWith('.clas.abap') && /src\/\d+\/\d+\/[^/]+$/.test(f.split(path.sep).join('/')))
   .map((f) => path.basename(f, '.clas.abap'));
 
+// every class this repository owns, ports or not - what a note may name
+const ownClasses = new Set(walkFiles(SRC).filter((f) => f.endsWith('.clas.abap')).map((f) => path.basename(f, '.clas.abap').toLowerCase()));
+
 const sidecars = fs.existsSync(META)
   ? fs.readdirSync(META).filter((f) => f.endsWith('.json'))
   : [];
@@ -304,6 +307,17 @@ for (const sf of sidecars.sort()) {
         if (!/^[0-9a-f]{12}$/.test(e.code || '')) err(`${sf}: evidence.${kind}.code must be the 12-hex code hash of the class the evidence was taken on (node scripts/evidence.mjs stamp ${m.class || '<class>'} ${kind})`);
         const allowed = kind === 'live' ? ['date', 'code', 'scope', 'note'] : ['date', 'code'];
         for (const k of Object.keys(e)) if (!allowed.includes(k)) err(`${sf}: unknown evidence.${kind} field "${k}"`);
+        /* A note cites sibling ports ("same wire as app 042"), and a class
+         * it names has to exist. The shared prose gate
+         * (scripts/check-prose-names.mjs, owned by abap2UI5) reads
+         * `checked.note`, the field this note lived in until 2027-01; until
+         * that script learns `evidence.<kind>.note`, the names this
+         * repository owns are held here - 42 of the 59 notes carry one. */
+        if (typeof e.note === 'string') {
+          for (const [name] of e.note.matchAll(/z2ui5_cl_smpc_\w+/gi)) {
+            if (!ownClasses.has(name.toLowerCase())) err(`${sf}: evidence.${kind}.note names ${name}, which is not a class of this repository`);
+          }
+        }
         if (kind === 'live' && !LIVE_SCOPES.includes(e.scope)) err(`${sf}: evidence.live.scope must be one of ${LIVE_SCOPES.join(', ')} - "port" when this port was opened and tried, "collective" when it was part of a run recorded as a whole`);
       }
     }

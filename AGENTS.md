@@ -482,10 +482,11 @@ Rules:
   fails a **literal that names a renamed object**, which is why the overview
   app writes class names without their prefix).
 
-What each gate checks, what a failure means, every escape hatch, the
-per-workflow table, the four linter configs and the reasoning behind all of
-the above: **`.claude/skills/run-the-gates/SKILL.md`** — read it the moment a
-gate fails, and before declaring any skip or deviation to satisfy one.
+What each gate checks, what a failure means and every escape hatch:
+**`.claude/skills/run-the-gates/SKILL.md`** — read it the moment a gate
+fails, and before declaring any skip or deviation to satisfy one. The
+per-workflow table, the linter configs, the downport and the delivery
+branches: [`docs/ci.md`](docs/ci.md).
 
 ### Developer tooling — starting a port
 
@@ -634,16 +635,43 @@ repository.
 | `" @keywords` — search terms | first lines of `.clas.abap` | what somebody would type who does not know the sample exists |
 | upstream sample, port batch, audit findings, verification date, deviations | a sidecar (`meta/<class>.json`) | not properties of the class; written by machinery; long-form; changes on a different schedule |
 
-A sidecar does not travel — abapGit pulls `src/`, `meta/` never reaches the
-system — so what a reader in the system or on GitHub needs is on the class;
-what is a log entry about a process is beside it. All header lines are
-**generated** here: `" @keywords` (`npm run keywords`), `" @summary`
-(`npm run summary`, from the `ui5/descriptions.json` snapshot) and
-`" @origin` (`npm run origin`: sample, demo kit page, and the sidecar's
-evidence with `; code changed since` when the class moved). Each has a
-`check:` twin. The overview app writes its own.
+### Why the first three are not in a sidecar
 
-**The test, when a new field turns up:** *would this still be true if nobody
-ever ran a check again?* If yes it describes the sample and belongs on the
-class; if it only became true because somebody did something, it belongs in
-the sidecar. Long form: `docs/reference.md`.
+**A sidecar does not travel.** abapGit pulls `src/`; a `meta/` folder never
+reaches the SAP system. Three places that costs:
+
+1. **In the system it is simply absent** — which is why an overview app that
+   needs the data has to have it *baked in* by a generator.
+2. **A search engine drops somebody into the `.clas.abap` on GitHub** and the
+   code is all they get. This is the same argument `@docs` is a full URL for.
+3. **An AI reading the class file gets no metadata** unless its tooling happens
+   to know about `meta/`.
+
+A `"` comment costs the ABAP nothing — it is not `"!`, so SLIN/ATC does not
+report an unknown tag — and it cannot desync from the class, because it is in
+the class.
+
+### Why the rest is not on the class
+
+A deviation note with three paragraphs and a verification date is not a
+property of the class; it is a log entry about a process, usually written by a
+test run rather than by an author. Putting it in a `"` comment would bloat the
+source and would still be worse structured than JSON. That belongs beside the
+class, and the sidecar is right for it.
+
+### In this repository
+
+All three header lines are **generated**, and a port carries a fourth:
+`" @keywords` (`npm run keywords`, from the sidecar's `entity`, the `DESCRIPT`
+and the controls the port builds), `" @summary` (`npm run summary`, from the
+`ui5/descriptions.json` snapshot of the demo kit's own sentence) and
+`" @origin` (`npm run origin`: the sample, its demo kit page and the
+sidecar's evidence, with `; code changed since` when the class moved after
+it). Each has a `check:` twin that holds the line to its source; the overview
+app writes its own. Long form: `docs/reference.md`.
+
+### The test, when a new field turns up
+
+Ask: *would this still be true if nobody ever ran a check again?* If yes it
+describes the sample and belongs on the class. If it only became true because
+somebody did something, it belongs in the sidecar.

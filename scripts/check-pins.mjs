@@ -356,7 +356,9 @@ function sidecarProse(file) {
   (doc.deviations ?? []).forEach((d, i) => {
     if (typeof d?.what === 'string') out.push({ label: `${at} deviations[${i}].what`, text: d.what });
   });
-  for (const [key, holder] of [['audit', doc.audit], ['checked', doc.checked]]) {
+  // the notes: audit.note, and the note a live check or a read carries
+  // (`evidence.<kind>.note` - `checked.note` until 2027-01)
+  for (const [key, holder] of [['audit', doc.audit], ...Object.entries(doc.evidence ?? {}).map(([k, v]) => [`evidence.${k}`, v])]) {
     if (typeof holder?.note === 'string') out.push({ label: `${at} ${key}.note`, text: holder.note });
   }
   for (const key of ['render_smoke', 'structural_diff', 'data_fidelity', 'property_gate']) {

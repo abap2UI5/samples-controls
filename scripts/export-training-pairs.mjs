@@ -11,12 +11,14 @@
  *           the shared ui5/mock/*.json the sample references
  *   output: the port's ABAP class + its typed deviations (the sidecar)
  *
- * By default only `checked` ports are exported (live-verified pairs are the
- * only ones worth training on — TRAINING.md quality ladder); --all exports
- * every status (for counting/inspection). Hold-out samples (ui5/holdout.json)
- * are ALWAYS excluded — they measure the agent and must never train it.
+ * By default only ports with `live` evidence are exported (pairs somebody
+ * ran are the only ones worth training on — TRAINING.md "Evidence");
+ * --fresh narrows that to ports whose code is still the code that was run,
+ * --all exports every port (for counting/inspection). Hold-out ports
+ * (`"holdout": true`, ui5/holdout.json) are ALWAYS excluded — they measure
+ * the agent and must never train it.
  *
- * Run:  node scripts/export-training-pairs.mjs [--all] [--out pairs.jsonl]
+ * Run:  node scripts/export-training-pairs.mjs [--all | --fresh] [--out pairs.jsonl]
  */
 
 import fs from 'fs';

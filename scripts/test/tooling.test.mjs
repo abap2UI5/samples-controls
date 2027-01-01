@@ -2431,7 +2431,8 @@ test('check-agents: the budget, the dated-paragraph pin, dead pointers and lost 
     fs.copyFileSync(path.join(REPO, 'scripts', 'check-agents.mjs'), path.join(root, 'scripts', 'check-agents.mjs'));
     fs.writeFileSync(path.join(root, 'docs', 'reference.md'), '# long form\n');
     const sections = Array.from({ length: 10 }, (_, i) => `## ${i + 1}. Section\n\nA rule.\n`).join('\n');
-    const write = (extra = '') => fs.writeFileSync(path.join(root, 'AGENTS.md'), `# AGENTS.md\n\nSee docs/reference.md.\n\n${sections}\n${extra}`);
+    const shared = '## Metadata: what goes on the class, and what goes beside it\n\nShared.\n\n### In this repository\n\nOurs.\n';
+    const write = (extra = '') => fs.writeFileSync(path.join(root, 'AGENTS.md'), `# AGENTS.md\n\nSee docs/reference.md.\n\n${sections}\n${extra}\n${shared}`);
     const run = () => spawnSync('node', [path.join(root, 'scripts', 'check-agents.mjs')], { encoding: 'utf8' });
 
     write();
@@ -2458,6 +2459,7 @@ test('check-agents: the budget, the dated-paragraph pin, dead pointers and lost 
     r = run();
     assert.equal(r.status, 1);
     assert.match(r.stdout, /section 6 is gone/);
+    assert.match(r.stdout, /"### In this repository" is gone - the Metadata section is a checked copy/);
   } finally {
     fs.rmSync(root, { recursive: true, force: true });
   }

@@ -161,7 +161,7 @@ repositories lives in the
 | [`AGENTS.md`](AGENTS.md) | The complete generation rulebook (conventions, skeleton, gates) — [`CLAUDE.md`](CLAUDE.md) points here |
 | [`CONTRIBUTING.md`](CONTRIBUTING.md) | How to change a generated repository: what not to hand-edit, and the commands CI runs |
 | [`CAPABILITIES.md`](CAPABILITIES.md) | What abap2UI5 can express — each entry backed by a proving port or a source-verified trace |
-| [`TRAINING.md`](TRAINING.md) | The improvement loop: batches, quality ladder, reference repositories |
+| [`TRAINING.md`](TRAINING.md) | The improvement loop: batches, evidence, the hold-out probe, reference repositories |
 | [`STATUS.md`](STATUS.md) | Generated point-in-time state + the open findings backlog |
 | [`E2E.md`](E2E.md) | How to run and debug the Playwright e2e smoke against the real transpiled backend |
 | [`SAMPLES.md`](SAMPLES.md) | The catalogue: every port with what it shows, grouped by UI5 library — the same page shape as [samples](https://github.com/abap2UI5/samples/blob/main/SAMPLES.md) and [samples-stack](https://github.com/abap2UI5/samples-stack/blob/main/SAMPLES.md) |

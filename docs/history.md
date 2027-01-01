@@ -7,7 +7,38 @@ same-change discipline as AGENTS.md §10). The current point-in-time state
 [STATUS.md](../STATUS.md). Numbers quoted inside these sections are snapshots
 of their date and are NOT kept current._
 
-## 2027-01-01 (latest) — AGENTS.md on a budget: 113 KB to 38 KB, long forms moved, a gate
+## 2027-01-01 (latest) — second pass over the evidence change: what it left behind
+
+A read of everything that still spoke of the status ladder after it was
+replaced by evidence, and of what the AGENTS.md budget had broken.
+
+- **`TRAINING.md` still taught the ladder** - the "Quality ladder" table,
+  "promote the port in its sidecar (`status: "checked"`)", a sidecar example
+  with `status` / `checked`. A generator following it would have written keys
+  `validate-meta` refuses. Rewritten as "Evidence - what is known about a
+  port"; the batch steps name `scripts/evidence.mjs stamp`.
+  `scripts/generation-prompt.txt` listed `status` among the sidecar fields.
+- **Two prose gates read a field that no longer exists.** `check-pins` and
+  the shared `check-prose-names` both read `checked.note`; the note moved to
+  `evidence.live.note`, so 59 notes (42 naming a sibling class) dropped out
+  of both without either saying so. `check-pins` reads `evidence.<kind>.note`
+  now. `check-prose-names` is a copy owned by abap2UI5
+  (`.github/shared/`, synced by `sync-shared`), so it is NOT edited here;
+  until it learns the field, `validate-meta` holds the names this repository
+  owns in those notes.
+- **The AGENTS.md budget had turned a gate red in another repository.** The
+  Metadata section is a checked copy of abap2UI5's
+  `.github/shared/agents-metadata.md` (its `check:shared`), and only
+  "### In this repository" is ours. Shortening the section dropped that
+  heading and the shared text. Restored in full (AGENTS.md is 39 KB of 45);
+  `check-agents` now refuses a file without the two headings, so the next
+  diet cannot repeat it. The comparison itself still runs only in abap2UI5.
+- **The run-the-gates skill had doubled** to 46 KB when it took the long form
+  of §6. A skill loads whole the moment a gate fails. The workflow table,
+  linter configs, downport and delivery branches are `docs/ci.md` now; the
+  skill is back to what a gate means and how to answer it (23 KB).
+
+## 2027-01-01 — AGENTS.md on a budget: 113 KB to 38 KB, long forms moved, a gate
 
 AGENTS.md says of itself "never grow this file with step-specific material -
 keeping it lean is what keeps it loadable in every session", and stood at

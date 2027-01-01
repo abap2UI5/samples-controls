@@ -19,8 +19,10 @@
  *  2. DATED PARAGRAPHS - a paragraph that carries a date is usually history
  *     ("until 2026-08-18 this was ..."), and history belongs in
  *     docs/history.md or a long form. The count is pinned and may only fall.
- *  3. POINTERS - every guide this file names exists, and the section numbers
- *     the rest of the repository cites ("AGENTS §6") are still headings.
+ *  3. POINTERS - every guide this file names exists, the section numbers the
+ *     rest of the repository cites ("AGENTS §6") are still headings, and so
+ *     are the two headings of the Metadata block, which is shared text that
+ *     abap2UI5's `check:shared` compares.
  *
  * Exit 0 clean, 1 on a finding.
  */
@@ -61,6 +63,14 @@ for (const ref of new Set(text.match(/(?:docs|\.claude\/skills|scripts\/probes)\
 }
 for (let n = 1; n <= SECTIONS; n++) {
   if (!new RegExp(`^## ${n}\\. `, 'm').test(text)) errors.push(`section ${n} is gone - "AGENTS §${n}" is cited across scripts, skills and sidecars; keep the heading "## ${n}. ..."`);
+}
+
+// The Metadata block is shared text: abap2UI5's `check:shared` compares it
+// with its own .github/shared/agents-metadata.md, minus the one subsection
+// this repository adds. Shortening it here turns a gate red in ANOTHER
+// repository (it did, on the day this file was put on its budget).
+for (const heading of ['## Metadata: what goes on the class, and what goes beside it', '### In this repository']) {
+  if (!text.split('\n').includes(heading)) errors.push(`the heading "${heading}" is gone - the Metadata section is a checked copy of abap2UI5's .github/shared/agents-metadata.md and only "### In this repository" is this repository's to edit`);
 }
 
 for (const n of notes) console.log(`note: ${n}`);
