@@ -33,10 +33,10 @@ CLASS z2ui5_cl_smpc_app_409 IMPLEMENTATION.
   METHOD z2ui5_if_app~main.
 
     me->client = client.
-    IF client->check_on_init( ).
+    IF client->check_on_init( ) IS NOT INITIAL.
       model_init( ).
       view_display( ).
-    ELSEIF client->check_on_navigated( ).
+    ELSEIF client->check_on_navigated( ) IS NOT INITIAL.
       view_display( ).
     ENDIF.
 
@@ -48,11 +48,13 @@ CLASS z2ui5_cl_smpc_app_409 IMPLEMENTATION.
     " the inline styles of the two block views' html:div, as a core:HTML style
     " tag (braces escaped as \{ \}, the view parser reads them as a binding).
     " display and box-sizing restore the plain div behaviour on the m:VBox
-    DATA(css) = `<style>.outerBlock,.innerBlock\{display:block;box-sizing:content-box\}` &&
+    DATA css TYPE string.
+    DATA view TYPE REF TO z2ui5_cl_ui5_view_builder.
+    css = `<style>.outerBlock,.innerBlock\{display:block;box-sizing:content-box\}` &&
                 `.outerBlock\{height:24em;background-color:#A9EAFF\}` &&
                 `.innerBlock\{height:16em;background-color:#E3F2FD;margin:1em;padding:1em\}</style>`.
 
-    DATA(view) = z2ui5_cl_ui5_view_builder=>factory( ).
+    view = z2ui5_cl_ui5_view_builder=>factory( ).
 
     " Block->content inlining: the blocks aggregation holds the custom BlockBase
     " blockinblock:Block, whose view instantiates a second BlockBase
@@ -114,7 +116,10 @@ CLASS z2ui5_cl_smpc_app_409 IMPLEMENTATION.
 
   METHOD model_init.
 
-    vendor = VALUE #( details = VALUE #( vendorname = `Robotech Supplies Ltd.` city = `Walldorf` ) ).
+    CLEAR vendor.
+    CLEAR vendor-details.
+    vendor-details-vendorname = `Robotech Supplies Ltd.`.
+    vendor-details-city = `Walldorf`.
 
   ENDMETHOD.
 

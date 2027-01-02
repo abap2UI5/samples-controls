@@ -44,12 +44,12 @@ CLASS z2ui5_cl_smpc_app_249 IMPLEMENTATION.
   METHOD z2ui5_if_app~main.
 
     me->client = client.
-    IF client->check_on_init( ).
+    IF client->check_on_init( ) IS NOT INITIAL.
       model_init( ).
       view_display( ).
-    ELSEIF client->check_on_navigated( ).
+    ELSEIF client->check_on_navigated( ) IS NOT INITIAL.
       view_display( ).
-    ELSEIF client->check_on_event( ).
+    ELSEIF client->check_on_event( ) IS NOT INITIAL.
       on_event( ).
     ENDIF.
 
@@ -58,7 +58,8 @@ CLASS z2ui5_cl_smpc_app_249 IMPLEMENTATION.
 
   METHOD view_display.
 
-    DATA(view) = z2ui5_cl_ui5_view_builder=>factory( ).
+    DATA view TYPE REF TO z2ui5_cl_ui5_view_builder.
+    view = z2ui5_cl_ui5_view_builder=>factory( ).
 
     view->ele( n = `View` ns = `mvc`
         )->a( n = `xmlns`      v = `sap.m`
@@ -305,20 +306,48 @@ CLASS z2ui5_cl_smpc_app_249 IMPLEMENTATION.
   METHOD badge_min_apply.
 
     " BUTTON_IDS.forEach: only the two Default buttons, never the Attention ones
+    DATA temp1 TYPE string_table.
+    DATA temp2 LIKE LINE OF temp1.
+    DATA temp3 TYPE string_table.
+    DATA temp4 LIKE LINE OF temp3.
+    CLEAR temp1.
+    INSERT `DefaultIconButton` INTO TABLE temp1.
+    INSERT `setBadgeMinValue` INTO TABLE temp1.
+    temp2 = |{ min_accepted }|.
+    INSERT temp2 INTO TABLE temp1.
     client->follow_up_action( val   = client->cs_event-control_by_id
-                              t_arg = VALUE #( ( `DefaultIconButton` ) ( `setBadgeMinValue` ) ( |{ min_accepted }| ) ) ).
+                              t_arg = temp1 ).
+    CLEAR temp3.
+    INSERT `DefaultTextButton` INTO TABLE temp3.
+    INSERT `setBadgeMinValue` INTO TABLE temp3.
+    temp4 = |{ min_accepted }|.
+    INSERT temp4 INTO TABLE temp3.
     client->follow_up_action( val   = client->cs_event-control_by_id
-                              t_arg = VALUE #( ( `DefaultTextButton` ) ( `setBadgeMinValue` ) ( |{ min_accepted }| ) ) ).
+                              t_arg = temp3 ).
 
   ENDMETHOD.
 
 
   METHOD badge_max_apply.
 
+    DATA temp5 TYPE string_table.
+    DATA temp6 LIKE LINE OF temp5.
+    DATA temp7 TYPE string_table.
+    DATA temp8 LIKE LINE OF temp7.
+    CLEAR temp5.
+    INSERT `DefaultIconButton` INTO TABLE temp5.
+    INSERT `setBadgeMaxValue` INTO TABLE temp5.
+    temp6 = |{ max_accepted }|.
+    INSERT temp6 INTO TABLE temp5.
     client->follow_up_action( val   = client->cs_event-control_by_id
-                              t_arg = VALUE #( ( `DefaultIconButton` ) ( `setBadgeMaxValue` ) ( |{ max_accepted }| ) ) ).
+                              t_arg = temp5 ).
+    CLEAR temp7.
+    INSERT `DefaultTextButton` INTO TABLE temp7.
+    INSERT `setBadgeMaxValue` INTO TABLE temp7.
+    temp8 = |{ max_accepted }|.
+    INSERT temp8 INTO TABLE temp7.
     client->follow_up_action( val   = client->cs_event-control_by_id
-                              t_arg = VALUE #( ( `DefaultTextButton` ) ( `setBadgeMaxValue` ) ( |{ max_accepted }| ) ) ).
+                              t_arg = temp7 ).
 
   ENDMETHOD.
 

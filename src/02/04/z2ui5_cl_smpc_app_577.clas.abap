@@ -11,7 +11,7 @@ CLASS z2ui5_cl_smpc_app_577 DEFINITION PUBLIC.
         tablename   TYPE string,
         sectionname TYPE string,
       END OF ty_s_section.
-    TYPES ty_t_section TYPE STANDARD TABLE OF ty_s_section WITH EMPTY KEY.
+    TYPES ty_t_section TYPE STANDARD TABLE OF ty_s_section WITH DEFAULT KEY.
 
     DATA t_sections TYPE ty_t_section.
     " the FlexibleColumnLayout state the router drives in the original
@@ -42,12 +42,12 @@ CLASS z2ui5_cl_smpc_app_577 IMPLEMENTATION.
   METHOD z2ui5_if_app~main.
 
     me->client = client.
-    IF client->check_on_init( ).
+    IF client->check_on_init( ) IS NOT INITIAL.
       model_init( ).
       view_display( ).
-    ELSEIF client->check_on_navigated( ).
+    ELSEIF client->check_on_navigated( ) IS NOT INITIAL.
       view_display( ).
-    ELSEIF client->check_on_event( ).
+    ELSEIF client->check_on_event( ) IS NOT INITIAL.
       on_event( ).
     ENDIF.
 
@@ -60,14 +60,18 @@ CLASS z2ui5_cl_smpc_app_577 IMPLEMENTATION.
     " MidColumnFullScreen`): the live hash rides in s_config-hash on every
     " request; applying it is idempotent, so a rebuild whose hash matches the
     " state simply re-derives it
-    DATA(hash) = client->get( )-s_config-hash.
+    DATA hash TYPE z2ui5_if_client=>ty_s_get-s_config-hash.
+    DATA view TYPE REF TO z2ui5_cl_ui5_view_builder.
+    DATA fcl TYPE REF TO z2ui5_cl_ui5_view_builder.
+    DATA temp1 TYPE string_table.
+    hash = client->get( )-s_config-hash.
     IF hash IS NOT INITIAL AND hash <> `#`.
       hash_apply( hash ).
     ENDIF.
 
-    DATA(view) = z2ui5_cl_ui5_view_builder=>factory( ).
+    view = z2ui5_cl_ui5_view_builder=>factory( ).
 
-    DATA(fcl) = view->ele( n = `View` ns = `mvc`
+    fcl = view->ele( n = `View` ns = `mvc`
         )->a( n = `height`     v = `100%`
         )->a( n = `xmlns`      v = `sap.m`
         )->a( n = `xmlns:f`    v = `sap.f`
@@ -209,8 +213,10 @@ CLASS z2ui5_cl_smpc_app_577 IMPLEMENTATION.
     " the manifest patterns spell it, and a hash change the app did not
     " write (browser Back/Forward, a manual edit) round-trips as
     " HASH_CHANGED. Re-asserted per render - it dies with an app switch
+    CLEAR temp1.
+    INSERT `HASH_CHANGED` INTO TABLE temp1.
     client->follow_up_action( val   = client->cs_event-hash_attach_changed
-                              t_arg = VALUE #( ( `HASH_CHANGED` ) ) ).
+                              t_arg = temp1 ).
 
     " _onListMatched on the first rendering: a deep link '#/3' selects the
     " indexed section. A rebuilt ObjectPage is back on its first section while
@@ -229,15 +235,21 @@ CLASS z2ui5_cl_smpc_app_577 IMPLEMENTATION.
     " sections are runtime clones, addressed positionally as an aggregation
     " item - <id>/<aggregation>/<index>, resolved on the client where the ids
     " are known
+    DATA temp3 TYPE string_table.
+    DATA temp1 LIKE LINE OF temp3.
+    CLEAR temp3.
+    INSERT `ObjectPageLayout` INTO TABLE temp3.
+    INSERT `setSelectedSection` INTO TABLE temp3.
+    temp1 = |ObjectPageLayout/sections/{ section_ix }|.
+    INSERT temp1 INTO TABLE temp3.
     client->follow_up_action( val   = client->cs_event-control_by_id
-                              t_arg = VALUE #( ( `ObjectPageLayout` )
-                                               ( `setSelectedSection` )
-                                               ( |ObjectPageLayout/sections/{ section_ix }| ) ) ).
+                              t_arg = temp3 ).
 
   ENDMETHOD.
 
 
   METHOD on_event.
+        DATA ix TYPE string.
 
     CASE client->get_event( ).
 
@@ -259,7 +271,7 @@ CLASS z2ui5_cl_smpc_app_577 IMPLEMENTATION.
       WHEN `NAVIGATE`.
         " _updateUrlOnNavigate: the anchor-bar selection writes the section
         " index into the URL
-        DATA(ix) = client->get_event_arg( ).
+        ix = client->get_event_arg( ).
         IF ix CO `0123456789` AND ix IS NOT INITIAL AND strlen( ix ) <= 4.
           section_ix = ix.
           route      = `list`.
@@ -294,16 +306,35 @@ CLASS z2ui5_cl_smpc_app_577 IMPLEMENTATION.
     " the router's routeMatched, read side. The original's patterns:
     " '' (list start), '{section}' (the ':section:' list route, a section
     " INDEX), 'detail/{layout}'
-    DATA(path) = hash.
+    DATA path LIKE hash.
+    DATA t_seg TYPE STANDARD TABLE OF string WITH DEFAULT KEY.
+    DATA temp5 TYPE string.
+    DATA temp6 TYPE string.
+    DATA seg1 LIKE temp5.
+    DATA temp7 TYPE string.
+    DATA temp8 TYPE string.
+    DATA seg2 LIKE temp7.
+        DATA temp9 TYPE string.
+    path = hash.
     IF path CS `#`.
       path = substring_after( val = path sub = `#` ).
     ENDIF.
     path = shift_left( val = path sub = `/` ).
-    SPLIT path AT `/` INTO TABLE DATA(t_seg).
+    SPLIT path AT `/` INTO TABLE t_seg.
     DELETE t_seg WHERE table_line IS INITIAL.
 
-    DATA(seg1) = VALUE string( t_seg[ 1 ] OPTIONAL ).
-    DATA(seg2) = VALUE string( t_seg[ 2 ] OPTIONAL ).
+    CLEAR temp5.
+    READ TABLE t_seg INTO temp6 INDEX 1.
+    IF sy-subrc = 0.
+      temp5 = temp6.
+    ENDIF.
+    seg1 = temp5.
+    CLEAR temp7.
+    READ TABLE t_seg INTO temp8 INDEX 2.
+    IF sy-subrc = 0.
+      temp7 = temp8.
+    ENDIF.
+    seg2 = temp7.
 
     CASE seg1.
       WHEN ``.
@@ -313,7 +344,12 @@ CLASS z2ui5_cl_smpc_app_577 IMPLEMENTATION.
 
       WHEN `detail`.
         route  = `detail`.
-        layout = COND #( WHEN seg2 IS NOT INITIAL THEN seg2 ELSE `MidColumnFullScreen` ).
+        IF seg2 IS NOT INITIAL.
+          temp9 = seg2.
+        ELSE.
+          temp9 = `MidColumnFullScreen`.
+        ENDIF.
+        layout = temp9.
 
       WHEN OTHERS.
         " the single-segment ':section:' list route, e.g. '#/3'
@@ -356,19 +392,46 @@ CLASS z2ui5_cl_smpc_app_577 IMPLEMENTATION.
   METHOD model_init.
 
     " webapp/data/sections.json - the twelve sections
-    t_sections = VALUE #(
-      ( tablename = `Navigate to section 0`  sectionname = `Section 0` )
-      ( tablename = `Navigate to section 1`  sectionname = `Section 1` )
-      ( tablename = `Navigate to section 2`  sectionname = `Section 2` )
-      ( tablename = `Navigate to section 3`  sectionname = `Section 3` )
-      ( tablename = `Navigate to section 4`  sectionname = `Section 4` )
-      ( tablename = `Navigate to section 5`  sectionname = `Section 5` )
-      ( tablename = `Navigate to section 6`  sectionname = `Section 6` )
-      ( tablename = `Navigate to section 7`  sectionname = `Section 7` )
-      ( tablename = `Navigate to section 8`  sectionname = `Section 8` )
-      ( tablename = `Navigate to section 9`  sectionname = `Section 9` )
-      ( tablename = `Navigate to section 10` sectionname = `Section 10` )
-      ( tablename = `Navigate to section 11` sectionname = `Section 11` ) ).
+    DATA temp10 TYPE z2ui5_cl_smpc_app_577=>ty_t_section.
+    DATA temp11 LIKE LINE OF temp10.
+    CLEAR temp10.
+    temp11-tablename = `Navigate to section 0`.
+    temp11-sectionname = `Section 0`.
+    INSERT temp11 INTO TABLE temp10.
+    temp11-tablename = `Navigate to section 1`.
+    temp11-sectionname = `Section 1`.
+    INSERT temp11 INTO TABLE temp10.
+    temp11-tablename = `Navigate to section 2`.
+    temp11-sectionname = `Section 2`.
+    INSERT temp11 INTO TABLE temp10.
+    temp11-tablename = `Navigate to section 3`.
+    temp11-sectionname = `Section 3`.
+    INSERT temp11 INTO TABLE temp10.
+    temp11-tablename = `Navigate to section 4`.
+    temp11-sectionname = `Section 4`.
+    INSERT temp11 INTO TABLE temp10.
+    temp11-tablename = `Navigate to section 5`.
+    temp11-sectionname = `Section 5`.
+    INSERT temp11 INTO TABLE temp10.
+    temp11-tablename = `Navigate to section 6`.
+    temp11-sectionname = `Section 6`.
+    INSERT temp11 INTO TABLE temp10.
+    temp11-tablename = `Navigate to section 7`.
+    temp11-sectionname = `Section 7`.
+    INSERT temp11 INTO TABLE temp10.
+    temp11-tablename = `Navigate to section 8`.
+    temp11-sectionname = `Section 8`.
+    INSERT temp11 INTO TABLE temp10.
+    temp11-tablename = `Navigate to section 9`.
+    temp11-sectionname = `Section 9`.
+    INSERT temp11 INTO TABLE temp10.
+    temp11-tablename = `Navigate to section 10`.
+    temp11-sectionname = `Section 10`.
+    INSERT temp11 INTO TABLE temp10.
+    temp11-tablename = `Navigate to section 11`.
+    temp11-sectionname = `Section 11`.
+    INSERT temp11 INTO TABLE temp10.
+    t_sections = temp10.
 
   ENDMETHOD.
 

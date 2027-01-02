@@ -25,9 +25,9 @@ CLASS z2ui5_cl_smpc_app_363 DEFINITION PUBLIC.
       BEGIN OF ty_s_name,
         name TYPE string,
       END OF ty_s_name.
-    DATA t_products   TYPE STANDARD TABLE OF ty_s_product WITH EMPTY KEY.
-    DATA t_suppliers  TYPE STANDARD TABLE OF ty_s_name WITH EMPTY KEY.
-    DATA t_categories TYPE STANDARD TABLE OF ty_s_name WITH EMPTY KEY.
+    DATA t_products   TYPE STANDARD TABLE OF ty_s_product WITH DEFAULT KEY.
+    DATA t_suppliers  TYPE STANDARD TABLE OF ty_s_name WITH DEFAULT KEY.
+    DATA t_categories TYPE STANDARD TABLE OF ty_s_name WITH DEFAULT KEY.
 
     " the Inputs and the Table are bound to DIFFERENT fields on purpose: an
     " Input writes its value back as a STRING, and feeding that into the
@@ -69,12 +69,12 @@ CLASS z2ui5_cl_smpc_app_363 IMPLEMENTATION.
   METHOD z2ui5_if_app~main.
 
     me->client = client.
-    IF client->check_on_init( ).
+    IF client->check_on_init( ) IS NOT INITIAL.
       model_init( ).
       view_display( ).
-    ELSEIF client->check_on_navigated( ).
+    ELSEIF client->check_on_navigated( ) IS NOT INITIAL.
       view_display( ).
-    ELSEIF client->check_on_event( ).
+    ELSEIF client->check_on_event( ) IS NOT INITIAL.
       on_event( ).
     ENDIF.
 
@@ -83,12 +83,19 @@ CLASS z2ui5_cl_smpc_app_363 IMPLEMENTATION.
 
   METHOD view_display.
 
-    DATA(view) = z2ui5_cl_ui5_view_builder=>factory( ).
+    DATA view TYPE REF TO z2ui5_cl_ui5_view_builder.
+    DATA temp1 TYPE string_table.
+    view = z2ui5_cl_ui5_view_builder=>factory( ).
 
     " the freeze demo: the three count Inputs are two-way bound and the Table's
     " fixedColumnCount and the rowMode's fixedTopRowCount / fixedBottomRowCount
     " bind the same fields, so the Apply press only clamps them in ABAP - the
     " validation the original does in buttonPress before calling the setters.
+    CLEAR temp1.
+    INSERT `MESSAGE_TOAST` INTO TABLE temp1.
+    INSERT `show` INTO TABLE temp1.
+    INSERT `Details for product with id {0}` INTO TABLE temp1.
+    INSERT `${PRODUCTID}` INTO TABLE temp1.
     view->ele( n = `View` ns = `mvc`
         )->a( n = `xmlns`      v = `sap.ui.table`
         )->a( n = `xmlns:trm`  v = `sap.ui.table.rowmodes`
@@ -262,10 +269,7 @@ CLASS z2ui5_cl_smpc_app_363 IMPLEMENTATION.
                                     )->a( n = `text`  v = `Show Details`
                                     )->a( n = `press` v = client->follow_up_action(
                                               val   = client->cs_event-control_global
-                                              t_arg = VALUE #( ( `MESSAGE_TOAST` )
-                                                               ( `show` )
-                                                               ( `Details for product with id {0}` )
-                                                               ( `${PRODUCTID}` ) ) )
+                                              t_arg = temp1 )
 
                             )->end(
                         )->end(
@@ -421,297 +425,1821 @@ CLASS z2ui5_cl_smpc_app_363 IMPLEMENTATION.
     " the typed CheckBox binding expects, and the two Available formatters of
     " the controller are precomputed into AVAILABLESTATE / AVAILABLEICON, since
     " business logic belongs in the backend.
-    t_products = VALUE #(
-      ( name = `Notebook Basic 15` productid = `HT-1000` quantity = 10 status = `Available` availablestate = `Success` availableicon = `sap-icon://accept` price = 956 currencycode = `EUR`
-        suppliername = `Very Best Screens` productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1000.jpg` heavy = `false` category = `Laptops` deliverydate = 1784764800000 )
-      ( name = `Notebook Basic 17` productid = `HT-1001` quantity = 20 status = `Available` availablestate = `Success` availableicon = `sap-icon://accept` price = 1249 currencycode = `EUR`
-        suppliername = `Very Best Screens` productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1001.jpg` heavy = `false` category = `Laptops` deliverydate = 1784419200000 )
-      ( name = `Notebook Basic 18` productid = `HT-1002` quantity = 10 status = `Available` availablestate = `Success` availableicon = `sap-icon://accept` price = 1570 currencycode = `EUR`
-        suppliername = `Very Best Screens` productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1002.jpg` heavy = `false` category = `Laptops` deliverydate = 1784073600000 )
-      ( name = `Notebook Basic 19` productid = `HT-1003` quantity = 15 status = `Out of Stock` availablestate = `Error` availableicon = `sap-icon://decline` price = 1650 currencycode = `EUR`
-        suppliername = `Smartcards` productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1003.jpg` heavy = `false` category = `Laptops` deliverydate = 1783728000000 )
-      ( name = `ITelO Vault` productid = `HT-1007` quantity = 15 status = `Out of Stock` availablestate = `Error` availableicon = `sap-icon://decline` price = 299 currencycode = `EUR`
-        suppliername = `Technocom` productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1007.jpg` heavy = `false` category = `Accessories` deliverydate = 1783382400000 )
-      ( name = `Notebook Professional 15` productid = `HT-1010` quantity = 16 status = `Out of Stock` availablestate = `Error` availableicon = `sap-icon://decline` price = 1999 currencycode = `EUR`
-        suppliername = `Very Best Screens` productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1010.jpg` heavy = `false` category = `Accessories` deliverydate = 1783036800000 )
-      ( name = `Notebook Professional 17` productid = `HT-1011` quantity = 17 status = `Out of Stock` availablestate = `Error` availableicon = `sap-icon://decline` price = 2299 currencycode = `EUR`
-        suppliername = `Very Best Screens` productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1011.jpg` heavy = `false` category = `Laptops` deliverydate = 1782691200000 )
-      ( name = `ITelO Vault Net` productid = `HT-1020` quantity = 14 status = `Discontinued` availablestate = `Error` availableicon = `sap-icon://decline` price = 459 currencycode = `EUR`
-        suppliername = `Technocom` productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1020.jpg` heavy = `false` category = `Accessories` deliverydate = 1782345600000 )
-      ( name = `ITelO Vault SAT` productid = `HT-1021` quantity = 50 status = `Available` availablestate = `Success` availableicon = `sap-icon://accept` price = 149 currencycode = `EUR`
-        suppliername = `Technocom` productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1021.jpg` heavy = `false` category = `Accessories` deliverydate = 1782000000000 )
-      ( name = `Comfort Easy` productid = `HT-1022` quantity = 30 status = `Out of Stock` availablestate = `Error` availableicon = `sap-icon://decline` price = 1679 currencycode = `EUR`
-        suppliername = `Technocom` productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1022.jpg` heavy = `false` category = `Accessories` deliverydate = 1781654400000 )
-      ( name = `Comfort Senior` productid = `HT-1023` quantity = 24 status = `Available` availablestate = `Success` availableicon = `sap-icon://accept` price = 512 currencycode = `EUR`
-        suppliername = `Technocom` productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1023.jpg` heavy = `false` category = `Accessories` deliverydate = 1784764800000 )
-      ( name = `Ergo Screen E-I` productid = `HT-1030` quantity = 14 status = `Available` availablestate = `Success` availableicon = `sap-icon://accept` price = 230 currencycode = `EUR`
-        suppliername = `Very Best Screens` productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1030.jpg` heavy = `false` category = `Flat Screen Monitors` deliverydate = 1784419200000 )
-      ( name = `Ergo Screen E-II` productid = `HT-1031` quantity = 24 status = `Available` availablestate = `Success` availableicon = `sap-icon://accept` price = 285 currencycode = `EUR`
-        suppliername = `Very Best Screens` productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1031.jpg` heavy = `false` category = `Flat Screen Monitors` deliverydate = 1784073600000 )
-      ( name = `Ergo Screen E-III` productid = `HT-1032` quantity = 50 status = `Out of Stock` availablestate = `Error` availableicon = `sap-icon://decline` price = 345 currencycode = `EUR`
-        suppliername = `Very Best Screens` productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1032.jpg` heavy = `false` category = `Flat Screen Monitors` deliverydate = 1783728000000 )
-      ( name = `Flat Basic` productid = `HT-1035` quantity = 23 status = `Available` availablestate = `Success` availableicon = `sap-icon://accept` price = 399 currencycode = `EUR`
-        suppliername = `Very Best Screens` productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1035.jpg` heavy = `false` category = `Flat Screen Monitors` deliverydate = 1783382400000 )
-      ( name = `Flat Future` productid = `HT-1036` quantity = 22 status = `Available` availablestate = `Success` availableicon = `sap-icon://accept` price = 430 currencycode = `EUR`
-        suppliername = `Very Best Screens` productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1036.jpg` heavy = `false` category = `Flat Screen Monitors` deliverydate = 1783036800000 )
-      ( name = `Flat XL` productid = `HT-1037` quantity = 23 status = `Available` availablestate = `Success` availableicon = `sap-icon://accept` price = 1230 currencycode = `EUR`
-        suppliername = `Very Best Screens` productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1037.jpg` heavy = `false` category = `Flat Screen Monitors` deliverydate = 1782691200000 )
-      ( name = `Laser Professional Eco` productid = `HT-1040` quantity = 21 status = `Available` availablestate = `Success` availableicon = `sap-icon://accept` price = 830 currencycode = `EUR`
-        suppliername = `Alpha Printers` productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1040.jpg` heavy = `false` category = `Printers` deliverydate = 1782345600000 )
-      ( name = `Laser Basic` productid = `HT-1041` quantity = 8 status = `Available` availablestate = `Success` availableicon = `sap-icon://accept` price = 490 currencycode = `EUR`
-        suppliername = `Alpha Printers` productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1041.jpg` heavy = `false` category = `Printers` deliverydate = 1782000000000 )
-      ( name = `Laser Allround` productid = `HT-1042` quantity = 9 status = `Available` availablestate = `Success` availableicon = `sap-icon://accept` price = 349 currencycode = `EUR`
-        suppliername = `Alpha Printers` productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1042.jpg` heavy = `false` category = `Printers` deliverydate = 1781654400000 )
-      ( name = `Ultra Jet Super Color` productid = `HT-1050` quantity = 17 status = `Discontinued` availablestate = `Error` availableicon = `sap-icon://decline` price = 139 currencycode = `EUR`
-        suppliername = `Alpha Printers` productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1050.jpg` heavy = `false` category = `Printers` deliverydate = 1784764800000 )
-      ( name = `Ultra Jet Mobile` productid = `HT-1051` quantity = 18 status = `Discontinued` availablestate = `Error` availableicon = `sap-icon://decline` price = 99 currencycode = `EUR`
-        suppliername = `Printer for All` productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1051.jpg` heavy = `false` category = `Printers` deliverydate = 1784419200000 )
-      ( name = `Ultra Jet Super Highspeed` productid = `HT-1052` quantity = 25 status = `Available` availablestate = `Success` availableicon = `sap-icon://accept` price = 170 currencycode = `EUR`
-        suppliername = `Printer for All` productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1052.jpg` heavy = `false` category = `Printers` deliverydate = 1784073600000 )
-      ( name = `Multi Print` productid = `HT-1055` quantity = 16 status = `Available` availablestate = `Success` availableicon = `sap-icon://accept` price = 99 currencycode = `EUR`
-        suppliername = `Printer for All` productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1055.jpg` heavy = `false` category = `Multifunction Printers` deliverydate = 1783728000000 )
-      ( name = `Multi Color` productid = `HT-1056` quantity = 5 status = `Available` availablestate = `Success` availableicon = `sap-icon://accept` price = 119 currencycode = `EUR`
-        suppliername = `Printer for All` productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1056.jpg` heavy = `false` category = `Multifunction Printers` deliverydate = 1783382400000 )
-      ( name = `Cordless Mouse` productid = `HT-1060` quantity = 25 status = `Available` availablestate = `Success` availableicon = `sap-icon://accept` price = 9 currencycode = `EUR`
-        suppliername = `Oxynum` productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1060.jpg` heavy = `false` category = `Mice` deliverydate = 1783036800000 )
-      ( name = `Speed Mouse` productid = `HT-1061` quantity = 12 status = `Available` availablestate = `Success` availableicon = `sap-icon://accept` price = 7 currencycode = `EUR`
-        suppliername = `Oxynum` productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1061.jpg` heavy = `false` category = `Mice` deliverydate = 1782691200000 )
-      ( name = `Track Mouse` productid = `HT-1062` quantity = 12 status = `Discontinued` availablestate = `Error` availableicon = `sap-icon://decline` price = 11 currencycode = `EUR`
-        suppliername = `Oxynum` productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1062.jpg` heavy = `false` category = `Mice` deliverydate = 1782345600000 )
-      ( name = `Ergonomic Keyboard` productid = `HT-1063` quantity = 50 status = `Available` availablestate = `Success` availableicon = `sap-icon://accept` price = 14 currencycode = `EUR`
-        suppliername = `Oxynum` productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1063.jpg` heavy = `false` category = `Keyboards` deliverydate = 1782000000000 )
-      ( name = `Internet Keyboard` productid = `HT-1064` quantity = 35 status = `Out of Stock` availablestate = `Error` availableicon = `sap-icon://decline` price = 16 currencycode = `EUR`
-        suppliername = `Oxynum` productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1064.jpg` heavy = `false` category = `Keyboards` deliverydate = 1781654400000 )
-      ( name = `Media Keyboard` productid = `HT-1065` quantity = 26 status = `Available` availablestate = `Success` availableicon = `sap-icon://accept` price = 26 currencycode = `EUR`
-        suppliername = `Oxynum` productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1065.jpg` heavy = `false` category = `Keyboards` deliverydate = 1784764800000 )
-      ( name = `Mousepad` productid = `HT-1066` quantity = 12 status = `Available` availablestate = `Success` availableicon = `sap-icon://accept` price = `6.99` currencycode = `EUR`
-        suppliername = `Oxynum` productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1066.jpg` heavy = `false` category = `Mousepads` deliverydate = 1784419200000 )
-      ( name = `Ergo Mousepad` productid = `HT-1067` quantity = 16 status = `Out of Stock` availablestate = `Error` availableicon = `sap-icon://decline` price = `8.99` currencycode = `EUR`
-        suppliername = `Oxynum` productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1067.jpg` heavy = `false` category = `Mousepads` deliverydate = 1784073600000 )
-      ( name = `Designer Mousepad` productid = `HT-1068` quantity = 26 status = `Available` availablestate = `Success` availableicon = `sap-icon://accept` price = `12.99` currencycode = `EUR`
-        suppliername = `Fasttech` productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1068.jpg` heavy = `false` category = `Mousepads` deliverydate = 1783728000000 )
-      ( name = `Universal card reader` productid = `HT-1069` quantity = 22 status = `Available` availablestate = `Success` availableicon = `sap-icon://accept` price = 14 currencycode = `EUR`
-        suppliername = `Fasttech` productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1069.jpg` heavy = `false` category = `Computer System Accessories` deliverydate = 1783382400000 )
-      ( name = `Proctra X` productid = `HT-1070` quantity = 15 status = `Out of Stock` availablestate = `Error` availableicon = `sap-icon://decline` price = `70.9` currencycode = `EUR`
-        suppliername = `Ultrasonic United` productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1070.jpg` heavy = `false` category = `Graphic Cards` deliverydate = 1783036800000 )
-      ( name = `Gladiator MX` productid = `HT-1071` quantity = 16 status = `Discontinued` availablestate = `Error` availableicon = `sap-icon://decline` price = `81.7` currencycode = `EUR`
-        suppliername = `Ultrasonic United` productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1071.jpg` heavy = `false` category = `Graphic Cards` deliverydate = 1782691200000 )
-      ( name = `Hurricane GX` productid = `HT-1072` quantity = 13 status = `Available` availablestate = `Success` availableicon = `sap-icon://accept` price = `101.2` currencycode = `EUR`
-        suppliername = `Ultrasonic United` productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1072.jpg` heavy = `false` category = `Graphic Cards` deliverydate = 1782345600000 )
-      ( name = `Hurricane GX/LN` productid = `HT-1073` quantity = 5 status = `Out of Stock` availablestate = `Error` availableicon = `sap-icon://decline` price = `139.99` currencycode = `EUR`
-        suppliername = `Smartcards` productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1073.jpg` heavy = `false` category = `Graphic Cards` deliverydate = 1782000000000 )
-      ( name = `Photo Scan` productid = `HT-1080` quantity = 8 status = `Out of Stock` availablestate = `Error` availableicon = `sap-icon://decline` price = 129 currencycode = `EUR`
-        suppliername = `Printer for All` productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1080.jpg` heavy = `false` category = `Scanners` deliverydate = 1781654400000 )
-      ( name = `Power Scan` productid = `HT-1081` quantity = 11 status = `Out of Stock` availablestate = `Error` availableicon = `sap-icon://decline` price = 89 currencycode = `EUR`
-        suppliername = `Printer for All` productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1081.jpg` heavy = `false` category = `Scanners` deliverydate = 1784764800000 )
-      ( name = `Jet Scan Professional` productid = `HT-1082` quantity = 13 status = `Out of Stock` availablestate = `Error` availableicon = `sap-icon://decline` price = 169 currencycode = `EUR`
-        suppliername = `Printer for All` productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1082.jpg` heavy = `false` category = `Scanners` deliverydate = 1784419200000 )
-      ( name = `Jet Scan Professional` productid = `HT-1083` quantity = 10 status = `Available` availablestate = `Success` availableicon = `sap-icon://accept` price = 189 currencycode = `EUR`
-        suppliername = `Printer for All` productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1083.jpg` heavy = `false` category = `Scanners` deliverydate = 1784073600000 )
-      ( name = `Copymaster` productid = `HT-1085` quantity = 10 status = `Available` availablestate = `Success` availableicon = `sap-icon://accept` price = 1499 currencycode = `EUR`
-        suppliername = `Alpha Printers` productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1085.jpg` heavy = `false` category = `Multifunction Printers` deliverydate = 1783728000000 )
-      ( name = `Surround Sound` productid = `HT-1090` quantity = 20 status = `Available` availablestate = `Success` availableicon = `sap-icon://accept` price = 39 currencycode = `EUR`
-        suppliername = `Speaker Experts` productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1090.jpg` heavy = `false` category = `Speakers` deliverydate = 1783382400000 )
-      ( name = `Blaster Extreme` productid = `HT-1091` quantity = 15 status = `Available` availablestate = `Success` availableicon = `sap-icon://accept` price = 26 currencycode = `EUR`
-        suppliername = `Speaker Experts` productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1091.jpg` heavy = `false` category = `Speakers` deliverydate = 1783036800000 )
-      ( name = `Sound Booster` productid = `HT-1092` quantity = 50 status = `Discontinued` availablestate = `Error` availableicon = `sap-icon://decline` price = 45 currencycode = `EUR`
-        suppliername = `Speaker Experts` productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1092.jpg` heavy = `false` category = `Speakers` deliverydate = 1782691200000 )
-      ( name = `Lovely Sound 5.1 Wireless` productid = `HT-1095` quantity = 12 status = `Available` availablestate = `Success` availableicon = `sap-icon://accept` price = 49 currencycode = `EUR`
-        suppliername = `Fasttech` productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1095.jpg` heavy = `false` category = `Accessories` deliverydate = 1782345600000 )
-      ( name = `Lovely Sound 5.1` productid = `HT-1096` quantity = 18 status = `Available` availablestate = `Success` availableicon = `sap-icon://accept` price = 39 currencycode = `EUR`
-        suppliername = `Fasttech` productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1096.jpg` heavy = `false` category = `Accessories` deliverydate = 1782000000000 )
-      ( name = `Lovely Sound Stereo` productid = `HT-1097` quantity = 21 status = `Out of Stock` availablestate = `Error` availableicon = `sap-icon://decline` price = 29 currencycode = `EUR`
-        suppliername = `Fasttech` productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1097.jpg` heavy = `false` category = `Accessories` deliverydate = 1781654400000 )
-      ( name = `Smart Office` productid = `HT-1100` quantity = 25 status = `Out of Stock` availablestate = `Error` availableicon = `sap-icon://decline` price = `89.9` currencycode = `EUR`
-        suppliername = `Technocom` productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1100.jpg` heavy = `false` category = `Software` deliverydate = 1784764800000 ) ).
-    t_products = VALUE #( BASE t_products
-      ( name = `Smart Design` productid = `HT-1101` quantity = 26 status = `Available` availablestate = `Success` availableicon = `sap-icon://accept` price = `79.9` currencycode = `EUR`
-        suppliername = `Technocom` productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1101.jpg` heavy = `false` category = `Software` deliverydate = 1784419200000 )
-      ( name = `Smart Network` productid = `HT-1102` quantity = 28 status = `Available` availablestate = `Success` availableicon = `sap-icon://accept` price = 69 currencycode = `EUR`
-        suppliername = `Technocom` productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1102.jpg` heavy = `false` category = `Software` deliverydate = 1784073600000 )
-      ( name = `Smart Multimedia` productid = `HT-1103` quantity = 9 status = `Available` availablestate = `Success` availableicon = `sap-icon://accept` price = 77 currencycode = `EUR`
-        suppliername = `Technocom` productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1103.jpg` heavy = `false` category = `Software` deliverydate = 1783728000000 )
-      ( name = `Smart Games` productid = `HT-1104` quantity = 13 status = `Available` availablestate = `Success` availableicon = `sap-icon://accept` price = 55 currencycode = `EUR`
-        suppliername = `Technocom` productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1104.jpg` heavy = `false` category = `Software` deliverydate = 1783382400000 )
-      ( name = `Smart Internet Antivirus` productid = `HT-1105` quantity = 17 status = `Available` availablestate = `Success` availableicon = `sap-icon://accept` price = 29 currencycode = `EUR`
-        suppliername = `Brainsoft` productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1105.jpg` heavy = `false` category = `Software` deliverydate = 1783036800000 )
-      ( name = `Smart Firewall` productid = `HT-1106` quantity = 19 status = `Discontinued` availablestate = `Error` availableicon = `sap-icon://decline` price = 34 currencycode = `EUR`
-        suppliername = `Brainsoft` productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1106.jpg` heavy = `false` category = `Software` deliverydate = 1782691200000 )
-      ( name = `Smart Money` productid = `HT-1107` quantity = 18 status = `Out of Stock` availablestate = `Error` availableicon = `sap-icon://decline` price = `29.9` currencycode = `EUR`
-        suppliername = `Brainsoft` productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1107.jpg` heavy = `false` category = `Software` deliverydate = 1782345600000 )
-      ( name = `PC Lock` productid = `HT-1110` quantity = 14 status = `Available` availablestate = `Success` availableicon = `sap-icon://accept` price = `8.9` currencycode = `EUR`
-        suppliername = `Red Point Stores` productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1110.jpg` heavy = `false` category = `Computer System Accessories` deliverydate = 1782000000000 )
-      ( name = `Notebook Lock` productid = `HT-1111` quantity = 20 status = `Available` availablestate = `Success` availableicon = `sap-icon://accept` price = `6.9` currencycode = `EUR`
-        suppliername = `Red Point Stores` productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1111.jpg` heavy = `false` category = `Computer System Accessories` deliverydate = 1781654400000 )
-      ( name = `Web cam reality` productid = `HT-1112` quantity = 27 status = `Out of Stock` availablestate = `Error` availableicon = `sap-icon://decline` price = 39 currencycode = `EUR`
-        suppliername = `Red Point Stores` productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1112.jpg` heavy = `false` category = `Computer System Accessories` deliverydate = 1784764800000 )
-      ( name = `Screen clean` productid = `HT-1113` quantity = 17 status = `Available` availablestate = `Success` availableicon = `sap-icon://accept` price = `2.3` currencycode = `EUR`
-        suppliername = `Red Point Stores` productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1113.jpg` heavy = `false` category = `Computer System Accessories` deliverydate = 1784419200000 )
-      ( name = `Fabric bag professional` productid = `HT-1114` quantity = 14 status = `Available` availablestate = `Success` availableicon = `sap-icon://accept` price = 31 currencycode = `EUR`
-        suppliername = `Red Point Stores` productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1114.jpg` heavy = `false` category = `Computer System Accessories` deliverydate = 1784073600000 )
-      ( name = `Wireless DSL Router` productid = `HT-1115` quantity = 16 status = `Available` availablestate = `Success` availableicon = `sap-icon://accept` price = 49 currencycode = `EUR`
-        suppliername = `Red Point Stores` productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1115.jpg` heavy = `false` category = `Telecommunications` deliverydate = 1783728000000 )
-      ( name = `Wireless DSL Router / Repeater` productid = `HT-1116` quantity = 12 status = `Out of Stock` availablestate = `Error` availableicon = `sap-icon://decline` price = 59 currencycode = `EUR`
-        suppliername = `Red Point Stores` productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1116.jpg` heavy = `false` category = `Telecommunications` deliverydate = 1783382400000 )
-      ( name = `Wireless DSL Router / Repeater and Print Server` productid = `HT-1117` quantity = 12 status = `Available` availablestate = `Success` availableicon = `sap-icon://accept` price = 69 currencycode = `EUR`
-        suppliername = `Technocom` productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1117.jpg` heavy = `false` category = `Telecommunications` deliverydate = 1783036800000 )
-      ( name = `USB Stick` productid = `HT-1118` quantity = 14 status = `Available` availablestate = `Success` availableicon = `sap-icon://accept` price = 35 currencycode = `EUR`
-        suppliername = `Technocom` productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1118.jpg` heavy = `false` category = `Computer System Accessories` deliverydate = 1782691200000 )
-      ( name = `Travel Adapter` productid = `HT-1119` quantity = 10 status = `Discontinued` availablestate = `Error` availableicon = `sap-icon://decline` price = 79 currencycode = `EUR`
-        suppliername = `Titanium` productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1119.jpg` heavy = `false` category = `Accessories` deliverydate = 1782345600000 )
-      ( name = `Cordless Bluetooth Keyboard, english international` productid = `HT-1120` quantity = 13 status = `Out of Stock` availablestate = `Error` availableicon = `sap-icon://decline` price = 29 currencycode = `EUR`
-        suppliername = `Technocom` productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1120.jpg` heavy = `false` category = `Keyboards` deliverydate = 1782000000000 )
-      ( name = `Flat XXL` productid = `HT-1137` quantity = 10 status = `Discontinued` availablestate = `Error` availableicon = `sap-icon://decline` price = 1430 currencycode = `EUR`
-        suppliername = `Technocom` productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1137.jpg` heavy = `false` category = `Flat Screen Monitors` deliverydate = 1781654400000 )
-      ( name = `Pocket Mouse` productid = `HT-1138` quantity = 20 status = `Available` availablestate = `Success` availableicon = `sap-icon://accept` price = 23 currencycode = `EUR`
-        suppliername = `Technocom` productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1138.jpg` heavy = `false` category = `Mice` deliverydate = 1784764800000 )
-      ( name = `PC Power Station` productid = `HT-1210` quantity = 22 status = `Available` availablestate = `Success` availableicon = `sap-icon://accept` price = 2399 currencycode = `EUR`
-        suppliername = `Technocom` productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1210.jpg` heavy = `false` category = `PCs` deliverydate = 1784419200000 )
-      ( name = `Astro Laptop 1516` productid = `HT-1251` quantity = 23 status = `Available` availablestate = `Success` availableicon = `sap-icon://accept` price = 989 currencycode = `EUR`
-        suppliername = `Ultrasonic United` productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1251.jpg` heavy = `false` category = `Laptops` deliverydate = 1784073600000 )
-      ( name = `Astro Phone 6` productid = `HT-1252` quantity = 28 status = `Available` availablestate = `Success` availableicon = `sap-icon://accept` price = 649 currencycode = `EUR`
-        suppliername = `Ultrasonic United` productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1252.jpg` heavy = `false` category = `Smartphones and Tablets` deliverydate = 1783728000000 )
-      ( name = `Benda Laptop 1408` productid = `HT-1253` quantity = 27 status = `Discontinued` availablestate = `Error` availableicon = `sap-icon://decline` price = 976 currencycode = `EUR`
-        suppliername = `Ultrasonic United` productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1253.jpg` heavy = `false` category = `Laptops` deliverydate = 1783382400000 )
-      ( name = `Bending Screen 21HD` productid = `HT-1254` quantity = 23 status = `Available` availablestate = `Success` availableicon = `sap-icon://accept` price = 250 currencycode = `EUR`
-        suppliername = `Ultrasonic United` productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1254.jpg` heavy = `false` category = `Flat Screens` deliverydate = 1783036800000 )
-      ( name = `Broad Screen 22HD` productid = `HT-1255` quantity = 5 status = `Discontinued` availablestate = `Error` availableicon = `sap-icon://decline` price = 270 currencycode = `EUR`
-        suppliername = `Ultrasonic United` productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1255.jpg` heavy = `false` category = `Flat Screens` deliverydate = 1782691200000 )
-      ( name = `Cerdik Phone 7` productid = `HT-1256` quantity = 19 status = `Discontinued` availablestate = `Error` availableicon = `sap-icon://decline` price = 549 currencycode = `EUR`
-        suppliername = `Ultrasonic United` productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1256.jpg` heavy = `false` category = `Smartphones and Tablets` deliverydate = 1782345600000 )
-      ( name = `Cepat Tablet 10.5` productid = `HT-1257` quantity = 17 status = `Available` availablestate = `Success` availableicon = `sap-icon://accept` price = 549 currencycode = `EUR`
-        suppliername = `Ultrasonic United` productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1257.jpg` heavy = `false` category = `Smartphones and Tablets` deliverydate = 1782000000000 )
-      ( name = `Cepat Tablet 8` productid = `HT-1258` quantity = 24 status = `Available` availablestate = `Success` availableicon = `sap-icon://accept` price = 529 currencycode = `EUR`
-        suppliername = `Ultrasonic United` productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1258.jpg` heavy = `false` category = `Smartphones and Tablets` deliverydate = 1781654400000 )
-      ( name = `Server Basic` productid = `HT-1500` quantity = 24 status = `Available` availablestate = `Success` availableicon = `sap-icon://accept` price = 5000 currencycode = `EUR`
-        suppliername = `Technocom` productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1500.jpg` heavy = `false` category = `Servers` deliverydate = 1784764800000 )
-      ( name = `Server Professional` productid = `HT-1501` quantity = 26 status = `Out of Stock` availablestate = `Error` availableicon = `sap-icon://decline` price = 15000 currencycode = `EUR`
-        suppliername = `Technocom` productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1501.jpg` heavy = `false` category = `Servers` deliverydate = 1784419200000 )
-      ( name = `Server Power Pro` productid = `HT-1502` quantity = 34 status = `Available` availablestate = `Success` availableicon = `sap-icon://accept` price = 25000 currencycode = `EUR`
-        suppliername = `Technocom` productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1502.jpg` heavy = `false` category = `Servers` deliverydate = 1784073600000 )
-      ( name = `Family PC Basic` productid = `HT-1600` quantity = 10 status = `Available` availablestate = `Success` availableicon = `sap-icon://accept` price = 600 currencycode = `EUR`
-        suppliername = `Titanium` productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1600.jpg` heavy = `false` category = `Desktop Computers` deliverydate = 1783728000000 )
-      ( name = `Family PC Pro` productid = `HT-1601` quantity = 20 status = `Available` availablestate = `Success` availableicon = `sap-icon://accept` price = 900 currencycode = `EUR`
-        suppliername = `Titanium` productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1601.jpg` heavy = `false` category = `Desktop Computers` deliverydate = 1783382400000 )
-      ( name = `Gaming Monster` productid = `HT-1602` quantity = 24 status = `Available` availablestate = `Success` availableicon = `sap-icon://accept` price = 1200 currencycode = `EUR`
-        suppliername = `Titanium` productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1602.jpg` heavy = `false` category = `Desktop Computers` deliverydate = 1783036800000 )
-      ( name = `Gaming Monster Pro` productid = `HT-1603` quantity = 25 status = `Discontinued` availablestate = `Error` availableicon = `sap-icon://decline` price = 1700 currencycode = `EUR`
-        suppliername = `Titanium` productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1603.jpg` heavy = `false` category = `Desktop Computers` deliverydate = 1782691200000 )
-      ( name = `7" Widescreen Portable DVD Player w MP3` productid = `HT-2000` quantity = 20 status = `Available` availablestate = `Success` availableicon = `sap-icon://accept` price = `249.99` currencycode = `EUR`
-        suppliername = `Titanium` productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-2000.jpg` heavy = `false` category = `Accessories` deliverydate = 1782345600000 )
-      ( name = `10" Portable DVD player` productid = `HT-2001` quantity = 21 status = `Available` availablestate = `Success` availableicon = `sap-icon://accept` price = `449.99` currencycode = `EUR`
-        suppliername = `Titanium` productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-2001.jpg` heavy = `false` category = `Accessories` deliverydate = 1782000000000 )
-      ( name = `Portable DVD Player with 9" LCD Monitor` productid = `HT-2002` quantity = 50 status = `Available` availablestate = `Success` availableicon = `sap-icon://accept` price = `853.99` currencycode = `EUR`
-        suppliername = `Technocom` productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-2002.jpg` heavy = `false` category = `Accessories` deliverydate = 1781654400000 )
-      ( name = `CD/DVD case: 264 sleeves` productid = `HT-2025` quantity = 26 status = `Discontinued` availablestate = `Error` availableicon = `sap-icon://decline` price = `44.99` currencycode = `EUR`
-        suppliername = `Titanium` productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-2025.jpg` heavy = `false` category = `Accessories` deliverydate = 1784764800000 )
-      ( name = `Audio/Video Cable Kit - 4m` productid = `HT-2026` quantity = 16 status = `Available` availablestate = `Success` availableicon = `sap-icon://accept` price = `29.99` currencycode = `EUR`
-        suppliername = `Titanium` productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-2026.jpg` heavy = `false` category = `Accessories` deliverydate = 1784419200000 )
-      ( name = `Removable CD/DVD Laser Labels` productid = `HT-2027` quantity = 25 status = `Discontinued` availablestate = `Error` availableicon = `sap-icon://decline` price = `8.99` currencycode = `EUR`
-        suppliername = `Titanium` productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-2027.jpg` heavy = `false` category = `Accessories` deliverydate = 1784073600000 )
-      ( name = `Beam Breaker B-1` productid = `HT-6100` quantity = 32 status = `Out of Stock` availablestate = `Error` availableicon = `sap-icon://decline` price = 469 currencycode = `EUR`
-        suppliername = `Titanium` productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-6100.jpg` heavy = `false` category = `Accessories` deliverydate = 1783728000000 )
-      ( name = `Beam Breaker B-2` productid = `HT-6101` quantity = 18 status = `Available` availablestate = `Success` availableicon = `sap-icon://accept` price = 679 currencycode = `EUR`
-        suppliername = `Technocom` productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-6101.jpg` heavy = `false` category = `Accessories` deliverydate = 1783382400000 )
-      ( name = `Beam Breaker B-3` productid = `HT-6102` quantity = 16 status = `Out of Stock` availablestate = `Error` availableicon = `sap-icon://decline` price = 889 currencycode = `EUR`
-        suppliername = `Technocom` productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-6102.jpg` heavy = `false` category = `Accessories` deliverydate = 1783036800000 )
-      ( name = `Play Movie` productid = `HT-6110` quantity = 15 status = `Available` availablestate = `Success` availableicon = `sap-icon://accept` price = 130 currencycode = `EUR`
-        suppliername = `Fasttech` productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-6110.jpg` heavy = `false` category = `Accessories` deliverydate = 1782691200000 )
-      ( name = `Record Movie` productid = `HT-6111` quantity = 24 status = `Discontinued` availablestate = `Error` availableicon = `sap-icon://decline` price = 288 currencycode = `EUR`
-        suppliername = `Fasttech` productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-6111.jpg` heavy = `false` category = `Accessories` deliverydate = 1782345600000 )
-      ( name = `ITelo MusicStick` productid = `HT-6120` quantity = 15 status = `Available` availablestate = `Success` availableicon = `sap-icon://accept` price = 45 currencycode = `EUR`
-        suppliername = `Fasttech` productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-6120.jpg` heavy = `false` category = `Accessories` deliverydate = 1782000000000 )
-      ( name = `ITelo Jog-Mate` productid = `HT-6121` quantity = 24 status = `Available` availablestate = `Success` availableicon = `sap-icon://accept` price = 63 currencycode = `EUR`
-        suppliername = `Fasttech` productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-6121.jpg` heavy = `false` category = `Accessories` deliverydate = 1781654400000 )
-      ( name = `Power Pro Player 40` productid = `HT-6122` quantity = 23 status = `Available` availablestate = `Success` availableicon = `sap-icon://accept` price = 167 currencycode = `EUR`
-        suppliername = `Fasttech` productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-6122.jpg` heavy = `false` category = `Accessories` deliverydate = 1784764800000 )
-      ( name = `Power Pro Player 80` productid = `HT-6123` quantity = 13 status = `Available` availablestate = `Success` availableicon = `sap-icon://accept` price = 299 currencycode = `EUR`
-        suppliername = `Fasttech` productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-6123.jpg` heavy = `false` category = `Accessories` deliverydate = 1784419200000 ) ).
-    t_products = VALUE #( BASE t_products
-      ( name = `Flat Watch HD32` productid = `HT-6130` quantity = 16 status = `Available` availablestate = `Success` availableicon = `sap-icon://accept` price = 1459 currencycode = `EUR`
-        suppliername = `Very Best Screens` productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-6130.jpg` heavy = `false` category = `Flat Screen TVs` deliverydate = 1784073600000 )
-      ( name = `Flat Watch HD37` productid = `HT-6131` quantity = 14 status = `Available` availablestate = `Success` availableicon = `sap-icon://accept` price = 1199 currencycode = `EUR`
-        suppliername = `Very Best Screens` productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-6131.jpg` heavy = `false` category = `Flat Screen TVs` deliverydate = 1783728000000 )
-      ( name = `Flat Watch HD41` productid = `HT-6132` quantity = 13 status = `Discontinued` availablestate = `Error` availableicon = `sap-icon://decline` price = 899 currencycode = `EUR`
-        suppliername = `Very Best Screens` productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-6132.jpg` heavy = `false` category = `Flat Screen TVs` deliverydate = 1783382400000 )
-      ( name = `Copperberry` productid = `HT-7000` quantity = 5 status = `Discontinued` availablestate = `Error` availableicon = `sap-icon://decline` price = 549 currencycode = `EUR`
-        suppliername = `Fasttech` productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-7000.jpg` heavy = `false` category = `Accessories` deliverydate = 1783036800000 )
-      ( name = `Silverberry` productid = `HT-7010` quantity = 9 status = `Discontinued` availablestate = `Error` availableicon = `sap-icon://decline` price = 549 currencycode = `EUR`
-        suppliername = `Fasttech` productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-7010.jpg` heavy = `false` category = `Accessories` deliverydate = 1782691200000 )
-      ( name = `Goldberry` productid = `HT-7020` quantity = 11 status = `Available` availablestate = `Success` availableicon = `sap-icon://accept` price = 549 currencycode = `EUR`
-        suppliername = `Fasttech` productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-7020.jpg` heavy = `false` category = `Accessories` deliverydate = 1782345600000 )
-      ( name = `Platinberry` productid = `HT-7030` quantity = 12 status = `Available` availablestate = `Success` availableicon = `sap-icon://accept` price = 549 currencycode = `EUR`
-        suppliername = `Fasttech` productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-7030.jpg` heavy = `false` category = `Accessories` deliverydate = 1782000000000 )
-      ( name = `ITelO FlexTop I4000` productid = `HT-8000` quantity = 11 status = `Available` availablestate = `Success` availableicon = `sap-icon://accept` price = 799 currencycode = `EUR`
-        suppliername = `Titanium` productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-8000.jpg` heavy = `false` category = `Laptops` deliverydate = 1781654400000 )
-      ( name = `ITelO FlexTop I6300c` productid = `HT-8001` quantity = 20 status = `Discontinued` availablestate = `Error` availableicon = `sap-icon://decline` price = 799 currencycode = `EUR`
-        suppliername = `Titanium` productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-8001.jpg` heavy = `false` category = `Laptops` deliverydate = 1784764800000 )
-      ( name = `ITelO FlexTop I9100` productid = `HT-8002` quantity = 20 status = `Available` availablestate = `Success` availableicon = `sap-icon://accept` price = 1199 currencycode = `EUR`
-        suppliername = `Titanium` productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-8002.jpg` heavy = `false` category = `Laptops` deliverydate = 1784419200000 )
-      ( name = `ITelO FlexTop I9800` productid = `HT-8003` quantity = 22 status = `Available` availablestate = `Success` availableicon = `sap-icon://accept` price = 1388 currencycode = `EUR`
-        suppliername = `Titanium` productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-8003.jpg` heavy = `false` category = `Laptops` deliverydate = 1784073600000 )
-      ( name = `Smartphone Leather Case` productid = `HT-9991` quantity = 12 status = `Available` availablestate = `Success` availableicon = `sap-icon://accept` price = 25 currencycode = `EUR`
-        suppliername = `Ultrasonic United` productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-9991.jpg` heavy = `false` category = `Accessories` deliverydate = 1783728000000 )
-      ( name = `Smartphone Alpha` productid = `HT-9992` quantity = 13 status = `Out of Stock` availablestate = `Error` availableicon = `sap-icon://decline` price = 599 currencycode = `EUR`
-        suppliername = `Ultrasonic United` productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-9992.jpg` heavy = `false` category = `Smartphones and Tablets` deliverydate = 1783382400000 )
-      ( name = `Mini Tablet` productid = `HT-9993` quantity = 10 status = `Available` availablestate = `Success` availableicon = `sap-icon://accept` price = 833 currencycode = `EUR`
-        suppliername = `Ultrasonic United` productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-9993.jpg` heavy = `false` category = `Smartphones and Tablets` deliverydate = 1783036800000 )
-      ( name = `Camcorder View` productid = `HT-9994` quantity = 50 status = `Out of Stock` availablestate = `Error` availableicon = `sap-icon://decline` price = 1388 currencycode = `EUR`
-        suppliername = `Ultrasonic United` productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-9994.jpg` heavy = `false` category = `Accessories` deliverydate = 1782691200000 )
-      ( name = `Tablet Pouch` productid = `HT-9995` quantity = 34 status = `Available` availablestate = `Success` availableicon = `sap-icon://accept` price = 20 currencycode = `EUR`
-        suppliername = `Titanium` productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-9995.jpg` heavy = `false` category = `Accessories` deliverydate = 1782345600000 )
-      ( name = `Tablet Pouch` productid = `HT-9996` quantity = 34 status = `Available` availablestate = `Success` availableicon = `sap-icon://accept` price = 20 currencycode = `EUR`
-        suppliername = `Titanium` productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-9996.jpg` heavy = `false` category = `Accessories` deliverydate = 1782000000000 )
-      ( name = `e-Book Reader ReadMe` productid = `HT-9997` quantity = 23 status = `Available` availablestate = `Success` availableicon = `sap-icon://accept` price = 33 currencycode = `EUR`
-        suppliername = `Titanium` productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-9997.jpg` heavy = `false` category = `Smartphones and Tablets` deliverydate = 1781654400000 )
-      ( name = `Smartphone Beta` productid = `HT-9998` quantity = 21 status = `Available` availablestate = `Success` availableicon = `sap-icon://accept` price = 30 currencycode = `EUR`
-        suppliername = `Titanium` productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-9998.jpg` heavy = `false` category = `Smartphones and Tablets` deliverydate = 1784764800000 )
-      ( name = `Maxi Tablet` productid = `HT-9999` quantity = 20 status = `Available` availablestate = `Success` availableicon = `sap-icon://accept` price = 749 currencycode = `EUR`
-        suppliername = `Titanium` productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-9999.jpg` heavy = `false` category = `Tablets` deliverydate = 1784419200000 )
-      ( name = `Flyer` productid = `PF-1000` quantity = 33 status = `Out of Stock` availablestate = `Error` availableicon = `sap-icon://decline` price = 0 currencycode = `EUR`
-        suppliername = `Titanium` productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/PF-1000.jpg` heavy = `false` category = `Accessories` deliverydate = 1784073600000 ) ).
+    DATA temp3 LIKE t_products.
+    DATA temp4 LIKE LINE OF temp3.
+    DATA temp5 LIKE t_products.
+    DATA temp6 LIKE LINE OF temp5.
+    DATA temp7 LIKE t_products.
+    DATA temp8 LIKE LINE OF temp7.
+    DATA temp9 LIKE t_suppliers.
+    DATA temp10 LIKE LINE OF temp9.
+    DATA temp11 LIKE t_categories.
+    DATA temp12 LIKE LINE OF temp11.
+    CLEAR temp3.
+    temp4-name = `Notebook Basic 15`.
+    temp4-productid = `HT-1000`.
+    temp4-quantity = 10.
+    temp4-status = `Available`.
+    temp4-availablestate = `Success`.
+    temp4-availableicon = `sap-icon://accept`.
+    temp4-price = 956.
+    temp4-currencycode = `EUR`.
+    temp4-suppliername = `Very Best Screens`.
+    temp4-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1000.jpg`.
+    temp4-heavy = `false`.
+    temp4-category = `Laptops`.
+    temp4-deliverydate = 1784764800000.
+    INSERT temp4 INTO TABLE temp3.
+    temp4-name = `Notebook Basic 17`.
+    temp4-productid = `HT-1001`.
+    temp4-quantity = 20.
+    temp4-status = `Available`.
+    temp4-availablestate = `Success`.
+    temp4-availableicon = `sap-icon://accept`.
+    temp4-price = 1249.
+    temp4-currencycode = `EUR`.
+    temp4-suppliername = `Very Best Screens`.
+    temp4-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1001.jpg`.
+    temp4-heavy = `false`.
+    temp4-category = `Laptops`.
+    temp4-deliverydate = 1784419200000.
+    INSERT temp4 INTO TABLE temp3.
+    temp4-name = `Notebook Basic 18`.
+    temp4-productid = `HT-1002`.
+    temp4-quantity = 10.
+    temp4-status = `Available`.
+    temp4-availablestate = `Success`.
+    temp4-availableicon = `sap-icon://accept`.
+    temp4-price = 1570.
+    temp4-currencycode = `EUR`.
+    temp4-suppliername = `Very Best Screens`.
+    temp4-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1002.jpg`.
+    temp4-heavy = `false`.
+    temp4-category = `Laptops`.
+    temp4-deliverydate = 1784073600000.
+    INSERT temp4 INTO TABLE temp3.
+    temp4-name = `Notebook Basic 19`.
+    temp4-productid = `HT-1003`.
+    temp4-quantity = 15.
+    temp4-status = `Out of Stock`.
+    temp4-availablestate = `Error`.
+    temp4-availableicon = `sap-icon://decline`.
+    temp4-price = 1650.
+    temp4-currencycode = `EUR`.
+    temp4-suppliername = `Smartcards`.
+    temp4-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1003.jpg`.
+    temp4-heavy = `false`.
+    temp4-category = `Laptops`.
+    temp4-deliverydate = 1783728000000.
+    INSERT temp4 INTO TABLE temp3.
+    temp4-name = `ITelO Vault`.
+    temp4-productid = `HT-1007`.
+    temp4-quantity = 15.
+    temp4-status = `Out of Stock`.
+    temp4-availablestate = `Error`.
+    temp4-availableicon = `sap-icon://decline`.
+    temp4-price = 299.
+    temp4-currencycode = `EUR`.
+    temp4-suppliername = `Technocom`.
+    temp4-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1007.jpg`.
+    temp4-heavy = `false`.
+    temp4-category = `Accessories`.
+    temp4-deliverydate = 1783382400000.
+    INSERT temp4 INTO TABLE temp3.
+    temp4-name = `Notebook Professional 15`.
+    temp4-productid = `HT-1010`.
+    temp4-quantity = 16.
+    temp4-status = `Out of Stock`.
+    temp4-availablestate = `Error`.
+    temp4-availableicon = `sap-icon://decline`.
+    temp4-price = 1999.
+    temp4-currencycode = `EUR`.
+    temp4-suppliername = `Very Best Screens`.
+    temp4-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1010.jpg`.
+    temp4-heavy = `false`.
+    temp4-category = `Accessories`.
+    temp4-deliverydate = 1783036800000.
+    INSERT temp4 INTO TABLE temp3.
+    temp4-name = `Notebook Professional 17`.
+    temp4-productid = `HT-1011`.
+    temp4-quantity = 17.
+    temp4-status = `Out of Stock`.
+    temp4-availablestate = `Error`.
+    temp4-availableicon = `sap-icon://decline`.
+    temp4-price = 2299.
+    temp4-currencycode = `EUR`.
+    temp4-suppliername = `Very Best Screens`.
+    temp4-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1011.jpg`.
+    temp4-heavy = `false`.
+    temp4-category = `Laptops`.
+    temp4-deliverydate = 1782691200000.
+    INSERT temp4 INTO TABLE temp3.
+    temp4-name = `ITelO Vault Net`.
+    temp4-productid = `HT-1020`.
+    temp4-quantity = 14.
+    temp4-status = `Discontinued`.
+    temp4-availablestate = `Error`.
+    temp4-availableicon = `sap-icon://decline`.
+    temp4-price = 459.
+    temp4-currencycode = `EUR`.
+    temp4-suppliername = `Technocom`.
+    temp4-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1020.jpg`.
+    temp4-heavy = `false`.
+    temp4-category = `Accessories`.
+    temp4-deliverydate = 1782345600000.
+    INSERT temp4 INTO TABLE temp3.
+    temp4-name = `ITelO Vault SAT`.
+    temp4-productid = `HT-1021`.
+    temp4-quantity = 50.
+    temp4-status = `Available`.
+    temp4-availablestate = `Success`.
+    temp4-availableicon = `sap-icon://accept`.
+    temp4-price = 149.
+    temp4-currencycode = `EUR`.
+    temp4-suppliername = `Technocom`.
+    temp4-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1021.jpg`.
+    temp4-heavy = `false`.
+    temp4-category = `Accessories`.
+    temp4-deliverydate = 1782000000000.
+    INSERT temp4 INTO TABLE temp3.
+    temp4-name = `Comfort Easy`.
+    temp4-productid = `HT-1022`.
+    temp4-quantity = 30.
+    temp4-status = `Out of Stock`.
+    temp4-availablestate = `Error`.
+    temp4-availableicon = `sap-icon://decline`.
+    temp4-price = 1679.
+    temp4-currencycode = `EUR`.
+    temp4-suppliername = `Technocom`.
+    temp4-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1022.jpg`.
+    temp4-heavy = `false`.
+    temp4-category = `Accessories`.
+    temp4-deliverydate = 1781654400000.
+    INSERT temp4 INTO TABLE temp3.
+    temp4-name = `Comfort Senior`.
+    temp4-productid = `HT-1023`.
+    temp4-quantity = 24.
+    temp4-status = `Available`.
+    temp4-availablestate = `Success`.
+    temp4-availableicon = `sap-icon://accept`.
+    temp4-price = 512.
+    temp4-currencycode = `EUR`.
+    temp4-suppliername = `Technocom`.
+    temp4-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1023.jpg`.
+    temp4-heavy = `false`.
+    temp4-category = `Accessories`.
+    temp4-deliverydate = 1784764800000.
+    INSERT temp4 INTO TABLE temp3.
+    temp4-name = `Ergo Screen E-I`.
+    temp4-productid = `HT-1030`.
+    temp4-quantity = 14.
+    temp4-status = `Available`.
+    temp4-availablestate = `Success`.
+    temp4-availableicon = `sap-icon://accept`.
+    temp4-price = 230.
+    temp4-currencycode = `EUR`.
+    temp4-suppliername = `Very Best Screens`.
+    temp4-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1030.jpg`.
+    temp4-heavy = `false`.
+    temp4-category = `Flat Screen Monitors`.
+    temp4-deliverydate = 1784419200000.
+    INSERT temp4 INTO TABLE temp3.
+    temp4-name = `Ergo Screen E-II`.
+    temp4-productid = `HT-1031`.
+    temp4-quantity = 24.
+    temp4-status = `Available`.
+    temp4-availablestate = `Success`.
+    temp4-availableicon = `sap-icon://accept`.
+    temp4-price = 285.
+    temp4-currencycode = `EUR`.
+    temp4-suppliername = `Very Best Screens`.
+    temp4-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1031.jpg`.
+    temp4-heavy = `false`.
+    temp4-category = `Flat Screen Monitors`.
+    temp4-deliverydate = 1784073600000.
+    INSERT temp4 INTO TABLE temp3.
+    temp4-name = `Ergo Screen E-III`.
+    temp4-productid = `HT-1032`.
+    temp4-quantity = 50.
+    temp4-status = `Out of Stock`.
+    temp4-availablestate = `Error`.
+    temp4-availableicon = `sap-icon://decline`.
+    temp4-price = 345.
+    temp4-currencycode = `EUR`.
+    temp4-suppliername = `Very Best Screens`.
+    temp4-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1032.jpg`.
+    temp4-heavy = `false`.
+    temp4-category = `Flat Screen Monitors`.
+    temp4-deliverydate = 1783728000000.
+    INSERT temp4 INTO TABLE temp3.
+    temp4-name = `Flat Basic`.
+    temp4-productid = `HT-1035`.
+    temp4-quantity = 23.
+    temp4-status = `Available`.
+    temp4-availablestate = `Success`.
+    temp4-availableicon = `sap-icon://accept`.
+    temp4-price = 399.
+    temp4-currencycode = `EUR`.
+    temp4-suppliername = `Very Best Screens`.
+    temp4-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1035.jpg`.
+    temp4-heavy = `false`.
+    temp4-category = `Flat Screen Monitors`.
+    temp4-deliverydate = 1783382400000.
+    INSERT temp4 INTO TABLE temp3.
+    temp4-name = `Flat Future`.
+    temp4-productid = `HT-1036`.
+    temp4-quantity = 22.
+    temp4-status = `Available`.
+    temp4-availablestate = `Success`.
+    temp4-availableicon = `sap-icon://accept`.
+    temp4-price = 430.
+    temp4-currencycode = `EUR`.
+    temp4-suppliername = `Very Best Screens`.
+    temp4-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1036.jpg`.
+    temp4-heavy = `false`.
+    temp4-category = `Flat Screen Monitors`.
+    temp4-deliverydate = 1783036800000.
+    INSERT temp4 INTO TABLE temp3.
+    temp4-name = `Flat XL`.
+    temp4-productid = `HT-1037`.
+    temp4-quantity = 23.
+    temp4-status = `Available`.
+    temp4-availablestate = `Success`.
+    temp4-availableicon = `sap-icon://accept`.
+    temp4-price = 1230.
+    temp4-currencycode = `EUR`.
+    temp4-suppliername = `Very Best Screens`.
+    temp4-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1037.jpg`.
+    temp4-heavy = `false`.
+    temp4-category = `Flat Screen Monitors`.
+    temp4-deliverydate = 1782691200000.
+    INSERT temp4 INTO TABLE temp3.
+    temp4-name = `Laser Professional Eco`.
+    temp4-productid = `HT-1040`.
+    temp4-quantity = 21.
+    temp4-status = `Available`.
+    temp4-availablestate = `Success`.
+    temp4-availableicon = `sap-icon://accept`.
+    temp4-price = 830.
+    temp4-currencycode = `EUR`.
+    temp4-suppliername = `Alpha Printers`.
+    temp4-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1040.jpg`.
+    temp4-heavy = `false`.
+    temp4-category = `Printers`.
+    temp4-deliverydate = 1782345600000.
+    INSERT temp4 INTO TABLE temp3.
+    temp4-name = `Laser Basic`.
+    temp4-productid = `HT-1041`.
+    temp4-quantity = 8.
+    temp4-status = `Available`.
+    temp4-availablestate = `Success`.
+    temp4-availableicon = `sap-icon://accept`.
+    temp4-price = 490.
+    temp4-currencycode = `EUR`.
+    temp4-suppliername = `Alpha Printers`.
+    temp4-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1041.jpg`.
+    temp4-heavy = `false`.
+    temp4-category = `Printers`.
+    temp4-deliverydate = 1782000000000.
+    INSERT temp4 INTO TABLE temp3.
+    temp4-name = `Laser Allround`.
+    temp4-productid = `HT-1042`.
+    temp4-quantity = 9.
+    temp4-status = `Available`.
+    temp4-availablestate = `Success`.
+    temp4-availableicon = `sap-icon://accept`.
+    temp4-price = 349.
+    temp4-currencycode = `EUR`.
+    temp4-suppliername = `Alpha Printers`.
+    temp4-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1042.jpg`.
+    temp4-heavy = `false`.
+    temp4-category = `Printers`.
+    temp4-deliverydate = 1781654400000.
+    INSERT temp4 INTO TABLE temp3.
+    temp4-name = `Ultra Jet Super Color`.
+    temp4-productid = `HT-1050`.
+    temp4-quantity = 17.
+    temp4-status = `Discontinued`.
+    temp4-availablestate = `Error`.
+    temp4-availableicon = `sap-icon://decline`.
+    temp4-price = 139.
+    temp4-currencycode = `EUR`.
+    temp4-suppliername = `Alpha Printers`.
+    temp4-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1050.jpg`.
+    temp4-heavy = `false`.
+    temp4-category = `Printers`.
+    temp4-deliverydate = 1784764800000.
+    INSERT temp4 INTO TABLE temp3.
+    temp4-name = `Ultra Jet Mobile`.
+    temp4-productid = `HT-1051`.
+    temp4-quantity = 18.
+    temp4-status = `Discontinued`.
+    temp4-availablestate = `Error`.
+    temp4-availableicon = `sap-icon://decline`.
+    temp4-price = 99.
+    temp4-currencycode = `EUR`.
+    temp4-suppliername = `Printer for All`.
+    temp4-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1051.jpg`.
+    temp4-heavy = `false`.
+    temp4-category = `Printers`.
+    temp4-deliverydate = 1784419200000.
+    INSERT temp4 INTO TABLE temp3.
+    temp4-name = `Ultra Jet Super Highspeed`.
+    temp4-productid = `HT-1052`.
+    temp4-quantity = 25.
+    temp4-status = `Available`.
+    temp4-availablestate = `Success`.
+    temp4-availableicon = `sap-icon://accept`.
+    temp4-price = 170.
+    temp4-currencycode = `EUR`.
+    temp4-suppliername = `Printer for All`.
+    temp4-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1052.jpg`.
+    temp4-heavy = `false`.
+    temp4-category = `Printers`.
+    temp4-deliverydate = 1784073600000.
+    INSERT temp4 INTO TABLE temp3.
+    temp4-name = `Multi Print`.
+    temp4-productid = `HT-1055`.
+    temp4-quantity = 16.
+    temp4-status = `Available`.
+    temp4-availablestate = `Success`.
+    temp4-availableicon = `sap-icon://accept`.
+    temp4-price = 99.
+    temp4-currencycode = `EUR`.
+    temp4-suppliername = `Printer for All`.
+    temp4-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1055.jpg`.
+    temp4-heavy = `false`.
+    temp4-category = `Multifunction Printers`.
+    temp4-deliverydate = 1783728000000.
+    INSERT temp4 INTO TABLE temp3.
+    temp4-name = `Multi Color`.
+    temp4-productid = `HT-1056`.
+    temp4-quantity = 5.
+    temp4-status = `Available`.
+    temp4-availablestate = `Success`.
+    temp4-availableicon = `sap-icon://accept`.
+    temp4-price = 119.
+    temp4-currencycode = `EUR`.
+    temp4-suppliername = `Printer for All`.
+    temp4-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1056.jpg`.
+    temp4-heavy = `false`.
+    temp4-category = `Multifunction Printers`.
+    temp4-deliverydate = 1783382400000.
+    INSERT temp4 INTO TABLE temp3.
+    temp4-name = `Cordless Mouse`.
+    temp4-productid = `HT-1060`.
+    temp4-quantity = 25.
+    temp4-status = `Available`.
+    temp4-availablestate = `Success`.
+    temp4-availableicon = `sap-icon://accept`.
+    temp4-price = 9.
+    temp4-currencycode = `EUR`.
+    temp4-suppliername = `Oxynum`.
+    temp4-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1060.jpg`.
+    temp4-heavy = `false`.
+    temp4-category = `Mice`.
+    temp4-deliverydate = 1783036800000.
+    INSERT temp4 INTO TABLE temp3.
+    temp4-name = `Speed Mouse`.
+    temp4-productid = `HT-1061`.
+    temp4-quantity = 12.
+    temp4-status = `Available`.
+    temp4-availablestate = `Success`.
+    temp4-availableicon = `sap-icon://accept`.
+    temp4-price = 7.
+    temp4-currencycode = `EUR`.
+    temp4-suppliername = `Oxynum`.
+    temp4-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1061.jpg`.
+    temp4-heavy = `false`.
+    temp4-category = `Mice`.
+    temp4-deliverydate = 1782691200000.
+    INSERT temp4 INTO TABLE temp3.
+    temp4-name = `Track Mouse`.
+    temp4-productid = `HT-1062`.
+    temp4-quantity = 12.
+    temp4-status = `Discontinued`.
+    temp4-availablestate = `Error`.
+    temp4-availableicon = `sap-icon://decline`.
+    temp4-price = 11.
+    temp4-currencycode = `EUR`.
+    temp4-suppliername = `Oxynum`.
+    temp4-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1062.jpg`.
+    temp4-heavy = `false`.
+    temp4-category = `Mice`.
+    temp4-deliverydate = 1782345600000.
+    INSERT temp4 INTO TABLE temp3.
+    temp4-name = `Ergonomic Keyboard`.
+    temp4-productid = `HT-1063`.
+    temp4-quantity = 50.
+    temp4-status = `Available`.
+    temp4-availablestate = `Success`.
+    temp4-availableicon = `sap-icon://accept`.
+    temp4-price = 14.
+    temp4-currencycode = `EUR`.
+    temp4-suppliername = `Oxynum`.
+    temp4-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1063.jpg`.
+    temp4-heavy = `false`.
+    temp4-category = `Keyboards`.
+    temp4-deliverydate = 1782000000000.
+    INSERT temp4 INTO TABLE temp3.
+    temp4-name = `Internet Keyboard`.
+    temp4-productid = `HT-1064`.
+    temp4-quantity = 35.
+    temp4-status = `Out of Stock`.
+    temp4-availablestate = `Error`.
+    temp4-availableicon = `sap-icon://decline`.
+    temp4-price = 16.
+    temp4-currencycode = `EUR`.
+    temp4-suppliername = `Oxynum`.
+    temp4-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1064.jpg`.
+    temp4-heavy = `false`.
+    temp4-category = `Keyboards`.
+    temp4-deliverydate = 1781654400000.
+    INSERT temp4 INTO TABLE temp3.
+    temp4-name = `Media Keyboard`.
+    temp4-productid = `HT-1065`.
+    temp4-quantity = 26.
+    temp4-status = `Available`.
+    temp4-availablestate = `Success`.
+    temp4-availableicon = `sap-icon://accept`.
+    temp4-price = 26.
+    temp4-currencycode = `EUR`.
+    temp4-suppliername = `Oxynum`.
+    temp4-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1065.jpg`.
+    temp4-heavy = `false`.
+    temp4-category = `Keyboards`.
+    temp4-deliverydate = 1784764800000.
+    INSERT temp4 INTO TABLE temp3.
+    temp4-name = `Mousepad`.
+    temp4-productid = `HT-1066`.
+    temp4-quantity = 12.
+    temp4-status = `Available`.
+    temp4-availablestate = `Success`.
+    temp4-availableicon = `sap-icon://accept`.
+    temp4-price = `6.99`.
+    temp4-currencycode = `EUR`.
+    temp4-suppliername = `Oxynum`.
+    temp4-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1066.jpg`.
+    temp4-heavy = `false`.
+    temp4-category = `Mousepads`.
+    temp4-deliverydate = 1784419200000.
+    INSERT temp4 INTO TABLE temp3.
+    temp4-name = `Ergo Mousepad`.
+    temp4-productid = `HT-1067`.
+    temp4-quantity = 16.
+    temp4-status = `Out of Stock`.
+    temp4-availablestate = `Error`.
+    temp4-availableicon = `sap-icon://decline`.
+    temp4-price = `8.99`.
+    temp4-currencycode = `EUR`.
+    temp4-suppliername = `Oxynum`.
+    temp4-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1067.jpg`.
+    temp4-heavy = `false`.
+    temp4-category = `Mousepads`.
+    temp4-deliverydate = 1784073600000.
+    INSERT temp4 INTO TABLE temp3.
+    temp4-name = `Designer Mousepad`.
+    temp4-productid = `HT-1068`.
+    temp4-quantity = 26.
+    temp4-status = `Available`.
+    temp4-availablestate = `Success`.
+    temp4-availableicon = `sap-icon://accept`.
+    temp4-price = `12.99`.
+    temp4-currencycode = `EUR`.
+    temp4-suppliername = `Fasttech`.
+    temp4-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1068.jpg`.
+    temp4-heavy = `false`.
+    temp4-category = `Mousepads`.
+    temp4-deliverydate = 1783728000000.
+    INSERT temp4 INTO TABLE temp3.
+    temp4-name = `Universal card reader`.
+    temp4-productid = `HT-1069`.
+    temp4-quantity = 22.
+    temp4-status = `Available`.
+    temp4-availablestate = `Success`.
+    temp4-availableicon = `sap-icon://accept`.
+    temp4-price = 14.
+    temp4-currencycode = `EUR`.
+    temp4-suppliername = `Fasttech`.
+    temp4-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1069.jpg`.
+    temp4-heavy = `false`.
+    temp4-category = `Computer System Accessories`.
+    temp4-deliverydate = 1783382400000.
+    INSERT temp4 INTO TABLE temp3.
+    temp4-name = `Proctra X`.
+    temp4-productid = `HT-1070`.
+    temp4-quantity = 15.
+    temp4-status = `Out of Stock`.
+    temp4-availablestate = `Error`.
+    temp4-availableicon = `sap-icon://decline`.
+    temp4-price = `70.9`.
+    temp4-currencycode = `EUR`.
+    temp4-suppliername = `Ultrasonic United`.
+    temp4-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1070.jpg`.
+    temp4-heavy = `false`.
+    temp4-category = `Graphic Cards`.
+    temp4-deliverydate = 1783036800000.
+    INSERT temp4 INTO TABLE temp3.
+    temp4-name = `Gladiator MX`.
+    temp4-productid = `HT-1071`.
+    temp4-quantity = 16.
+    temp4-status = `Discontinued`.
+    temp4-availablestate = `Error`.
+    temp4-availableicon = `sap-icon://decline`.
+    temp4-price = `81.7`.
+    temp4-currencycode = `EUR`.
+    temp4-suppliername = `Ultrasonic United`.
+    temp4-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1071.jpg`.
+    temp4-heavy = `false`.
+    temp4-category = `Graphic Cards`.
+    temp4-deliverydate = 1782691200000.
+    INSERT temp4 INTO TABLE temp3.
+    temp4-name = `Hurricane GX`.
+    temp4-productid = `HT-1072`.
+    temp4-quantity = 13.
+    temp4-status = `Available`.
+    temp4-availablestate = `Success`.
+    temp4-availableicon = `sap-icon://accept`.
+    temp4-price = `101.2`.
+    temp4-currencycode = `EUR`.
+    temp4-suppliername = `Ultrasonic United`.
+    temp4-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1072.jpg`.
+    temp4-heavy = `false`.
+    temp4-category = `Graphic Cards`.
+    temp4-deliverydate = 1782345600000.
+    INSERT temp4 INTO TABLE temp3.
+    temp4-name = `Hurricane GX/LN`.
+    temp4-productid = `HT-1073`.
+    temp4-quantity = 5.
+    temp4-status = `Out of Stock`.
+    temp4-availablestate = `Error`.
+    temp4-availableicon = `sap-icon://decline`.
+    temp4-price = `139.99`.
+    temp4-currencycode = `EUR`.
+    temp4-suppliername = `Smartcards`.
+    temp4-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1073.jpg`.
+    temp4-heavy = `false`.
+    temp4-category = `Graphic Cards`.
+    temp4-deliverydate = 1782000000000.
+    INSERT temp4 INTO TABLE temp3.
+    temp4-name = `Photo Scan`.
+    temp4-productid = `HT-1080`.
+    temp4-quantity = 8.
+    temp4-status = `Out of Stock`.
+    temp4-availablestate = `Error`.
+    temp4-availableicon = `sap-icon://decline`.
+    temp4-price = 129.
+    temp4-currencycode = `EUR`.
+    temp4-suppliername = `Printer for All`.
+    temp4-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1080.jpg`.
+    temp4-heavy = `false`.
+    temp4-category = `Scanners`.
+    temp4-deliverydate = 1781654400000.
+    INSERT temp4 INTO TABLE temp3.
+    temp4-name = `Power Scan`.
+    temp4-productid = `HT-1081`.
+    temp4-quantity = 11.
+    temp4-status = `Out of Stock`.
+    temp4-availablestate = `Error`.
+    temp4-availableicon = `sap-icon://decline`.
+    temp4-price = 89.
+    temp4-currencycode = `EUR`.
+    temp4-suppliername = `Printer for All`.
+    temp4-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1081.jpg`.
+    temp4-heavy = `false`.
+    temp4-category = `Scanners`.
+    temp4-deliverydate = 1784764800000.
+    INSERT temp4 INTO TABLE temp3.
+    temp4-name = `Jet Scan Professional`.
+    temp4-productid = `HT-1082`.
+    temp4-quantity = 13.
+    temp4-status = `Out of Stock`.
+    temp4-availablestate = `Error`.
+    temp4-availableicon = `sap-icon://decline`.
+    temp4-price = 169.
+    temp4-currencycode = `EUR`.
+    temp4-suppliername = `Printer for All`.
+    temp4-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1082.jpg`.
+    temp4-heavy = `false`.
+    temp4-category = `Scanners`.
+    temp4-deliverydate = 1784419200000.
+    INSERT temp4 INTO TABLE temp3.
+    temp4-name = `Jet Scan Professional`.
+    temp4-productid = `HT-1083`.
+    temp4-quantity = 10.
+    temp4-status = `Available`.
+    temp4-availablestate = `Success`.
+    temp4-availableicon = `sap-icon://accept`.
+    temp4-price = 189.
+    temp4-currencycode = `EUR`.
+    temp4-suppliername = `Printer for All`.
+    temp4-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1083.jpg`.
+    temp4-heavy = `false`.
+    temp4-category = `Scanners`.
+    temp4-deliverydate = 1784073600000.
+    INSERT temp4 INTO TABLE temp3.
+    temp4-name = `Copymaster`.
+    temp4-productid = `HT-1085`.
+    temp4-quantity = 10.
+    temp4-status = `Available`.
+    temp4-availablestate = `Success`.
+    temp4-availableicon = `sap-icon://accept`.
+    temp4-price = 1499.
+    temp4-currencycode = `EUR`.
+    temp4-suppliername = `Alpha Printers`.
+    temp4-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1085.jpg`.
+    temp4-heavy = `false`.
+    temp4-category = `Multifunction Printers`.
+    temp4-deliverydate = 1783728000000.
+    INSERT temp4 INTO TABLE temp3.
+    temp4-name = `Surround Sound`.
+    temp4-productid = `HT-1090`.
+    temp4-quantity = 20.
+    temp4-status = `Available`.
+    temp4-availablestate = `Success`.
+    temp4-availableicon = `sap-icon://accept`.
+    temp4-price = 39.
+    temp4-currencycode = `EUR`.
+    temp4-suppliername = `Speaker Experts`.
+    temp4-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1090.jpg`.
+    temp4-heavy = `false`.
+    temp4-category = `Speakers`.
+    temp4-deliverydate = 1783382400000.
+    INSERT temp4 INTO TABLE temp3.
+    temp4-name = `Blaster Extreme`.
+    temp4-productid = `HT-1091`.
+    temp4-quantity = 15.
+    temp4-status = `Available`.
+    temp4-availablestate = `Success`.
+    temp4-availableicon = `sap-icon://accept`.
+    temp4-price = 26.
+    temp4-currencycode = `EUR`.
+    temp4-suppliername = `Speaker Experts`.
+    temp4-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1091.jpg`.
+    temp4-heavy = `false`.
+    temp4-category = `Speakers`.
+    temp4-deliverydate = 1783036800000.
+    INSERT temp4 INTO TABLE temp3.
+    temp4-name = `Sound Booster`.
+    temp4-productid = `HT-1092`.
+    temp4-quantity = 50.
+    temp4-status = `Discontinued`.
+    temp4-availablestate = `Error`.
+    temp4-availableicon = `sap-icon://decline`.
+    temp4-price = 45.
+    temp4-currencycode = `EUR`.
+    temp4-suppliername = `Speaker Experts`.
+    temp4-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1092.jpg`.
+    temp4-heavy = `false`.
+    temp4-category = `Speakers`.
+    temp4-deliverydate = 1782691200000.
+    INSERT temp4 INTO TABLE temp3.
+    temp4-name = `Lovely Sound 5.1 Wireless`.
+    temp4-productid = `HT-1095`.
+    temp4-quantity = 12.
+    temp4-status = `Available`.
+    temp4-availablestate = `Success`.
+    temp4-availableicon = `sap-icon://accept`.
+    temp4-price = 49.
+    temp4-currencycode = `EUR`.
+    temp4-suppliername = `Fasttech`.
+    temp4-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1095.jpg`.
+    temp4-heavy = `false`.
+    temp4-category = `Accessories`.
+    temp4-deliverydate = 1782345600000.
+    INSERT temp4 INTO TABLE temp3.
+    temp4-name = `Lovely Sound 5.1`.
+    temp4-productid = `HT-1096`.
+    temp4-quantity = 18.
+    temp4-status = `Available`.
+    temp4-availablestate = `Success`.
+    temp4-availableicon = `sap-icon://accept`.
+    temp4-price = 39.
+    temp4-currencycode = `EUR`.
+    temp4-suppliername = `Fasttech`.
+    temp4-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1096.jpg`.
+    temp4-heavy = `false`.
+    temp4-category = `Accessories`.
+    temp4-deliverydate = 1782000000000.
+    INSERT temp4 INTO TABLE temp3.
+    temp4-name = `Lovely Sound Stereo`.
+    temp4-productid = `HT-1097`.
+    temp4-quantity = 21.
+    temp4-status = `Out of Stock`.
+    temp4-availablestate = `Error`.
+    temp4-availableicon = `sap-icon://decline`.
+    temp4-price = 29.
+    temp4-currencycode = `EUR`.
+    temp4-suppliername = `Fasttech`.
+    temp4-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1097.jpg`.
+    temp4-heavy = `false`.
+    temp4-category = `Accessories`.
+    temp4-deliverydate = 1781654400000.
+    INSERT temp4 INTO TABLE temp3.
+    temp4-name = `Smart Office`.
+    temp4-productid = `HT-1100`.
+    temp4-quantity = 25.
+    temp4-status = `Out of Stock`.
+    temp4-availablestate = `Error`.
+    temp4-availableicon = `sap-icon://decline`.
+    temp4-price = `89.9`.
+    temp4-currencycode = `EUR`.
+    temp4-suppliername = `Technocom`.
+    temp4-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1100.jpg`.
+    temp4-heavy = `false`.
+    temp4-category = `Software`.
+    temp4-deliverydate = 1784764800000.
+    INSERT temp4 INTO TABLE temp3.
+    t_products = temp3.
+    CLEAR temp5.
+    temp5 = t_products.
+    temp6-name = `Smart Design`.
+    temp6-productid = `HT-1101`.
+    temp6-quantity = 26.
+    temp6-status = `Available`.
+    temp6-availablestate = `Success`.
+    temp6-availableicon = `sap-icon://accept`.
+    temp6-price = `79.9`.
+    temp6-currencycode = `EUR`.
+    temp6-suppliername = `Technocom`.
+    temp6-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1101.jpg`.
+    temp6-heavy = `false`.
+    temp6-category = `Software`.
+    temp6-deliverydate = 1784419200000.
+    INSERT temp6 INTO TABLE temp5.
+    temp6-name = `Smart Network`.
+    temp6-productid = `HT-1102`.
+    temp6-quantity = 28.
+    temp6-status = `Available`.
+    temp6-availablestate = `Success`.
+    temp6-availableicon = `sap-icon://accept`.
+    temp6-price = 69.
+    temp6-currencycode = `EUR`.
+    temp6-suppliername = `Technocom`.
+    temp6-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1102.jpg`.
+    temp6-heavy = `false`.
+    temp6-category = `Software`.
+    temp6-deliverydate = 1784073600000.
+    INSERT temp6 INTO TABLE temp5.
+    temp6-name = `Smart Multimedia`.
+    temp6-productid = `HT-1103`.
+    temp6-quantity = 9.
+    temp6-status = `Available`.
+    temp6-availablestate = `Success`.
+    temp6-availableicon = `sap-icon://accept`.
+    temp6-price = 77.
+    temp6-currencycode = `EUR`.
+    temp6-suppliername = `Technocom`.
+    temp6-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1103.jpg`.
+    temp6-heavy = `false`.
+    temp6-category = `Software`.
+    temp6-deliverydate = 1783728000000.
+    INSERT temp6 INTO TABLE temp5.
+    temp6-name = `Smart Games`.
+    temp6-productid = `HT-1104`.
+    temp6-quantity = 13.
+    temp6-status = `Available`.
+    temp6-availablestate = `Success`.
+    temp6-availableicon = `sap-icon://accept`.
+    temp6-price = 55.
+    temp6-currencycode = `EUR`.
+    temp6-suppliername = `Technocom`.
+    temp6-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1104.jpg`.
+    temp6-heavy = `false`.
+    temp6-category = `Software`.
+    temp6-deliverydate = 1783382400000.
+    INSERT temp6 INTO TABLE temp5.
+    temp6-name = `Smart Internet Antivirus`.
+    temp6-productid = `HT-1105`.
+    temp6-quantity = 17.
+    temp6-status = `Available`.
+    temp6-availablestate = `Success`.
+    temp6-availableicon = `sap-icon://accept`.
+    temp6-price = 29.
+    temp6-currencycode = `EUR`.
+    temp6-suppliername = `Brainsoft`.
+    temp6-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1105.jpg`.
+    temp6-heavy = `false`.
+    temp6-category = `Software`.
+    temp6-deliverydate = 1783036800000.
+    INSERT temp6 INTO TABLE temp5.
+    temp6-name = `Smart Firewall`.
+    temp6-productid = `HT-1106`.
+    temp6-quantity = 19.
+    temp6-status = `Discontinued`.
+    temp6-availablestate = `Error`.
+    temp6-availableicon = `sap-icon://decline`.
+    temp6-price = 34.
+    temp6-currencycode = `EUR`.
+    temp6-suppliername = `Brainsoft`.
+    temp6-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1106.jpg`.
+    temp6-heavy = `false`.
+    temp6-category = `Software`.
+    temp6-deliverydate = 1782691200000.
+    INSERT temp6 INTO TABLE temp5.
+    temp6-name = `Smart Money`.
+    temp6-productid = `HT-1107`.
+    temp6-quantity = 18.
+    temp6-status = `Out of Stock`.
+    temp6-availablestate = `Error`.
+    temp6-availableicon = `sap-icon://decline`.
+    temp6-price = `29.9`.
+    temp6-currencycode = `EUR`.
+    temp6-suppliername = `Brainsoft`.
+    temp6-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1107.jpg`.
+    temp6-heavy = `false`.
+    temp6-category = `Software`.
+    temp6-deliverydate = 1782345600000.
+    INSERT temp6 INTO TABLE temp5.
+    temp6-name = `PC Lock`.
+    temp6-productid = `HT-1110`.
+    temp6-quantity = 14.
+    temp6-status = `Available`.
+    temp6-availablestate = `Success`.
+    temp6-availableicon = `sap-icon://accept`.
+    temp6-price = `8.9`.
+    temp6-currencycode = `EUR`.
+    temp6-suppliername = `Red Point Stores`.
+    temp6-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1110.jpg`.
+    temp6-heavy = `false`.
+    temp6-category = `Computer System Accessories`.
+    temp6-deliverydate = 1782000000000.
+    INSERT temp6 INTO TABLE temp5.
+    temp6-name = `Notebook Lock`.
+    temp6-productid = `HT-1111`.
+    temp6-quantity = 20.
+    temp6-status = `Available`.
+    temp6-availablestate = `Success`.
+    temp6-availableicon = `sap-icon://accept`.
+    temp6-price = `6.9`.
+    temp6-currencycode = `EUR`.
+    temp6-suppliername = `Red Point Stores`.
+    temp6-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1111.jpg`.
+    temp6-heavy = `false`.
+    temp6-category = `Computer System Accessories`.
+    temp6-deliverydate = 1781654400000.
+    INSERT temp6 INTO TABLE temp5.
+    temp6-name = `Web cam reality`.
+    temp6-productid = `HT-1112`.
+    temp6-quantity = 27.
+    temp6-status = `Out of Stock`.
+    temp6-availablestate = `Error`.
+    temp6-availableicon = `sap-icon://decline`.
+    temp6-price = 39.
+    temp6-currencycode = `EUR`.
+    temp6-suppliername = `Red Point Stores`.
+    temp6-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1112.jpg`.
+    temp6-heavy = `false`.
+    temp6-category = `Computer System Accessories`.
+    temp6-deliverydate = 1784764800000.
+    INSERT temp6 INTO TABLE temp5.
+    temp6-name = `Screen clean`.
+    temp6-productid = `HT-1113`.
+    temp6-quantity = 17.
+    temp6-status = `Available`.
+    temp6-availablestate = `Success`.
+    temp6-availableicon = `sap-icon://accept`.
+    temp6-price = `2.3`.
+    temp6-currencycode = `EUR`.
+    temp6-suppliername = `Red Point Stores`.
+    temp6-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1113.jpg`.
+    temp6-heavy = `false`.
+    temp6-category = `Computer System Accessories`.
+    temp6-deliverydate = 1784419200000.
+    INSERT temp6 INTO TABLE temp5.
+    temp6-name = `Fabric bag professional`.
+    temp6-productid = `HT-1114`.
+    temp6-quantity = 14.
+    temp6-status = `Available`.
+    temp6-availablestate = `Success`.
+    temp6-availableicon = `sap-icon://accept`.
+    temp6-price = 31.
+    temp6-currencycode = `EUR`.
+    temp6-suppliername = `Red Point Stores`.
+    temp6-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1114.jpg`.
+    temp6-heavy = `false`.
+    temp6-category = `Computer System Accessories`.
+    temp6-deliverydate = 1784073600000.
+    INSERT temp6 INTO TABLE temp5.
+    temp6-name = `Wireless DSL Router`.
+    temp6-productid = `HT-1115`.
+    temp6-quantity = 16.
+    temp6-status = `Available`.
+    temp6-availablestate = `Success`.
+    temp6-availableicon = `sap-icon://accept`.
+    temp6-price = 49.
+    temp6-currencycode = `EUR`.
+    temp6-suppliername = `Red Point Stores`.
+    temp6-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1115.jpg`.
+    temp6-heavy = `false`.
+    temp6-category = `Telecommunications`.
+    temp6-deliverydate = 1783728000000.
+    INSERT temp6 INTO TABLE temp5.
+    temp6-name = `Wireless DSL Router / Repeater`.
+    temp6-productid = `HT-1116`.
+    temp6-quantity = 12.
+    temp6-status = `Out of Stock`.
+    temp6-availablestate = `Error`.
+    temp6-availableicon = `sap-icon://decline`.
+    temp6-price = 59.
+    temp6-currencycode = `EUR`.
+    temp6-suppliername = `Red Point Stores`.
+    temp6-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1116.jpg`.
+    temp6-heavy = `false`.
+    temp6-category = `Telecommunications`.
+    temp6-deliverydate = 1783382400000.
+    INSERT temp6 INTO TABLE temp5.
+    temp6-name = `Wireless DSL Router / Repeater and Print Server`.
+    temp6-productid = `HT-1117`.
+    temp6-quantity = 12.
+    temp6-status = `Available`.
+    temp6-availablestate = `Success`.
+    temp6-availableicon = `sap-icon://accept`.
+    temp6-price = 69.
+    temp6-currencycode = `EUR`.
+    temp6-suppliername = `Technocom`.
+    temp6-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1117.jpg`.
+    temp6-heavy = `false`.
+    temp6-category = `Telecommunications`.
+    temp6-deliverydate = 1783036800000.
+    INSERT temp6 INTO TABLE temp5.
+    temp6-name = `USB Stick`.
+    temp6-productid = `HT-1118`.
+    temp6-quantity = 14.
+    temp6-status = `Available`.
+    temp6-availablestate = `Success`.
+    temp6-availableicon = `sap-icon://accept`.
+    temp6-price = 35.
+    temp6-currencycode = `EUR`.
+    temp6-suppliername = `Technocom`.
+    temp6-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1118.jpg`.
+    temp6-heavy = `false`.
+    temp6-category = `Computer System Accessories`.
+    temp6-deliverydate = 1782691200000.
+    INSERT temp6 INTO TABLE temp5.
+    temp6-name = `Travel Adapter`.
+    temp6-productid = `HT-1119`.
+    temp6-quantity = 10.
+    temp6-status = `Discontinued`.
+    temp6-availablestate = `Error`.
+    temp6-availableicon = `sap-icon://decline`.
+    temp6-price = 79.
+    temp6-currencycode = `EUR`.
+    temp6-suppliername = `Titanium`.
+    temp6-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1119.jpg`.
+    temp6-heavy = `false`.
+    temp6-category = `Accessories`.
+    temp6-deliverydate = 1782345600000.
+    INSERT temp6 INTO TABLE temp5.
+    temp6-name = `Cordless Bluetooth Keyboard, english international`.
+    temp6-productid = `HT-1120`.
+    temp6-quantity = 13.
+    temp6-status = `Out of Stock`.
+    temp6-availablestate = `Error`.
+    temp6-availableicon = `sap-icon://decline`.
+    temp6-price = 29.
+    temp6-currencycode = `EUR`.
+    temp6-suppliername = `Technocom`.
+    temp6-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1120.jpg`.
+    temp6-heavy = `false`.
+    temp6-category = `Keyboards`.
+    temp6-deliverydate = 1782000000000.
+    INSERT temp6 INTO TABLE temp5.
+    temp6-name = `Flat XXL`.
+    temp6-productid = `HT-1137`.
+    temp6-quantity = 10.
+    temp6-status = `Discontinued`.
+    temp6-availablestate = `Error`.
+    temp6-availableicon = `sap-icon://decline`.
+    temp6-price = 1430.
+    temp6-currencycode = `EUR`.
+    temp6-suppliername = `Technocom`.
+    temp6-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1137.jpg`.
+    temp6-heavy = `false`.
+    temp6-category = `Flat Screen Monitors`.
+    temp6-deliverydate = 1781654400000.
+    INSERT temp6 INTO TABLE temp5.
+    temp6-name = `Pocket Mouse`.
+    temp6-productid = `HT-1138`.
+    temp6-quantity = 20.
+    temp6-status = `Available`.
+    temp6-availablestate = `Success`.
+    temp6-availableicon = `sap-icon://accept`.
+    temp6-price = 23.
+    temp6-currencycode = `EUR`.
+    temp6-suppliername = `Technocom`.
+    temp6-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1138.jpg`.
+    temp6-heavy = `false`.
+    temp6-category = `Mice`.
+    temp6-deliverydate = 1784764800000.
+    INSERT temp6 INTO TABLE temp5.
+    temp6-name = `PC Power Station`.
+    temp6-productid = `HT-1210`.
+    temp6-quantity = 22.
+    temp6-status = `Available`.
+    temp6-availablestate = `Success`.
+    temp6-availableicon = `sap-icon://accept`.
+    temp6-price = 2399.
+    temp6-currencycode = `EUR`.
+    temp6-suppliername = `Technocom`.
+    temp6-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1210.jpg`.
+    temp6-heavy = `false`.
+    temp6-category = `PCs`.
+    temp6-deliverydate = 1784419200000.
+    INSERT temp6 INTO TABLE temp5.
+    temp6-name = `Astro Laptop 1516`.
+    temp6-productid = `HT-1251`.
+    temp6-quantity = 23.
+    temp6-status = `Available`.
+    temp6-availablestate = `Success`.
+    temp6-availableicon = `sap-icon://accept`.
+    temp6-price = 989.
+    temp6-currencycode = `EUR`.
+    temp6-suppliername = `Ultrasonic United`.
+    temp6-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1251.jpg`.
+    temp6-heavy = `false`.
+    temp6-category = `Laptops`.
+    temp6-deliverydate = 1784073600000.
+    INSERT temp6 INTO TABLE temp5.
+    temp6-name = `Astro Phone 6`.
+    temp6-productid = `HT-1252`.
+    temp6-quantity = 28.
+    temp6-status = `Available`.
+    temp6-availablestate = `Success`.
+    temp6-availableicon = `sap-icon://accept`.
+    temp6-price = 649.
+    temp6-currencycode = `EUR`.
+    temp6-suppliername = `Ultrasonic United`.
+    temp6-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1252.jpg`.
+    temp6-heavy = `false`.
+    temp6-category = `Smartphones and Tablets`.
+    temp6-deliverydate = 1783728000000.
+    INSERT temp6 INTO TABLE temp5.
+    temp6-name = `Benda Laptop 1408`.
+    temp6-productid = `HT-1253`.
+    temp6-quantity = 27.
+    temp6-status = `Discontinued`.
+    temp6-availablestate = `Error`.
+    temp6-availableicon = `sap-icon://decline`.
+    temp6-price = 976.
+    temp6-currencycode = `EUR`.
+    temp6-suppliername = `Ultrasonic United`.
+    temp6-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1253.jpg`.
+    temp6-heavy = `false`.
+    temp6-category = `Laptops`.
+    temp6-deliverydate = 1783382400000.
+    INSERT temp6 INTO TABLE temp5.
+    temp6-name = `Bending Screen 21HD`.
+    temp6-productid = `HT-1254`.
+    temp6-quantity = 23.
+    temp6-status = `Available`.
+    temp6-availablestate = `Success`.
+    temp6-availableicon = `sap-icon://accept`.
+    temp6-price = 250.
+    temp6-currencycode = `EUR`.
+    temp6-suppliername = `Ultrasonic United`.
+    temp6-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1254.jpg`.
+    temp6-heavy = `false`.
+    temp6-category = `Flat Screens`.
+    temp6-deliverydate = 1783036800000.
+    INSERT temp6 INTO TABLE temp5.
+    temp6-name = `Broad Screen 22HD`.
+    temp6-productid = `HT-1255`.
+    temp6-quantity = 5.
+    temp6-status = `Discontinued`.
+    temp6-availablestate = `Error`.
+    temp6-availableicon = `sap-icon://decline`.
+    temp6-price = 270.
+    temp6-currencycode = `EUR`.
+    temp6-suppliername = `Ultrasonic United`.
+    temp6-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1255.jpg`.
+    temp6-heavy = `false`.
+    temp6-category = `Flat Screens`.
+    temp6-deliverydate = 1782691200000.
+    INSERT temp6 INTO TABLE temp5.
+    temp6-name = `Cerdik Phone 7`.
+    temp6-productid = `HT-1256`.
+    temp6-quantity = 19.
+    temp6-status = `Discontinued`.
+    temp6-availablestate = `Error`.
+    temp6-availableicon = `sap-icon://decline`.
+    temp6-price = 549.
+    temp6-currencycode = `EUR`.
+    temp6-suppliername = `Ultrasonic United`.
+    temp6-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1256.jpg`.
+    temp6-heavy = `false`.
+    temp6-category = `Smartphones and Tablets`.
+    temp6-deliverydate = 1782345600000.
+    INSERT temp6 INTO TABLE temp5.
+    temp6-name = `Cepat Tablet 10.5`.
+    temp6-productid = `HT-1257`.
+    temp6-quantity = 17.
+    temp6-status = `Available`.
+    temp6-availablestate = `Success`.
+    temp6-availableicon = `sap-icon://accept`.
+    temp6-price = 549.
+    temp6-currencycode = `EUR`.
+    temp6-suppliername = `Ultrasonic United`.
+    temp6-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1257.jpg`.
+    temp6-heavy = `false`.
+    temp6-category = `Smartphones and Tablets`.
+    temp6-deliverydate = 1782000000000.
+    INSERT temp6 INTO TABLE temp5.
+    temp6-name = `Cepat Tablet 8`.
+    temp6-productid = `HT-1258`.
+    temp6-quantity = 24.
+    temp6-status = `Available`.
+    temp6-availablestate = `Success`.
+    temp6-availableicon = `sap-icon://accept`.
+    temp6-price = 529.
+    temp6-currencycode = `EUR`.
+    temp6-suppliername = `Ultrasonic United`.
+    temp6-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1258.jpg`.
+    temp6-heavy = `false`.
+    temp6-category = `Smartphones and Tablets`.
+    temp6-deliverydate = 1781654400000.
+    INSERT temp6 INTO TABLE temp5.
+    temp6-name = `Server Basic`.
+    temp6-productid = `HT-1500`.
+    temp6-quantity = 24.
+    temp6-status = `Available`.
+    temp6-availablestate = `Success`.
+    temp6-availableicon = `sap-icon://accept`.
+    temp6-price = 5000.
+    temp6-currencycode = `EUR`.
+    temp6-suppliername = `Technocom`.
+    temp6-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1500.jpg`.
+    temp6-heavy = `false`.
+    temp6-category = `Servers`.
+    temp6-deliverydate = 1784764800000.
+    INSERT temp6 INTO TABLE temp5.
+    temp6-name = `Server Professional`.
+    temp6-productid = `HT-1501`.
+    temp6-quantity = 26.
+    temp6-status = `Out of Stock`.
+    temp6-availablestate = `Error`.
+    temp6-availableicon = `sap-icon://decline`.
+    temp6-price = 15000.
+    temp6-currencycode = `EUR`.
+    temp6-suppliername = `Technocom`.
+    temp6-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1501.jpg`.
+    temp6-heavy = `false`.
+    temp6-category = `Servers`.
+    temp6-deliverydate = 1784419200000.
+    INSERT temp6 INTO TABLE temp5.
+    temp6-name = `Server Power Pro`.
+    temp6-productid = `HT-1502`.
+    temp6-quantity = 34.
+    temp6-status = `Available`.
+    temp6-availablestate = `Success`.
+    temp6-availableicon = `sap-icon://accept`.
+    temp6-price = 25000.
+    temp6-currencycode = `EUR`.
+    temp6-suppliername = `Technocom`.
+    temp6-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1502.jpg`.
+    temp6-heavy = `false`.
+    temp6-category = `Servers`.
+    temp6-deliverydate = 1784073600000.
+    INSERT temp6 INTO TABLE temp5.
+    temp6-name = `Family PC Basic`.
+    temp6-productid = `HT-1600`.
+    temp6-quantity = 10.
+    temp6-status = `Available`.
+    temp6-availablestate = `Success`.
+    temp6-availableicon = `sap-icon://accept`.
+    temp6-price = 600.
+    temp6-currencycode = `EUR`.
+    temp6-suppliername = `Titanium`.
+    temp6-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1600.jpg`.
+    temp6-heavy = `false`.
+    temp6-category = `Desktop Computers`.
+    temp6-deliverydate = 1783728000000.
+    INSERT temp6 INTO TABLE temp5.
+    temp6-name = `Family PC Pro`.
+    temp6-productid = `HT-1601`.
+    temp6-quantity = 20.
+    temp6-status = `Available`.
+    temp6-availablestate = `Success`.
+    temp6-availableicon = `sap-icon://accept`.
+    temp6-price = 900.
+    temp6-currencycode = `EUR`.
+    temp6-suppliername = `Titanium`.
+    temp6-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1601.jpg`.
+    temp6-heavy = `false`.
+    temp6-category = `Desktop Computers`.
+    temp6-deliverydate = 1783382400000.
+    INSERT temp6 INTO TABLE temp5.
+    temp6-name = `Gaming Monster`.
+    temp6-productid = `HT-1602`.
+    temp6-quantity = 24.
+    temp6-status = `Available`.
+    temp6-availablestate = `Success`.
+    temp6-availableicon = `sap-icon://accept`.
+    temp6-price = 1200.
+    temp6-currencycode = `EUR`.
+    temp6-suppliername = `Titanium`.
+    temp6-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1602.jpg`.
+    temp6-heavy = `false`.
+    temp6-category = `Desktop Computers`.
+    temp6-deliverydate = 1783036800000.
+    INSERT temp6 INTO TABLE temp5.
+    temp6-name = `Gaming Monster Pro`.
+    temp6-productid = `HT-1603`.
+    temp6-quantity = 25.
+    temp6-status = `Discontinued`.
+    temp6-availablestate = `Error`.
+    temp6-availableicon = `sap-icon://decline`.
+    temp6-price = 1700.
+    temp6-currencycode = `EUR`.
+    temp6-suppliername = `Titanium`.
+    temp6-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1603.jpg`.
+    temp6-heavy = `false`.
+    temp6-category = `Desktop Computers`.
+    temp6-deliverydate = 1782691200000.
+    INSERT temp6 INTO TABLE temp5.
+    temp6-name = `7" Widescreen Portable DVD Player w MP3`.
+    temp6-productid = `HT-2000`.
+    temp6-quantity = 20.
+    temp6-status = `Available`.
+    temp6-availablestate = `Success`.
+    temp6-availableicon = `sap-icon://accept`.
+    temp6-price = `249.99`.
+    temp6-currencycode = `EUR`.
+    temp6-suppliername = `Titanium`.
+    temp6-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-2000.jpg`.
+    temp6-heavy = `false`.
+    temp6-category = `Accessories`.
+    temp6-deliverydate = 1782345600000.
+    INSERT temp6 INTO TABLE temp5.
+    temp6-name = `10" Portable DVD player`.
+    temp6-productid = `HT-2001`.
+    temp6-quantity = 21.
+    temp6-status = `Available`.
+    temp6-availablestate = `Success`.
+    temp6-availableicon = `sap-icon://accept`.
+    temp6-price = `449.99`.
+    temp6-currencycode = `EUR`.
+    temp6-suppliername = `Titanium`.
+    temp6-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-2001.jpg`.
+    temp6-heavy = `false`.
+    temp6-category = `Accessories`.
+    temp6-deliverydate = 1782000000000.
+    INSERT temp6 INTO TABLE temp5.
+    temp6-name = `Portable DVD Player with 9" LCD Monitor`.
+    temp6-productid = `HT-2002`.
+    temp6-quantity = 50.
+    temp6-status = `Available`.
+    temp6-availablestate = `Success`.
+    temp6-availableicon = `sap-icon://accept`.
+    temp6-price = `853.99`.
+    temp6-currencycode = `EUR`.
+    temp6-suppliername = `Technocom`.
+    temp6-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-2002.jpg`.
+    temp6-heavy = `false`.
+    temp6-category = `Accessories`.
+    temp6-deliverydate = 1781654400000.
+    INSERT temp6 INTO TABLE temp5.
+    temp6-name = `CD/DVD case: 264 sleeves`.
+    temp6-productid = `HT-2025`.
+    temp6-quantity = 26.
+    temp6-status = `Discontinued`.
+    temp6-availablestate = `Error`.
+    temp6-availableicon = `sap-icon://decline`.
+    temp6-price = `44.99`.
+    temp6-currencycode = `EUR`.
+    temp6-suppliername = `Titanium`.
+    temp6-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-2025.jpg`.
+    temp6-heavy = `false`.
+    temp6-category = `Accessories`.
+    temp6-deliverydate = 1784764800000.
+    INSERT temp6 INTO TABLE temp5.
+    temp6-name = `Audio/Video Cable Kit - 4m`.
+    temp6-productid = `HT-2026`.
+    temp6-quantity = 16.
+    temp6-status = `Available`.
+    temp6-availablestate = `Success`.
+    temp6-availableicon = `sap-icon://accept`.
+    temp6-price = `29.99`.
+    temp6-currencycode = `EUR`.
+    temp6-suppliername = `Titanium`.
+    temp6-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-2026.jpg`.
+    temp6-heavy = `false`.
+    temp6-category = `Accessories`.
+    temp6-deliverydate = 1784419200000.
+    INSERT temp6 INTO TABLE temp5.
+    temp6-name = `Removable CD/DVD Laser Labels`.
+    temp6-productid = `HT-2027`.
+    temp6-quantity = 25.
+    temp6-status = `Discontinued`.
+    temp6-availablestate = `Error`.
+    temp6-availableicon = `sap-icon://decline`.
+    temp6-price = `8.99`.
+    temp6-currencycode = `EUR`.
+    temp6-suppliername = `Titanium`.
+    temp6-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-2027.jpg`.
+    temp6-heavy = `false`.
+    temp6-category = `Accessories`.
+    temp6-deliverydate = 1784073600000.
+    INSERT temp6 INTO TABLE temp5.
+    temp6-name = `Beam Breaker B-1`.
+    temp6-productid = `HT-6100`.
+    temp6-quantity = 32.
+    temp6-status = `Out of Stock`.
+    temp6-availablestate = `Error`.
+    temp6-availableicon = `sap-icon://decline`.
+    temp6-price = 469.
+    temp6-currencycode = `EUR`.
+    temp6-suppliername = `Titanium`.
+    temp6-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-6100.jpg`.
+    temp6-heavy = `false`.
+    temp6-category = `Accessories`.
+    temp6-deliverydate = 1783728000000.
+    INSERT temp6 INTO TABLE temp5.
+    temp6-name = `Beam Breaker B-2`.
+    temp6-productid = `HT-6101`.
+    temp6-quantity = 18.
+    temp6-status = `Available`.
+    temp6-availablestate = `Success`.
+    temp6-availableicon = `sap-icon://accept`.
+    temp6-price = 679.
+    temp6-currencycode = `EUR`.
+    temp6-suppliername = `Technocom`.
+    temp6-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-6101.jpg`.
+    temp6-heavy = `false`.
+    temp6-category = `Accessories`.
+    temp6-deliverydate = 1783382400000.
+    INSERT temp6 INTO TABLE temp5.
+    temp6-name = `Beam Breaker B-3`.
+    temp6-productid = `HT-6102`.
+    temp6-quantity = 16.
+    temp6-status = `Out of Stock`.
+    temp6-availablestate = `Error`.
+    temp6-availableicon = `sap-icon://decline`.
+    temp6-price = 889.
+    temp6-currencycode = `EUR`.
+    temp6-suppliername = `Technocom`.
+    temp6-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-6102.jpg`.
+    temp6-heavy = `false`.
+    temp6-category = `Accessories`.
+    temp6-deliverydate = 1783036800000.
+    INSERT temp6 INTO TABLE temp5.
+    temp6-name = `Play Movie`.
+    temp6-productid = `HT-6110`.
+    temp6-quantity = 15.
+    temp6-status = `Available`.
+    temp6-availablestate = `Success`.
+    temp6-availableicon = `sap-icon://accept`.
+    temp6-price = 130.
+    temp6-currencycode = `EUR`.
+    temp6-suppliername = `Fasttech`.
+    temp6-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-6110.jpg`.
+    temp6-heavy = `false`.
+    temp6-category = `Accessories`.
+    temp6-deliverydate = 1782691200000.
+    INSERT temp6 INTO TABLE temp5.
+    temp6-name = `Record Movie`.
+    temp6-productid = `HT-6111`.
+    temp6-quantity = 24.
+    temp6-status = `Discontinued`.
+    temp6-availablestate = `Error`.
+    temp6-availableicon = `sap-icon://decline`.
+    temp6-price = 288.
+    temp6-currencycode = `EUR`.
+    temp6-suppliername = `Fasttech`.
+    temp6-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-6111.jpg`.
+    temp6-heavy = `false`.
+    temp6-category = `Accessories`.
+    temp6-deliverydate = 1782345600000.
+    INSERT temp6 INTO TABLE temp5.
+    temp6-name = `ITelo MusicStick`.
+    temp6-productid = `HT-6120`.
+    temp6-quantity = 15.
+    temp6-status = `Available`.
+    temp6-availablestate = `Success`.
+    temp6-availableicon = `sap-icon://accept`.
+    temp6-price = 45.
+    temp6-currencycode = `EUR`.
+    temp6-suppliername = `Fasttech`.
+    temp6-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-6120.jpg`.
+    temp6-heavy = `false`.
+    temp6-category = `Accessories`.
+    temp6-deliverydate = 1782000000000.
+    INSERT temp6 INTO TABLE temp5.
+    temp6-name = `ITelo Jog-Mate`.
+    temp6-productid = `HT-6121`.
+    temp6-quantity = 24.
+    temp6-status = `Available`.
+    temp6-availablestate = `Success`.
+    temp6-availableicon = `sap-icon://accept`.
+    temp6-price = 63.
+    temp6-currencycode = `EUR`.
+    temp6-suppliername = `Fasttech`.
+    temp6-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-6121.jpg`.
+    temp6-heavy = `false`.
+    temp6-category = `Accessories`.
+    temp6-deliverydate = 1781654400000.
+    INSERT temp6 INTO TABLE temp5.
+    temp6-name = `Power Pro Player 40`.
+    temp6-productid = `HT-6122`.
+    temp6-quantity = 23.
+    temp6-status = `Available`.
+    temp6-availablestate = `Success`.
+    temp6-availableicon = `sap-icon://accept`.
+    temp6-price = 167.
+    temp6-currencycode = `EUR`.
+    temp6-suppliername = `Fasttech`.
+    temp6-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-6122.jpg`.
+    temp6-heavy = `false`.
+    temp6-category = `Accessories`.
+    temp6-deliverydate = 1784764800000.
+    INSERT temp6 INTO TABLE temp5.
+    temp6-name = `Power Pro Player 80`.
+    temp6-productid = `HT-6123`.
+    temp6-quantity = 13.
+    temp6-status = `Available`.
+    temp6-availablestate = `Success`.
+    temp6-availableicon = `sap-icon://accept`.
+    temp6-price = 299.
+    temp6-currencycode = `EUR`.
+    temp6-suppliername = `Fasttech`.
+    temp6-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-6123.jpg`.
+    temp6-heavy = `false`.
+    temp6-category = `Accessories`.
+    temp6-deliverydate = 1784419200000.
+    INSERT temp6 INTO TABLE temp5.
+    t_products = temp5.
+    CLEAR temp7.
+    temp7 = t_products.
+    temp8-name = `Flat Watch HD32`.
+    temp8-productid = `HT-6130`.
+    temp8-quantity = 16.
+    temp8-status = `Available`.
+    temp8-availablestate = `Success`.
+    temp8-availableicon = `sap-icon://accept`.
+    temp8-price = 1459.
+    temp8-currencycode = `EUR`.
+    temp8-suppliername = `Very Best Screens`.
+    temp8-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-6130.jpg`.
+    temp8-heavy = `false`.
+    temp8-category = `Flat Screen TVs`.
+    temp8-deliverydate = 1784073600000.
+    INSERT temp8 INTO TABLE temp7.
+    temp8-name = `Flat Watch HD37`.
+    temp8-productid = `HT-6131`.
+    temp8-quantity = 14.
+    temp8-status = `Available`.
+    temp8-availablestate = `Success`.
+    temp8-availableicon = `sap-icon://accept`.
+    temp8-price = 1199.
+    temp8-currencycode = `EUR`.
+    temp8-suppliername = `Very Best Screens`.
+    temp8-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-6131.jpg`.
+    temp8-heavy = `false`.
+    temp8-category = `Flat Screen TVs`.
+    temp8-deliverydate = 1783728000000.
+    INSERT temp8 INTO TABLE temp7.
+    temp8-name = `Flat Watch HD41`.
+    temp8-productid = `HT-6132`.
+    temp8-quantity = 13.
+    temp8-status = `Discontinued`.
+    temp8-availablestate = `Error`.
+    temp8-availableicon = `sap-icon://decline`.
+    temp8-price = 899.
+    temp8-currencycode = `EUR`.
+    temp8-suppliername = `Very Best Screens`.
+    temp8-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-6132.jpg`.
+    temp8-heavy = `false`.
+    temp8-category = `Flat Screen TVs`.
+    temp8-deliverydate = 1783382400000.
+    INSERT temp8 INTO TABLE temp7.
+    temp8-name = `Copperberry`.
+    temp8-productid = `HT-7000`.
+    temp8-quantity = 5.
+    temp8-status = `Discontinued`.
+    temp8-availablestate = `Error`.
+    temp8-availableicon = `sap-icon://decline`.
+    temp8-price = 549.
+    temp8-currencycode = `EUR`.
+    temp8-suppliername = `Fasttech`.
+    temp8-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-7000.jpg`.
+    temp8-heavy = `false`.
+    temp8-category = `Accessories`.
+    temp8-deliverydate = 1783036800000.
+    INSERT temp8 INTO TABLE temp7.
+    temp8-name = `Silverberry`.
+    temp8-productid = `HT-7010`.
+    temp8-quantity = 9.
+    temp8-status = `Discontinued`.
+    temp8-availablestate = `Error`.
+    temp8-availableicon = `sap-icon://decline`.
+    temp8-price = 549.
+    temp8-currencycode = `EUR`.
+    temp8-suppliername = `Fasttech`.
+    temp8-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-7010.jpg`.
+    temp8-heavy = `false`.
+    temp8-category = `Accessories`.
+    temp8-deliverydate = 1782691200000.
+    INSERT temp8 INTO TABLE temp7.
+    temp8-name = `Goldberry`.
+    temp8-productid = `HT-7020`.
+    temp8-quantity = 11.
+    temp8-status = `Available`.
+    temp8-availablestate = `Success`.
+    temp8-availableicon = `sap-icon://accept`.
+    temp8-price = 549.
+    temp8-currencycode = `EUR`.
+    temp8-suppliername = `Fasttech`.
+    temp8-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-7020.jpg`.
+    temp8-heavy = `false`.
+    temp8-category = `Accessories`.
+    temp8-deliverydate = 1782345600000.
+    INSERT temp8 INTO TABLE temp7.
+    temp8-name = `Platinberry`.
+    temp8-productid = `HT-7030`.
+    temp8-quantity = 12.
+    temp8-status = `Available`.
+    temp8-availablestate = `Success`.
+    temp8-availableicon = `sap-icon://accept`.
+    temp8-price = 549.
+    temp8-currencycode = `EUR`.
+    temp8-suppliername = `Fasttech`.
+    temp8-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-7030.jpg`.
+    temp8-heavy = `false`.
+    temp8-category = `Accessories`.
+    temp8-deliverydate = 1782000000000.
+    INSERT temp8 INTO TABLE temp7.
+    temp8-name = `ITelO FlexTop I4000`.
+    temp8-productid = `HT-8000`.
+    temp8-quantity = 11.
+    temp8-status = `Available`.
+    temp8-availablestate = `Success`.
+    temp8-availableicon = `sap-icon://accept`.
+    temp8-price = 799.
+    temp8-currencycode = `EUR`.
+    temp8-suppliername = `Titanium`.
+    temp8-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-8000.jpg`.
+    temp8-heavy = `false`.
+    temp8-category = `Laptops`.
+    temp8-deliverydate = 1781654400000.
+    INSERT temp8 INTO TABLE temp7.
+    temp8-name = `ITelO FlexTop I6300c`.
+    temp8-productid = `HT-8001`.
+    temp8-quantity = 20.
+    temp8-status = `Discontinued`.
+    temp8-availablestate = `Error`.
+    temp8-availableicon = `sap-icon://decline`.
+    temp8-price = 799.
+    temp8-currencycode = `EUR`.
+    temp8-suppliername = `Titanium`.
+    temp8-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-8001.jpg`.
+    temp8-heavy = `false`.
+    temp8-category = `Laptops`.
+    temp8-deliverydate = 1784764800000.
+    INSERT temp8 INTO TABLE temp7.
+    temp8-name = `ITelO FlexTop I9100`.
+    temp8-productid = `HT-8002`.
+    temp8-quantity = 20.
+    temp8-status = `Available`.
+    temp8-availablestate = `Success`.
+    temp8-availableicon = `sap-icon://accept`.
+    temp8-price = 1199.
+    temp8-currencycode = `EUR`.
+    temp8-suppliername = `Titanium`.
+    temp8-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-8002.jpg`.
+    temp8-heavy = `false`.
+    temp8-category = `Laptops`.
+    temp8-deliverydate = 1784419200000.
+    INSERT temp8 INTO TABLE temp7.
+    temp8-name = `ITelO FlexTop I9800`.
+    temp8-productid = `HT-8003`.
+    temp8-quantity = 22.
+    temp8-status = `Available`.
+    temp8-availablestate = `Success`.
+    temp8-availableicon = `sap-icon://accept`.
+    temp8-price = 1388.
+    temp8-currencycode = `EUR`.
+    temp8-suppliername = `Titanium`.
+    temp8-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-8003.jpg`.
+    temp8-heavy = `false`.
+    temp8-category = `Laptops`.
+    temp8-deliverydate = 1784073600000.
+    INSERT temp8 INTO TABLE temp7.
+    temp8-name = `Smartphone Leather Case`.
+    temp8-productid = `HT-9991`.
+    temp8-quantity = 12.
+    temp8-status = `Available`.
+    temp8-availablestate = `Success`.
+    temp8-availableicon = `sap-icon://accept`.
+    temp8-price = 25.
+    temp8-currencycode = `EUR`.
+    temp8-suppliername = `Ultrasonic United`.
+    temp8-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-9991.jpg`.
+    temp8-heavy = `false`.
+    temp8-category = `Accessories`.
+    temp8-deliverydate = 1783728000000.
+    INSERT temp8 INTO TABLE temp7.
+    temp8-name = `Smartphone Alpha`.
+    temp8-productid = `HT-9992`.
+    temp8-quantity = 13.
+    temp8-status = `Out of Stock`.
+    temp8-availablestate = `Error`.
+    temp8-availableicon = `sap-icon://decline`.
+    temp8-price = 599.
+    temp8-currencycode = `EUR`.
+    temp8-suppliername = `Ultrasonic United`.
+    temp8-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-9992.jpg`.
+    temp8-heavy = `false`.
+    temp8-category = `Smartphones and Tablets`.
+    temp8-deliverydate = 1783382400000.
+    INSERT temp8 INTO TABLE temp7.
+    temp8-name = `Mini Tablet`.
+    temp8-productid = `HT-9993`.
+    temp8-quantity = 10.
+    temp8-status = `Available`.
+    temp8-availablestate = `Success`.
+    temp8-availableicon = `sap-icon://accept`.
+    temp8-price = 833.
+    temp8-currencycode = `EUR`.
+    temp8-suppliername = `Ultrasonic United`.
+    temp8-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-9993.jpg`.
+    temp8-heavy = `false`.
+    temp8-category = `Smartphones and Tablets`.
+    temp8-deliverydate = 1783036800000.
+    INSERT temp8 INTO TABLE temp7.
+    temp8-name = `Camcorder View`.
+    temp8-productid = `HT-9994`.
+    temp8-quantity = 50.
+    temp8-status = `Out of Stock`.
+    temp8-availablestate = `Error`.
+    temp8-availableicon = `sap-icon://decline`.
+    temp8-price = 1388.
+    temp8-currencycode = `EUR`.
+    temp8-suppliername = `Ultrasonic United`.
+    temp8-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-9994.jpg`.
+    temp8-heavy = `false`.
+    temp8-category = `Accessories`.
+    temp8-deliverydate = 1782691200000.
+    INSERT temp8 INTO TABLE temp7.
+    temp8-name = `Tablet Pouch`.
+    temp8-productid = `HT-9995`.
+    temp8-quantity = 34.
+    temp8-status = `Available`.
+    temp8-availablestate = `Success`.
+    temp8-availableicon = `sap-icon://accept`.
+    temp8-price = 20.
+    temp8-currencycode = `EUR`.
+    temp8-suppliername = `Titanium`.
+    temp8-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-9995.jpg`.
+    temp8-heavy = `false`.
+    temp8-category = `Accessories`.
+    temp8-deliverydate = 1782345600000.
+    INSERT temp8 INTO TABLE temp7.
+    temp8-name = `Tablet Pouch`.
+    temp8-productid = `HT-9996`.
+    temp8-quantity = 34.
+    temp8-status = `Available`.
+    temp8-availablestate = `Success`.
+    temp8-availableicon = `sap-icon://accept`.
+    temp8-price = 20.
+    temp8-currencycode = `EUR`.
+    temp8-suppliername = `Titanium`.
+    temp8-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-9996.jpg`.
+    temp8-heavy = `false`.
+    temp8-category = `Accessories`.
+    temp8-deliverydate = 1782000000000.
+    INSERT temp8 INTO TABLE temp7.
+    temp8-name = `e-Book Reader ReadMe`.
+    temp8-productid = `HT-9997`.
+    temp8-quantity = 23.
+    temp8-status = `Available`.
+    temp8-availablestate = `Success`.
+    temp8-availableicon = `sap-icon://accept`.
+    temp8-price = 33.
+    temp8-currencycode = `EUR`.
+    temp8-suppliername = `Titanium`.
+    temp8-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-9997.jpg`.
+    temp8-heavy = `false`.
+    temp8-category = `Smartphones and Tablets`.
+    temp8-deliverydate = 1781654400000.
+    INSERT temp8 INTO TABLE temp7.
+    temp8-name = `Smartphone Beta`.
+    temp8-productid = `HT-9998`.
+    temp8-quantity = 21.
+    temp8-status = `Available`.
+    temp8-availablestate = `Success`.
+    temp8-availableicon = `sap-icon://accept`.
+    temp8-price = 30.
+    temp8-currencycode = `EUR`.
+    temp8-suppliername = `Titanium`.
+    temp8-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-9998.jpg`.
+    temp8-heavy = `false`.
+    temp8-category = `Smartphones and Tablets`.
+    temp8-deliverydate = 1784764800000.
+    INSERT temp8 INTO TABLE temp7.
+    temp8-name = `Maxi Tablet`.
+    temp8-productid = `HT-9999`.
+    temp8-quantity = 20.
+    temp8-status = `Available`.
+    temp8-availablestate = `Success`.
+    temp8-availableicon = `sap-icon://accept`.
+    temp8-price = 749.
+    temp8-currencycode = `EUR`.
+    temp8-suppliername = `Titanium`.
+    temp8-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-9999.jpg`.
+    temp8-heavy = `false`.
+    temp8-category = `Tablets`.
+    temp8-deliverydate = 1784419200000.
+    INSERT temp8 INTO TABLE temp7.
+    temp8-name = `Flyer`.
+    temp8-productid = `PF-1000`.
+    temp8-quantity = 33.
+    temp8-status = `Out of Stock`.
+    temp8-availablestate = `Error`.
+    temp8-availableicon = `sap-icon://decline`.
+    temp8-price = 0.
+    temp8-currencycode = `EUR`.
+    temp8-suppliername = `Titanium`.
+    temp8-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/PF-1000.jpg`.
+    temp8-heavy = `false`.
+    temp8-category = `Accessories`.
+    temp8-deliverydate = 1784073600000.
+    INSERT temp8 INTO TABLE temp7.
+    t_products = temp7.
 
     " the Suppliers / Categories collections the controller derives from the
     " products for the two in-cell dropdowns - the distinct values, in first
     " appearance order, exactly as the JS loop collects them
-    t_suppliers = VALUE #(
-      ( name = `Very Best Screens` )
-      ( name = `Smartcards` )
-      ( name = `Technocom` )
-      ( name = `Alpha Printers` )
-      ( name = `Printer for All` )
-      ( name = `Oxynum` )
-      ( name = `Fasttech` )
-      ( name = `Ultrasonic United` )
-      ( name = `Speaker Experts` )
-      ( name = `Brainsoft` )
-      ( name = `Red Point Stores` )
-      ( name = `Titanium` )
-      ).
+    CLEAR temp9.
+    temp10-name = `Very Best Screens`.
+    INSERT temp10 INTO TABLE temp9.
+    temp10-name = `Smartcards`.
+    INSERT temp10 INTO TABLE temp9.
+    temp10-name = `Technocom`.
+    INSERT temp10 INTO TABLE temp9.
+    temp10-name = `Alpha Printers`.
+    INSERT temp10 INTO TABLE temp9.
+    temp10-name = `Printer for All`.
+    INSERT temp10 INTO TABLE temp9.
+    temp10-name = `Oxynum`.
+    INSERT temp10 INTO TABLE temp9.
+    temp10-name = `Fasttech`.
+    INSERT temp10 INTO TABLE temp9.
+    temp10-name = `Ultrasonic United`.
+    INSERT temp10 INTO TABLE temp9.
+    temp10-name = `Speaker Experts`.
+    INSERT temp10 INTO TABLE temp9.
+    temp10-name = `Brainsoft`.
+    INSERT temp10 INTO TABLE temp9.
+    temp10-name = `Red Point Stores`.
+    INSERT temp10 INTO TABLE temp9.
+    temp10-name = `Titanium`.
+    INSERT temp10 INTO TABLE temp9.
+    t_suppliers = temp9.
 
-    t_categories = VALUE #(
-      ( name = `Laptops` )
-      ( name = `Accessories` )
-      ( name = `Flat Screen Monitors` )
-      ( name = `Printers` )
-      ( name = `Multifunction Printers` )
-      ( name = `Mice` )
-      ( name = `Keyboards` )
-      ( name = `Mousepads` )
-      ( name = `Computer System Accessories` )
-      ( name = `Graphic Cards` )
-      ( name = `Scanners` )
-      ( name = `Speakers` )
-      ( name = `Software` )
-      ( name = `Telecommunications` )
-      ( name = `PCs` )
-      ( name = `Smartphones and Tablets` )
-      ( name = `Flat Screens` )
-      ( name = `Servers` )
-      ( name = `Desktop Computers` )
-      ( name = `Flat Screen TVs` )
-      ( name = `Tablets` )
-      ).
+    CLEAR temp11.
+    temp12-name = `Laptops`.
+    INSERT temp12 INTO TABLE temp11.
+    temp12-name = `Accessories`.
+    INSERT temp12 INTO TABLE temp11.
+    temp12-name = `Flat Screen Monitors`.
+    INSERT temp12 INTO TABLE temp11.
+    temp12-name = `Printers`.
+    INSERT temp12 INTO TABLE temp11.
+    temp12-name = `Multifunction Printers`.
+    INSERT temp12 INTO TABLE temp11.
+    temp12-name = `Mice`.
+    INSERT temp12 INTO TABLE temp11.
+    temp12-name = `Keyboards`.
+    INSERT temp12 INTO TABLE temp11.
+    temp12-name = `Mousepads`.
+    INSERT temp12 INTO TABLE temp11.
+    temp12-name = `Computer System Accessories`.
+    INSERT temp12 INTO TABLE temp11.
+    temp12-name = `Graphic Cards`.
+    INSERT temp12 INTO TABLE temp11.
+    temp12-name = `Scanners`.
+    INSERT temp12 INTO TABLE temp11.
+    temp12-name = `Speakers`.
+    INSERT temp12 INTO TABLE temp11.
+    temp12-name = `Software`.
+    INSERT temp12 INTO TABLE temp11.
+    temp12-name = `Telecommunications`.
+    INSERT temp12 INTO TABLE temp11.
+    temp12-name = `PCs`.
+    INSERT temp12 INTO TABLE temp11.
+    temp12-name = `Smartphones and Tablets`.
+    INSERT temp12 INTO TABLE temp11.
+    temp12-name = `Flat Screens`.
+    INSERT temp12 INTO TABLE temp11.
+    temp12-name = `Servers`.
+    INSERT temp12 INTO TABLE temp11.
+    temp12-name = `Desktop Computers`.
+    INSERT temp12 INTO TABLE temp11.
+    temp12-name = `Flat Screen TVs`.
+    INSERT temp12 INTO TABLE temp11.
+    temp12-name = `Tablets`.
+    INSERT temp12 INTO TABLE temp11.
+    t_categories = temp11.
 
   ENDMETHOD.
 
