@@ -10,6 +10,10 @@
     "note": "the Slider's liveChange round-trips (check_queue_last + check_no_busy) and the backend sets the VerticalLayout width; both AvatarGroup presses round-trip and on_event builds the individual or the group popover (popover_display anchored at the pressed control's id); the group popover's NavContainer is driven by control_by_id to/back in the popover slot."
   },
   "evidence": {
+    "read": {
+      "date": "2027-01-02",
+      "code": "fed9c318432a"
+    },
     "live": {
       "date": "2026-11-15",
       "scope": "collective",
@@ -27,7 +31,7 @@
     },
     {
       "type": "NOTE",
-      "what": "onIndividualPress / onGroupPress / _getContent / _getAvatarModel are rebuilt in ABAP. The press event transports overflowButtonPressed, avatarsDisplayed, the eventSource id (the popover anchor) and the pressed item's row index (${$parameters>/eventSource}.getBindingContext().getPath().split('/').pop()); the Group-type AvatarGroup anchors at $event.oSource.sId as onGroupPress anchors at oEvent.getSource(). The popover rows are the avatars from avatarsDisplayed on (all for Group), the title 'Team Members (<n>)' and the contentHeight formula ((n DIV 2 + n MOD 2) * 68 + 48 px) are computed in ABAP. The backgroundColor _getAvatarModel reads off AvatarGroupItem.getAvatarColor( ) is derived in ABAP from the rule AvatarGroup.addItem applies (Accent1..Accent10 by item position, round robin) instead of being read from the control - same value, no control call."
+      "what": "onIndividualPress / onGroupPress / _getContent / _getAvatarModel are rebuilt in ABAP. The press event transports overflowButtonPressed, avatarsDisplayed, the eventSource id (the popover anchor) and the pressed item's row index (${$parameters>/eventSource}.getBindingContext().getPath().split('/').pop()); the Group-type AvatarGroup anchors at $event.getSource().getId() as onGroupPress anchors at oEvent.getSource(). The popover rows are the avatars from avatarsDisplayed on (all for Group), the title 'Team Members (<n>)' and the contentHeight formula ((n DIV 2 + n MOD 2) * 68 + 48 px) are computed in ABAP. The backgroundColor _getAvatarModel reads off AvatarGroupItem.getAvatarColor( ) is derived in ABAP from the rule AvatarGroup.addItem applies (Accent1..Accent10 by item position, round robin) instead of being read from the control - same value, no control call."
     },
     {
       "type": "IMPROVISED",
@@ -49,7 +53,7 @@
       "target": [
         "view:Avatar.backgroundColor"
       ],
-      "what": "GroupPopover.fragment.xml binds the grid Avatar's fallbackIcon to {personData>/fallbackIcon} - the individual personData model, not the row's groupedAvatars model - so every grid avatar shows the fallback icon of whichever person was last opened. Ported verbatim as the absolute {/S_PERSON/FALLBACKICON} binding rather than repaired. S_PERSON-BACKGROUNDCOLOR is seeded Accent6 (the sap.m.Avatar default): the empty personData model leaves the property undefined, while an empty string on the enum-typed backgroundColor would make UI5 reject the whole popover."
+      "what": "GroupPopover.fragment.xml binds the grid Avatar's fallbackIcon to {personData>/fallbackIcon} - the individual personData model, not the row's groupedAvatars model - so every grid avatar shows the fallback icon of whichever person was last opened. Ported verbatim as the absolute {/S_PERSON/FALLBACKICON} binding rather than repaired. S_PERSON-BACKGROUNDCOLOR is seeded Accent6 (the sap.m.Avatar default): the empty personData model leaves the property undefined, while an empty string on the enum-typed backgroundColor would make UI5 reject the whole popover. For the same reason the grid Avatar binds backgroundColor as {= ${BACKGROUNDCOLOR} || 'Accent1' }; every row carries its own color, so the fallback never shows."
     },
     {
       "type": "NOTE",

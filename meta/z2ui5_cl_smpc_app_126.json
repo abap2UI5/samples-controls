@@ -10,8 +10,8 @@
   },
   "evidence": {
     "read": {
-      "date": "2026-08-21",
-      "code": "0cc0015a6c01"
+      "date": "2027-01-02",
+      "code": "3075f07ea020"
     },
     "live": {
       "date": "2026-11-15",
@@ -22,7 +22,7 @@
   "deviations": [
     {
       "type": "NOTE",
-      "what": "The full upload cycle is backend/endpoint dependent, so it is reduced to client-side MessageToasts: 'Upload File' press shows an upload-started toast (original handleUploadPress ran checkFileReadable().then(upload)), and FileUploader.uploadComplete shows the hardcoded success message the original built - which until 2026-08-23 could never fire: nothing called upload( ) and uploadOnChange defaults to false, so the event's only firing paths were unreachable, and the press raised an invented 'Uploading file to the local server ...' toast the original does not have. The press now calls upload( ) through control_by_id, which is what handleUploadPress does and what makes the uploadComplete toast live. Its checkFileReadable( ) guard and the error toast it feeds stay dropped (handleUploadComplete parsed a hardcoded 'Status: 200' response and toasted '(Upload Success)'). The uploadUrl='upload/' is kept 1:1. **e2e-verified 2026-08-04** (nightly e2e interaction, meta/interactions/z2ui5_cl_smpc_app_126.mjs)."
+      "what": "handleUploadPress runs checkFileReadable( ).then( upload ) and then clear( ). The press calls upload( ) and clear( ) through two control_by_id actions in one wire; the checkFileReadable( ) guard - a client-side File API probe - has no declarative equivalent, so neither it nor its rejection toast 'The file cannot be read. It may have changed.' is reproduced. handleUploadComplete parses a hardcoded 'File upload complete. Status: 200' response and toasts it with ' (Upload Success)'; the port toasts that resolved literal from the uploadComplete wire, so the original's unreachable '(Upload Error)' branch is not reproduced. The upload is e2e-verified against a stubbed endpoint (meta/interactions/z2ui5_cl_smpc_app_126.mjs); uploadUrl='upload/' is the sample's own placeholder."
     },
     {
       "type": "NOTE",

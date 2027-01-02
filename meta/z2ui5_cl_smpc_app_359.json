@@ -10,8 +10,8 @@
   },
   "evidence": {
     "read": {
-      "date": "2026-08-21",
-      "code": "f31b7c5cc02c"
+      "date": "2027-01-02",
+      "code": "c7dbd698db7f"
     },
     "live": {
       "date": "2026-11-15",
@@ -30,12 +30,17 @@
       "what": "sap.ui.table.RowSettings.navigated (@since 1.72) is used 1:1 - it is the property the sample's 'Toggle Navigated Indicators' button drives. Newer than UI5 1.71; declared per the fidelity-first property-171 policy, so the app needs a UI5 release >= 1.72."
     },
     {
+      "type": "POST_171",
+      "since": "1.155",
+      "what": "sap.ui.table.RowActionItem.enabled (@since 1.155) is used 1:1 - it is what the 'Temporarily Disabled Actions' mode demonstrates. On an older release the property is unknown and ignored: that mode then shows Delete and Edit as enabled on every row, the other modes are unaffected."
+    },
+    {
       "type": "NOTE",
       "target": [
         "view:RowAction",
         "view:RowActionItem"
       ],
-      "what": "The original builds a DIFFERENT RowAction template per mode in the controller (five handlers returning a fresh RowAction with its RowActionItems, handed to setRowActionTemplate/setRowActionCount). Building controls at runtime is the capability boundary CAPABILITIES marks as not expressible, and the decision behind it is data, so the port declares the UNION of the items once - Navigation, Delete, Attachment, Search, Edit, Analyze - and switches them with bound visible flags plus a bound rowActionCount that the backend sets from the picked mode. Every mode renders exactly the items the original's handler would return: Navigation (1 action), Navigation & Delete, Navigation & Custom (the Edit item), Multiple Actions (all four), No Actions (count 0). The Navigation item keeps the original's per-row visible=\"{Available}\" condition, ANDed with the mode flag in an expression binding. structural-diff sees the rowActionTemplate subtree - the RowAction and its six RowActionItem controls - as added controls, which is what the controller built."
+      "what": "The original builds a DIFFERENT RowAction template per mode in the controller (six handlers returning a fresh RowAction with its RowActionItems, handed to setRowActionTemplate/setRowActionCount). Building controls at runtime is the capability boundary CAPABILITIES marks as not expressible, and the decision behind it is data, so the port declares the UNION of the items once - Navigation, Delete, Attachment, Search, Edit, Analyze - and switches them with bound visible flags plus a bound rowActionCount that the backend sets from the picked mode. Every mode renders exactly the items the original's handler would return: Navigation (1 action), Navigation & Delete, Navigation & Custom (the Edit item), Multiple Actions (all four), Temporarily Disabled Actions (Delete and Edit), No Actions (count 0). The Navigation item keeps the original's per-row visible=\"{Available}\" condition, ANDed with the mode flag in an expression binding; the disabled mode's per-row enabled=\"{Available}\" on Delete and Edit is an expression binding too, which leaves both enabled in every other mode. structural-diff sees the rowActionTemplate subtree - the RowAction and its six RowActionItem controls - as added controls, which is what the controller built."
     },
     {
       "type": "NOTE",
@@ -60,5 +65,16 @@
       "type": "NOTE",
       "what": "switchState always calls setRowActionTemplate BEFORE setRowActionCount, and that ordering is load-bearing: setRowActionTemplate ends in invalidateRowsAggregation( ), setRowActionCount only setProperty( ). A row's _rowAction is attached exclusively in _getRowClone( ), guarded by hasRowActions( ) which needs getRowActionCount( ) > 0 - so any row created while the count is 0 has NO _rowAction, and merely raising the count afterwards never re-creates the clones. The port drives only the count from the model and had no counterpart for that invalidation, which left a dead end reachable without anything exotic: pick 'No Actions', leave and come back, and check_on_navigated rebuilds the view with mode_key still 'None' - every row is then created actionless and no later mode switch brings the actions back. invalidateRowsAggregation( ) cannot be wired (the frontend action allowlist denies the whole invalidate* prefix), so since 2026-08-24 a mode change that raises the count off 0 re-displays the slot instead, rebuilding the Table with the new count already set. Note the e2e module's 2026-08-21 experiment - setRowActionCount(2) + invalidate( ) direct on the table - did NOT rule the port out as that comment claimed: neither call re-creates a row clone, so it reproduced this very gap."
     }
-  ]
+  ],
+  "property_gate": {
+    "skip": true,
+    "types": [
+      "unknown-property"
+    ],
+    "reason": "sap.ui.table.RowActionItem.enabled is @since 1.155 and the linter's control metadata is pinned at 1.154.0, so the gate reads the property as a typo rather than as a version finding, which no POST_171 target can excuse. The attribute is the original's own (the 'Temporarily Disabled Actions' mode). The skip covers that one finding type and turns stale once the pin reaches 1.155."
+  },
+  "render_smoke": {
+    "skip": true,
+    "reason": "the render harness runs UI5 1.154.0 with sap/base/future active, where an attribute the class does not know (RowActionItem.enabled, @since 1.155) throws; without future mode the same runtime only asserts and ignores it. Verified against the render each run: the skip is honoured only while the view still errors."
+  }
 }

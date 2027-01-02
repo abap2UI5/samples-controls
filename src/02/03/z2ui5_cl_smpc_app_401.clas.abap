@@ -1,6 +1,6 @@
 " @keywords objectpagelayout object layout sap.uxap objectpageonjson objectpagedynamicheadertitle breadcrumbs link hbox title objectmarker flexbox
 " @summary Object Page sample showing a layout with subsection titles on top. This is the default layout. The sample also shows the 'Edit header' button in the Header Content area.
-" @origin sap.uxap.sample.ObjectPageOnJSON - https://sdk.openui5.org/entity/sap.uxap.ObjectPageLayout/sample/sap.uxap.sample.ObjectPageOnJSON (evidence: live 2026-11-15 - part of a collective run)
+" @origin sap.uxap.sample.ObjectPageOnJSON - https://sdk.openui5.org/entity/sap.uxap.ObjectPageLayout/sample/sap.uxap.sample.ObjectPageOnJSON (evidence: live 2026-11-15 - part of a collective run; code changed since)
 CLASS z2ui5_cl_smpc_app_401 DEFINITION PUBLIC.
 
   PUBLIC SECTION.
@@ -233,7 +233,7 @@ CLASS z2ui5_cl_smpc_app_401 IMPLEMENTATION.
 
                     )->ele( `heading`
                         )->tag( n = `MessageStrip` ns = `m`
-                            )->a( n = `text` v = `Lorem Ipsum is simply dummy text of the printing and typesetting industry.`
+                            )->a( n = `text` v = `Goal review is overdue - update your progress before the next cycle.`
                             )->a( n = `type` v = `Error`
 
                     )->end(
@@ -276,7 +276,7 @@ CLASS z2ui5_cl_smpc_app_401 IMPLEMENTATION.
 
                     )->ele( `heading`
                         )->tag( n = `MessageStrip` ns = `m`
-                            )->a( n = `text` v = `Lorem Ipsum is simply dummy text of the printing and typesetting industry.`
+                            )->a( n = `text` v = `Some mandatory personal details are still missing.`
                             )->a( n = `type` v = `Error`
 
                     )->end(

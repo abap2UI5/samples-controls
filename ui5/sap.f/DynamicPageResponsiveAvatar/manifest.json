@@ -1,25 +1,32 @@
 {
-	"_version": "2.0.0",
+	"_version": "1.12.0",
 	"sap.app": {
 		"id": "sap.f.sample.DynamicPageResponsiveAvatar",
 		"type": "application",
 		"applicationVersion": {
 			"version": "1.0.0"
 		},
-		"title": "DynamicPage with Responsive Avatar"
-	},
-	"sap.ui": {
-		"technology": "UI5",
-		"deviceTypes": {
-			"desktop": true,
-			"tablet": true,
-			"phone": true
-		}
+		"title": "DynamicPage with Responsive Avatar",
+		"description": "A DynamicPage that listens to the breakpointChange event to adapt an Avatar's displaySize across Phone (M), Tablet (L), and Desktop/DesktopExtraLarge (XL) breakpoints; a snapped Avatar version appears in snappedContent when the header collapses.",
+		"tags": {
+			"keywords": [
+				"sap.f.DynamicPage",
+				"responsive",
+				"breakpoint-change",
+				"sap.m.Avatar",
+				"display-size",
+				"snapped-content"
+			]
+		},
+		"complexity": "intermediate"
 	},
 	"sap.ui5": {
-		"rootView": "sap.f.sample.DynamicPageResponsiveAvatar.view.DynamicPageResponsiveAvatar",
+		"rootView": {
+			"viewName": "sap.f.sample.DynamicPageResponsiveAvatar.view.DynamicPageResponsiveAvatar",
+			"type": "XML",
+			"async": true
+		},
 		"dependencies": {
-			"minUI5Version": "2.0.0",
 			"libs": {
 				"sap.f": {},
 				"sap.m": {}

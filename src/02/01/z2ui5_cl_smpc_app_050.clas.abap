@@ -1,6 +1,6 @@
 " @keywords switch sap.m off switches types custom text vbox hbox flexitemdata
 " @summary "Some say it is only a switch, I say it is one of the most stylish controls in the universe of mobile UI controls." (unknown developer)
-" @origin sap.m.sample.Switch - https://sdk.openui5.org/entity/sap.m.Switch/sample/sap.m.sample.Switch (evidence: live 2026-11-15 - part of a collective run)
+" @origin sap.m.sample.Switch - https://sdk.openui5.org/entity/sap.m.Switch/sample/sap.m.sample.Switch (evidence: live 2026-11-15 - part of a collective run; code changed since)
 CLASS z2ui5_cl_smpc_app_050 DEFINITION PUBLIC.
 
   PUBLIC SECTION.
@@ -168,6 +168,117 @@ CLASS z2ui5_cl_smpc_app_050 IMPLEMENTATION.
                     )->a( n = `type`    v = `AcceptReject`
                     )->a( n = `state`   v = `true`
                     )->a( n = `enabled` v = `false`
+
+                    )->ele( `layoutData`
+                        )->tag( `FlexItemData`
+                            )->a( n = `growFactor` v = `1`
+
+                    )->end(
+                )->end(
+            )->end(
+
+            )->ele( `HBox`
+                )->ele( `Switch`
+                    )->a( n = `type`     v = `AcceptReject`
+                    )->a( n = `state`    v = `true`
+                    )->a( n = `editable` v = `false`
+
+                    )->ele( `layoutData`
+                        )->tag( `FlexItemData`
+                            )->a( n = `growFactor` v = `1`
+
+                    )->end(
+                )->end(
+                )->ele( `Switch`
+                    )->a( n = `type`     v = `AcceptReject`
+                    )->a( n = `state`    v = `false`
+                    )->a( n = `editable` v = `false`
+
+                    )->ele( `layoutData`
+                        )->tag( `FlexItemData`
+                            )->a( n = `growFactor` v = `1`
+
+                    )->end(
+                )->end(
+                )->ele( `Switch`
+                    )->a( n = `type`     v = `AcceptReject`
+                    )->a( n = `state`    v = `true`
+                    )->a( n = `enabled`  v = `false`
+                    )->a( n = `editable` v = `false`
+
+                    )->ele( `layoutData`
+                        )->tag( `FlexItemData`
+                            )->a( n = `growFactor` v = `1`
+
+                    )->end(
+                )->end(
+            )->end(
+
+            )->ele( `HBox`
+                )->ele( `Switch`
+                    )->a( n = `state`    v = `true`
+                    )->a( n = `editable` v = `false`
+
+                    )->ele( `layoutData`
+                        )->tag( `FlexItemData`
+                            )->a( n = `growFactor` v = `1`
+
+                    )->end(
+                )->end(
+                )->ele( `Switch`
+                    )->a( n = `state`    v = `false`
+                    )->a( n = `editable` v = `false`
+
+                    )->ele( `layoutData`
+                        )->tag( `FlexItemData`
+                            )->a( n = `growFactor` v = `1`
+
+                    )->end(
+                )->end(
+                )->ele( `Switch`
+                    )->a( n = `state`    v = `true`
+                    )->a( n = `enabled`  v = `false`
+                    )->a( n = `editable` v = `false`
+
+                    )->ele( `layoutData`
+                        )->tag( `FlexItemData`
+                            )->a( n = `growFactor` v = `1`
+
+                    )->end(
+                )->end(
+            )->end(
+
+            )->ele( `HBox`
+                )->ele( `Switch`
+                    )->a( n = `state`         v = `true`
+                    )->a( n = `customTextOn`  v = `Yes`
+                    )->a( n = `customTextOff` v = `No`
+                    )->a( n = `editable`      v = `false`
+
+                    )->ele( `layoutData`
+                        )->tag( `FlexItemData`
+                            )->a( n = `growFactor` v = `1`
+
+                    )->end(
+                )->end(
+                )->ele( `Switch`
+                    )->a( n = `state`         v = `false`
+                    )->a( n = `customTextOn`  v = `Yes`
+                    )->a( n = `customTextOff` v = `No`
+                    )->a( n = `editable`      v = `false`
+
+                    )->ele( `layoutData`
+                        )->tag( `FlexItemData`
+                            )->a( n = `growFactor` v = `1`
+
+                    )->end(
+                )->end(
+                )->ele( `Switch`
+                    )->a( n = `state`         v = `true`
+                    )->a( n = `customTextOn`  v = `Yes`
+                    )->a( n = `customTextOff` v = `No`
+                    )->a( n = `enabled`       v = `false`
+                    )->a( n = `editable`      v = `false`
 
                     )->ele( `layoutData`
                         )->tag( `FlexItemData`

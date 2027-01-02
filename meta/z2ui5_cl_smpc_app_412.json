@@ -10,8 +10,8 @@
   },
   "evidence": {
     "read": {
-      "date": "2026-08-21",
-      "code": "82c439cd9744"
+      "date": "2027-01-02",
+      "code": "321d9fa4d7d8"
     },
     "live": {
       "date": "2026-11-15",
@@ -47,10 +47,7 @@
     },
     {
       "type": "NOTE",
-      "target": [
-        "view:QuickView.navigate"
-      ],
-      "what": "The QuickView fragment is rebuilt 1:1 and shown via client->popover_display( xml = ..., by_id = ... ) anchored at the pressed link: handleTitleSelectorPress on the 'Created By:' (Julie Armstrong) and 'Changed By:' (John Miller) links round-trips TITLE_SELECTOR transporting $event.oSource.sId, and the backend opens the fragment at that control - the original's Fragment.load + oQuickView.openBy(oButton) (app 100 precedent). Dropped with that rewiring: the navigate='.onNavigate' attribute on the QuickView - the sample's controller defines no onNavigate handler at all, so the wire is dead code upstream and a dead event wire is not ported. The pages aggregation is bound via client->_bind (t_pages); the binding-info templateShareable: true is kept 1:1 on the relative groups / elements bindings and dropped on pages - each popover_display builds a fresh fragment, so no template outlives its binding."
+      "what": "The QuickView fragment is rebuilt 1:1 and shown via client->popover_display( xml = ..., by_id = ... ) anchored at the pressed link: handleTitleSelectorPress on the 'Created By:' (Julie Armstrong) and 'Changed By:' (John Miller) links round-trips TITLE_SELECTOR transporting $event.getSource().getId(), and the backend opens the fragment at that control - the original's Fragment.load + oQuickView.openBy(oButton) (app 100 precedent). The pages aggregation is bound via client->_bind (t_pages); the binding-info templateShareable: true is kept 1:1 on the relative groups / elements bindings and dropped on pages - each popover_display builds a fresh fragment, so no template outlives its binding."
     },
     {
       "type": "NOTE",
@@ -100,7 +97,7 @@
     },
     {
       "type": "NOTE",
-      "what": "Round-trip behaviour not verified in a running system: the TITLE_SELECTOR event with its $event.oSource.sId anchor and the popover_display of the QuickView fragment at the pressed link (including the pageLink navigation to companyEmployeePageId inside the popover), the follow_up_action setSelectedSection frontend action on the 'Order Details' link, and the two client toasts. One leg of that is weaker than it reads: the Order Details check asserts the ObjectPageLayout CONTAINS '589946637'. enableLazyLoading defaults to false, so all four sections are in the DOM from load and toContainText reads textContent, not visibility - a dead setSelectedSection follow-up passes it unchanged. The real check is the one app 595's module uses: resolve getSelectedSection( ) and assert its title. **e2e-verified 2026-08-21** (nightly e2e interaction, meta/interactions/z2ui5_cl_smpc_app_412.mjs)."
+      "what": "Round-trip behaviour not verified in a running system: the TITLE_SELECTOR event with its $event.getSource().getId() anchor and the popover_display of the QuickView fragment at the pressed link (including the pageLink navigation to companyEmployeePageId inside the popover), the follow_up_action setSelectedSection frontend action on the 'Order Details' link, and the two client toasts. One leg of that is weaker than it reads: the Order Details check asserts the ObjectPageLayout CONTAINS '589946637'. enableLazyLoading defaults to false, so all four sections are in the DOM from load and toContainText reads textContent, not visibility - a dead setSelectedSection follow-up passes it unchanged. The real check is the one app 595's module uses: resolve getSelectedSection( ) and assert its title. **e2e-verified 2026-08-21** (nightly e2e interaction, meta/interactions/z2ui5_cl_smpc_app_412.mjs)."
     }
   ]
 }

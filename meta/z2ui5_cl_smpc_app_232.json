@@ -11,8 +11,8 @@
   },
   "evidence": {
     "read": {
-      "date": "2026-08-13",
-      "code": "0020565eb259"
+      "date": "2027-01-02",
+      "code": "f106199f7b5e"
     },
     "live": {
       "date": "2026-11-15",
@@ -44,6 +44,10 @@
         "api:sap.m.Button.ariaHasPopup"
       ],
       "what": "sap.m.Button.ariaHasPopup (since UI5 1.84) is newer than 1.71 but kept for the 1:1 port - the two Open-Popover buttons carry ariaHasPopup='Dialog' as in the original; the app needs a UI5 release >= 1.84 to render it."
+    },
+    {
+      "type": "NOTE",
+      "what": "the original's onSave also writes the viewModel's data to the browser console (sap/base/Log info) before it toasts. That developer trace has no counterpart here; the toast, the handler's only visible effect, is kept."
     },
     {
       "type": "NOTE",

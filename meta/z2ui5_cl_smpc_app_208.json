@@ -2,7 +2,7 @@
   "class": "z2ui5_cl_smpc_app_208",
   "sample": "sap.m.sample.StandardListItemInfo",
   "entity": "sap.m.StandardListItem",
-  "file": "src/01/01/z2ui5_cl_smpc_app_208.clas.abap",
+  "file": "src/02/01/z2ui5_cl_smpc_app_208.clas.abap",
   "batch": "b17",
   "audit": {
     "frontend_action": false,
@@ -10,8 +10,8 @@
   },
   "evidence": {
     "read": {
-      "date": "2026-08-13",
-      "code": "e8390ff6b5ff"
+      "date": "2027-01-02",
+      "code": "5203f3753429"
     },
     "live": {
       "date": "2026-11-15",
@@ -22,7 +22,15 @@
   "deviations": [
     {
       "type": "NOTE",
-      "what": "the original binds infoState via the presentation-only formatter '.formatter.status' (maps the already-classified Status Available->Success / Out of Stock->Warning / Discontinued->Error / else None to a ValueState). abap2UI5 being a thin frontend, the info state is derived in the backend into the INFOSTATE field and bound directly (infoState=\"{INFOSTATE}\"); same output, no loss. All 123 mock rows (Name/Status) kept verbatim; the List items sorter:{path:'NAME'} is kept 1:1 as a raw binding-info string."
+      "what": "the original binds infoState and infoIcon through the presentation-only formatters '.formatter.status' (Available->Success / Out of Stock->Warning / Discontinued->Error / else None) and '.formatter.statusIcon' (Available->accept / Out of Stock->alert / Discontinued->decline / else null). abap2UI5 being a thin frontend, both are derived in the backend into the INFOSTATE and INFOICON fields and bound directly; same output, no loss. All 123 mock rows (Name/Status) kept verbatim; the List items sorter:{path:'NAME'} is kept 1:1 as a raw binding-info string."
+    },
+    {
+      "type": "POST_171",
+      "since": "1.150",
+      "target": [
+        "api:sap.m.StandardListItem.infoIcon"
+      ],
+      "what": "StandardListItem.infoIcon (since UI5 1.150) is newer than 1.71 but kept for the 1:1 port - the app needs a UI5 release >= 1.150 to render it."
     }
   ]
 }

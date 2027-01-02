@@ -10,8 +10,8 @@
   },
   "evidence": {
     "read": {
-      "date": "2026-08-13",
-      "code": "4cc2b63b550f"
+      "date": "2027-01-02",
+      "code": "778d9e31ed53"
     },
     "live": {
       "date": "2026-11-15",
@@ -30,7 +30,7 @@
     },
     {
       "type": "NOTE",
-      "what": "**e2e-verified 2026-08-01** (scripts/e2e-smoke.mjs interaction, transpiled backend + real browser): the Grid element-binding to the array path resolves against the serialized default model: the {0/INTROTEXT1} index-relative binding renders its real text in the running app. Residual: the GridData breakpoint behaviour (visibleOnSmall / moveForward), which needs real viewport rendering."
+      "what": "**e2e-verified 2026-08-01** (scripts/e2e-smoke.mjs interaction, transpiled backend + real browser): the Grid element-binding to the array path resolves against the serialized default model: the {0/INTROTEXT1} index-relative binding renders its real text in the running app. Residual: the GridData breakpoint behaviour (visibleS / moveForward), which needs real viewport rendering."
     }
   ]
 }

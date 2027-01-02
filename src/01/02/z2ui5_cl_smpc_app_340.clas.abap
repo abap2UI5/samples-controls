@@ -69,8 +69,6 @@ CLASS z2ui5_cl_smpc_app_340 IMPLEMENTATION.
                     )->ele( `layoutData`
                         )->tag( n = `SplitterLayoutData` ns = `l`
                             )->a( n = `size`    v = `30%`
-                            " the original writes minSize="200px", but the property is
-                            " typed int - the numeric value it means is used (declared)
                             )->a( n = `minSize` v = `200` ).
 
     client->view_display( view->stringify( ) ).

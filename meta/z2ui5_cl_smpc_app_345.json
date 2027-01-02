@@ -10,7 +10,7 @@
   },
   "evidence": {
     "read": {
-      "date": "2026-08-21",
+      "date": "2027-01-02",
       "code": "9c001fd3a3ea"
     },
     "live": {
@@ -32,7 +32,7 @@
       "target": [
         "view:HTML"
       ],
-      "what": "resources/styles.css (.GridPropertiesSample .exampleDiv and .contrastColor) is injected through an extra core:HTML <style> leaf, so the port has 38 core:HTML controls where the original view has 37 - abap2UI5 ships no separate stylesheet. The CSS braces are escaped \\{ \\} in a backtick literal so the XMLView parser does not read them as bindings; without the rules behind them the 37 example divs would render as unstyled empty boxes (the app-122/124 lesson)."
+      "what": "The original's 37 example boxes are <html:div class=\"exampleDiv\"/> elements of the sap.html library, which UI5 knows only from 1.154 on - on an older release the namespace resolves to no control and the whole view fails to load. The port writes each box as a core:HTML with the same <div class=\"exampleDiv\" /> as its content, which renders the same box on every release. One more core:HTML carries resources/styles.css (.GridPropertiesSample .exampleDiv and .contrastColor) as a <style> leaf, because abap2UI5 ships no separate stylesheet and the boxes would be empty and unstyled without it - 38 core:HTML controls in total. The CSS braces are escaped \\{ \\} in a backtick literal so the XMLView parser does not read them as bindings."
     },
     {
       "type": "NOTE",

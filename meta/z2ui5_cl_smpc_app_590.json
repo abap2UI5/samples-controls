@@ -10,6 +10,10 @@
     "note": "the Focus button is a round-trip-free control_by_id / focus action"
   },
   "evidence": {
+    "read": {
+      "date": "2027-01-02",
+      "code": "c1c21422f0b1"
+    },
     "live": {
       "date": "2026-11-15",
       "scope": "collective",

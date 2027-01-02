@@ -1,6 +1,6 @@
 " @keywords pdfviewer sap.m pdfviewermultiple scrollcontainer flexbox button flexitemdata
 " @summary Two PDF viewer frames displayed side by side. The second frame has the property isTrustedSource set to false which opens the PDF viewer with the displayType set to Link
-" @origin sap.m.sample.PDFViewerMultiple - https://sdk.openui5.org/entity/sap.m.PDFViewer/sample/sap.m.sample.PDFViewerMultiple (evidence: live 2026-11-15 - part of a collective run)
+" @origin sap.m.sample.PDFViewerMultiple - https://sdk.openui5.org/entity/sap.m.PDFViewer/sample/sap.m.sample.PDFViewerMultiple (evidence: live 2026-11-15 - part of a collective run; code changed since)
 CLASS z2ui5_cl_smpc_app_442 DEFINITION PUBLIC.
 
   PUBLIC SECTION.
@@ -88,6 +88,7 @@ CLASS z2ui5_cl_smpc_app_442 IMPLEMENTATION.
                         )->a( n = `height`          v = client->_bind( height )
                         )->a( n = `width`           v = `auto`
                         )->a( n = `isTrustedSource` v = `true`
+                        )->a( n = `error`           v = client->_event( val = `PDF_VIEWER_ERROR` arg = `${$parameters>/errorType}` )
 
                         )->ele( `layoutData`
                             )->tag( `FlexItemData`
@@ -102,6 +103,7 @@ CLASS z2ui5_cl_smpc_app_442 IMPLEMENTATION.
                         )->a( n = `title`  v = client->_bind( title2 )
                         )->a( n = `height` v = client->_bind( height )
                         )->a( n = `width`  v = `auto`
+                        )->a( n = `error`  v = client->_event( val = `PDF_VIEWER_ERROR` arg = `${$parameters>/errorType}` )
 
                         )->ele( `layoutData`
                             )->tag( `FlexItemData`
@@ -121,6 +123,12 @@ CLASS z2ui5_cl_smpc_app_442 IMPLEMENTATION.
 
       WHEN `INCORRECT_PATH`.
         source = c_invalid_path.
+
+      WHEN `PDF_VIEWER_ERROR`.
+        " onPDFViewerError, the one handler of both viewers
+        IF client->get_event_arg( ) = `PLUGIN_NOT_ENABLED`.
+          client->message_toast_display( `Your browser does not support PDF preview. To download the file, choose Download.` ).
+        ENDIF.
 
     ENDCASE.
 

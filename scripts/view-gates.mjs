@@ -186,7 +186,8 @@ const ADVISORY_BUDGET = {
   // before this number moves again. Raised 2026-10-20 to 107 by the 48
   // post-1.71 control ports: 14 tooltip-less icon Buttons (apps 647/648 and
   // the UploadSetwithTable decline buttons, 652-660), all in the originals
-  'missing-accessibility': 107,
+  // Raised to 109 by app 249: the two icon-only Buttons today's original has
+  'missing-accessibility': 109,
   'event-without-handler': 5, // ratcheted down 2026-08-05: the four calendar ports wired their select handler
   // raised 2026-08-23 (app 600 TreeDnD): a wire that exists ONLY to carry
   // prevent_default_expr. The sample's onDragStart vetoes a drag starting
@@ -214,7 +215,10 @@ const ADVISORY_BUDGET = {
   // raised 2026-09-27 to 5 with the 0.8.0 bump: all five are app 268 now,
   // counted per wire (four change + one liveChange), while 298/571 no longer
   // fire - the same one decision, counted differently
-  'unknown-event-parameter': 5, // app 268: ColorPickerPopover forwards colorString undeclared — works live
+  // app 268: ColorPickerPopover forwards colorString undeclared — works live.
+  // apps 044, 288 and 442 (4): PDFViewer error `errorType` came with 1.155, the
+  // metadata is 1.154 - declared POST_171; back to 5 once the pin reaches 1.155
+  'unknown-event-parameter': 9,
   // both entries below are new rules from the 2026-08-12 linter bump (363c6e9),
   // budgeted here because the bump PR is where the debt decision belongs:
   // apps 101/102/144/268/280/407 — a liveChange/live wire that round-trips per
@@ -345,7 +349,8 @@ const ADVISORY_BUDGET = {
   //   gridWrapper of apps 169/345 is defined by the sample's own style.css,
   //   and whether those two ports carry it is the open question this entry
   //   records - owed a per-finding reading before the number moves.
-  'undefined-css-class': 34,
+  // Raised to 40 by app 589: `test test2 test3`, which its original added
+  'undefined-css-class': 40,
   // unused-namespace-declaration (100 in 90 ports) - the original view's
   //   root declares the same unused prefix (apps 001/015/018 checked
   //   against ui5/), and the port mirrors the root 1:1.

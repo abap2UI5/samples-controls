@@ -10,8 +10,8 @@
   },
   "evidence": {
     "read": {
-      "date": "2026-08-21",
-      "code": "8892fa278aff"
+      "date": "2027-01-02",
+      "code": "8d01678b9038"
     },
     "live": {
       "date": "2026-11-15",
@@ -35,7 +35,7 @@
         "view:Text",
         "view:Title"
       ],
-      "what": "Block->content inlining (app 217/401/402 precedent, CAPABILITIES 'Custom BlockBase blocks in a sap.uxap.ObjectPageLayout'). The original blocks/moreBlocks aggregations each hold a custom BlockBase control from the sample's SharedBlocks JS: goals:GoalsBlock (id goalsblock), personal:BlockPhoneNumber (id phone), personal:BlockSocial (id social), personal:BlockAdresses (id adresses), personal:BlockMailing (id mailing, columnLayout=1), personal:PersonalBlockPart1 (id part1, columnLayout=1) and personal:PersonalBlockPart2 (id part2, columnLayout=1). A BlockBase is only a lazy-loading wrapper around a view, and ObjectPageSubSection.blocks/moreBlocks accept any sap.ui.core.Control, so each block's rendered content (a sap.ui.layout.form.SimpleForm) is inlined directly here as a form:SimpleForm holding its core:Title, m:Label and m:Text children. Consequently all seven block controls (GoalsBlock, BlockPhoneNumber, BlockSocial, BlockAdresses, BlockMailing, PersonalBlockPart1, PersonalBlockPart2) are absent from the port and seven form:SimpleForm controls with their core:Title, m:Label and m:Text content are present in their place. The blocks carry no controller behaviour to port; the ObjectPageModel (employee.json) and the default products.json model the controller loads are never bound by the view, so neither is seeded. Typed IMPROVISED since 2026-08-23. CAPABILITIES' own row says \"Declare the block→content substitution (IMPROVISED)\", and the recipe's refinement is explicit that removing a control the original declares - even a zero-visual-output one - is a loss regardless of a pixel-identical render. 26 of the 31 sidecars citing that row carried NOTE, which hid a measurable loss: columnLayout is honoured only for a real BlockBase instance, so an inlined form falls back to automatic column assignment, and the block ids and view roots go with it."
+      "what": "Block->content inlining (app 217/401/402 precedent, CAPABILITIES 'Custom BlockBase blocks in a sap.uxap.ObjectPageLayout'). The original blocks/moreBlocks aggregations each hold a custom BlockBase control from the sample's SharedBlocks JS: goals:GoalsBlock (id goalsblock), personal:BlockPhoneNumber (id phone), personal:BlockSocial (id social), personal:BlockAdresses (id adresses), personal:BlockMailing (id mailing, columnLayout=1), personal:PersonalBlockPart1 (id part1, columnLayout=1) and personal:PersonalBlockPart2 (id part2, columnLayout=1). A BlockBase is only a lazy-loading wrapper around a view, and ObjectPageSubSection.blocks/moreBlocks accept any sap.ui.core.Control, so each block's rendered content (a sap.ui.layout.form.SimpleForm) is inlined directly here as a form:SimpleForm holding its core:Title, m:Label and m:Text children. Consequently all seven block controls (GoalsBlock, BlockPhoneNumber, BlockSocial, BlockAdresses, BlockMailing, PersonalBlockPart1, PersonalBlockPart2) are absent from the port and seven form:SimpleForm controls with their core:Title, m:Label and m:Text content are present in their place. The blocks carry no controller behaviour to port. Typed IMPROVISED since 2026-08-23. CAPABILITIES' own row says \"Declare the block→content substitution (IMPROVISED)\", and the recipe's refinement is explicit that removing a control the original declares - even a zero-visual-output one - is a loss regardless of a pixel-identical render. 26 of the 31 sidecars citing that row carried NOTE, which hid a measurable loss: columnLayout is honoured only for a real BlockBase instance, so an inlined form falls back to automatic column assignment, and the block ids and view roots go with it."
     },
     {
       "type": "NOTE",
@@ -43,7 +43,7 @@
         "view:ObjectPageHeaderActionButton.icon",
         "view:ObjectPageHeaderActionButton.text"
       ],
-      "what": "The controller's named 'buttons' JSONModel ({ text: 'working binding', icon: 'sap-icon://chain-link' }) is folded onto the one default model root (same-data prefix-drop): the fifth ObjectPageHeaderActionButton's text='{buttons>/text}' becomes the bound root field {/TEXT} seeded 'working binding', the sixth button's icon='{buttons>/icon}' becomes {/ICON} seeded 'sap-icon://chain-link' - same values, same leaf names, identical render. The sixth button's composite text binding {path:'/text', model:'buttons', formatter:'.onFormat'} runs the controller formatter .onFormat, which ignores its input and returns the constant 'formatted link'; per the thin-frontend rule that result is computed in model_init and bound as {/FORMATTED_TEXT} (apps 009/010/022/092 formatter precedent)."
+      "what": "The controller's named 'buttons' JSONModel ({ text: 'working binding', icon: 'sap-icon://chain-link' }) is folded onto the one default model root (same-data prefix-drop): the fifth ObjectPageHeaderActionButton's text='{buttons>/text}' becomes the bound root field {/TEXT} seeded 'working binding', the sixth button's icon='{buttons>/icon}' becomes {/ICON} seeded 'sap-icon://chain-link' - same values, same leaf names, identical render. The sixth button's composite text binding {path:'/text', model:'buttons', formatter:'.onFormat'} runs the controller formatter .onFormat, which returns the bound text in upper case ('WORKING BINDING'); per the thin-frontend rule that result is computed in model_init with to_upper( ) and bound as {/FORMATTED_TEXT} (apps 009/010/022/092 formatter precedent)."
     },
     {
       "type": "NOTE",

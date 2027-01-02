@@ -2,7 +2,7 @@
   "class": "z2ui5_cl_smpc_app_194",
   "sample": "sap.ui.layout.sample.GridInfo",
   "entity": "sap.ui.layout.Grid",
-  "file": "src/01/02/z2ui5_cl_smpc_app_194.clas.abap",
+  "file": "src/02/02/z2ui5_cl_smpc_app_194.clas.abap",
   "batch": "b10",
   "audit": {
     "frontend_action": false,
@@ -10,8 +10,8 @@
   },
   "evidence": {
     "read": {
-      "date": "2026-08-13",
-      "code": "01a678b99684"
+      "date": "2027-01-02",
+      "code": "a9093092cfca"
     },
     "live": {
       "date": "2026-11-15",
@@ -19,5 +19,14 @@
       "code": "2d134f8b26bc"
     }
   },
-  "deviations": []
+  "deviations": [
+    {
+      "type": "POST_171",
+      "since": "1.73",
+      "target": [
+        "api:sap.m.Avatar"
+      ],
+      "what": "the sap.m.Avatar control (since UI5 1.73) is newer than 1.71 and shows the initials in front of each person - kept 1:1, the app needs a UI5 release >= 1.73."
+    }
+  ]
 }

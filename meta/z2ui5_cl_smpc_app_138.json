@@ -10,8 +10,8 @@
   },
   "evidence": {
     "read": {
-      "date": "2026-08-21",
-      "code": "f8878ffddb3c"
+      "date": "2027-01-02",
+      "code": "9cf4160abfd8"
     },
     "live": {
       "date": "2026-11-15",
@@ -30,7 +30,7 @@
     },
     {
       "type": "NOTE",
-      "what": "The original's onBeforeRendering sets setVisible( !Device.system.phone ) on the width Slider and on the hint Text alike (the view's literal visible=\"getVisible()\" is a sample quirk that resolves to nothing). Both are expressed over the framework's device> model as {= !${device>/system/phone} } - same truth value, different binding text (app 030/344 precedent). The two long body texts are shortened representative Lorem (not gate-compared, static)."
+      "what": "The original's onBeforeRendering sets setVisible( !Device.system.phone ) on the width Slider and on the hint Text alike. Both are expressed over the framework's device> model as {= !${device>/system/phone} } - the port therefore adds a visible attribute to each, which the original sets from the controller (app 030/344 precedent). The two long body texts are shortened representative Lorem (not gate-compared, static)."
     },
     {
       "type": "NOTE",

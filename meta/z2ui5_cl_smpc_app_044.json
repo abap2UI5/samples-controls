@@ -10,6 +10,10 @@
     "note": "follow_up_action( cs_event-control_by_id, method open ) after the SHOW_PDF round-trip"
   },
   "evidence": {
+    "read": {
+      "date": "2027-01-02",
+      "code": "3316ffe6a08c"
+    },
     "live": {
       "date": "2026-07-20",
       "scope": "port",
@@ -20,7 +24,7 @@
   "deviations": [
     {
       "type": "NOTE",
-      "what": "the original onInit creates a popup-mode sap.m.PDFViewer and adds it as a view dependent; it is declared 1:1 in the view's mvc:dependents aggregation (an extra PDFViewer element vs the original view.xml, which never carries it - there it lives in the controller). onPress' setSource/setTitle/open() becomes a bound source updated per click, the constant title declared in the view, and the whitelisted open via client->follow_up_action( cs_event-control_by_id ) after render - popup mode 1:1, the earlier Dialog embedding workaround is gone (whitelist extended upstream 2026-07-18, see pr/control-call-whitelist)."
+      "what": "the original onInit creates a popup-mode sap.m.PDFViewer and adds it as a view dependent; it is declared 1:1 in the view's mvc:dependents aggregation (an extra PDFViewer element vs the original view.xml, which never carries it - there it lives in the controller). The handler attached with attachError is the element's error attribute. onPress' setSource/setTitle/open() becomes a bound source updated per click, the constant title declared in the view, and the whitelisted open via client->follow_up_action( cs_event-control_by_id ) after render - popup mode 1:1, the earlier Dialog embedding workaround is gone (whitelist extended upstream 2026-07-18, see pr/control-call-whitelist)."
     },
     {
       "type": "NOTE",
@@ -33,6 +37,11 @@
         "view:PDFViewer"
       ],
       "what": "the PDFViewer property isTrustedSource (since UI5 1.121, backported to maintenance patches down to 1.71.63; the original controller passes isTrustedSource: true) is newer than 1.71 but kept for the 1:1 port - the app needs a UI5 release >= 1.121 (or a patched maintenance release) to render it."
+    },
+    {
+      "type": "POST_171",
+      "since": "1.155",
+      "what": "the error event's errorType parameter (since UI5 1.155) decides whether the handler onInit attaches with attachError shows the toast. It is read 1:1 with ${$parameters>/errorType} and compared in ABAP after the event's round trip. An older release sends no errorType, so the toast stays away there, exactly as in the original."
     }
   ]
 }

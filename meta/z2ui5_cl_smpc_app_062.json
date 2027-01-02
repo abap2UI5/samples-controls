@@ -10,8 +10,8 @@
   },
   "evidence": {
     "read": {
-      "date": "2026-08-13",
-      "code": "8586bb354787"
+      "date": "2027-01-02",
+      "code": "7a59df42fb59"
     },
     "live": {
       "date": "2026-11-15",
@@ -32,11 +32,11 @@
     {
       "type": "POST_171",
       "since": "1.74",
-      "what": "core:require=\"{Formatter: 'z2ui5/model/formatter'}\" wires the curated formatter module (since UI5 1.74) so the inlineIconsHelper strip can use Formatter.expandInlineIcons; the two added namespace decls (xmlns:core, core:require on the view root) are not in the sample view."
+      "what": "core:require=\"{Formatter: 'z2ui5/model/formatter'}\" wires the curated formatter module (since UI5 1.74) so the two inlineIconsHelper strips can use Formatter.expandInlineIcons; the two added namespace decls (xmlns:core, core:require on the view root) are not in the sample view."
     },
     {
       "type": "NOTE",
-      "what": "the sample's controller builds inlineIconsHelper from sap.m.MessageStripUtilities.getInlineIcon() concatenations; the port stores the text with %%icon:sap-icon://<name>%% placeholders (the real icon names message-success/sys-enter-2/stethoscope) and binds it through formatter 'Formatter.expandInlineIcons' - added upstream 2026-07-20 (pr/formatter-inline-icon), it resolves each glyph via IconPool and emits the same sapMMsgStripInlineIcon markup, so no icon codepoints are guessed. The inlineIconsUnicode strip keeps the sample's own literal &#x....; entities 1:1."
+      "what": "the sample's controller builds inlineIconsHelper from sap.m.MessageStripUtilities.getInlineIcon() concatenations; the Warning and the Success strip at the end both bind it. The port stores the text with %%icon:sap-icon://<name>%% placeholders (the real icon names message-success/sys-enter-2/stethoscope) and binds it through formatter 'Formatter.expandInlineIcons' - added upstream 2026-07-20 (pr/formatter-inline-icon), it resolves each glyph via IconPool and emits the same sapMMsgStripInlineIcon markup, so no icon codepoints are guessed."
     },
     {
       "type": "NOTE",

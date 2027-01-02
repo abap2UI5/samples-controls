@@ -10,8 +10,8 @@
   },
   "evidence": {
     "read": {
-      "date": "2026-08-21",
-      "code": "3af54c6c86db"
+      "date": "2027-01-02",
+      "code": "4e14989c7ec6"
     },
     "live": {
       "date": "2026-11-15",
@@ -62,10 +62,6 @@
         "api:sap.m.Avatar"
       ],
       "what": "sap.m.Avatar is a control @since 1.73 (kept for 1:1 fidelity, the sample entity sap.uxap.ObjectPageLayout is in scope): src='sap-icon://picture' in the snappedHeading and in the headerContent (displaySize='L'). Needs a UI5 runtime >= 1.73."
-    },
-    {
-      "type": "NOTE",
-      "what": "The controller's three MessageToast handlers (handleLink1Press, handleLink2Press, handleEditBtnPress) are dead code in this sample - the view wires no press event and sets no showEditHeaderButton, so nothing can reach them. The port therefore has no on_event method, which is behaviour-identical."
     },
     {
       "type": "NOTE",

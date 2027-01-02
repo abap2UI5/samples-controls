@@ -1,27 +1,24 @@
 {
-	"_version": "2.0.0",
 	"sap.app": {
 		"id": "sap.ui.layout.sample.GridInfo",
 		"applicationVersion": {
 			"version": "1.0.0"
 		},
-		"type": "application",
-		"title": "Application 'GridInfo'"
-	},
-	"sap.ui": {
-		"technology": "UI5",
-		"deviceTypes": {
-			"desktop": true,
-			"tablet": true,
-			"phone": true
-		}
+		"title": "Grid - Info Layout",
+		"description": "Data-bound Grid rendering a PersonCollection: each person card uses hSpacing for horizontal gutters and linebreakL/M/S on specific cells to create responsive wraps at different viewport sizes.",
+		"tags": { "keywords": ["sap.ui.layout.Grid", "data-binding", "h-spacing", "linebreak", "responsive", "person-collection"] },
+		"complexity": "basic"
 	},
 	"sap.ui5": {
-		"rootView": "sap.ui.layout.sample.GridInfo.view.GridInfo",
+		"rootView": {
+			"viewName": "sap.ui.layout.sample.GridInfo.view.GridInfo",
+			"type": "XML",
+			"async": true
+		},
 		"dependencies": {
-			"minUI5Version": "2.0.0",
 			"libs": {
 				"sap.ui.core": {},
+				"sap.m": {},
 				"sap.ui.layout": {}
 			}
 		},

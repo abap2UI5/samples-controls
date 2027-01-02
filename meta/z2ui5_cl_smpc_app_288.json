@@ -2,16 +2,16 @@
   "class": "z2ui5_cl_smpc_app_288",
   "sample": "sap.m.sample.PDFViewerEmbedded",
   "entity": "sap.m.PDFViewer",
-  "file": "src/01/01/z2ui5_cl_smpc_app_288.clas.abap",
+  "file": "src/02/01/z2ui5_cl_smpc_app_288.clas.abap",
   "batch": "b22",
   "audit": {
     "frontend_action": false,
-    "event_t_arg": false
+    "event_t_arg": true
   },
   "evidence": {
     "read": {
-      "date": "2026-08-21",
-      "code": "69d21804c67e"
+      "date": "2027-01-02",
+      "code": "b5daa816a085"
     },
     "live": {
       "date": "2026-11-15",
@@ -31,6 +31,11 @@
     {
       "type": "NOTE",
       "what": "the controller keeps the two paths in closure variables and swaps /Source with setProperty. Here they are PROTECTED CONSTANTS and only the bound SOURCE field is public - a value that exists solely to be assigned is not model data (AGENTS section 10, every PUBLIC attribute is persisted app state)."
+    },
+    {
+      "type": "POST_171",
+      "since": "1.155",
+      "what": "the error event's errorType parameter (since UI5 1.155) decides whether onPDFViewerError shows the toast. It is read 1:1 with ${$parameters>/errorType} and compared in ABAP after the event's round trip. An older release sends no errorType, so the toast stays away there, exactly as in the original."
     }
   ]
 }

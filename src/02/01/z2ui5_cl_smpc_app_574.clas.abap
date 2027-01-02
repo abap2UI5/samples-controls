@@ -82,8 +82,8 @@ CLASS z2ui5_cl_smpc_app_574 IMPLEMENTATION.
             " onItemActionPress deletes the row the action was fired on; the event
             " ships the list item, so its ProductId travels with it
             )->a( n = `itemActionPress`    v = client->_event( val = `ITEM_ACTION` arg = `${$parameters>/listItem}.getBindingContext().getProperty('PRODUCTID')` )
-            " onSelectionChange of the ComboBox calls setMultiSelectionMode - see
-            " the sidecar; the real property is multiSelectMode and it is bindable
+            " onSelectionChange of the ComboBox calls setMultiSelectMode with the
+            " selected key; the property is bindable, so both share one field
             )->a( n = `multiSelectMode`    v = client->_bind( select_mode )
 
             )->ele( `headerToolbar`

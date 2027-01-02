@@ -7,7 +7,26 @@ same-change discipline as AGENTS.md §10). The current point-in-time state
 [STATUS.md](../STATUS.md). Numbers quoted inside these sections are snapshots
 of their date and are NOT kept current._
 
-## 2027-01-02 (latest) — `check-prose-names` reads the evidence notes again
+## 2027-01-02 (latest) — the drift worklist is worked off
+
+The 72 sample units whose originals OpenUI5 had edited were each read against
+today's original. 35 classes changed; the rest needed the archive alone, or
+with it a sidecar sentence that no longer held. Most edits upstream are small
+(a typo, a renamed key, `includes( )` for `indexOf( )`); the real reworks are
+`ButtonWithBadge` (249), `Switch` (050), `Wizard` (101), `GridInfo` (194),
+`BlockBaseBlockInBlock` (409) and `ObjectPageBlockViewTypes` (589). Five ports
+moved to `src/02` because their original now uses something newer than 1.71
+(050, 194, 208, 288, 442), and 589 moved back to `src/01`.
+
+Reading a port in full found more than the edit that prompted it: the three
+`FlexibleColumnLayout` ports 579, 580 and 584 never showed their about page,
+a closed notification group in 520 was only emptied, and a discarded wizard
+in 560 kept its state. Those are fixed as well.
+
+Not seen running: the `PLUGIN_NOT_ENABLED` toast of 044, 288 and 442, and the
+disabled row actions of 359 - both need UI5 1.155, one above the pin.
+
+## 2027-01-02 — `check-prose-names` reads the evidence notes again
 
 The shared script learned `evidence.<kind>.note` at its source (abap2UI5
 `.github/shared/check-prose-names.mjs`; `checked.note` is still read, for the

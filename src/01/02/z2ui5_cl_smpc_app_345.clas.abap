@@ -56,7 +56,9 @@ CLASS z2ui5_cl_smpc_app_345 IMPLEMENTATION.
     " two-way bound value, so the resize happens on the client with no
     " round-trip and no DOM walk. resources/styles.css is injected through a
     " core:HTML style leaf (CSS braces escaped so the XMLView parser does not
-    " read them as bindings).
+    " read them as bindings). The boxes are html:div elements of the sap.html
+    " library in the original; that library is new in UI5 1.154, so each box is
+    " a core:HTML with the same div, which every release renders.
     view->ele( n = `View` ns = `mvc`
         )->a( n = `xmlns`      v = `sap.m`
         )->a( n = `xmlns:l`    v = `sap.ui.layout`

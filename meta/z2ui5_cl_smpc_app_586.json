@@ -10,6 +10,10 @@
     "note": "the sample has no controller at all - the port raises no event"
   },
   "evidence": {
+    "read": {
+      "date": "2027-01-02",
+      "code": "0ed015d14cf8"
+    },
     "live": {
       "date": "2026-11-15",
       "scope": "collective",
@@ -24,21 +28,14 @@
         "view:SimpleForm",
         "view:Text"
       ],
-      "what": "Block->content inlining (app 217/401/402/416 precedent, CAPABILITIES 'Custom BlockBase blocks in a sap.uxap.ObjectPageLayout'). All fifteen blocks aggregations hold one sample:mySimpleBlock each - a BlockBase wrapper whose only job is to lazy-load the static view/blocks/mySimpleBlock.view.xml. That view is a forms:SimpleForm (maxContainerCols 2, ResponsiveGridLayout, editable false) with a Label 'Content' and a Text 'some content goes here...', and it is inlined into each of the fifteen. That is the whole missing/extra pairing: forms:SimpleForm 2 vs 15, Label / Text 2 vs 0 against m:Label / m:Text 0 vs 15 - the block view defaults to xmlns=\"sap.m\" while the port's one view defaults to sap.uxap, so the same controls carry a prefix, and the archived-once template is emitted fifteen times. Typed IMPROVISED since 2026-08-23. CAPABILITIES' own row says \"Declare the block→content substitution (IMPROVISED)\", and the recipe's refinement is explicit that removing a control the original declares - even a zero-visual-output one - is a loss regardless of a pixel-identical render. 26 of the 31 sidecars citing that row carried NOTE, which hid a measurable loss: columnLayout is honoured only for a real BlockBase instance, so an inlined form falls back to automatic column assignment, and the block ids and view roots go with it."
-    },
-    {
-      "type": "NOTE",
-      "target": [
-        "view:Title"
-      ],
-      "what": "view/blocks/myBlock.view.xml is DEAD in this sample: AnchorBar.view.xml references only sample:mySimpleBlock, never sample:myBlock. Its core:Title 'my Block' is the whole core:Title 1 vs 0 line, and its own Label / Text are one of the two counted pairs. Nothing was dropped from the rendered page."
+      "what": "Block->content inlining (CAPABILITIES 'Custom BlockBase blocks in a sap.uxap.ObjectPageLayout'). All fifteen blocks aggregations hold one sample:mySimpleBlock each - a BlockBase wrapper whose only job is to lazy-load the static view/blocks/mySimpleBlock.view.xml. That view is a forms:SimpleForm (maxContainerCols 2, ResponsiveGridLayout, editable false) with a Label 'Content' and a Text 'some content goes here...', and it is inlined into each of the fifteen, so the template the original holds once is emitted fifteen times. The BlockBase itself is lost: columnLayout is honoured only for a real BlockBase instance, so an inlined form falls back to automatic column assignment, and the block ids and view roots go with it."
     },
     {
       "type": "NOTE",
       "target": [
         "view:View.width"
       ],
-      "what": "mySimpleBlock.view.xml wraps its SimpleForm in an <html:div style=\"font-size: 0.875rem;\"> from the XHTML namespace. abap2UI5 serves sap.* controls, not raw XHTML, so the wrapper and its inline font-size go; the form itself renders identically. Each block view also carries width=\"100%\" on its own mvc:View root (the View.width line) - the port has one view, and its root carries the sample's height=\"100%\" instead."
+      "what": "mySimpleBlock.view.xml wraps its SimpleForm in an <html:div style=\"font-size: 0.875rem;\"> from the sap.html namespace. abap2UI5 serves controls, not native HTML elements, so the wrapper and its inline font-size go; the form itself renders identically. Each block view also carries width=\"100%\" on its own mvc:View root (the View.width line) - the port has one view, and its root carries the sample's height=\"100%\" instead."
     },
     {
       "type": "NOTE",

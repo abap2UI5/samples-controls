@@ -1,29 +1,26 @@
 {
-	"_version": "2.0.0",
 	"sap.app": {
 		"id": "sap.uxap.sample.KPIObjectPageHeader",
 		"applicationVersion": {
 			"version": "1.0.0"
 		},
-		"type": "application",
-		"title": "Application 'KPIObjectPageHeader'"
-	},
-	"sap.ui": {
-		"technology": "UI5",
-		"deviceTypes": {
-			"desktop": true,
-			"tablet": true,
-			"phone": true
-		}
+		"title": "Standard Fiori ObjectPageHeader",
+		"description": "An ObjectPageHeader for a product/material page where the headerContent area contains KPI ObjectNumber values and ObjectAttribute pairs, demonstrating the standard SAP Fiori object page with numeric key performance indicators in the header.",
+		"tags": {
+			"keywords": ["sap.uxap.ObjectPageHeader", "kpi", "object-number", "object-attribute", "header-content"]
+		},
+		"complexity": "basic"
 	},
 	"sap.ui5": {
-		"rootView": "sap.uxap.sample.KPIObjectPageHeader.view.KPIObjectPageHeader",
+		"rootView": {
+			"viewName": "sap.uxap.sample.KPIObjectPageHeader.view.KPIObjectPageHeader",
+			"type": "XML",
+			"async": true
+		},
 		"resourceRoots": {
-			"sap.uxap.sample.SharedBlocks": "../SharedBlocks",
-			"sap.uxap.sample.SharedJSONData": "../SharedJSONData"
+			"sap.uxap.sample.SharedBlocks": "../SharedBlocks"
 		},
 		"dependencies": {
-			"minUI5Version": "2.0.0",
 			"libs": {
 				"sap.m": {},
 				"sap.ui.core": {},
@@ -51,7 +48,6 @@
 					"../SharedBlocks/personal/PersonalBlockPart1.view.xml",
 					"../SharedBlocks/personal/PersonalBlockPart2.js",
 					"../SharedBlocks/personal/PersonalBlockPart2.view.xml",
-					"../SharedJSONData/employee.json",
 					"manifest.json"
 				]
 			}

@@ -1,6 +1,6 @@
-" @keywords grid sap.ui.layout gridinfo image griddata vbox text
+" @keywords grid sap.ui.layout gridinfo avatar griddata vbox text
 " @summary You can use the Grid control to make responsive table-free layouts; here we are using a default indent and span, and specifying the Small settings such that the image and text will stack on a small display.
-" @origin sap.ui.layout.sample.GridInfo - https://sdk.openui5.org/entity/sap.ui.layout.Grid/sample/sap.ui.layout.sample.GridInfo (evidence: live 2026-11-15 - part of a collective run)
+" @origin sap.ui.layout.sample.GridInfo - https://sdk.openui5.org/entity/sap.ui.layout.Grid/sample/sap.ui.layout.sample.GridInfo (evidence: live 2026-11-15 - part of a collective run; code changed since)
 CLASS z2ui5_cl_smpc_app_194 DEFINITION PUBLIC.
 
   PUBLIC SECTION.
@@ -8,11 +8,10 @@ CLASS z2ui5_cl_smpc_app_194 DEFINITION PUBLIC.
 
     TYPES:
       BEGIN OF ty_s_person,
-        firstname     TYPE string,
-        lastname      TYPE string,
-        title         TYPE string,
-        contactpicurl TYPE string,
-        description   TYPE string,
+        firstname   TYPE string,
+        lastname    TYPE string,
+        initials    TYPE string,
+        description TYPE string,
       END OF ty_s_person.
     DATA t_persons TYPE STANDARD TABLE OF ty_s_person WITH EMPTY KEY.
 
@@ -57,9 +56,11 @@ CLASS z2ui5_cl_smpc_app_194 IMPLEMENTATION.
             )->a( n = `defaultSpan` v = `L6 M6 S10`
 
             )->ele( n = `content` ns = `l`
-                )->ele( `Image`
-                    )->a( n = `src`   v = `{0/CONTACTPICURL}`
-                    )->a( n = `width` v = `100%`
+                )->ele( `Avatar`
+                    )->a( n = `initials`        v = `{0/INITIALS}`
+                    )->a( n = `displaySize`     v = `L`
+                    )->a( n = `displayShape`    v = `Square`
+                    )->a( n = `backgroundColor` v = `Accent6`
 
                     )->ele( `layoutData`
                         )->tag( n = `GridData` ns = `l`
@@ -80,9 +81,11 @@ CLASS z2ui5_cl_smpc_app_194 IMPLEMENTATION.
 
                 )->end(
 
-                )->ele( `Image`
-                    )->a( n = `src`   v = `{1/CONTACTPICURL}`
-                    )->a( n = `width` v = `100%`
+                )->ele( `Avatar`
+                    )->a( n = `initials`        v = `{1/INITIALS}`
+                    )->a( n = `displaySize`     v = `L`
+                    )->a( n = `displayShape`    v = `Square`
+                    )->a( n = `backgroundColor` v = `Accent8`
 
                     )->ele( `layoutData`
                         )->tag( n = `GridData` ns = `l`
@@ -103,9 +106,11 @@ CLASS z2ui5_cl_smpc_app_194 IMPLEMENTATION.
 
                 )->end(
 
-                )->ele( `Image`
-                    )->a( n = `src`   v = `{2/CONTACTPICURL}`
-                    )->a( n = `width` v = `100%`
+                )->ele( `Avatar`
+                    )->a( n = `initials`        v = `{2/INITIALS}`
+                    )->a( n = `displaySize`     v = `L`
+                    )->a( n = `displayShape`    v = `Square`
+                    )->a( n = `backgroundColor` v = `Accent10`
 
                     )->ele( `layoutData`
                         )->tag( n = `GridData` ns = `l`
@@ -133,43 +138,18 @@ CLASS z2ui5_cl_smpc_app_194 IMPLEMENTATION.
 
     " Data of the mock model sap/ui/layout/sample/GridInfo/persons.json used by the original sample
     t_persons = VALUE #(
-      ( firstname = `George`
-        lastname = `Washington`
-        title = `1st U.S. President`
-        contactpicurl = `http://upload.wikimedia.org/wikipedia/commons/2/25/George_Washington_as_CIC_of_the_Continental_Army_bust.jpg`
+      ( firstname   = `George`
+        lastname    = `Washington`
+        initials    = `GW`
         description = `George Washington was the first President of the United States, the commander-in-chief of the Continental Army during the American Revolutionary War, and one of the Founding Fathers of the United States.` )
-      ( firstname = `Alexandrina`
-        lastname = `Victoria`
-        title = `Former Queen regnant`
-        contactpicurl = `http://upload.wikimedia.org/wikipedia/commons/a/aa/Dronning_victoria.jpg`
+      ( firstname   = `Alexandrina`
+        lastname    = `Victoria`
+        initials    = `AV`
         description = `Queen Victoria was the monarch of the United Kingdom of Great Britain and Ireland from 20 June 1837 until her death. From 1 May 1876, she used the additional title of Empress of India.` )
-      ( firstname = `Friedrich`
-        lastname = `Der Große`
-        title = `King of Prussia 1740-1786`
-        contactpicurl = `http://upload.wikimedia.org/wikipedia/commons/f/fc/Frederic_II_de_prusse.jpg`
-        description = `Frederick II was King in Prussia of the Hohenzollern dynasty. He is best known for his brilliance in military campaigning and ` &&
-                      `organization of Prussian armies. He became known as Frederick the Great and was nicknamed Der Alte Fritz.` )
-      ( firstname = `Agnes`
-        lastname = `Teresa`
-        title = `Mother Teresa`
-        contactpicurl = `http://upload.wikimedia.org/wikipedia/commons/6/6e/The_Saint_Mother_Teresa.jpg`
-        description = `Mother Teresa (26 August 1910 – 5 September 1997), was an Albanian born, Indian Roman Catholic Religious Sister. She founded the ` &&
-                      `Missionaries of Charity, a Roman Catholic religious congregation, which in 2012 consisted of over 4,500 sisters and is active in 133 countries.` )
-      ( firstname = `Sigmund`
-        lastname = `Freud`
-        title = `Neurologist`
-        contactpicurl = `http://upload.wikimedia.org/wikipedia/commons/6/69/Sigmund_Freud_Anciano.jpg`
-        description = `Sigmund Freud was an Austrian neurologist who became known as the founding father of psychoanalysis.` )
-      ( firstname = `Christopher`
-        lastname = `Columbus`
-        title = `Explorer`
-        contactpicurl = `http://upload.wikimedia.org/wikipedia/commons/0/06/CristobalColon.jpg`
-        description = `Christopher Columbus was an Italian explorer, navigator, and colonizer, born in the Republic of Genoa, in what is today northwestern Italy.` )
-      ( firstname = `Winston`
-        lastname = `Churchill`
-        title = `Former Prime Minister of the United Kingdom`
-        contactpicurl = `http://upload.wikimedia.org/wikipedia/commons/3/35/Churchill_portrait_NYP_45063.jpg`
-        description = `Sir Winston Leonard Spencer-Churchill, KG, OM, CH, TD, DL, FRS, Hon. RA was a British politician who was Prime Minister of the United Kingdom from 1940 to 1945 and again from 1951 to 1955.` ) ).
+      ( firstname   = `Sigmund`
+        lastname    = `Freud`
+        initials    = `SF`
+        description = `Sigmund Freud was an Austrian neurologist who became known as the founding father of psychoanalysis.` ) ).
 
   ENDMETHOD.
 

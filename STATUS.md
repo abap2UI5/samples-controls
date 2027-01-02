@@ -15,15 +15,15 @@ TRAINING.md; for what abap2UI5 can express see CAPABILITIES.md._
 
 | Aspect | State |
 |---|---|
-| Ports | **670** sidecars in `meta/` (src/01 OpenUI5 <= 1.71: 402 · src/02 OpenUI5 > 1.71: 268) |
+| Ports | **670** sidecars in `meta/` (src/01 OpenUI5 <= 1.71: 398 · src/02 OpenUI5 > 1.71: 272) |
 | Per library | sap.f: 46 · sap.m: 431 · sap.tnt: 17 · sap.ui: 131 · sap.uxap: 45 |
-| Evidence | **670** run live — 59 per port, 611 as part of a collective run · **355** read against the original · 0 with none · code changed since: 140 of the live, 343 of the read (`node scripts/evidence.mjs --stale` lists them) · the nightly e2e drives 400 and only boots 270 |
-| Deviations | 10 DROPPED_171 · 214 IMPROVISED · 2069 NOTE · 395 POST_171 |
+| Evidence | **670** run live — 59 per port, 611 as part of a collective run · **371** read against the original · 0 with none · code changed since: 167 of the live, 294 of the read (`node scripts/evidence.mjs --stale` lists them) · the nightly e2e drives 400 and only boots 270 |
+| Deviations | 10 DROPPED_171 · 214 IMPROVISED · 2059 NOTE · 401 POST_171 |
 | Open LIVE_TESTs | **0 ports** carry at least one `LIVE_TEST` deviation — the automated close path is the e2e interaction harness (AGENTS §6 `e2e_smoke`) |
-| Declared gate skips | 2 structural-diff · 6 render-smoke · 0 data-fidelity · 1 property-gate (each re-verified per run — a stale skip FAILS) |
+| Declared gate skips | 2 structural-diff · 7 render-smoke · 0 data-fidelity · 2 property-gate (each re-verified per run — a stale skip FAILS) |
 | Out-of-scope ported samples | `z2ui5_cl_smpc_app_076 (sap.m.sample.NotificationListItem — deprecated)` · `z2ui5_cl_smpc_app_077 (sap.m.sample.NotificationListGroup — deprecated)` · `z2ui5_cl_smpc_app_121 (sap.m.sample.UploadSet — deprecated)` · `z2ui5_cl_smpc_app_291 (sap.m.sample.NotificationListGroupBindings — deprecated)` · `z2ui5_cl_smpc_app_444 (sap.m.sample.MaxNumberOfNotificationsReached — deprecated)` · `z2ui5_cl_smpc_app_520 (sap.m.sample.NotificationListGroupLazyLoading — deprecated)` — all decided KEEP permanently 2026-07-30 (per-app rationale in ui5/scope-exceptions.json, revertible); the source-backed scope gate stays hard for NEW undecided entries |
 | Hold-out set (generator KPI) | **24** samples in `ui5/holdout.json` · **12** ported (098, 100, 101, 103, 153, 154, 210, 212, 229, 237, 242, 243) · no scored probe in docs/probes/ yet (`node scripts/holdout-probe.mjs prepare`, then `score`) · 3 earlier probe section(s) in [docs/history.md](docs/history.md): "2027-01-01 — the hold-out probe is a script, and the hold-out samples are backlog" · "Hold-out probe #2 (2026-07-26) — fidelity way up, syntax is the new frontier" · "Hold-out regeneration probe #1 (2026-07-19) — baseline set" |
-| Upstream drift | **75** of 679 archived originals differ from OpenUI5 `e3efbd9b` (2026-12-18) · **74** port(s) whose original changed in a view, a fragment, a controller or its data · per file in [ui5/drift.json](ui5/drift.json), the commit each archive was taken from in [ui5/archive-lock.json](ui5/archive-lock.json) — advisory: the worklist for re-reading a port against today's original · against today's original **23** unit(s) (86 port(s)) no longer pass their gates, 50 the gates cannot tell apart (`node scripts/check-upstream-drift.mjs --list`) |
+| Upstream drift | **5** of 679 archived originals differ from OpenUI5 `e3efbd9b` (2026-12-18) · **4** port(s) whose original changed in a view, a fragment, a controller or its data · per file in [ui5/drift.json](ui5/drift.json), the commit each archive was taken from in [ui5/archive-lock.json](ui5/archive-lock.json) — advisory: the worklist for re-reading a port against today's original · against today's original **3** unit(s) (66 port(s)) no longer pass their gates, 0 the gates cannot tell apart (`node scripts/check-upstream-drift.mjs --list`) |
 
 _Coverage per library (ported / in scope) is generated into the [README](README.md#coverage); one row per sample in [api.md](api.md)._
 
@@ -483,33 +483,12 @@ same cut AGENTS §10 already makes between the rule and the war story._
   the 12 spent hold-out ports to `checked`, which proves a port RUNS, not
   that it does what its original does.
 
-- [ ] **75 archived originals differ from OpenUI5 — 74 ports whose sample
-  upstream has edited since it was ported (109 when first measured on
-  2027-01-01; 34 that differed in comments alone were refreshed the same
-  day).** The
-  list is [`ui5/drift.json`](ui5/drift.json), file by file, regenerated weekly;
-  the state block above carries the live counts. What is in it: 86 units with
-  a changed view, 74 with a changed controller, 7 with a changed fragment, 9
-  with changed data - and a real spread of weight, from a controller that only
-  swapped `indexOf( ) < 0` for `includes( )` (`sap.ui.table/Basic`) to a view
-  that gained three rows of read-only switches (`sap.m/Switch`) and a summary
-  page rebuilt around `form:toolbar` (`sap.m/Wizard`). The work per unit is a
-  RE-READ of the port against the new original, then `--refresh <unit>`; a
-  port that should follow the change is an ordinary rework. Nothing here is a
-  gate failure: every port is still green against the original it was rebuilt
-  from, and the api.md / overview links now open exactly that one.
-  **The list is sorted since 2027-01-01** (`--impact`: today's originals laid
-  over a copy of the archive, the three fidelity gates run over it;
-  `node scripts/check-upstream-drift.mjs --list`). **22 sample units are
-  REWORK** - their port no longer passes `structural_diff` or `data_fidelity`
-  against today's original (the notification list samples, the two
-  PDFViewer and two FileUploader samples, four `sap.uxap` pages, `Switch`,
-  `Wizard`, …). **50 are RE-READ only**: the gates read no difference, so
-  what moved is a controller's logic or a text. (There were 84; the 34 whose
-  views and controllers differed in comments and whitespace alone are no
-  longer drift - `--refresh safe` takes those, decided on tokens.) Start
-  with the 22.
-  Two findings came out of the first run that are not drift:
+- [ ] **One archived file is still to be settled against OpenUI5.** The
+  worklist is [`ui5/drift.json`](ui5/drift.json), regenerated weekly; the
+  state block above carries the live counts, and
+  `node scripts/check-upstream-drift.mjs --list` sorts it (FAIL: the port has
+  to change; pass: re-read it, then `--refresh <unit>`). The sample units are
+  worked off; two demo apps nobody rebuilds differ as well. What is open:
   - **`ui5/mock/products.json` is not what OpenUI5 ships.** Same 123 products,
     122 of them field-identical - but in a different ORDER from row 48 on
     (the archive continues `HT-1095, HT-1096, HT-1097`, upstream
@@ -524,13 +503,10 @@ same cut AGENTS §10 already makes between the rule and the war story._
     it: with upstream's file in place, **64 ports fail `data_fidelity`**
     (13,539 field differences). It is one decision, not 64 reworks. No commit holds the file as
     archived, so its lock carries no commit.
-  - **Six more units match no upstream commit** (`sap.f/DynamicPageResponsiveAvatar`,
-    `sap.tnt/InfoLabelInTable`, `sap.ui.core/Commands`,
-    `sap.ui.layout/GridAutoFlow`, `sap.ui.table/MultiSelectionPlugin`,
-    `sap.ui.table/OData2`): each holds at least one file no commit since
-    2026-06-02 has in that form or place (a `ProductSet.json` resolved into the
-    sample folder, a `RevealGrid/RevealGrid.js` copied one level down). Their
-    source links fall back to `master`.
+  - **Two more units match no upstream commit** (`sap.ui.table/MultiSelectionPlugin`,
+    `sap.ui.table/OData2`): both carry a `ProductSet.json` resolved into the
+    sample folder from a sibling, which their sidecars declare. Their source
+    links fall back to `master`.
 - [ ] **Deviation prose: 1,919 of 2,688 texts run past 300 characters, 870
   carry a date (pinned 2027-01-01, may only shrink).** A `what` is meant to
   say what differs from the original and why; over the batches it became

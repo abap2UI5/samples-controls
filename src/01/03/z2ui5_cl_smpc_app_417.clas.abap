@@ -1,6 +1,6 @@
-" @keywords objectpageheader object header sap.uxap objectpagedynamicsidecontentbtn html dynamicsidecontent objectpagelayout button objectpageheaderactionbutton verticallayout link
+" @keywords objectpageheader object header sap.uxap objectpagedynamicsidecontentbtn dynamicsidecontent objectpagelayout button objectpageheaderactionbutton verticallayout link label
 " @summary The sample shows Object Page inside a main content of DynamicSideContent. The ObjectPageHeader has property DynamicSideContentButton set to true which is used to show the side panel of DynamicSideContent.
-" @origin sap.uxap.sample.ObjectPageDynamicSideContentBtn - https://sdk.openui5.org/entity/sap.uxap.ObjectPageHeader/sample/sap.uxap.sample.ObjectPageDynamicSideContentBtn (evidence: live 2026-11-15 - part of a collective run)
+" @origin sap.uxap.sample.ObjectPageDynamicSideContentBtn - https://sdk.openui5.org/entity/sap.uxap.ObjectPageHeader/sample/sap.uxap.sample.ObjectPageDynamicSideContentBtn (evidence: live 2026-11-15 - part of a collective run; code changed since)
 CLASS z2ui5_cl_smpc_app_417 DEFINITION PUBLIC.
 
   PUBLIC SECTION.
@@ -47,25 +47,17 @@ CLASS z2ui5_cl_smpc_app_417 IMPLEMENTATION.
 
     DATA(view) = z2ui5_cl_ui5_view_builder=>factory( ).
 
-    " the controller's ObjectPageModel (SharedJSONData employee.json) is never
-    " bound by any control in this view, so no model is seeded; the side
-    " content and the open button are driven through two-way bound properties
-    " instead of the controller's imperative setters. style.css is injected as
-    " a core:HTML style leaf.
+    " the side content and the open button are driven through two-way bound
+    " properties instead of the controller's imperative setters
     view->ele( n = `View` ns = `mvc`
-        )->a( n = `height`     v = `100%`
-        )->a( n = `xmlns`      v = `sap.uxap`
-        )->a( n = `xmlns:l`    v = `sap.ui.layout`
-        )->a( n = `xmlns:mvc`  v = `sap.ui.core.mvc`
-        )->a( n = `xmlns:m`    v = `sap.m`
-        )->a( n = `xmlns:core` v = `sap.ui.core`
-
-        )->tag( n = `HTML` ns = `core`
-            )->a( n = `content` v = `<style>.sapUiTheme-sap_bluecrystal .sapUiDSC \{ background-color: rgb(242, 248, 252); \}</style>`
+        )->a( n = `height`    v = `100%`
+        )->a( n = `xmlns`     v = `sap.uxap`
+        )->a( n = `xmlns:l`   v = `sap.ui.layout`
+        )->a( n = `xmlns:mvc` v = `sap.ui.core.mvc`
+        )->a( n = `xmlns:m`   v = `sap.m`
 
         )->ele( n = `DynamicSideContent` ns = `l`
             )->a( n = `id`                  v = `DynamicSideContent`
-            )->a( n = `class`               v = `sapUiDSCExplored`
             )->a( n = `sideContentFallDown` v = `BelowM`
             )->a( n = `sideContentPosition` v = `End`
             )->a( n = `containerQuery`      v = `true`
@@ -186,8 +178,6 @@ CLASS z2ui5_cl_smpc_app_417 IMPLEMENTATION.
                                         )->a( n = `text`  v = `Hi, I'm Denise. I am passionate about what I do and I'll go the extra mile to make the customer win.`
 
                                 )->end(
-                                " the original's blocks and moreBlocks aggregation tags are empty
-                                " and are not written - aggregations are optional in XML
                                 )->tag( `ObjectPageSubSection`
                                     )->a( n = `id`             v = `paymentSubSection`
                                     )->a( n = `title`          v = `Payment information`

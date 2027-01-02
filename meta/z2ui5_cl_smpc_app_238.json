@@ -11,8 +11,8 @@
   },
   "evidence": {
     "read": {
-      "date": "2026-08-13",
-      "code": "b554fc80cb43"
+      "date": "2027-01-02",
+      "code": "e60891bb9f24"
     },
     "live": {
       "date": "2026-11-15",
@@ -23,7 +23,7 @@
   "deviations": [
     {
       "type": "NOTE",
-      "what": "showFooter is two-way bound to a model flag ({/SHOWFOOTER}, default false) and the 'Toggle Footer' button flips it via a TOGGLE_FOOTER round-trip + re-render; the original controller toggles it imperatively (onToggleFooter -> setShowFooter). The original view has no showFooter attribute (it defaults false), so adding the bound attribute is the faithful thin-frontend form of the imperative toggle and structural-diff does not flag it (it only flags missing attributes). toggleHeaderOnTitleClick keeps the original {/titleClickable} binding (default true - the original binds it against a model that never sets it, so it falls back to the control default)."
+      "what": "showFooter is two-way bound to a model flag ({/SHOWFOOTER}, default false) and the 'Toggle Footer' button flips it via a TOGGLE_FOOTER round-trip; the original controller toggles it imperatively (onToggleFooter -> setShowFooter). The original view has no showFooter attribute (it defaults false), so adding the bound attribute is the faithful thin-frontend form of the imperative toggle and structural-diff does not flag it (it only flags missing attributes). toggleHeaderOnTitleClick keeps the original {/titleClickable} binding (default true - the original binds it against a model that never sets it, so it falls back to the control default)."
     },
     {
       "type": "NOTE",

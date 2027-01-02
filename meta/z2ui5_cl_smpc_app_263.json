@@ -10,8 +10,8 @@
   },
   "evidence": {
     "read": {
-      "date": "2026-08-21",
-      "code": "b43290da2ce6"
+      "date": "2027-01-02",
+      "code": "b059d90b0c22"
     },
     "live": {
       "date": "2026-11-15",
@@ -53,7 +53,7 @@
       "target": [
         "asset:person.png"
       ],
-      "what": "The ModelMapping elements in this sample name externalModelName='data' while the controller registers the JSONModel as 'ObjectPageModel' - upstream those block labels therefore resolve to nothing. The port seeds the evidently intended SharedJSONData/HRData.json /Employee rows (Michael Adams / Scrum Master, John Miller / Product Owner, Richard Wilson / Ux Designer, Julie Armstrong / Quality Engineer, Denise Smith / Team Member, Richard Adams / Team Member) and the person.png picture, i.e. it renders the data the sample means rather than the empty labels the name mismatch produces."
+      "what": "The picture of each employee record comes from SharedJSONData/HRData.json /Employee, the shared data file the controller loads as ObjectPageModel. That file lies outside the sample folder and is not archived with it, so person.png cannot be found in the archived original; the six rows (name, job, picture) are seeded from it with the picture path host-absolutized."
     },
     {
       "type": "NOTE",

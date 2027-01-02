@@ -1020,9 +1020,9 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
             ` string in on_event on a liveChange round-trip carrying check_queue_last and check_no_busy (the per-drag-step wire shape), so the backend ends on the slider's last value. VIEWPORTPERCENTWIDTH is` &&
             ` seeded 100 and VL_WIDTH '100%' as in onInit / the view. // NOTE: onIndividualPress / onGroupPress / _getContent / _getAvatarModel are rebuilt in ABAP. The press event transports`.
     text1 = text1 && ` overflowButtonPressed, avatarsDisplayed, the eventSource id (the popover anchor) and the pressed item's row index (${$parameters>/eventSource}.getBindingContext().getPath().split('/').pop()); the` &&
-            ` Group-type AvatarGroup anchors at $event.oSource.sId as onGroupPress anchors at oEvent.getSource(). The popover rows are the avatars from avatarsDisplayed on (all for Group), the title 'Team Members` &&
-            ` (<n>)' and the contentHeight formula ((n DIV 2 + n MOD 2) * 68 + 48 px) are computed in ABAP. The backgroundColor _getAvatarModel reads off AvatarGroupItem.getAvatarColor( ) is derived in ABAP from` &&
-            ` the rule AvatarGroup.addItem applies (Accent1..Accent10 by item position, round robin) instead of being read from the control - same value, no control call. // IMPROVISED:` &&
+            ` Group-type AvatarGroup anchors at $event.getSource().getId() as onGroupPress anchors at oEvent.getSource(). The popover rows are the avatars from avatarsDisplayed on (all for Group), the title 'Team` &&
+            ` Members (<n>)' and the contentHeight formula ((n DIV 2 + n MOD 2) * 68 + 48 px) are computed in ABAP. The backgroundColor _getAvatarModel reads off AvatarGroupItem.getAvatarColor( ) is derived in` &&
+            ` ABAP from the rule AvatarGroup.addItem applies (Accent1..Accent10 by item position, round robin) instead of being read from the control - same value, no control call. // IMPROVISED:` &&
             ` IndividualPopover.fragment.xml and GroupPopover.fragment.xml are built in on_event (popover_display) and Card.fragment.xml is inlined into both, as the original's two core:Fragment references load it` &&
             ` twice - so the port carries the Card subtree twice (control extra Card, VerticalLayout, HBox, Avatar, VBox, Title, Text, Label controls) and drops both core:Fragment references. Each popover is`.
     text1 = text1 && ` rebuilt per press instead of being cached, which also makes oNavCon.to(oMainPage) on every open implicit (a fresh NavContainer starts on its first page). openBy(` &&
@@ -1031,16 +1031,17 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
             ` the computed height after navButtonPress). // NOTE: GroupPopover.fragment.xml binds the grid Avatar's fallbackIcon to {personData>/fallbackIcon} - the individual personData model, not the row's` &&
             ` groupedAvatars model - so every grid avatar shows the fallback icon of whichever person was last opened. Ported verbatim as the absolute {/S_PERSON/FALLBACKICON} binding rather than repaired.` &&
             ` S_PERSON-BACKGROUNDCOLOR is seeded Accent6 (the sap.m.Avatar default): the empty personData model leaves the property undefined, while an empty string on the enum-typed backgroundColor would make UI5`.
-    text1 = text1 && ` reject the whole popover. // NOTE: The two avatar image src values are host-absolutized to https://sdk.openui5.org/test-resources/sap/f/images/Woman_avatar_01.png and Woman_avatar_02.png (the JSON's` &&
-            ` ./test-resources/... resolves against the Demo Kit). Row fields the JSON omits (initials, src, fallbackIcon) are left initial - all three are plain string/URI properties whose empty value renders` &&
-            ` like undefined. // POST-1.71: the sap.f.AvatarGroup and sap.f.AvatarGroupItem controls (since UI5 1.73) are newer than 1.71 and are the whole point of this sample - kept 1:1. The inlined card also` &&
-            ` uses sap.m.Avatar (@since 1.73, its press @since 1.73) and the Popover and Page titleAlignment property (@since 1.72), so the app needs a UI5 release >= 1.73.`.
+    text1 = text1 && ` reject the whole popover. For the same reason the grid Avatar binds backgroundColor as {= ${BACKGROUNDCOLOR} || 'Accent1' }; every row carries its own color, so the fallback never shows. // NOTE: The` &&
+            ` two avatar image src values are host-absolutized to https://sdk.openui5.org/test-resources/sap/f/images/Woman_avatar_01.png and Woman_avatar_02.png (the JSON's ./test-resources/... resolves against` &&
+            ` the Demo Kit). Row fields the JSON omits (initials, src, fallbackIcon) are left initial - all three are plain string/URI properties whose empty value renders like undefined. // POST-1.71: the` &&
+            ` sap.f.AvatarGroup and sap.f.AvatarGroupItem controls (since UI5 1.73) are newer than 1.71 and are the whole point of this sample - kept 1:1. The inlined card also uses sap.m.Avatar (@since 1.73, its` &&
+            ` press @since 1.73) and the Popover and Page titleAlignment property (@since 1.72), so the app needs a UI5 release >= 1.73.`.
     result = VALUE #(
       ( module = `sap.f`              control = `sap.f.AvatarGroup`                     name = `AvatarGroup`                                               class = `cl_smpc_app_662` path = `src/02/04/z2ui5_cl_smpc_app_662.clas.abap`
         score = 5
         score_tip = `Rating 5 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 1 reworked, reviewed, live-test). 1 = simple faithful 1:1, 5 = complex / reworked / worth` &&
                  ` a close look.`
-        src_ref = `0de93f844445c3da83c231a8b9e7fff937717c1a`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.73`
         since_post171 = abap_true
         is_post171 = abap_true
@@ -1083,7 +1084,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 5
         score_tip = `Rating 5 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 0 reworked, reviewed, live-test). 1 = simple faithful 1:1, 5 = complex / reworked / worth` &&
                  ` a close look.`
-        src_ref = `0de93f844445c3da83c231a8b9e7fff937717c1a`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.42`
         is_post171 = abap_true
         checked = `LIVE 2026-11-15 (collective) · code changed since`
@@ -1098,7 +1099,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
             ` NOTE: The Edit button's press='.toggleAreaPriority' is reproduced since 2026-07-30: DynamicPageTitle.areaShrinkRatio is two-way bound ({/AREASHRINKRATIO}, an added attribute vs the original view -` &&
             ` declared here) seeded with the metadata default 1:1.6:1.6, and the TOGGLE_AREA_PRIORITY round-trip flips it to 1.6:1:1.6 and back (the controller read the default from`.
     text1 = text1 && ` getMetadata().getProperty('areaShrinkRatio').getDefaultValue(); the port seeds the same literal - re-verify should UI5 ever change the default). // NOTE: showFooter is two-way bound to a model flag` &&
-            ` ({/SHOWFOOTER}, default false) and the 'Toggle Footer' button flips it via a TOGGLE_FOOTER round-trip + re-render; the original toggles it imperatively (setShowFooter). headerExpanded and` &&
+            ` ({/SHOWFOOTER}, default false) and the 'Toggle Footer' button flips it via a TOGGLE_FOOTER round-trip; the original toggles it imperatively (setShowFooter). headerExpanded and` &&
             ` toggleHeaderOnTitleClick are likewise bound to model flags (both default true) - the original binds {/headerExpanded}/{/titleClickable} against a model that never sets them, so they fall back to the` &&
             ` control defaults, reproduced here explicitly. // NOTE: The shared 123-row demo ProductCollection (sap/ui/demo/mock/products.json) is inlined with the columns the table binds (Name, ProductId,` &&
             ` SupplierName, Width, Depth, Height, DimUnit, Price, CurrencyCode). The Price/CurrencyCode Currency composite type binding and the items sorter (path 'Name') are kept 1:1 as raw binding-info strings.` &&
@@ -1110,9 +1111,9 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 5
         score_tip = `Rating 5 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 0 reworked, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close` &&
                  ` look.`
-        src_ref = `61b67281830ed7f71376e33b695c33a58d8f01b2`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.42`
-        checked = `LIVE 2026-11-15 (collective)`
+        checked = `LIVE 2026-11-15 (collective) · code changed since`
         notes = text1 ) ).
 
     text1 = `POST-1.71: sap.m.Avatar (control @since 1.73, incl. its src/class/press members) is used 1:1 in snappedContent and the DynamicPageHeader; needs UI5 >= 1.73. DynamicPage is the in-scope headline` &&
@@ -1139,16 +1140,17 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 5
         score_tip = `Rating 5 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 2 noted, reviewed, live-test). 1 = simple faithful 1:1, 5 = complex / reworked / worth a` &&
                  ` close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.42`
         is_post171 = abap_true
-        checked = `LIVE 2026-11-15 (collective)`
+        checked = `LIVE 2026-11-15 (collective) · code changed since`
         notes = text1
         post171 = text2 ) ).
 
-    text1 = `NOTE: showFooter is two-way bound to a model flag ({/SHOWFOOTER}, default false) and the 'Toggle Footer' button flips it via a TOGGLE_FOOTER round-trip + re-render; the original controller toggles it` &&
-            ` imperatively (onToggleFooter -> setShowFooter). The original view has no showFooter attribute (it defaults false), so adding the bound attribute is the faithful thin-frontend form of the imperative` &&
-            ` toggle and structural-diff does not flag it (it only flags missing attributes). toggleHeaderOnTitleClick keeps the original {/titleClickable} binding (default true - the original binds it against a` &&
-            ` model that never sets it, so it falls back to the control default). // NOTE: onGenericTagPress lazily Fragment.loads Card.fragment.xml (a Popover > sap.f.Card > sap.f.cards.NumericHeader with two` &&
+    text1 = `NOTE: showFooter is two-way bound to a model flag ({/SHOWFOOTER}, default false) and the 'Toggle Footer' button flips it via a TOGGLE_FOOTER round-trip; the original controller toggles it imperatively` &&
+            ` (onToggleFooter -> setShowFooter). The original view has no showFooter attribute (it defaults false), so adding the bound attribute is the faithful thin-frontend form of the imperative toggle and` &&
+            ` structural-diff does not flag it (it only flags missing attributes). toggleHeaderOnTitleClick keeps the original {/titleClickable} binding (default true - the original binds it against a model that` &&
+            ` never sets it, so it falls back to the control default). // NOTE: onGenericTagPress lazily Fragment.loads Card.fragment.xml (a Popover > sap.f.Card > sap.f.cards.NumericHeader with two` &&
             ` sap.f.cards.NumericSideIndicator) and openBy(the pressed GenericTag). The port builds that same popover server-side on the GENERIC_TAG_PRESS round-trip and shows it anchored to the pressed GenericTag` &&
             ` via client->popover_display( xml = ..., by_id = $event.oSource.sId ) - the popover XML parameter is named ``xml`` (not ``val`` like popup_display). Faithful (lazy either way), matches app 229; the`.
     text1 = text1 && ` GenericTag.press attribute is kept (rewired to the abap2UI5 event). All Card/NumericHeader/NumericSideIndicator controls of the fragment are present in the port (built in popover_card), so the` &&
@@ -1169,9 +1171,9 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 5
         score_tip = `Rating 5 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 0 reworked, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close` &&
                  ` look.`
-        src_ref = `61b67281830ed7f71376e33b695c33a58d8f01b2`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.42`
-        checked = `LIVE 2026-11-15 (collective)`
+        checked = `LIVE 2026-11-15 (collective) · code changed since`
         notes = text1 ) ).
 
     text1 = `NOTE: this sample is sap.m.sample.WizardBranching (app 535) with its wizard page replaced by an f:DynamicPage, and the port follows that: the same eight-step branching wizard and the same review page,` &&
@@ -1179,46 +1181,47 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
             ` carries the Accept/Reject OverflowToolbar. The other differences from the sibling are kept 1:1 as well: the wizard gains height="auto", its four step forms use ColumnLayout instead of` &&
             ` ResponsiveGridLayout, the review page's product List drops mode/enableBusyIndicator, and the wizard page's footer buttons are the handler-less Accept/Reject pair (Submit/Cancel live on the review` &&
             ` page, as in the sibling). // NOTE: toggleHeaderOnTitleClick="{/titleClickable}" is kept as a bound field. The controller never writes /titleClickable, so the binding resolves to undefined in the` &&
-            ` original and the property falls back to its default; the port binds an abap_bool that stays false, which is what undefined evaluates to. // NOTE: The original keeps the form data in nested paths on`.
-    text1 = text1 && ` one JSON model (/CreditCard/Name, /CashOnDelivery/FirstName, /BillingAddress/Address ...). abap2UI5 keeps one default model, so the nested paths are folded to flat fields whose last segment is` &&
-            ` identical - the same fold app 166 makes. /CashOnDelivery/Phone Number, whose last segment carries a space, becomes phonenumber. // IMPROVISED: goToPaymentStep and billingAddressComplete branch the` &&
-            ` wizard from the COMPLETE handler, and that cannot be reproduced 1:1. WizardStep._complete fires complete and then calls Wizard._handleNextButtonPress in the SAME tick (sap/m/WizardStep.js), so a` &&
-            ` nextStep that only arrives with the abap2UI5 round trip is one press too late. Measured against real OpenUI5 in headless Chromium with the port's eight step declarations: with the branch left to the` &&
-            ` complete round trip the FIRST press on PaymentTypeStep threw 'The wizard is in branching mode, and no next step is defined for the current step, please set one' out of Wizard._getNextStep, the` &&
-            ` progress stayed on PaymentTypeStep, and only the SECOND press advanced; with the branch already set the same press advanced straight to CreditCardStep. Unlike app 534 the button really is reachable -`.
-    text1 = text1 && ` PaymentTypeStep declares no validated, so it defaults to true and WizardStep.setButtonVisibility displays its Next button from the first render (measured buttonDisplayed=true). The port therefore` &&
-            ` sends the branch BEFORE the press instead of on it: PaymentTypeStep carries nextStep=CreditCardStep - the payment default model_init seeds - as a declared association the original does not have, and` &&
-            ` branch_payment re-sends the current choice from the SegmentedButton's selectionChange and from the YES branch of the discard confirmation. Both branch methods are ALSO called unconditionally at the` &&
-            ` end of view_display( ), which is what makes the branch survive a rebuild - without it PaymentTypeStep falls back to its static nextStep whatever the user chose, and BillingStep comes back with no` &&
-            ` branch at all, which is the "wizard is in branching mode and no next step is defined" throw. Deleting those two calls as unaccounted-for restores it. BillingStep needs no declared association: its` &&
-            ` Next button is gated behind validated, only a CHECK_BILLING answer can raise that flag, and CHECK_BILLING is also the step's activate wire - so the branch_delivery call it carries always lands before`.
-    text1 = text1 && ` the button can appear (measured: at the activate event validated=false and the button is hidden; the deferred answer sets nextStep, and only then does validated flip). The complete wires stay in the` &&
-            ` view and re-assert the same value, as goToPaymentStep and billingAddressComplete do. Cost of the declared association: the progress navigator reads 4 (varying) at load where the original reads 2` &&
-            ` (varying) - the port shows from the start what the original shows once the payment branch is chosen. BillingStep's own reveal is unchanged, and declaring its nextStep too would have cost the varying` &&
-            ` indication altogether (measured 5 (fixed)), which is why it is not declared. // NOTE: checkCreditCardStep / checkCashOnDeliveryStep / checkBillingStep call validateStep and invalidateStep` &&
-            ` imperatively. Each step's validated property is bound two-way here and the same liveChange wires recompute it in ABAP with the same rule (at least three characters), so the Next button gates exactly` &&
-            ` as in the original. // IMPROVISED: setDiscardableProperty only asks for confirmation while the wizard's PROGRESS STEP is past the step being discarded (getProgressStep() !== discardStep). A backend`.
-    text1 = text1 && ` cannot read getProgressStep(), so the port keeps two flags that stand in for the two comparisons: each is raised by the activate wire of the step that follows the compared one, and cleared again when` &&
-            ` the progress is discarded. This costs two added activate attributes (BankAccountStep, DeliveryAddressStep and DeliveryTypeStep, which the sample leaves unwired) and gets the question asked in the` &&
-            ` same situations. The YES branch discards the progress through control_by_id and remembers the new value; the NO branch restores the remembered one, both as in the original. // NOTE: handleDelete` &&
-            ` removes the row whose title the delete event carries and never removes the last one; the port sends the title with the event and does the same, then recomputes the total the way calcTotal does.` &&
-            ` attachRequestCompleted keeps the first FIVE rows of the mock product collection and seeds the payment and delivery defaults - the port seeds exactly those five rows. // NOTE: completedHandler,` &&
-            ` _navBackToStep and _handleMessageBoxOpen navigate the NavContainer and the wizard imperatively. All three go through control_by_id here ('to', 'goToStep', 'discardProgress' - all whitelisted), the`.
-    text1 = text1 && ` same idiom app 101 uses for the sibling sample. _navBackToStep's backToPage/attachAfterNavigate pair collapses to one 'to' on the DynamicPage followed by 'goToStep' - abap2UI5 schedules the two` &&
-            ` frontend actions in order, so the after-navigate callback the original needs has no counterpart. // NOTE: The five product images are the demo kit's own test-resources files, re-hosted on` &&
-            ` sdk.openui5.org. // NOTE: The **e2e-verified 2026-08-25** marker on this port overstated what the nightly covered: the interaction module of that day asserted the cart rows, the calcTotal sum, the` &&
-            ` eight steps and the row delete and never pressed Next, so no branch was ever exercised and the broken first press went unseen. meta/interactions/z2ui5_cl_smpc_app_560.mjs now walks ContentsStep ->` &&
-            ` PaymentTypeStep -> CreditCardStep and fails if one press does not reach the branch, and it pins PaymentTypeStep's declared nextStep so a rebuild that loses the association is caught. Still unverified` &&
-            ` in a running system: the Bank Transfer and Cash on Delivery branches, the delivery-address branch, the two discard confirmations, the DynamicPage's sticky subheader over the wizard and the review`.
-    text1 = text1 && ` page's six Edit links.`.
+            ` original and the property falls back to its default, true; the port binds an abap_bool seeded with abap_true. The page has no header, so the value shows no effect on either side. // NOTE: The`.
+    text1 = text1 && ` original keeps the form data in nested paths on one JSON model (/CreditCard/Name, /CashOnDelivery/FirstName, /BillingAddress/Address ...). abap2UI5 keeps one default model, so the nested paths are` &&
+            ` folded to flat fields whose last segment is identical - the same fold app 166 makes. /CashOnDelivery/Phone Number, whose last segment carries a space, becomes phonenumber. // IMPROVISED:` &&
+            ` goToPaymentStep and billingAddressComplete branch the wizard from the COMPLETE handler, and that cannot be reproduced 1:1. WizardStep._complete fires complete and then calls` &&
+            ` Wizard._handleNextButtonPress in the SAME tick (sap/m/WizardStep.js), so a nextStep that only arrives with the abap2UI5 round trip is one press too late. Measured against real OpenUI5 in headless` &&
+            ` Chromium with the port's eight step declarations: with the branch left to the complete round trip the FIRST press on PaymentTypeStep threw 'The wizard is in branching mode, and no next step is` &&
+            ` defined for the current step, please set one' out of Wizard._getNextStep, the progress stayed on PaymentTypeStep, and only the SECOND press advanced; with the branch already set the same press`.
+    text1 = text1 && ` advanced straight to CreditCardStep. Unlike app 534 the button really is reachable - PaymentTypeStep declares no validated, so it defaults to true and WizardStep.setButtonVisibility displays its Next` &&
+            ` button from the first render (measured buttonDisplayed=true). The port therefore sends the branch BEFORE the press instead of on it: PaymentTypeStep carries nextStep=CreditCardStep - the payment` &&
+            ` default model_init seeds - as a declared association the original does not have, and branch_payment re-sends the current choice from the SegmentedButton's selectionChange and from the YES branch of` &&
+            ` the discard confirmation. Both branch methods are ALSO called unconditionally at the end of view_display( ), which is what makes the branch survive a rebuild - without it PaymentTypeStep falls back` &&
+            ` to its static nextStep whatever the user chose, and BillingStep comes back with no branch at all, which is the "wizard is in branching mode and no next step is defined" throw. Deleting those two` &&
+            ` calls as unaccounted-for restores it. BillingStep needs no declared association: its Next button is gated behind validated, only a CHECK_BILLING answer can raise that flag, and CHECK_BILLING is also`.
+    text1 = text1 && ` the step's activate wire - so the branch_delivery call it carries always lands before the button can appear (measured: at the activate event validated=false and the button is hidden; the deferred` &&
+            ` answer sets nextStep, and only then does validated flip). The complete wires stay in the view and re-assert the same value, as goToPaymentStep and billingAddressComplete do. Cost of the declared` &&
+            ` association: the progress navigator reads 4 (varying) at load where the original reads 2 (varying) - the port shows from the start what the original shows once the payment branch is chosen.` &&
+            ` BillingStep's own reveal is unchanged, and declaring its nextStep too would have cost the varying indication altogether (measured 5 (fixed)), which is why it is not declared. // NOTE:` &&
+            ` checkCreditCardStep / checkCashOnDeliveryStep / checkBillingStep call validateStep and invalidateStep imperatively. Each step's validated property is bound two-way here and the same liveChange wires` &&
+            ` recompute it in ABAP with the same rule (at least three characters), so the Next button gates exactly as in the original. // IMPROVISED: setDiscardableProperty only asks for confirmation while the`.
+    text1 = text1 && ` wizard's PROGRESS STEP is past the step being discarded (getProgressStep() !== discardStep). A backend cannot read getProgressStep(), so the port keeps two flags that stand in for the two` &&
+            ` comparisons: each is raised by the activate wire of the step that follows the compared one, and cleared again when the progress is discarded. This costs three added activate attributes` &&
+            ` (BankAccountStep, DeliveryAddressStep and DeliveryTypeStep, which the sample leaves unwired) and gets the question asked in the same situations. The YES branch discards the progress through` &&
+            ` control_by_id and remembers the new value; the NO branch restores the remembered one, both as in the original - except that the original remembers nothing (null) until the first change, so a NO on` &&
+            ` the very first change empties the payment choice there, while the port remembers the seeded default and restores it. // NOTE: handleDelete removes the row whose title the delete event carries and` &&
+            ` never removes the last one; the port sends the title with the event and does the same, then recomputes the total the way calcTotal does. attachRequestCompleted keeps the first FIVE rows of the mock`.
+    text1 = text1 && ` product collection and seeds the payment and delivery defaults - the port seeds exactly those five rows. // NOTE: completedHandler, _navBackToStep and _handleMessageBoxOpen navigate the NavContainer` &&
+            ` and the wizard imperatively. All three go through control_by_id here ('to', 'goToStep', 'discardProgress' - all whitelisted), the same idiom app 101 uses for the sibling sample. _navBackToStep's` &&
+            ` backToPage/attachAfterNavigate pair collapses to one 'to' on the DynamicPage followed by 'goToStep' - abap2UI5 schedules the two frontend actions in order, so the after-navigate callback the original` &&
+            ` needs has no counterpart. // NOTE: The five product images are the demo kit's own test-resources files, re-hosted on sdk.openui5.org. // NOTE: The **e2e-verified 2026-08-25** marker on this port` &&
+            ` overstated what the nightly covered: the interaction module of that day asserted the cart rows, the calcTotal sum, the eight steps and the row delete and never pressed Next, so no branch was ever` &&
+            ` exercised and the broken first press went unseen. meta/interactions/z2ui5_cl_smpc_app_560.mjs now walks ContentsStep -> PaymentTypeStep -> CreditCardStep and fails if one press does not reach the`.
+    text1 = text1 && ` branch, and it pins PaymentTypeStep's declared nextStep so a rebuild that loses the association is caught. Still unverified in a running system: the Bank Transfer and Cash on Delivery branches, the` &&
+            ` delivery-address branch, the two discard confirmations, the DynamicPage's sticky subheader over the wizard and the review page's six Edit links.`.
     result = VALUE #( BASE result
       ( module = `sap.f`              control = `sap.f.DynamicPage`                     name = `DynamicPageWithWizard`                                     class = `cl_smpc_app_560` path = `src/01/04/z2ui5_cl_smpc_app_560.clas.abap`
         score = 5
         score_tip = `Rating 5 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 2 reworked, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close` &&
                  ` look.`
-        src_ref = `0de93f844445c3da83c231a8b9e7fff937717c1a`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.42`
-        checked = `LIVE 2026-11-15 (collective)`
+        checked = `LIVE 2026-11-15 (collective) · code changed since`
         notes = text1 ) ).
 
     text1 = `POST-1.71: two post-1.71 members are kept for the 1:1 port: sap.f.FlexibleColumnLayout.autoFocus (since UI5 1.76) and restoreFocusOnBackNavigation (since 1.77), both set by the sample's own FCL view.` &&
@@ -1253,7 +1256,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 5
         score_tip = `Rating 5 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 0 reworked, reviewed, live-test). 1 = simple faithful 1:1, 5 = complex / reworked / worth` &&
                  ` a close look.`
-        src_ref = `9b26c16b11b131da7944645577028540e219f283`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.46`
         is_post171 = abap_true
         checked = `LIVE 2026-11-15 (collective) · code changed since`
@@ -1415,48 +1418,52 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
             ` sap.f.FlexibleColumnLayoutData, FlexibleColumnLayoutDataForDesktop and FlexibleColumnLayoutDataForTablet (all since 1.128), which is what the sample's layoutData block is about, and sap.m.Avatar` &&
             ` (since 1.73) on the detail page. // NOTE: the sample is a Component with a ROUTER and five views (FlexibleColumnLayout, List, Detail, DetailDetail, AboutPage). abap2UI5 serves one view, so the five` &&
             ` become one: the FCL declares its begin, mid and end column pages inline and the routing collapses to the FCL's own layout property. onListItemPress opens the mid column (the helper's level-1 state,` &&
-            ` TwoColumnsMidExpanded), handleItemPress opens the end column (level 2, ThreeColumnsMidExpanded), handleAboutPress shows the about page (level 3, which the manifest pins to EndColumnFullScreen), and` &&
-            ` the three close / full-screen handlers of each column set the layout the helper would hand them. Since 2026-08-31 the URL the router writes IS reproduced, via the framework's app-owned hash routing`.
-    text1 = text1 && ` (cs_event-hash_attach_changed + hash_set, needs abap2UI5 newer than 1.144.0 - abap2UI5#2693, the app-584 recipe): every routed handler composes the original's pattern from route + INDICES into the` &&
-            ` mock collections ('#/detail/{product}/{layout}', '#/detailDetail/{product}/{supplier}/{layout}', '#/page2', '#/{layout}' for the list route) and pushes it, a hash change the app did not write` &&
-            ` (browser Back/Forward, a manual edit) round-trips as HASH_CHANGED and is parsed back onto the RUNNING instance (search text and sort order survive), and a deep link / reload re-derives the columns in` &&
-            ` view_display( ) (hash_apply is idempotent). The about page's close action is 1:1 as well: AboutPage.controller's handleClose is window.history.go(-1), and the port binds the press to the re-added` &&
-            ` cs_event-hash_back frontend action - one real step back that CONSUMES the history entry, whose hash change round-trips as HASH_CHANGED; the former ABOUT_CLOSE event, which set the layout directly, is` &&
-            ` gone. Same fold as apps 575 and 577. // NOTE: the five archived views declare different default namespaces - FlexibleColumnLayout.view.xml and DetailDetail.view.xml have xmlns="sap.f", List.view.xml`.
-    text1 = text1 && ` and AboutPage.view.xml xmlns="sap.m" with f: for sap.f, and Detail.view.xml xmlns="sap.uxap" with m: for sap.m. One abap2UI5 view can only have one default namespace (sap.m here), so every control` &&
-            ` carries a different PREFIX than in its original file even though it is the same control: ObjectPageLayout, ObjectPageDynamicHeaderTitle, ObjectPageSection and ObjectPageSubSection become` &&
-            ` uxap:-prefixed; DynamicPage and DynamicPageTitle become f:-prefixed (which is why the f:DynamicPage and f:DynamicPageTitle counts read 3 vs 2 - the sap.f-defaulted DetailDetail page joins the two the` &&
-            ` other files already prefix); and FlexBox, VBox, Label, Text, Title, Avatar, ObjectNumber, ObjectIdentifier, ColumnListItem, Link, Button, OverflowToolbarButton and form:SimpleForm lose their m:` &&
-            ` prefix. The whole missing/extra pairing of this port's structural diff is that shift - no control is actually added or dropped. The OverflowToolbarButton count (9 vs 3+6) is the same nine buttons` &&
-            ` counted once instead of split across two prefixes. // NOTE: the six navigation-action buttons are shown by the sample through the FCL helper's actionButtonsInfo (visible="{=`.
-    text1 = text1 && ` ${/actionButtonsInfo/midColumn/fullScreen} !== null }" and so on). The helper is a JavaScript utility, so the port derives the same visibilities from the layout itself: full-screen while that column` &&
-            ` is not full screen, exit-full-screen while it is, and close while the column is open. // NOTE: the columnsDistribution model the sample keeps (and its onColumnsDistributionChange handler, which` &&
-            ` writes the user's drag back into it) becomes twelve bound fields, one per size. The sample seeds only three of them (desktop TwoColumnsMidExpanded 25/75/0, tablet TwoColumnsMidExpanded 40/60/0 and` &&
-            ` tablet ThreeColumnsMidExpanded 20/60/20) and leaves the rest to the controls' own defaults; a flat ABAP row would send empty strings for those, so each is seeded with the control's documented` &&
-            ` default. columnsDistributionChange itself is not wired: a thin frontend cannot store a drag the control already applied, and the next round trip would push the seeded value back over it. // NOTE:` &&
-            ` Detail.controller binds the mid column with bindElement('/ProductCollection/<n>') and DetailDetail binds the supplier row, so all their bindings are relative. The port folds them to root-seeded D_* /`.
-    text1 = text1 && ` DD_TEXT fields (app 229 idiom): the pressed row's ProductId and the pressed supplier's text travel with the press. The detail Price is pre-composed as '<CurrencyCode> <Price>', which is the composite` &&
-            ` text the original's ObjectNumber binds. // NOTE: onSort flips a Sorter on the items binding; a thin frontend sorts the data it sends, so the ABAP table is re-ordered (app 298 idiom). onSearch filters` &&
-            ` on Name into a second table so the search can widen again. onAdd's MessageBox.show with the Information icon and the 'Aw, Snap!' title is ported 1:1 through client->message_box_display. // NOTE: the` &&
-            ` full mock /ProductCollection is seeded with the fields the three pages bind, plus the twelve supplier names of /ProductCollectionStats/Filters/1/values that the detail page's Suppliers table lists.` &&
-            ` The master title's count comes from ProductCollectionStats/Counts/Total (123). // NOTE: the two Avatar src values are '../../../../../../../{products>ProductPicUrl}' in the sample - a relative path`.
-    text1 = text1 && ` out of the demo kit's own frame. The port binds the mock's ProductPicUrl as it stands, without the traversal prefix, which is what the corpus does everywhere for these images. // NOTE: the icon-only` &&
-            ` share Button in the detail page's actions is tooltip-less in the sample, and so are the add and sort buttons of the list toolbar. The port gives all three a tooltip so they are reachable with a` &&
-            ` screen reader - the accessibility additions in this port. // NOTE: not yet verified in a running system: the three-column navigation, the six full-screen / close actions and the bound` &&
-            ` column-distribution sizes. **e2e-verified 2026-08-25** (nightly e2e interaction, meta/interactions/z2ui5_cl_smpc_app_579.mjs). // NOTE: mvc:View displayBlock="true" has no counterpart: it is a` &&
-            ` Component-app setting that makes the view fill the page when it is the root of a Component, and abap2UI5 owns the view container itself. FlexibleColumnLayout stateChange IS wired since 2026-08-31 (a` &&
-            ` second pass the same day closed what the first declared open): onStateChanged fires as the STATE_CHANGED event with isNavigationArrow and the layout as arguments, and only an ARROW change rewrites`.
-    text1 = text1 && ` the URL - via client->hash_replace, the framework's HashChanger#replaceHash twin of hash_set, so the URL follows with NO new history entry, exactly the original's replace-navTo. Every layout change` &&
-            ` costs a round trip the client-side original does not pay (the columnResize precedent of app 575); non-arrow firings return without touching anything. // NOTE: Component.js raises the model size` &&
-            ` limit; the port issues cs_event-set_size_limit for MAIN. The collection is 123 rows and the JSONModel caps a bound aggregation at 100, so without it the table stopped 23 rows short of the count its` &&
-            ` own title reports. // NOTE: The items binding carries no client-side sorter. It used to keep the original's sorter: { path: 'NAME' }, which ClientListBinding re-applies on every model change - so the` &&
-            ` ABAP sort was undone immediately and the Sort button round-tripped without changing anything. The original replaces the declared sorter through oBinding.sort( ); here the backend owns the order.`.
+            ` TwoColumnsMidExpanded), handleItemPress opens the end column (level 2, ThreeColumnsMidExpanded), handleAboutPress shows the about page (level 3, which the manifest pins to EndColumnFullScreen; the` &&
+            ` supplier and the about page share the end column, so the router's page change is a control_by_id to( ) on the FlexibleColumnLayout), and the three close / full-screen handlers of each column set the`.
+    text1 = text1 && ` layout the helper would hand them. Since 2026-08-31 the URL the router writes IS reproduced, via the framework's app-owned hash routing (cs_event-hash_attach_changed + hash_set, needs abap2UI5 newer` &&
+            ` than 1.144.0 - abap2UI5#2693, the app-584 recipe): every routed handler composes the original's pattern from route + INDICES into the mock collections ('#/detail/{product}/{layout}',` &&
+            ` '#/detailDetail/{product}/{supplier}/{layout}', '#/page2', '#/{layout}' for the list route) and pushes it, a hash change the app did not write (browser Back/Forward, a manual edit) round-trips as` &&
+            ` HASH_CHANGED and is parsed back onto the RUNNING instance (search text and sort order survive), and a deep link / reload re-derives the columns in view_display( ) (hash_apply is idempotent). The` &&
+            ` about page's close action is 1:1 as well: AboutPage.controller's handleClose is window.history.go(-1), and the port binds the press to the re-added cs_event-hash_back frontend action - one real step` &&
+            ` back that CONSUMES the history entry, whose hash change round-trips as HASH_CHANGED; the former ABOUT_CLOSE event, which set the layout directly, is gone. Same fold as apps 575 and 577. // NOTE: the`.
+    text1 = text1 && ` five archived views declare different default namespaces - FlexibleColumnLayout.view.xml and DetailDetail.view.xml have xmlns="sap.f", List.view.xml and AboutPage.view.xml xmlns="sap.m" with f: for` &&
+            ` sap.f, and Detail.view.xml xmlns="sap.uxap" with m: for sap.m. One abap2UI5 view can only have one default namespace (sap.m here), so every control carries a different PREFIX than in its original` &&
+            ` file even though it is the same control: ObjectPageLayout, ObjectPageDynamicHeaderTitle, ObjectPageSection and ObjectPageSubSection become uxap:-prefixed; DynamicPage and DynamicPageTitle become` &&
+            ` f:-prefixed (which is why the f:DynamicPage and f:DynamicPageTitle counts read 3 vs 2 - the sap.f-defaulted DetailDetail page joins the two the other files already prefix); and FlexBox, VBox, Label,` &&
+            ` Text, Title, Avatar, ObjectNumber, ObjectIdentifier, ColumnListItem, Link, Button, OverflowToolbarButton and form:SimpleForm lose their m: prefix. The whole missing/extra pairing of this port's` &&
+            ` structural diff is that shift - no control is actually added or dropped. The OverflowToolbarButton count (9 vs 3+6) is the same nine buttons counted once instead of split across two prefixes. //`.
+    text1 = text1 && ` NOTE: the six navigation-action buttons are shown by the sample through the FCL helper's actionButtonsInfo (visible="{= ${/actionButtonsInfo/midColumn/fullScreen} !== null }" and so on). The helper` &&
+            ` is a JavaScript utility, so the port derives its desktop and tablet visibilities from the layout itself: the mid column shows full-screen and close in the two-column layouts and while the end column` &&
+            ` is hidden, exit-full-screen and close while it is full screen, and nothing while the end column is visible; the end column shows full-screen or exit-full-screen, and close. Not reproduced: on a width` &&
+            ` that fits one column only, where the helper offers just the close button, and the helper's layout history - exit-full-screen returns to the default two- or three-column layout, not to one reached` &&
+            ` through a navigation arrow. The controllers also move the focus to the button that replaces the pressed full-screen button (an onAfterRendering delegate); the port leaves the focus to the browser. //`.
+    text1 = text1 && ` NOTE: the columnsDistribution model the sample keeps (and its onColumnsDistributionChange handler, which writes the user's drag back into it) becomes twelve bound fields, one per size. The sample` &&
+            ` seeds only three of them (desktop TwoColumnsMidExpanded 25/75/0, tablet TwoColumnsMidExpanded 40/60/0 and tablet ThreeColumnsMidExpanded 20/60/20) and leaves the rest to the controls' own defaults; a` &&
+            ` flat ABAP row would send empty strings for those, so each is seeded with the control's documented default. columnsDistributionChange itself is not wired: a thin frontend cannot store a drag the` &&
+            ` control already applied, and the next round trip would push the seeded value back over it. // NOTE: Detail.controller binds the mid column with bindElement('/ProductCollection/<n>') and DetailDetail` &&
+            ` binds the supplier row, so all their bindings are relative. The port folds them to root-seeded D_* / DD_TEXT fields (app 229 idiom): the pressed row's ProductId and the pressed supplier's text travel` &&
+            ` with the press. The detail Price is pre-composed as '<CurrencyCode> <Price>', which is the composite text the original's ObjectNumber binds. // NOTE: onSort flips a Sorter on the items binding; a`.
+    text1 = text1 && ` thin frontend sorts the data it sends, so the ABAP table is re-ordered (app 298 idiom). onSearch filters on Name into a second table so the search can widen again. onAdd's MessageBox.show with the` &&
+            ` Information icon and the 'Aw, Snap!' title is ported 1:1 through client->message_box_display. // NOTE: the full mock /ProductCollection is seeded with the fields the three pages bind, plus the twelve` &&
+            ` supplier names of /ProductCollectionStats/Filters/1/values that the detail page's Suppliers table lists. The master title's count comes from ProductCollectionStats/Counts/Total (123). // NOTE: the` &&
+            ` two Avatar src values are '../../../../../../../{products>ProductPicUrl}' in the sample - a relative path out of the demo kit's own frame. The port binds the mock's ProductPicUrl as it stands,` &&
+            ` without the traversal prefix, which is what the corpus does everywhere for these images. // NOTE: the icon-only share Button in the detail page's actions is tooltip-less in the sample, and so are the` &&
+            ` add and sort buttons of the list toolbar. The port gives all three a tooltip so they are reachable with a screen reader - the accessibility additions in this port. // NOTE: not yet verified in a`.
+    text1 = text1 && ` running system: the three-column navigation, the six full-screen / close actions and the bound column-distribution sizes. **e2e-verified 2026-08-25** (nightly e2e interaction,` &&
+            ` meta/interactions/z2ui5_cl_smpc_app_579.mjs). // NOTE: mvc:View displayBlock="true" has no counterpart: it is a Component-app setting that makes the view fill the page when it is the root of a` &&
+            ` Component, and abap2UI5 owns the view container itself. FlexibleColumnLayout stateChange IS wired since 2026-08-31 (a second pass the same day closed what the first declared open): onStateChanged` &&
+            ` fires as the STATE_CHANGED event with isNavigationArrow and the layout as arguments, and only an ARROW change rewrites the URL - via client->hash_replace, the framework's HashChanger#replaceHash twin` &&
+            ` of hash_set, so the URL follows with NO new history entry, exactly the original's replace-navTo. Every layout change costs a round trip the client-side original does not pay (the columnResize` &&
+            ` precedent of app 575); non-arrow firings return without touching anything. // NOTE: Component.js raises the model size limit; the port issues cs_event-set_size_limit for MAIN. The collection is 123`.
+    text1 = text1 && ` rows and the JSONModel caps a bound aggregation at 100, so without it the table stopped 23 rows short of the count its own title reports. // NOTE: The items binding carries no client-side sorter. It` &&
+            ` used to keep the original's sorter: { path: 'NAME' }, which ClientListBinding re-applies on every model change - so the ABAP sort was undone immediately and the Sort button round-tripped without` &&
+            ` changing anything. The original replaces the declared sorter through oBinding.sort( ); here the backend owns the order: the rows are sorted by Name from the start and again after a search.`.
     result = VALUE #( BASE result
       ( module = `sap.f`              control = `sap.f.FlexibleColumnLayout`            name = `FlexibleColumnLayoutWithOneColumnStart`                    class = `cl_smpc_app_579` path = `src/02/04/z2ui5_cl_smpc_app_579.clas.abap`
         score = 5
         score_tip = `Rating 5 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 0 reworked, reviewed, live-test). 1 = simple faithful 1:1, 5 = complex / reworked / worth` &&
                  ` a close look.`
-        src_ref = `9b26c16b11b131da7944645577028540e219f283`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.46`
         is_post171 = abap_true
         checked = `LIVE 2026-11-15 (collective) · code changed since`
@@ -1469,48 +1476,53 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
             ` restoreFocusOnBackNavigation and carries no column-distribution layoutData at all. // NOTE: the sample is a Component with a ROUTER and five views (FlexibleColumnLayout, List, Detail, DetailDetail,` &&
             ` AboutPage). abap2UI5 serves one view, so the five become one: the FCL declares its begin, mid and end column pages inline and the routing collapses to the FCL's own layout property. onListItemPress` &&
             ` opens the mid column (the helper's level-1 state, TwoColumnsMidExpanded), handleItemPress opens the end column (level 2, ThreeColumnsMidExpanded), handleAboutPress shows the about page (level 3,` &&
-            ` which the manifest pins to EndColumnFullScreen), and the three close / full-screen handlers of each column set the layout the helper would hand them. Since 2026-08-31 the URL the router writes IS` &&
-            ` reproduced, via the framework's app-owned hash routing (cs_event-hash_attach_changed + hash_set, needs abap2UI5 newer than 1.144.0 - abap2UI5#2693, the app-584 recipe): every routed handler composes`.
-    text1 = text1 && ` the original's pattern from route + INDICES into the mock collections ('#/detail/{product}/{layout}', '#/detailDetail/{product}/{supplier}/{layout}', '#/page2', '#/{layout}' for the list route) and` &&
-            ` pushes it, a hash change the app did not write (browser Back/Forward, a manual edit) round-trips as HASH_CHANGED and is parsed back onto the RUNNING instance (search text and sort order survive), and` &&
-            ` a deep link / reload re-derives the columns in view_display( ) - the empty hash re-derives the TWO-column start (initialColumnsCount 2 makes the helper's level-0 state TwoColumnsMidExpanded). The` &&
-            ` about page's close action is 1:1 as well: AboutPage.controller's handleClose is window.history.go(-1), and the port binds the press to the re-added cs_event-hash_back frontend action - one real` &&
-            ` consumed history step whose hash change round-trips as HASH_CHANGED; the former ABOUT_CLOSE event, which set the layout directly, is gone. Same fold as apps 575, 577 and 579. // NOTE: this sample` &&
-            ` starts on TWO columns: its list route targets both the list and the detail view, and Detail.controller's _onProductMatched defaults to product 0. The port seeds the layout TwoColumnsMidExpanded and`.
-    text1 = text1 && ` binds the first product before the first render, so the mid column is filled from the start - which is the whole difference from the sibling sample FlexibleColumnLayoutWithOneColumnStart (app 579).` &&
-            ` List.controller's own _onProductMatched, which selects the matching row in the table, is the one piece still without a counterpart: since 2026-08-31 the URL DOES carry the product index, but` &&
-            ` selecting the row needs a per-row selected binding the original's template does not have - declared instead of added. // NOTE: the five archived views declare different default namespaces -` &&
-            ` FlexibleColumnLayout.view.xml and DetailDetail.view.xml have xmlns="sap.f", List.view.xml and AboutPage.view.xml xmlns="sap.m" with f: for sap.f, and Detail.view.xml xmlns="sap.uxap" with m: for` &&
-            ` sap.m. One abap2UI5 view can only have one default namespace (sap.m here), so every control carries a different PREFIX than in its original file even though it is the same control: ObjectPageLayout,` &&
-            ` ObjectPageDynamicHeaderTitle, ObjectPageSection and ObjectPageSubSection become uxap:-prefixed; DynamicPage and DynamicPageTitle become f:-prefixed (which is why the f:DynamicPage and`.
-    text1 = text1 && ` f:DynamicPageTitle counts read 3 vs 2 - the sap.f-defaulted DetailDetail page joins the two the other files already prefix); and FlexBox, VBox, Label, Text, Title, Avatar, ObjectNumber,` &&
-            ` ObjectIdentifier, ColumnListItem, Link, Button, OverflowToolbarButton and form:SimpleForm lose their m: prefix. The whole missing/extra pairing of this port's structural diff is that shift - no` &&
-            ` control is actually added or dropped. The OverflowToolbarButton count (9 vs 3+6) is the same nine buttons counted once instead of split across two prefixes. // NOTE: the six navigation-action buttons` &&
-            ` are shown by the sample through the FCL helper's actionButtonsInfo (visible="{= ${/actionButtonsInfo/midColumn/fullScreen} !== null }" and so on). The helper is a JavaScript utility, so the port` &&
-            ` derives the same visibilities from the layout itself: full-screen while that column is not full screen, exit-full-screen while it is, and close while the column is open. // NOTE: Detail.controller` &&
-            ` binds the mid column with bindElement('/ProductCollection/<n>') and DetailDetail binds the supplier row, so all their bindings are relative. The port folds them to root-seeded D_* / DD_TEXT fields`.
-    text1 = text1 && ` (app 229 idiom): the pressed row's ProductId and the pressed supplier's text travel with the press. The detail Price is pre-composed as '<CurrencyCode> <Price>', which is the composite text the` &&
-            ` original's ObjectNumber binds. // NOTE: onSort flips a Sorter on the items binding; a thin frontend sorts the data it sends, so the ABAP table is re-ordered (app 298 idiom). onSearch filters on Name` &&
-            ` into a second table so the search can widen again. onAdd's MessageBox.show with the Information icon and the 'Aw, Snap!' title is ported 1:1 through client->message_box_display. // NOTE: the full` &&
-            ` mock /ProductCollection is seeded with the fields the three pages bind, plus the twelve supplier names of /ProductCollectionStats/Filters/1/values that the detail page's Suppliers table lists. The` &&
-            ` master title's count comes from ProductCollectionStats/Counts/Total (123). // NOTE: the two Avatar src values are '../../../../../../../{products>ProductPicUrl}' in the sample - a relative path out` &&
-            ` of the demo kit's own frame. The port binds the mock's ProductPicUrl as it stands, without the traversal prefix, which is what the corpus does everywhere for these images. // NOTE: the icon-only`.
-    text1 = text1 && ` share Button in the detail page's actions is tooltip-less in the sample, and so are the add and sort buttons of the list toolbar. The port gives all three a tooltip so they are reachable with a` &&
-            ` screen reader - the accessibility additions in this port. // NOTE: not yet verified in a running system: the three-column navigation, the six full-screen / close actions and the bound` &&
+            ` which the manifest pins to EndColumnFullScreen; the supplier and the about page share the end column, so the router's page change is a control_by_id to( ) on the FlexibleColumnLayout), and the three` &&
+            ` close / full-screen handlers of each column set the layout the helper would hand them. Since 2026-08-31 the URL the router writes IS reproduced, via the framework's app-owned hash routing`.
+    text1 = text1 && ` (cs_event-hash_attach_changed + hash_set, needs abap2UI5 newer than 1.144.0 - abap2UI5#2693, the app-584 recipe): every routed handler composes the original's pattern from route + INDICES into the` &&
+            ` mock collections ('#/detail/{product}/{layout}', '#/detailDetail/{product}/{supplier}/{layout}', '#/page2', '#/{layout}' for the list route) and pushes it, a hash change the app did not write` &&
+            ` (browser Back/Forward, a manual edit) round-trips as HASH_CHANGED and is parsed back onto the RUNNING instance (search text and sort order survive), and a deep link / reload re-derives the columns in` &&
+            ` view_display( ) - the empty hash is the list route without a layout, which Component.js opens on OneColumn. The about page's close action is 1:1 as well: AboutPage.controller's handleClose is` &&
+            ` window.history.go(-1), and the port binds the press to the re-added cs_event-hash_back frontend action - one real consumed history step whose hash change round-trips as HASH_CHANGED; the former` &&
+            ` ABOUT_CLOSE event, which set the layout directly, is gone. Same fold as apps 575, 577 and 579. // NOTE: this sample starts on TWO columns: FlexibleColumnLayout.controller's onInit navigates to the`.
+    text1 = text1 && ` detail route with the layout TwoColumnsMidExpanded and the fixed product 95. The port seeds that layout, binds that product before the first render and pushes the same hash, so the mid column is` &&
+            ` filled from the start. The original does so on every start and thereby overrides a deep link; the port keeps a hash the URL already carries - which is the whole difference from the sibling sample` &&
+            ` FlexibleColumnLayoutWithOneColumnStart (app 579). List.controller's own _onProductMatched, which selects the matching row in the table, is the one piece still without a counterpart: since 2026-08-31` &&
+            ` the URL DOES carry the product index, but selecting the row needs a per-row selected binding the original's template does not have - declared instead of added. // NOTE: the five archived views` &&
+            ` declare different default namespaces - FlexibleColumnLayout.view.xml and DetailDetail.view.xml have xmlns="sap.f", List.view.xml and AboutPage.view.xml xmlns="sap.m" with f: for sap.f, and` &&
+            ` Detail.view.xml xmlns="sap.uxap" with m: for sap.m. One abap2UI5 view can only have one default namespace (sap.m here), so every control carries a different PREFIX than in its original file even`.
+    text1 = text1 && ` though it is the same control: ObjectPageLayout, ObjectPageDynamicHeaderTitle, ObjectPageSection and ObjectPageSubSection become uxap:-prefixed; DynamicPage and DynamicPageTitle become f:-prefixed` &&
+            ` (which is why the f:DynamicPage and f:DynamicPageTitle counts read 3 vs 2 - the sap.f-defaulted DetailDetail page joins the two the other files already prefix); and FlexBox, VBox, Label, Text, Title,` &&
+            ` Avatar, ObjectNumber, ObjectIdentifier, ColumnListItem, Link, Button, OverflowToolbarButton and form:SimpleForm lose their m: prefix. The whole missing/extra pairing of this port's structural diff is` &&
+            ` that shift - no control is actually added or dropped. The OverflowToolbarButton count (9 vs 3+6) is the same nine buttons counted once instead of split across two prefixes. // NOTE: the six` &&
+            ` navigation-action buttons are shown by the sample through the FCL helper's actionButtonsInfo (visible="{= ${/actionButtonsInfo/midColumn/fullScreen} !== null }" and so on). The helper is a JavaScript` &&
+            ` utility, so the port derives its desktop and tablet visibilities from the layout itself: the mid column shows full-screen and close in the two-column layouts and while the end column is hidden,`.
+    text1 = text1 && ` exit-full-screen and close while it is full screen, and nothing while the end column is visible; the end column shows full-screen or exit-full-screen, and close. Not reproduced: on a width that fits` &&
+            ` one column only, where the helper offers just the close button, and the helper's layout history - exit-full-screen returns to the default two- or three-column layout, not to one reached through a` &&
+            ` navigation arrow. The controllers also move the focus to the button that replaces the pressed full-screen button (an onAfterRendering delegate); the port leaves the focus to the browser. // NOTE:` &&
+            ` Detail.controller binds the mid column with bindElement('/ProductCollection/<n>') and DetailDetail binds the supplier row, so all their bindings are relative. The port folds them to root-seeded D_* /` &&
+            ` DD_TEXT fields (app 229 idiom): the pressed row's ProductId and the pressed supplier's text travel with the press. The detail Price is pre-composed as '<CurrencyCode> <Price>', which is the composite`.
+    text1 = text1 && ` text the original's ObjectNumber binds. // NOTE: onSort flips a Sorter on the items binding; a thin frontend sorts the data it sends, so the ABAP table is re-ordered (app 298 idiom). onSearch filters` &&
+            ` on Name into a second table so the search can widen again. onAdd's MessageBox.show with the Information icon and the 'Aw, Snap!' title is ported 1:1 through client->message_box_display. // NOTE: the` &&
+            ` full mock /ProductCollection is seeded with the fields the three pages bind, plus the twelve supplier names of /ProductCollectionStats/Filters/1/values that the detail page's Suppliers table lists.` &&
+            ` The master title's count comes from ProductCollectionStats/Counts/Total (123). // NOTE: the two Avatar src values are '../../../../../../../{products>ProductPicUrl}' in the sample - a relative path` &&
+            ` out of the demo kit's own frame. The port binds the mock's ProductPicUrl as it stands, without the traversal prefix, which is what the corpus does everywhere for these images. // NOTE: the icon-only` &&
+            ` share Button in the detail page's actions is tooltip-less in the sample, and so are the add and sort buttons of the list toolbar. The port gives all three a tooltip so they are reachable with a`.
+    text1 = text1 && ` screen reader - the accessibility additions in this port. // NOTE: not yet verified in a running system: the three-column navigation, the six full-screen / close actions and the bound` &&
             ` column-distribution sizes. **e2e-verified 2026-08-25** (nightly e2e interaction, meta/interactions/z2ui5_cl_smpc_app_580.mjs). // NOTE: mvc:View displayBlock="true" has no counterpart: it is a` &&
             ` Component-app setting that makes the view fill the page when it is the root of a Component, and abap2UI5 owns the view container itself. FlexibleColumnLayout stateChange IS wired since 2026-08-31 (a` &&
             ` second pass the same day closed what the first declared open): onStateChanged fires as the STATE_CHANGED event with isNavigationArrow and the layout as arguments, and only an ARROW change rewrites` &&
-            ` the URL - via client->hash_replace, the framework's HashChanger#replaceHash twin of hash_set, so the URL follows with NO new history entry, exactly the original's replace-navTo. Every layout change`.
-    text1 = text1 && ` costs a round trip the client-side original does not pay (the columnResize precedent of app 575); non-arrow firings return without touching anything. // NOTE: Component.js raises the model size` &&
-            ` limit; the port issues cs_event-set_size_limit for MAIN. The collection is 123 rows and the JSONModel caps a bound aggregation at 100, so without it the table stopped 23 rows short of the count its` &&
+            ` the URL - via client->hash_replace, the framework's HashChanger#replaceHash twin of hash_set, so the URL follows with NO new history entry, exactly the original's replace-navTo. Every layout change` &&
+            ` costs a round trip the client-side original does not pay (the columnResize precedent of app 575); non-arrow firings return without touching anything. // NOTE: Component.js raises the model size`.
+    text1 = text1 && ` limit; the port issues cs_event-set_size_limit for MAIN. The collection is 123 rows and the JSONModel caps a bound aggregation at 100, so without it the table stopped 23 rows short of the count its` &&
             ` own title reports. // NOTE: The items binding carries no client-side sorter. It used to keep the original's sorter: { path: 'NAME' }, which ClientListBinding re-applies on every model change - so the` &&
-            ` ABAP sort was undone immediately and the Sort button round-tripped without changing anything. The original replaces the declared sorter through oBinding.sort( ); here the backend owns the order.`.
+            ` ABAP sort was undone immediately and the Sort button round-tripped without changing anything. The original replaces the declared sorter through oBinding.sort( ); here the backend owns the order: the` &&
+            ` rows are sorted by Name from the start and again after a search.`.
     result = VALUE #( BASE result
       ( module = `sap.f`              control = `sap.f.FlexibleColumnLayout`            name = `FlexibleColumnLayoutWithTwoColumnStart`                    class = `cl_smpc_app_580` path = `src/02/04/z2ui5_cl_smpc_app_580.clas.abap`
         score = 5
         score_tip = `Rating 5 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 0 reworked, reviewed, live-test). 1 = simple faithful 1:1, 5 = complex / reworked / worth` &&
                  ` a close look.`
-        src_ref = `9b26c16b11b131da7944645577028540e219f283`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.46`
         is_post171 = abap_true
         checked = `LIVE 2026-11-15 (collective) · code changed since`
@@ -1522,53 +1534,57 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
             ` 579, this sample's FlexibleColumnLayout sets neither autoFocus nor restoreFocusOnBackNavigation and carries no column-distribution layoutData. // NOTE: the sample is a Component with a ROUTER and` &&
             ` five views (FlexibleColumnLayout, List, Detail, DetailDetail, AboutPage). abap2UI5 serves one view, so the five become one: the FCL declares its begin, mid and end column pages inline and the routing` &&
             ` collapses to the FCL's own layout property. onListItemPress opens the mid column (the helper's level-1 state, TwoColumnsMidExpanded), handleItemPress opens the end column (level 2,` &&
-            ` ThreeColumnsMidExpanded), handleAboutPress shows the about page (level 3, which the manifest pins to EndColumnFullScreen), and the three close / full-screen handlers of each column set the layout the` &&
-            ` helper would hand them. Since 2026-08-31 the URL the router writes IS reproduced, via the framework's app-owned hash routing (cs_event-hash_attach_changed + hash_set, needs abap2UI5 newer than`.
-    text1 = text1 && ` 1.144.0 - abap2UI5#2693, the app-012 recipe): every routed handler composes the original's pattern from route + INDICES into the mock collections ('#/detail/{product}/{layout}',` &&
-            ` '#/detailDetail/{product}/{supplier}/{layout}', '#/page2', '#/{layout}' for the list route) and pushes it, and a hash change the app did not write (browser Back/Forward, a manual edit) round-trips as` &&
-            ` HASH_CHANGED, whose handler parses the live hash (s_config-hash) back into route, indices and layout on the RUNNING instance - search text and sort order survive, and a deep link / reload re-derives` &&
-            ` the columns in view_display( ) (hash_apply is idempotent). Since later the same day the ShellBar back button is 1:1 too: handleBackButtonPressed is window.history.go(-1), and navButtonPressed binds` &&
-            ` the re-added cs_event-hash_back frontend action (the CAPABILITIES row is accurate again) - one real step back that CONSUMES the history entry, whose hash change round-trips as HASH_CHANGED and` &&
-            ` restores that route; the former SHELL_BACK event, which composed the back TARGET as an extra entry, is gone. The arrow residue is closed in the same pass: onStateChanged is wired as STATE_CHANGED`.
-    text1 = text1 && ` (isNavigationArrow and the layout ride with the event) and an ARROW change rewrites the URL via hash_replace - the replaceHash twin of hash_set - with no new history entry, exactly the original's` &&
-            ` replace-navTo (see the stateChange deviation). Browser-verified against the transpiled backend 2026-08-31: boot without a hash, '#/detail/0/TwoColumnsMidExpanded' on the item press,` &&
-            ` '#/detailDetail/0/0/ThreeColumnsMidExpanded', Back and Forward through the column states, a reload keeping the route and re-binding the product, and the MidColumnFullScreen hash. Same fold as apps` &&
-            ` 575, 577, 579 and 580. // NOTE: this sample wraps the FlexibleColumnLayout in a sap.m.Page whose customHeader is a ShellBar - that is what it demonstrates. The ShellBar's showNavButton is bound to an` &&
-            ` expression over the layout ({= ${/layout} === 'EndColumnFullScreen'}), exactly as the sample writes it, and handleBackButtonPressed leaves the full-screen about page. The about page itself has no` &&
-            ` close action here (its sibling app 579 puts one in navigationActions); the ShellBar's back button is the way out. // NOTE: the detail page's snappedHeading differs from the sibling sample's: an HBox`.
-    text1 = text1 && ` holding the Avatar and a VBox with the product name and its id, instead of two nested FlexBoxes with the name alone. Ported as written. // NOTE: the five archived views declare different default` &&
-            ` namespaces - FlexibleColumnLayout.view.xml and DetailDetail.view.xml have xmlns="sap.f", List.view.xml and AboutPage.view.xml xmlns="sap.m" with f: for sap.f, and Detail.view.xml xmlns="sap.uxap"` &&
-            ` with m: for sap.m. One abap2UI5 view can only have one default namespace (sap.m here), so every control carries a different PREFIX than in its original file even though it is the same control:` &&
-            ` ObjectPageLayout, ObjectPageDynamicHeaderTitle, ObjectPageSection and ObjectPageSubSection become uxap:-prefixed; DynamicPage and DynamicPageTitle become f:-prefixed (which is why the f:DynamicPage` &&
-            ` and f:DynamicPageTitle counts read 3 vs 2 - the sap.f-defaulted DetailDetail page joins the two the other files already prefix); and FlexBox, VBox, Label, Text, Title, Avatar, ObjectNumber,` &&
-            ` ObjectIdentifier, ColumnListItem, Link, Button, OverflowToolbarButton form:SimpleForm, and the ShellBar's own Menu and its two MenuItems lose their m: prefix. The whole missing/extra pairing of this`.
-    text1 = text1 && ` port's structural diff is that shift - no control is actually added or dropped. The OverflowToolbarButton count (9 vs 3+6) is the same nine buttons counted once instead of split across two prefixes.` &&
-            ` // NOTE: the six navigation-action buttons are shown by the sample through the FCL helper's actionButtonsInfo (visible="{= ${/actionButtonsInfo/midColumn/fullScreen} !== null }" and so on). The` &&
-            ` helper is a JavaScript utility, so the port derives the same visibilities from the layout itself: full-screen while that column is not full screen, exit-full-screen while it is, and close while the` &&
-            ` column is open. // NOTE: Detail.controller binds the mid column with bindElement('/ProductCollection/<n>') and DetailDetail binds the supplier row, so all their bindings are relative. The port folds` &&
-            ` them to root-seeded D_* / DD_TEXT fields (app 229 idiom): the pressed row's ProductId and the pressed supplier's text travel with the press. The detail Price is pre-composed as '<CurrencyCode>` &&
-            ` <Price>', which is the composite text the original's ObjectNumber binds. // NOTE: onSort flips a Sorter on the items binding; a thin frontend sorts the data it sends, so the ABAP table is re-ordered`.
-    text1 = text1 && ` (app 298 idiom). onSearch filters on Name into a second table so the search can widen again. onAdd's MessageBox.show with the Information icon and the 'Aw, Snap!' title is ported 1:1 through` &&
-            ` client->message_box_display. // NOTE: the full mock /ProductCollection is seeded with the fields the three pages bind, plus the twelve supplier names of /ProductCollectionStats/Filters/1/values that` &&
-            ` the detail page's Suppliers table lists. The master title's count comes from ProductCollectionStats/Counts/Total (123). // NOTE: the two Avatar src values are` &&
-            ` '../../../../../../../{products>ProductPicUrl}' in the sample - a relative path out of the demo kit's own frame. The port binds the mock's ProductPicUrl as it stands, without the traversal prefix,` &&
-            ` which is what the corpus does everywhere for these images. // NOTE: the icon-only share Button in the detail page's actions is tooltip-less in the sample, and so are the add and sort buttons of the` &&
-            ` list toolbar. The port gives all three a tooltip so they are reachable with a screen reader - the accessibility additions in this port. // NOTE: not yet verified in a running system: the three-column`.
-    text1 = text1 && ` navigation, the six full-screen / close actions and the bound column-distribution sizes. **e2e-verified 2026-08-25** (nightly e2e interaction, meta/interactions/z2ui5_cl_smpc_app_584.mjs). // NOTE:` &&
-            ` mvc:View displayBlock="true" has no counterpart: it is a Component-app setting that makes the view fill the page when it is the root of a Component, and abap2UI5 owns the view container itself.` &&
-            ` FlexibleColumnLayout stateChange IS wired since 2026-08-31 (a second pass the same day closed what the first declared open): onStateChanged fires as the STATE_CHANGED event with isNavigationArrow and` &&
-            ` the layout as arguments, and only an ARROW change rewrites the URL - via client->hash_replace, the framework's HashChanger#replaceHash twin of hash_set, so the URL follows with NO new history entry,` &&
-            ` exactly the original's replace-navTo. Every layout change costs a round trip the client-side original does not pay (the columnResize precedent of app 575); non-arrow firings return without touching`.
-    text1 = text1 && ` anything. // NOTE: Component.js raises the model size limit; the port issues cs_event-set_size_limit for MAIN. The collection is 123 rows and the JSONModel caps a bound aggregation at 100, so without` &&
-            ` it the table stopped 23 rows short of the count its own title reports. // NOTE: The items binding carries no client-side sorter. It used to keep the original's sorter: { path: 'NAME' }, which` &&
-            ` ClientListBinding re-applies on every model change - so the ABAP sort was undone immediately and the Sort button round-tripped without changing anything. The original replaces the declared sorter` &&
-            ` through oBinding.sort( ); here the backend owns the order.`.
+            ` ThreeColumnsMidExpanded), handleAboutPress shows the about page (level 3, which the manifest pins to EndColumnFullScreen; the supplier and the about page share the end column, so the router's page` &&
+            ` change is a control_by_id to( ) on the FlexibleColumnLayout), and the three close / full-screen handlers of each column set the layout the helper would hand them. Since 2026-08-31 the URL the router`.
+    text1 = text1 && ` writes IS reproduced, via the framework's app-owned hash routing (cs_event-hash_attach_changed + hash_set, needs abap2UI5 newer than 1.144.0 - abap2UI5#2693, the app-012 recipe): every routed handler` &&
+            ` composes the original's pattern from route + INDICES into the mock collections ('#/detail/{product}/{layout}', '#/detailDetail/{product}/{supplier}/{layout}', '#/page2', '#/{layout}' for the list` &&
+            ` route) and pushes it, and a hash change the app did not write (browser Back/Forward, a manual edit) round-trips as HASH_CHANGED, whose handler parses the live hash (s_config-hash) back into route,` &&
+            ` indices and layout on the RUNNING instance - search text and sort order survive, and a deep link / reload re-derives the columns in view_display( ) (hash_apply is idempotent). Since later the same` &&
+            ` day the ShellBar back button is 1:1 too: handleBackButtonPressed is window.history.go(-1), and navButtonPressed binds the re-added cs_event-hash_back frontend action (the CAPABILITIES row is accurate` &&
+            ` again) - one real step back that CONSUMES the history entry, whose hash change round-trips as HASH_CHANGED and restores that route; the former SHELL_BACK event, which composed the back TARGET as an`.
+    text1 = text1 && ` extra entry, is gone. The arrow residue is closed in the same pass: onStateChanged is wired as STATE_CHANGED (isNavigationArrow and the layout ride with the event) and an ARROW change rewrites the` &&
+            ` URL via hash_replace - the replaceHash twin of hash_set - with no new history entry, exactly the original's replace-navTo (see the stateChange deviation). Browser-verified against the transpiled` &&
+            ` backend 2026-08-31: boot without a hash, '#/detail/0/TwoColumnsMidExpanded' on the item press, '#/detailDetail/0/0/ThreeColumnsMidExpanded', Back and Forward through the column states, a reload` &&
+            ` keeping the route and re-binding the product, and the MidColumnFullScreen hash. Same fold as apps 575, 577, 579 and 580. // NOTE: this sample wraps the FlexibleColumnLayout in a sap.m.Page whose` &&
+            ` customHeader is a ShellBar - that is what it demonstrates. The ShellBar's showNavButton is bound to an expression over the layout ({= ${/layout} === 'EndColumnFullScreen'}), exactly as the sample` &&
+            ` writes it, and handleBackButtonPressed leaves the full-screen about page. The about page itself has no close action here (its sibling app 579 puts one in navigationActions); the ShellBar's back`.
+    text1 = text1 && ` button is the way out. // NOTE: the detail page's snappedHeading differs from the sibling sample's: an HBox holding the Avatar and a VBox with the product name and its id, instead of two nested` &&
+            ` FlexBoxes with the name alone. Ported as written. // NOTE: the five archived views declare different default namespaces - FlexibleColumnLayout.view.xml and DetailDetail.view.xml have xmlns="sap.f",` &&
+            ` List.view.xml and AboutPage.view.xml xmlns="sap.m" with f: for sap.f, and Detail.view.xml xmlns="sap.uxap" with m: for sap.m. One abap2UI5 view can only have one default namespace (sap.m here), so` &&
+            ` every control carries a different PREFIX than in its original file even though it is the same control: ObjectPageLayout, ObjectPageDynamicHeaderTitle, ObjectPageSection and ObjectPageSubSection` &&
+            ` become uxap:-prefixed; DynamicPage and DynamicPageTitle become f:-prefixed (which is why the f:DynamicPage and f:DynamicPageTitle counts read 3 vs 2 - the sap.f-defaulted DetailDetail page joins the` &&
+            ` two the other files already prefix); and FlexBox, VBox, Label, Text, Title, Avatar, ObjectNumber, ObjectIdentifier, ColumnListItem, Link, Button, OverflowToolbarButton form:SimpleForm, and the`.
+    text1 = text1 && ` ShellBar's own Menu and its two MenuItems lose their m: prefix. The whole missing/extra pairing of this port's structural diff is that shift - no control is actually added or dropped. The` &&
+            ` OverflowToolbarButton count (9 vs 3+6) is the same nine buttons counted once instead of split across two prefixes. // NOTE: the six navigation-action buttons are shown by the sample through the FCL` &&
+            ` helper's actionButtonsInfo (visible="{= ${/actionButtonsInfo/midColumn/fullScreen} !== null }" and so on). The helper is a JavaScript utility, so the port derives its desktop and tablet visibilities` &&
+            ` from the layout itself: the mid column shows full-screen and close in the two-column layouts and while the end column is hidden, exit-full-screen and close while it is full screen, and nothing while` &&
+            ` the end column is visible; the end column shows full-screen or exit-full-screen, and close. Not reproduced: on a width that fits one column only, where the helper offers just the close button, and` &&
+            ` the helper's layout history - exit-full-screen returns to the default two- or three-column layout, not to one reached through a navigation arrow. The controllers also move the focus to the button`.
+    text1 = text1 && ` that replaces the pressed full-screen button (an onAfterRendering delegate); the port leaves the focus to the browser. // NOTE: Detail.controller binds the mid column with` &&
+            ` bindElement('/ProductCollection/<n>') and DetailDetail binds the supplier row, so all their bindings are relative. The port folds them to root-seeded D_* / DD_TEXT fields (app 229 idiom): the pressed` &&
+            ` row's ProductId and the pressed supplier's text travel with the press. The detail Price is pre-composed as '<CurrencyCode> <Price>', which is the composite text the original's ObjectNumber binds. //` &&
+            ` NOTE: onSort flips a Sorter on the items binding; a thin frontend sorts the data it sends, so the ABAP table is re-ordered (app 298 idiom). onSearch filters on Name into a second table so the search` &&
+            ` can widen again. onAdd's MessageBox.show with the Information icon and the 'Aw, Snap!' title is ported 1:1 through client->message_box_display. // NOTE: the full mock /ProductCollection is seeded` &&
+            ` with the fields the three pages bind, plus the twelve supplier names of /ProductCollectionStats/Filters/1/values that the detail page's Suppliers table lists. The master title's count comes from`.
+    text1 = text1 && ` ProductCollectionStats/Counts/Total (123). // NOTE: the two Avatar src values are '../../../../../../../{products>ProductPicUrl}' in the sample - a relative path out of the demo kit's own frame. The` &&
+            ` port binds the mock's ProductPicUrl as it stands, without the traversal prefix, which is what the corpus does everywhere for these images. // NOTE: the icon-only share Button in the detail page's` &&
+            ` actions is tooltip-less in the sample, and so are the add and sort buttons of the list toolbar. The port gives all three a tooltip so they are reachable with a screen reader - the accessibility` &&
+            ` additions in this port. // NOTE: not yet verified in a running system: the three-column navigation, the six full-screen / close actions and the bound column-distribution sizes. **e2e-verified` &&
+            ` 2026-08-25** (nightly e2e interaction, meta/interactions/z2ui5_cl_smpc_app_584.mjs). // NOTE: mvc:View displayBlock="true" has no counterpart: it is a Component-app setting that makes the view fill` &&
+            ` the page when it is the root of a Component, and abap2UI5 owns the view container itself. FlexibleColumnLayout stateChange IS wired since 2026-08-31 (a second pass the same day closed what the first`.
+    text1 = text1 && ` declared open): onStateChanged fires as the STATE_CHANGED event with isNavigationArrow and the layout as arguments, and only an ARROW change rewrites the URL - via client->hash_replace, the` &&
+            ` framework's HashChanger#replaceHash twin of hash_set, so the URL follows with NO new history entry, exactly the original's replace-navTo. Every layout change costs a round trip the client-side` &&
+            ` original does not pay (the columnResize precedent of app 575); non-arrow firings return without touching anything. // NOTE: Component.js raises the model size limit; the port issues` &&
+            ` cs_event-set_size_limit for MAIN. The collection is 123 rows and the JSONModel caps a bound aggregation at 100, so without it the table stopped 23 rows short of the count its own title reports. //` &&
+            ` NOTE: The items binding carries no client-side sorter. It used to keep the original's sorter: { path: 'NAME' }, which ClientListBinding re-applies on every model change - so the ABAP sort was undone` &&
+            ` immediately and the Sort button round-tripped without changing anything. The original replaces the declared sorter through oBinding.sort( ); here the backend owns the order: the rows are sorted by`.
+    text1 = text1 && ` Name from the start and again after a search.`.
     result = VALUE #( BASE result
       ( module = `sap.f`              control = `sap.f.FlexibleColumnLayout`            name = `ShellBarWithFlexibleColumnLayout`                          class = `cl_smpc_app_584` path = `src/02/04/z2ui5_cl_smpc_app_584.clas.abap`
         score = 5
         score_tip = `Rating 5 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 0 reworked, reviewed, live-test). 1 = simple faithful 1:1, 5 = complex / reworked / worth` &&
                  ` a close look.`
-        src_ref = `9b26c16b11b131da7944645577028540e219f283`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.46`
         is_post171 = abap_true
         checked = `LIVE 2026-11-15 (collective) · code changed since`
@@ -1995,7 +2011,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 4
         score_tip = `Rating 4 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 2 noted, reviewed, live-test). 1 = simple faithful 1:1, 5 = complex / reworked / worth a` &&
                  ` close look.`
-        src_ref = `0de93f844445c3da83c231a8b9e7fff937717c1a`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.72`
         since_post171 = abap_true
         is_post171 = abap_true
@@ -2067,7 +2083,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
             ` oEvent.getParameter('button'). fnClose has no counterpart: the popover closes itself on an outside click, and the original only wires a Close button on PHONES (Device.system.phone), which is` &&
             ` device-conditional chrome rather than sample behaviour. // NOTE: fnChange composes its MessageToast from the pressed item's id, targetSrc and target. All three resolve on the client, so the toast` &&
             ` stays there as a roundtrip-free control_global MESSAGE_TOAST show with three placeholders. // NOTE: model/data.json is seeded verbatim - all fourteen entries with their src and title, and the`.
-    text1 = text1 && ` subtitle on the seven rows that carry one. The fragment also binds targetSrc and target, which the mock never sets: they are undefined there and empty here, which renders the same. // NOTE: not yet` &&
+    text1 = text1 && ` subTitle on the eight rows that carry one. The fragment also binds targetSrc and target, which the mock never sets: they are undefined there and empty here, which renders the same. // NOTE: not yet` &&
             ` verified in a running system: the product-switch popover anchored on the ShellBar's switcher button and the change toast. **e2e-verified 2026-08-25** (nightly e2e interaction,` &&
             ` meta/interactions/z2ui5_cl_smpc_app_583.mjs).`.
     result = VALUE #( BASE result
@@ -2075,7 +2091,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 5
         score_tip = `Rating 5 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 0 reworked, reviewed, live-test). 1 = simple faithful 1:1, 5 = complex / reworked / worth` &&
                  ` a close look.`
-        src_ref = `0de93f844445c3da83c231a8b9e7fff937717c1a`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.63`
         is_post171 = abap_true
         checked = `LIVE 2026-11-15 (collective)`
@@ -2510,53 +2526,23 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
                  ` $event.oSource.sId; the app is now init-only) - re-verify each button still toasts "<id> Pressed". **e2e-verified 2026-07-30** (transpiled-framework interaction, scripts/e2e-smoke.mjs): the 'Default'` &&
                  ` button press toasts 'Pressed' (the $event.oSource.sId template resolves); the other buttons are the identical wire.` ) ).
 
-    text1 = `POST-1.71: The badge API is newer than 1.71 and kept 1:1 per the fidelity-first member policy: sap.m.BadgeCustomData (control @since 1.80, secondary control - sap.m.Button is the in-scope headline` &&
-            ` entity, the app-244 Avatar precedent), Button.badgeStyle (@since 1.132) and sap.m.Button's own setBadgeMinValue/setBadgeMaxValue (they are on Button.prototype, not in BadgeEnabler) driven via` &&
-            ` control_by_id. Neither is a PROPERTY: Button declares exactly one badge property, badgeStyle (measured 2026-08-26 off the live control metadata), and the two bounds live in the private` &&
-            ` _badgeMinValue/_badgeMaxValue - so a binding is not available for them and a control call is the only wire there is. The app needs a UI5 release >= 1.132 to render the badgeStyle; the badge itself` &&
-            ` needs >= 1.80. // NOTE: Thin-frontend rewires, all declared: (a) the StepInput's change='.currentChangeHandler' attribute is DROPPED - StepInput.value and BadgeCustomData.value are two-way bound to` &&
-            ` the same /BADGECURRENT field, so the badge follows the stepper client-side (the 007/128 pattern; the original copied the value imperatively via getBadgeCustomData().setValue()); BadgeCustomData.value`.
-    text1 = text1 && ` is that binding instead of the original's empty literal, and its empty visible literal resolves to FALSE. (b) minChangeHandler/maxChangeHandler run server-side (business logic in ABAP): the two-way` &&
-            ` bound min/max round-trip on change, the accepted-range check (1 <= min <= max <= 9999) mirrors the original incl. resetting the field to the last accepted value on an invalid entry, and the accepted` &&
-            ` value reaches the button via follow_up_action control_by_id setBadgeMin/MaxValue (public Button.prototype methods via the generalized allowlist). Both setters are ALSO re-issued at the end of` &&
-            ` view_display, min first, from min_accepted/max_accepted - added 2026-08-26. A control call does not survive a view rebuild the way a binding does: displaying MAIN destroys the slot and XMLView.create` &&
-            ` builds a NEW Button whose init resets _badgeMinValue/_badgeMaxValue to 1/9999, while badgemin/badgemax (bound) and min_accepted/max_accepted (class state) come back untouched - so without the` &&
-            ` re-issue the app returned from a draft restore showed min 5 / max 50 in the two Inputs over a Button that was back at 1/9999, badge included (measured 2026-08-26 in the headless e2e). A value equal`.
-    text1 = text1 && ` to the Button's own default is skipped, because the setter rejects an unchanged value and logs it as invalid. Order note measured with it: the wire carries the value as a STRING (castArgs infers, and` &&
-            ` a numeric string stays a string for a method outside CONTROL_METHODS), and each guard compares it against whatever the other bound already holds - so a pair whose decimal lengths differ, min 9 with` &&
-            ` max 50, compares lexicographically and is rejected. That is the pre-existing behaviour of the live MIN_CHANGE/MAX_CHANGE wire too, not something the re-issue introduces. Not copied: the original` &&
-            ` maxChangeHandler's quirk of calling setBadgeMaxValue once BEFORE validating - the accepted path is identical. (c) onInit's initial currentChangeHandler() call is unnecessary - the binding seeds the` &&
-            ` badge. (d) badgeMin/badgeMax/badgeCurrent are TYPE p LENGTH 8 DECIMALS 0 - the original model carries min/max as strings, but the bound values are numeric-only and the numeric-bound-as-string lint` &&
-            ` (app-053 lesson) wants the model to serialize real numbers, which p does exactly as i did; Input.value coerces either way. They were TYPE i until 2026-08-26, and that was a defect: all three are`.
-    text1 = text1 && ` two-way bound to a FREE-ENTRY control (two Inputs of type Number, one StepInput), ajson's value_to_abap writes the typed text back with a bare ABAP assignment, and <input type="number"> accepts any` &&
-            ` valid floating-point literal - so an eleven-digit entry overflowed i and killed the round-trip with JSON_PARSING_ERROR - attribute 'BADGEMIN' BEFORE on_event could apply the accepted-range check in` &&
-            ` (b), i.e. that check was unreachable for exactly the entries it exists to reject. The string-mirror idiom (app 363) is ruled out here by the same app-053 rule this deviation rests on - a mirror would` &&
-            ` serialize the model value as a string - so widening is the fix, the type apps 180 and 247 use. (Corrected 2026-08-23: DataType's boolean parseValue is sValue == "true", so visible="" is false, while` &&
-            ` BadgeCustomData's declared default is true. The badge nevertheless appears in the original because Button.badgeValueFormatter switches visible back on once the value reaches _badgeMinValue, triggered`.
-    text1 = text1 && ` by onInit's currentChangeHandler. Same rendered result, different mechanism - and the mechanism is what this deviation rests on.) // NOTE: unverified in a running system: (a) the shared /BADGECURRENT` &&
-            ` binding driving badge and StepInput; (b) the icon/text expression bindings over /BUTTONWITHICON//BUTTONWITHTEXT; (c) the MIN_CHANGE/MAX_CHANGE validation round-trips incl. the reset-on-invalid path` &&
-            ` and the setBadgeMin/MaxValue follow-ups. **e2e-verified 2026-07-30** (transpiled-framework interaction, scripts/e2e-smoke.mjs): (a) is covered - the badge renders data-badge 1 and follows the` &&
-            ` StepInput to 2 after ArrowUp+Enter (the change event carries the two-way write); the MIN/MAX validation round-trips remain unexercised. **e2e-verified 2026-08-04** (nightly e2e interaction,` &&
-            ` meta/interactions/z2ui5_cl_smpc_app_249.mjs). **measured 2026-08-26** (the wire, not a green leg: the badge bounds were read off the live Button and the re-issue replayed in the page; the interaction` &&
-            ` leg that asserts it FAILS against the transpiled backend as it stands and needs an e2e:build before the nightly can confirm it) (meta/interactions/z2ui5_cl_smpc_app_249.mjs): MIN_CHANGE/MAX_CHANGE`.
-    text1 = text1 && ` are now exercised - min 5 hides the badge over the current value 2 (proof that setBadgeMinValue landed), max 50 reaches _badgeMaxValue - and the module then restores the saved draft through the KEEP` &&
-            ` route (#/app/<CLASS>/<draft>), the framework's come-back-to-this-app path, and asserts that the rebuilt Button still carries 5/50. **e2e-verified 2026-12-14** (scripts/e2e-smoke.mjs --strict --only` &&
-            ` 249 / 022,249, Chromium, OpenUI5 1.154): the restore leg now runs and passes - the rebuilt Button carries 5/50 and the badge stays hidden. It had never run before: the module pinned the badge to 2` &&
-            ` after one ArrowUp, but in OpenUI5 1.154 one ArrowUp steps a StepInput by two (the inner NumericInput handles onsapup, then StepInput.onsapup forwards the bubbled event to it again; measured on a bare` &&
-            ` StepInput, 1 -> 3), so the leg died at its first check. The port was right; the module now asserts that the badge equals whatever value the StepInput committed.`.
+    text1 = `POST-1.71: Button.badgeStyle is kept 1:1 - the sample is about it. BadgeCustomData and the setters setBadgeMinValue/setBadgeMaxValue are newer than 1.71 too (1.80); the headline control sap.m.Button` &&
+            ` is not. // NOTE: currentChangeHandler copies the StepInput's value into the badges of the two Default buttons. The port binds StepInput.value and both BadgeCustomData.value to one field instead, so` &&
+            ` the handler, its initial call in onInit and the literal value 5 it overwrites are not needed. // NOTE: minChangeHandler and maxChangeHandler run in ABAP: same range check, same reset to the last` &&
+            ` accepted value. The accepted value reaches the two Default buttons through control_by_id, because the badge bounds are no bindable properties; view_display issues the calls again for a rebuilt view.` &&
+            ` // NOTE: The setters receive the bound as a string and compare it with the other bound as they hold it. After the first change both sides are text, so min 9 with max 50 is rejected by the Button` &&
+            ` although the app accepted it. // NOTE: badgeMin and badgeMax are strings in the original model and packed numbers here. Both Inputs are free-entry, and a packed field takes an entry too long for an`.
+    text1 = text1 && ` integer, so the range check can reject it instead of the round trip failing.`.
     result = VALUE #( BASE result
       ( module = `sap.m`              control = `sap.m.Button`                          name = `ButtonWithBadge`                                           class = `cl_smpc_app_249` path = `src/02/01/z2ui5_cl_smpc_app_249.clas.abap`
         score = 5
-        score_tip = `Rating 5 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 2 noted, reviewed, live-test). 1 = simple faithful 1:1, 5 = complex / reworked / worth a` &&
-                 ` close look.`
-        src_ref = `0de93f844445c3da83c231a8b9e7fff937717c1a`
+        score_tip = `Rating 5 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 0 reworked, reviewed, live-test). 1 = simple faithful 1:1, 5 = complex / reworked / worth` &&
+                 ` a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         is_post171 = abap_true
-        checked = `LIVE 2026-11-15 (collective)`
+        checked = `LIVE 2026-11-15 (collective) · code changed since`
         notes = text1
-        post171 = `The badge API is newer than 1.71 and kept 1:1 per the fidelity-first member policy: sap.m.BadgeCustomData (control @since 1.80, secondary control - sap.m.Button is the in-scope headline entity, the` &&
-                 ` app-244 Avatar precedent), Button.badgeStyle (@since 1.132) and sap.m.Button's own setBadgeMinValue/setBadgeMaxValue (they are on Button.prototype, not in BadgeEnabler) driven via control_by_id.` &&
-                 ` Neither is a PROPERTY: Button declares exactly one badge property, badgeStyle (measured 2026-08-26 off the live control metadata), and the two bounds live in the private _badgeMinValue/_badgeMaxValue` &&
-                 ` - so a binding is not available for them and a control call is the only wire there is. The app needs a UI5 release >= 1.132 to render the badgeStyle; the badge itself needs >= 1.80.` ) ).
+        post171 = `Button.badgeStyle is kept 1:1 - the sample is about it. BadgeCustomData and the setters setBadgeMinValue/setBadgeMaxValue are newer than 1.71 too (1.80); the headline control sap.m.Button is not.` ) ).
 
     result = VALUE #( BASE result
       ( module = `sap.m`              control = `sap.m.Carousel`                        name = `Carousel`                                                  class = `cl_smpc_app_398` path = `src/02/01/z2ui5_cl_smpc_app_398.clas.abap`
@@ -4637,7 +4623,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
       ( module = `sap.m`              control = `sap.m.Image`                           name = `ImageErrorWithIllustration`                                class = `cl_smpc_app_279` path = `src/02/01/z2ui5_cl_smpc_app_279.clas.abap`
         score = 4
         score_tip = `Rating 4 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 3 noted, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close look.`
-        src_ref = `0de93f844445c3da83c231a8b9e7fff937717c1a`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         is_post171 = abap_true
         checked = `LIVE 2026-08-02 · code changed since: verified in a running system - human live check 2026-08-02 (maintainer): app started and exercised, no findings.`
         notes = text1
@@ -4654,7 +4640,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
       ( module = `sap.m`              control = `sap.m.Image`                           name = `ImageModeBackground`                                       class = `cl_smpc_app_031` path = `src/01/01/z2ui5_cl_smpc_app_031.clas.abap`
         score = 3
         score_tip = `Rating 3 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 3 noted, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close look.`
-        src_ref = `0de93f844445c3da83c231a8b9e7fff937717c1a`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         checked = `LIVE 2026-07-20 · code changed since: verified in a running system - human live check 2026-07-20 following the interaction checklist (all listed checks passed); incl. the phone-emulation device>` &&
                  ` check. **e2e-verified 2026-09-12** (interaction module meta/interactions/z2ui5_cl_smpc_app_031.mjs: the four Background-mode Images resolve the device> expression to 10em and the injected` &&
                  ` .imageContainer background rgb(169, 234, 255) applies)`
@@ -5656,25 +5642,24 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
                  ` needs a UI5 release >= 1.78 for the behaviour the sample demonstrates.` ) ).
 
     text1 = `POST-1.71: the MessageStrip ``controls`` aggregation (since UI5 1.129) is kept 1:1 for the fifth strip's %%0/%%1/%%2 multi-link formatted text (three sap.m.Link). enableFormattedText itself is since` &&
-            ` 1.50 (<= 1.71). // POST-1.71: core:require="{Formatter: 'z2ui5/model/formatter'}" wires the curated formatter module (since UI5 1.74) so the inlineIconsHelper strip can use` &&
+            ` 1.50 (<= 1.71). // POST-1.71: core:require="{Formatter: 'z2ui5/model/formatter'}" wires the curated formatter module (since UI5 1.74) so the two inlineIconsHelper strips can use` &&
             ` Formatter.expandInlineIcons; the two added namespace decls (xmlns:core, core:require on the view root) are not in the sample view. // NOTE: the sample's controller builds inlineIconsHelper from` &&
-            ` sap.m.MessageStripUtilities.getInlineIcon() concatenations; the port stores the text with %%icon:sap-icon://<name>%% placeholders (the real icon names message-success/sys-enter-2/stethoscope) and` &&
-            ` binds it through formatter 'Formatter.expandInlineIcons' - added upstream 2026-07-20 (pr/formatter-inline-icon), it resolves each glyph via IconPool and emits the same sapMMsgStripInlineIcon markup,` &&
-            ` so no icon codepoints are guessed. The inlineIconsUnicode strip keeps the sample's own literal &#x....; entities 1:1. // NOTE: the sample's JSONModel of static formatted-text strings is rebuilt as`.
-    text1 = text1 && ` ABAP string fields on the single default model and bound 1:1 (text={/...}); field names differ from the JSON keys (default->default_text etc.) but values are display-only, so the binding-value diff` &&
-            ` does not apply.`.
+            ` sap.m.MessageStripUtilities.getInlineIcon() concatenations; the Warning and the Success strip at the end both bind it. The port stores the text with %%icon:sap-icon://<name>%% placeholders (the real` &&
+            ` icon names message-success/sys-enter-2/stethoscope) and binds it through formatter 'Formatter.expandInlineIcons' - added upstream 2026-07-20 (pr/formatter-inline-icon), it resolves each glyph via` &&
+            ` IconPool and emits the same sapMMsgStripInlineIcon markup, so no icon codepoints are guessed. // NOTE: the sample's JSONModel of static formatted-text strings is rebuilt as ABAP string fields on the`.
+    text1 = text1 && ` single default model and bound 1:1 (text={/...}); field names differ from the JSON keys (default->default_text etc.) but values are display-only, so the binding-value diff does not apply.`.
     result = VALUE #( BASE result
       ( module = `sap.m`              control = `sap.m.MessageStrip`                    name = `MessageStripWithEnableFormattedText`                       class = `cl_smpc_app_062` path = `src/02/01/z2ui5_cl_smpc_app_062.clas.abap`
         score = 3
         score_tip = `Rating 3 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 2 noted, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close look.`
-        src_ref = `0de93f844445c3da83c231a8b9e7fff937717c1a`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.30`
         is_post171 = abap_true
-        checked = `LIVE 2026-11-15 (collective)`
+        checked = `LIVE 2026-11-15 (collective) · code changed since`
         notes = text1
         post171 = `the MessageStrip ``controls`` aggregation (since UI5 1.129) is kept 1:1 for the fifth strip's %%0/%%1/%%2 multi-link formatted text (three sap.m.Link). enableFormattedText itself is since 1.50 (<=` &&
-                 ` 1.71). // core:require="{Formatter: 'z2ui5/model/formatter'}" wires the curated formatter module (since UI5 1.74) so the inlineIconsHelper strip can use Formatter.expandInlineIcons; the two added` &&
-                 ` namespace decls (xmlns:core, core:require on the view root) are not in the sample view.` ) ).
+                 ` 1.71). // core:require="{Formatter: 'z2ui5/model/formatter'}" wires the curated formatter module (since UI5 1.74) so the two inlineIconsHelper strips can use Formatter.expandInlineIcons; the two` &&
+                 ` added namespace decls (xmlns:core, core:require on the view root) are not in the sample view.` ) ).
 
     result = VALUE #( BASE result
       ( module = `sap.m`              control = `sap.m.MessageToast`                    name = `MessageToast`                                              class = `cl_smpc_app_037` path = `src/01/01/z2ui5_cl_smpc_app_037.clas.abap`
@@ -6181,28 +6166,21 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 4
         score_tip = `Rating 4 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 0 reworked, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close` &&
                  ` look.`
-        src_ref = `0de93f844445c3da83c231a8b9e7fff937717c1a`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.34`
         is_deprecated = abap_true
         dep_text = `Deprecated since 1.153: Will no longer be aligned with future design updates. Replaced by the UI5 Web Components' notifications, which are UXC-compliant. The UI5 Web Components can be integrated` &&
                  ` seamlessly using ui5-tooling-modules. See Using Web Components and the UXC integration sample.`
-        checked = `LIVE 2026-11-15 (collective)`
+        checked = `LIVE 2026-11-15 (collective) · code changed since`
         notes = text1 ) ).
 
-    text1 = `NOTE: onItemClose is reproduced 1:1 since 2026-08-05. The original removes the item from its list (oList.removeItem(oItem)) and toasts its title; the port does BOTH client-side on the same event.` &&
-            ` **Corrected 2026-08-23 - it was 1:1 for 4 of the 15 close handlers and a SILENT NO-OP for the other 11.** The original resolves the parent per item (oItem.getParent()), and` &&
-            ` sap.m.NotificationListGroup declares its own ``items`` aggregation, so a NESTED NotificationListItem's parent is the GROUP, not the outer list. All fifteen wires had been hard-coded to the list id:` &&
-            ` for the four group closes that is right, and for the eleven item closes ManagedObject.removeAggregation looped the list's four groups, matched nothing, and returned null - no error, no log, the item` &&
-            ` stayed on screen and only the toast fired. Every gate stayed green because the call fails silently. The four groups now carry ids (notificationGroup1..4) and each nested item removes itself from its` &&
-            ` own group. The probe this had leaned on measured a FLAT Tokenizer, which is why a two-level aggregation was never covered.: UI5 runs a ';'-separated pair of event handlers (measured with`.
-    text1 = text1 && ` scripts/probes/event-arg-expression-probe.mjs), so the wire chains control_by_id removeItem with the client-composed toast. The item travels as its own id ($event.oSource.getId()), which` &&
-            ` ManagedObject.removeAggregation accepts (measured in the same probe). The NotificationList gained an ``id`` the original does not carry - removeItem needs a target for the wire; that is the port's` &&
-            ` only extra attribute here. The earlier 'static items, so close only toasts' rationale is retired. Group 3's onAcceptErrors keeps its accept toast. // NOTE: the original's showCloseButton="falseue"` &&
-            ` typo on two items is corrected to false, and it is a readability fix rather than a repair - corrected 2026-08-23: UI5 does not reject 'falseue'. DataType's boolean parses ``sValue == "true"``, so the` &&
-            ` typo silently coerces to false and renders exactly as the corrected value does. // POST-1.71: the NotificationList container control (since UI5 1.90) is newer than 1.71 but kept for the 1:1 port -` &&
-            ` the app needs a UI5 release >= 1.90 to render it (control-level, invisible to the member-level property gate). // IMPROVISED: Group 3's onAcceptErrors is reduced to the same generic 'Accept Button`.
-    text1 = text1 && ` Pressed' toast the other groups fire. The original shows NO toast there: it clears the processingMessage aggregation on all three items and then puts an error MessageStrip (with the 'SAP CE' link) on` &&
-            ` a RANDOMLY chosen one - which is what that group's own title announces, "When 'Accept All' is pressed some of the notifications will show an error". So the port loses the behaviour the group exists` &&
+    text1 = `NOTE: onItemClose removes the item from its own parent and toasts its title; the port does both client-side on the same event, a ';'-separated pair of control_by_id removeItem and a client-composed` &&
+            ` toast. The parent differs per wire: a group's parent is the NotificationList, a nested NotificationListItem's parent is its NotificationListGroup, and removeItem on the wrong one is a silent no-op.` &&
+            ` So the list (notificationList) and the four groups (notificationGroup1..4) carry an ``id`` the original does not have - the only extra attributes here. The item travels as its own id` &&
+            ` ($event.getSource().getId()), which ManagedObject.removeAggregation accepts. // POST-1.71: the NotificationList container control (since UI5 1.90) is newer than 1.71 but kept for the 1:1 port - the` &&
+            ` app needs a UI5 release >= 1.90 to render it (control-level, invisible to the member-level property gate). // IMPROVISED: Group 3's onAcceptErrors is reduced to the same generic 'Accept Button` &&
+            ` Pressed' toast the other groups fire. The original shows NO toast there: it clears the processingMessage aggregation on all three items and then puts an error MessageStrip (with the 'SAP CE' link) on`.
+    text1 = text1 && ` a RANDOMLY chosen one - which is what that group's own title announces, "When 'Accept All' is pressed some of the notifications will show an error". So the port loses the behaviour the group exists` &&
             ` to demonstrate and invents a toast in its place, leaving the title describing something the app does not do. Declared 2026-08-23; the sidecar had said 'Group 3's onAcceptErrors keeps its accept` &&
             ` toast', and there was no accept toast to keep.`.
     result = VALUE #( BASE result
@@ -6210,13 +6188,13 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 5
         score_tip = `Rating 5 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 1 reworked, reviewed, live-test). 1 = simple faithful 1:1, 5 = complex / reworked / worth` &&
                  ` a close look.`
-        src_ref = `0de93f844445c3da83c231a8b9e7fff937717c1a`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.34`
         is_post171 = abap_true
         is_deprecated = abap_true
         dep_text = `Deprecated since 1.153: Will no longer be aligned with future design updates. Replaced by the UI5 Web Components' notifications, which are UXC-compliant. The UI5 Web Components can be integrated` &&
                  ` seamlessly using ui5-tooling-modules. See Using Web Components and the UXC integration sample.`
-        checked = `LIVE 2026-11-15 (collective)`
+        checked = `LIVE 2026-11-15 (collective) · code changed since`
         notes = text1
         post171 = `the NotificationList container control (since UI5 1.90) is newer than 1.71 but kept for the 1:1 port - the app needs a UI5 release >= 1.90 to render it (control-level, invisible to the member-level` &&
                  ` property gate).` ) ).
@@ -6240,13 +6218,13 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 5
         score_tip = `Rating 5 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 0 reworked, reviewed, live-test). 1 = simple faithful 1:1, 5 = complex / reworked / worth` &&
                  ` a close look.`
-        src_ref = `0de93f844445c3da83c231a8b9e7fff937717c1a`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.34`
         is_post171 = abap_true
         is_deprecated = abap_true
         dep_text = `Deprecated since 1.153: Will no longer be aligned with future design updates. Replaced by the UI5 Web Components' notifications, which are UXC-compliant. The UI5 Web Components can be integrated` &&
                  ` seamlessly using ui5-tooling-modules. See Using Web Components and the UXC integration sample.`
-        checked = `LIVE 2026-11-15 (collective)`
+        checked = `LIVE 2026-11-15 (collective) · code changed since`
         notes = text1
         post171 = `sap.m.NotificationList (control since UI5 1.90) is the container the sample binds its groups to and is kept 1:1, like the other notification ports (076/077). templateShareable: true is a binding-info` &&
                  ` parameter, not a control member, so no gate can see it - it is kept verbatim on all four aggregation bindings and declared here by policy (apps 264/265 precedent). The app needs a UI5 release >=` &&
@@ -6254,19 +6232,20 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
 
     text1 = `NOTE: onToggleCollapse fills a group with three NotificationListItems the first time it is expanded - the port keeps that laziness: each group binds its own table and the onCollapse wire fills it in` &&
             ` ABAP when the group is expanded and still empty. // NOTE: _addItemsToGroup picks title, datetime and priority at RANDOM from three lists. A backend cannot repeat a client-side random draw, so the` &&
-            ` port walks the same three lists in order - same values, deterministic instead of random (apps 444/467 precedent). // NOTE: onItemClose removes the item and toasts; onGetItemsCount toasts the group's` &&
-            ` item count - both are round-trips over the bound tables. Accept All and Reject All toast constant texts and are composed on the client. The group's own close empties its table, which is the closest` &&
-            ` equivalent of removing the group from a static list. // POST-1.71: The sap.m.NotificationList container is @since 1.90 - newer than the 1.71 floor. The sample's two groups live in it, so it is kept` &&
-            ` and the port is filed under src/02. // NOTE: The lazy fill on expand, the per-item close, the count toast and the group close are unverified in a running system. **e2e-verified 2026-08-25** (nightly`.
-    text1 = text1 && ` e2e interaction, meta/interactions/z2ui5_cl_smpc_app_520.mjs). // NOTE: _addItemsToGroup creates every NotificationListItem with unread: true. unread is inherited from sap.m.ListItemBase with` &&
-            ` defaultValue false, so the row template sets it explicitly - without it every notification rendered read (no unread indicator, non-bold title) where the original renders all three unread. Also: the` &&
-            ` group's own close reuses onItemClose upstream, so closing a group toasts there too; the port's GROUP_CLOSE empties the table without the toast.`.
+            ` port walks the same three lists in order - same values, deterministic instead of random (apps 444/467 precedent). // NOTE: onGetItemsCount toasts the group's item count and the close of a lazily` &&
+            ` added item deletes its row and toasts - both are round-trips over the bound tables. Accept All and Reject All toast constant texts and are composed on the client. A group shares onItemClose: its` &&
+            ` close removes the group from the NotificationList and toasts, a ';'-separated pair of client actions on one event. removeItem needs a target for the wire, so the list carries an ``id`` the original` &&
+            ` does not have. Both close toasts show the control's own string form (``Element sap.m...#<id>``), because the original concatenates the control and not its title; it travels as`.
+    text1 = text1 && ` $event.getSource().toString(). // POST-1.71: The sap.m.NotificationList container is @since 1.90 - newer than the 1.71 floor. The sample's two groups live in it, so it is kept and the port is filed` &&
+            ` under src/02. // NOTE: The lazy fill on expand is driven by meta/interactions/z2ui5_cl_smpc_app_520.mjs; the per-item close, the group close and the count toast are not covered by an interaction. //` &&
+            ` NOTE: _addItemsToGroup creates every NotificationListItem with unread: true. unread is inherited from sap.m.ListItemBase with defaultValue false, so the row template sets it explicitly - without it` &&
+            ` every notification rendered read (no unread indicator, non-bold title) where the original renders all three unread.`.
     result = VALUE #( BASE result
       ( module = `sap.m`              control = `sap.m.NotificationListGroup`           name = `NotificationListGroupLazyLoading`                          class = `cl_smpc_app_520` path = `src/02/01/z2ui5_cl_smpc_app_520.clas.abap`
         score = 5
         score_tip = `Rating 5 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 0 reworked, reviewed, live-test). 1 = simple faithful 1:1, 5 = complex / reworked / worth` &&
                  ` a close look.`
-        src_ref = `0de93f844445c3da83c231a8b9e7fff937717c1a`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.34`
         is_post171 = abap_true
         is_deprecated = abap_true
@@ -6294,13 +6273,13 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 5
         score_tip = `Rating 5 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 1 reworked, reviewed, live-test). 1 = simple faithful 1:1, 5 = complex / reworked / worth` &&
                  ` a close look.`
-        src_ref = `0de93f844445c3da83c231a8b9e7fff937717c1a`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.34`
         is_post171 = abap_true
         is_deprecated = abap_true
         dep_text = `Deprecated since 1.153: Will no longer be aligned with future design updates. Replaced by the UI5 Web Components' notifications, which are UXC-compliant. The UI5 Web Components can be integrated` &&
                  ` seamlessly using ui5-tooling-modules. See Using Web Components and the UXC integration sample.`
-        checked = `LIVE 2026-11-15 (collective)`
+        checked = `LIVE 2026-11-15 (collective) · code changed since`
         notes = text1
         post171 = `the NotificationList container control (since UI5 1.90) is newer than 1.71 but kept for the 1:1 port - the app needs a UI5 release >= 1.90 to render it (control-level, invisible to the member-level` &&
                  ` property gate).` ) ).
@@ -7168,43 +7147,55 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
             ` kit module path, so both are pinned to the OpenUI5 host in their SDK form (https://sdk.openui5.org/test-resources/sap/m/demokit/sample/PDFViewerEmbedded/sample.pdf and sample_nonexisting.pdf) per the` &&
             ` runtime asset-URL rule - same two file names, same sample folder, only the host-side prefix differs from the module path the original writes (app 131/152 precedent). The second one is MEANT to 404:` &&
             ` it is how the sample demonstrates the PDFViewer's loading error. // NOTE: the controller keeps the two paths in closure variables and swaps /Source with setProperty. Here they are PROTECTED CONSTANTS` &&
-            ` and only the bound SOURCE field is public - a value that exists solely to be assigned is not model data (AGENTS section 10, every PUBLIC attribute is persisted app state).`.
+            ` and only the bound SOURCE field is public - a value that exists solely to be assigned is not model data (AGENTS section 10, every PUBLIC attribute is persisted app state). // POST-1.71: the error`.
+    text1 = text1 && ` event's errorType parameter (since UI5 1.155) decides whether onPDFViewerError shows the toast. It is read 1:1 with ${$parameters>/errorType} and compared in ABAP after the event's round trip. An` &&
+            ` older release sends no errorType, so the toast stays away there, exactly as in the original.`.
     result = VALUE #( BASE result
-      ( module = `sap.m`              control = `sap.m.PDFViewer`                       name = `PDFViewerEmbedded`                                         class = `cl_smpc_app_288` path = `src/01/01/z2ui5_cl_smpc_app_288.clas.abap`
+      ( module = `sap.m`              control = `sap.m.PDFViewer`                       name = `PDFViewerEmbedded`                                         class = `cl_smpc_app_288` path = `src/02/01/z2ui5_cl_smpc_app_288.clas.abap`
         score = 3
         score_tip = `Rating 3 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 2 noted, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close look.`
-        src_ref = `0de93f844445c3da83c231a8b9e7fff937717c1a`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.48`
-        checked = `LIVE 2026-11-15 (collective)`
-        notes = text1 ) ).
+        is_post171 = abap_true
+        checked = `LIVE 2026-11-15 (collective) · code changed since`
+        notes = text1
+        post171 = `the error event's errorType parameter (since UI5 1.155) decides whether onPDFViewerError shows the toast. It is read 1:1 with ${$parameters>/errorType} and compared in ABAP after the event's round` &&
+                 ` trip. An older release sends no errorType, so the toast stays away there, exactly as in the original.` ) ).
 
     text1 = `NOTE: The two documents the sample loads (sample.pdf and the deliberately missing sample_nonexisting.pdf) live next to the sample and are addressed with sap.ui.require.toUrl. abap2UI5 ships no such` &&
             ` resource, so the port points both at the same two files on the demo kit host (sdk.openui5.org/test-resources/sap/m/demokit/sample/PDFViewerMultiple/...) - the same documents, re-hosted, and the` &&
             ` missing one still 404s, which is what the second button demonstrates. // NOTE: onCorrectPathClick / onIncorrectPathClick write /Source, which both PDFViewers bind. The port keeps the bound field and` &&
             ` writes it in ABAP on the two press events (a round-trip; the value is backend state, not a client-side toggle). // NOTE: Both source-switch wires and the loading-error state of the second document` &&
-            ` are unverified in a running system. **e2e-verified 2026-08-22** (nightly e2e interaction, meta/interactions/z2ui5_cl_smpc_app_442.mjs).`.
+            ` are unverified in a running system. **e2e-verified 2026-08-22** (nightly e2e interaction, meta/interactions/z2ui5_cl_smpc_app_442.mjs). // POST-1.71: the error event's errorType parameter (since UI5` &&
+            ` 1.155) decides whether onPDFViewerError shows the toast. It is read 1:1 with ${$parameters>/errorType} and compared in ABAP after the event's round trip. An older release sends no errorType, so the`.
+    text1 = text1 && ` toast stays away there, exactly as in the original.`.
     result = VALUE #( BASE result
-      ( module = `sap.m`              control = `sap.m.PDFViewer`                       name = `PDFViewerMultiple`                                         class = `cl_smpc_app_442` path = `src/01/01/z2ui5_cl_smpc_app_442.clas.abap`
-        score = 3
-        score_tip = `Rating 3 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 3 noted, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close look.`
-        src_ref = `0de93f844445c3da83c231a8b9e7fff937717c1a`
+      ( module = `sap.m`              control = `sap.m.PDFViewer`                       name = `PDFViewerMultiple`                                         class = `cl_smpc_app_442` path = `src/02/01/z2ui5_cl_smpc_app_442.clas.abap`
+        score = 4
+        score_tip = `Rating 4 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 3 noted, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.48`
-        checked = `LIVE 2026-11-15 (collective)`
-        notes = text1 ) ).
+        is_post171 = abap_true
+        checked = `LIVE 2026-11-15 (collective) · code changed since`
+        notes = text1
+        post171 = `the error event's errorType parameter (since UI5 1.155) decides whether onPDFViewerError shows the toast. It is read 1:1 with ${$parameters>/errorType} and compared in ABAP after the event's round` &&
+                 ` trip. An older release sends no errorType, so the toast stays away there, exactly as in the original.` ) ).
 
     text1 = `NOTE: the original onInit creates a popup-mode sap.m.PDFViewer and adds it as a view dependent; it is declared 1:1 in the view's mvc:dependents aggregation (an extra PDFViewer element vs the original` &&
-            ` view.xml, which never carries it - there it lives in the controller). onPress' setSource/setTitle/open() becomes a bound source updated per click, the constant title declared in the view, and the` &&
-            ` whitelisted open via client->follow_up_action( cs_event-control_by_id ) after render - popup mode 1:1, the earlier Dialog embedding workaround is gone (whitelist extended upstream 2026-07-18, see` &&
-            ` pr/control-call-whitelist). // NOTE: the per-image JSONModels of onInit (a Source/Preview URL pair per Image) have no server-side equivalent; the Image src (original {/Preview}) is resolved to static` &&
-            ` absolute sdk.openui5.org URLs and the Source travels through the one bound pdf_source field - same family as pr/named-json-models. // POST-1.71: the PDFViewer property isTrustedSource (since UI5` &&
-            ` 1.121, backported to maintenance patches down to 1.71.63; the original controller passes isTrustedSource: true) is newer than 1.71 but kept for the 1:1 port - the app needs a UI5 release >= 1.121 (or`.
-    text1 = text1 && ` a patched maintenance release) to render it.`.
+            ` view.xml, which never carries it - there it lives in the controller). The handler attached with attachError is the element's error attribute. onPress' setSource/setTitle/open() becomes a bound source` &&
+            ` updated per click, the constant title declared in the view, and the whitelisted open via client->follow_up_action( cs_event-control_by_id ) after render - popup mode 1:1, the earlier Dialog embedding` &&
+            ` workaround is gone (whitelist extended upstream 2026-07-18, see pr/control-call-whitelist). // NOTE: the per-image JSONModels of onInit (a Source/Preview URL pair per Image) have no server-side` &&
+            ` equivalent; the Image src (original {/Preview}) is resolved to static absolute sdk.openui5.org URLs and the Source travels through the one bound pdf_source field - same family as` &&
+            ` pr/named-json-models. // POST-1.71: the PDFViewer property isTrustedSource (since UI5 1.121, backported to maintenance patches down to 1.71.63; the original controller passes isTrustedSource: true)`.
+    text1 = text1 && ` is newer than 1.71 but kept for the 1:1 port - the app needs a UI5 release >= 1.121 (or a patched maintenance release) to render it. // POST-1.71: the error event's errorType parameter (since UI5` &&
+            ` 1.155) decides whether the handler onInit attaches with attachError shows the toast. It is read 1:1 with ${$parameters>/errorType} and compared in ABAP after the event's round trip. An older release` &&
+            ` sends no errorType, so the toast stays away there, exactly as in the original.`.
     result = VALUE #( BASE result
       ( module = `sap.m`              control = `sap.m.PDFViewer`                       name = `PDFViewerPopup`                                            class = `cl_smpc_app_044` path = `src/02/01/z2ui5_cl_smpc_app_044.clas.abap`
         score = 4
         score_tip = `Rating 4 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 2 noted, reviewed, live-test). 1 = simple faithful 1:1, 5 = complex / reworked / worth a` &&
                  ` close look.`
-        src_ref = `0de93f844445c3da83c231a8b9e7fff937717c1a`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.48`
         is_post171 = abap_true
         checked = `LIVE 2026-07-20 · code changed since: verified in a running system - human live check 2026-07-20 following the interaction checklist (all listed checks passed) **e2e-verified 2026-09-12** (interaction` &&
@@ -7212,7 +7203,9 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
                  ` control_by_id open follow-up opens the 'My Custom Title' Dialog - the PDF body itself cannot render headless, which UI5 reports in its own text)`
         notes = text1
         post171 = `the PDFViewer property isTrustedSource (since UI5 1.121, backported to maintenance patches down to 1.71.63; the original controller passes isTrustedSource: true) is newer than 1.71 but kept for the` &&
-                 ` 1:1 port - the app needs a UI5 release >= 1.121 (or a patched maintenance release) to render it.` ) ).
+                 ` 1:1 port - the app needs a UI5 release >= 1.121 (or a patched maintenance release) to render it. // the error event's errorType parameter (since UI5 1.155) decides whether the handler onInit attaches` &&
+                 ` with attachError shows the toast. It is read 1:1 with ${$parameters>/errorType} and compared in ABAP after the event's round trip. An older release sends no errorType, so the toast stays away there,` &&
+                 ` exactly as in the original.` ) ).
 
     text1 = `POST-1.71: sap.m.PlanningCalendar rowHeaderPress is @since 1.119.0, primaryCalendarType @since 1.108.0 and secondaryCalendarType @since 1.109.0, and sap.ui.unified.CalendarAppointment ariaHasPopup is` &&
             ` @since 1.150.0 - all newer than the 1.71 floor. The two calendar-type Selects are what this sample adds over the other PlanningCalendar samples, so every one is kept and the port is filed under` &&
@@ -9316,17 +9309,20 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         checked = `LIVE 2026-11-15 (collective)`
         notes = `NOTE: The sample's asset paths are host-absolutized. The demo kit serves them relative (test-resources/...), which an abap2UI5 app has no document root to resolve against, so the port points at` &&
                  ` https://sdk.openui5.org/... instead. The values are otherwise the mock's own. Added 2026-08-23: this port did the rewrite without declaring it, one of 17 found by re-counting the corpus-wide claim` &&
-                 ` that every port doing it had a declaration.` )
-      ( module = `sap.m`              control = `sap.m.StandardListItem`                name = `StandardListItemInfo`                                      class = `cl_smpc_app_208` path = `src/01/01/z2ui5_cl_smpc_app_208.clas.abap`
-        score = 2
-        score_tip = `Rating 2 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 1 noted, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close look.`
-        src_ref = `0de93f844445c3da83c231a8b9e7fff937717c1a`
-        checked = `LIVE 2026-11-15 (collective)`
-        notes = `NOTE: the original binds infoState via the presentation-only formatter '.formatter.status' (maps the already-classified Status Available->Success / Out of Stock->Warning / Discontinued->Error / else` &&
-                 ` None to a ValueState). abap2UI5 being a thin frontend, the info state is derived in the backend into the INFOSTATE field and bound directly (infoState="{INFOSTATE}"); same output, no loss. All 123` &&
-                 ` mock rows (Name/Status) kept verbatim; the List items sorter:{path:'NAME'} is kept 1:1 as a raw binding-info string.` ) ).
+                 ` that every port doing it had a declaration.` ) ).
 
     result = VALUE #( BASE result
+      ( module = `sap.m`              control = `sap.m.StandardListItem`                name = `StandardListItemInfo`                                      class = `cl_smpc_app_208` path = `src/02/01/z2ui5_cl_smpc_app_208.clas.abap`
+        score = 3
+        score_tip = `Rating 3 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 1 noted, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
+        is_post171 = abap_true
+        checked = `LIVE 2026-11-15 (collective) · code changed since`
+        notes = `NOTE: the original binds infoState and infoIcon through the presentation-only formatters '.formatter.status' (Available->Success / Out of Stock->Warning / Discontinued->Error / else None) and` &&
+                 ` '.formatter.statusIcon' (Available->accept / Out of Stock->alert / Discontinued->decline / else null). abap2UI5 being a thin frontend, both are derived in the backend into the INFOSTATE and INFOICON` &&
+                 ` fields and bound directly; same output, no loss. All 123 mock rows (Name/Status) kept verbatim; the List items sorter:{path:'NAME'} is kept 1:1 as a raw binding-info string. // POST-1.71:` &&
+                 ` StandardListItem.infoIcon (since UI5 1.150) is newer than 1.71 but kept for the 1:1 port - the app needs a UI5 release >= 1.150 to render it.`
+        post171 = `StandardListItem.infoIcon (since UI5 1.150) is newer than 1.71 but kept for the 1:1 port - the app needs a UI5 release >= 1.150 to render it.` )
       ( module = `sap.m`              control = `sap.m.StandardListItem`                name = `StandardListItemInfoStateInverted`                         class = `cl_smpc_app_204` path = `src/02/01/z2ui5_cl_smpc_app_204.clas.abap`
         score = 2
         score_tip = `Rating 2 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close look.`
@@ -9334,7 +9330,9 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         is_post171 = abap_true
         checked = `LIVE 2026-11-15 (collective)`
         notes = `POST-1.71: sap.m.StandardListItem infoStateInverted (since 1.74) is kept 1:1 from the original view; needs a UI5 release >= 1.74 to render.`
-        post171 = `sap.m.StandardListItem infoStateInverted (since 1.74) is kept 1:1 from the original view; needs a UI5 release >= 1.74 to render.` )
+        post171 = `sap.m.StandardListItem infoStateInverted (since 1.74) is kept 1:1 from the original view; needs a UI5 release >= 1.74 to render.` ) ).
+
+    result = VALUE #( BASE result
       ( module = `sap.m`              control = `sap.m.StandardListItem`                name = `StandardListItemNavigated`                                 class = `cl_smpc_app_482` path = `src/02/01/z2ui5_cl_smpc_app_482.clas.abap`
         score = 4
         score_tip = `Rating 4 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 2 noted, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close look.`
@@ -9409,11 +9407,14 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.40`
         checked = `LIVE 2026-11-15 (collective)` )
-      ( module = `sap.m`              control = `sap.m.Switch`                          name = `Switch`                                                    class = `cl_smpc_app_050` path = `src/01/01/z2ui5_cl_smpc_app_050.clas.abap`
-        score = 2
-        score_tip = `Rating 2 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close look.`
-        src_ref = `0de93f844445c3da83c231a8b9e7fff937717c1a`
-        checked = `LIVE 2026-11-15 (collective)` ) ).
+      ( module = `sap.m`              control = `sap.m.Switch`                          name = `Switch`                                                    class = `cl_smpc_app_050` path = `src/02/01/z2ui5_cl_smpc_app_050.clas.abap`
+        score = 3
+        score_tip = `Rating 3 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
+        is_post171 = abap_true
+        checked = `LIVE 2026-11-15 (collective) · code changed since`
+        notes = `POST-1.71: Switch.editable (since UI5 1.147) is newer than 1.71 but kept for the 1:1 port on the nine Switches of the last three rows - the app needs a UI5 release >= 1.147 to render them read-only.`
+        post171 = `Switch.editable (since UI5 1.147) is newer than 1.71 but kept for the 1:1 port on the nine Switches of the last three rows - the app needs a UI5 release >= 1.147 to render them read-only.` ) ).
 
     text1 = `NOTE: SALARY is TYPE string, not the ``p LENGTH 8 DECIMALS 2`` it was until 2026-08-26. The original binds ``<Input value="{salary}" description="EUR"/>`` over a JSONModel, which keeps whatever the` &&
             ` user types; a PACKED ABAP field cannot, because a table cell whose text does not convert is swallowed by delta_apply_field's ``CATCH cx_root ##NO_HANDLER`` ("skip just this cell",` &&
@@ -9766,27 +9767,26 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         notes = text1 ) ).
 
     text1 = `POST-1.71: six post-1.71 members are kept for the 1:1 port, all of them what this sample demonstrates: sap.m.Table.itemActionCount, Table.itemActionPress, the ListItemBase actions aggregation and the` &&
-            ` sap.m.ListItemAction control (all since UI5 1.137), sap.m.table.Title (since 1.147) and Table.multiSelectMode (since 1.93). // NOTE: the sample's onSelectionChange calls` &&
-            ` oTable.setMultiSelectionMode(sMode) - a setter sap.m.Table does not have. The property is multiSelectMode (sap.m.MultiSelectMode, since 1.93), and the ComboBox's own keys (Default / ClearAll) are its` &&
-            ` values, so the port binds the ComboBox's selectedKey and the table's multiSelectMode to one field: the ComboBox's selectionChange wire needs no handler and is dropped and the mode actually switches,` &&
-            ` which in the original it does not. // NOTE: the ui> view model (totalCount, selectedCount, extViewSwitchEnabled) becomes four backend fields. _updateTotalCount reads oBinding.getCount() and` &&
-            ` _updateSelectedCount getSelectedItems().length; the backend holds the rows and the selection flags, so it counts them directly, and the Show-totalCount switch sets the count to -1 exactly as`.
-    text1 = text1 && ` onToggleTotalCount does. onToggleExtView's setShowExtendedView and the extended-view Switch share one bound flag, so that handler is not needed either; the totalCount switch keeps its change wire` &&
-            ` because it drives the recount. // NOTE: onSearch filters Name, SupplierName and ProductId with an OR filter on the items binding. The port filters in the backend into a second table (T_ROWS) and` &&
-            ` keeps the full set in T_PRODUCTS, so the search can widen again; Contains on a client model is case-insensitive, which the ABAP comparison matches by upper-casing both sides. // NOTE: onAddRow builds` &&
-            ` a product from four Math.random() draws (id, supplier, three dimensions, price, currency). A client-side random draw is not reproducible from a backend (the corpus rule for now/random values), so the` &&
-            ` port counts up instead: PRD-1, Product 1, the three suppliers in turn and dimensions derived from the counter. The row is appended and toasted exactly as the original does. The sample's own new row` &&
-            ` carries Price and CurrencyCode fields that no column of this table binds, so they have no counterpart. // NOTE: the items binding keeps its sorter on Name 1:1; its events: { change:`.
-    text1 = text1 && ` '.onBindingChange' } hook has no counterpart - it exists to recount after a binding change, which the backend does whenever it changes the rows. // NOTE: the sample writes` &&
-            ` itemActionPress="onItemActionPress" without the leading dot, which is not a controller-method reference in a modern XML view; the port wires the event properly, so the delete action works here. //` &&
-            ` NOTE: not yet verified in a running system: the row actions, the multi-select mode switch, the extended title view and the search round trip. **e2e-verified 2026-08-25** (nightly e2e interaction,` &&
-            ` meta/interactions/z2ui5_cl_smpc_app_574.mjs).`.
+            ` sap.m.ListItemAction control (all since UI5 1.137), sap.m.table.Title (since 1.147) and Table.multiSelectMode (since 1.93). // NOTE: the sample's onSelectionChange passes the ComboBox's selected key` &&
+            ` to oTable.setMultiSelectMode(sMode). The ComboBox's own keys (Default / ClearAll) are the values of sap.m.MultiSelectMode, so the port binds the ComboBox's selectedKey and the table's multiSelectMode` &&
+            ` to one field: the mode switches in the browser, and the ComboBox's selectionChange wire needs no handler and is dropped. // NOTE: the ui> view model (totalCount, selectedCount, extViewSwitchEnabled)` &&
+            ` becomes four backend fields. _updateTotalCount reads oBinding.getCount() and _updateSelectedCount getSelectedItems().length; the backend holds the rows and the selection flags, so it counts them` &&
+            ` directly, and the Show-totalCount switch sets the count to -1 exactly as onToggleTotalCount does. onToggleExtView's setShowExtendedView and the extended-view Switch share one bound flag, so that`.
+    text1 = text1 && ` handler is not needed either; the totalCount switch keeps its change wire because it drives the recount. // NOTE: onSearch filters Name, SupplierName and ProductId with an OR filter on the items` &&
+            ` binding. The port filters in the backend into a second table (T_ROWS) and keeps the full set in T_PRODUCTS, so the search can widen again; Contains on a client model is case-insensitive, which the` &&
+            ` ABAP comparison matches by upper-casing both sides. // NOTE: onAddRow builds a product from four Math.random() draws (id, supplier, three dimensions, price, currency). A client-side random draw is` &&
+            ` not reproducible from a backend (the corpus rule for now/random values), so the port counts up instead: PRD-1, Product 1, the three suppliers in turn and dimensions derived from the counter. The row` &&
+            ` is appended and toasted exactly as the original does. The sample's own new row carries Price and CurrencyCode fields that no column of this table binds, so they have no counterpart. // NOTE: the` &&
+            ` items binding keeps its sorter on Name 1:1; its events: { change: '.onBindingChange' } hook has no counterpart - it exists to recount after a binding change, which the backend does whenever it`.
+    text1 = text1 && ` changes the rows. // NOTE: the sample writes itemActionPress="onItemActionPress" without the leading dot, which is not a controller-method reference in a modern XML view; the port wires the event` &&
+            ` properly, so the delete action works here. // NOTE: not yet verified in a running system: the row actions, the multi-select mode switch, the extended title view and the search round trip.` &&
+            ` **e2e-verified 2026-08-25** (nightly e2e interaction, meta/interactions/z2ui5_cl_smpc_app_574.mjs).`.
     result = VALUE #( BASE result
       ( module = `sap.m`              control = `sap.m.Table`                           name = `TableMultiSelectMode`                                      class = `cl_smpc_app_574` path = `src/02/01/z2ui5_cl_smpc_app_574.clas.abap`
         score = 5
         score_tip = `Rating 5 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 0 reworked, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close` &&
                  ` look.`
-        src_ref = `0de93f844445c3da83c231a8b9e7fff937717c1a`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.16`
         is_post171 = abap_true
         checked = `LIVE 2026-11-15 (collective) · code changed since`
@@ -10686,35 +10686,36 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
             ` follow_up_action( cs_event-control_by_id ). Corrected 2026-08-23: it used to say 1:1 while using ``to`` for all three legs. Only the Wizard-complete leg is ``to`` in the original; the Edit and` &&
             ` Cancel/Submit legs are backToPage, a REVERSE transition that unwinds the NavContainer stack rather than pushing onto it, and they now use it. The original's afterNavigate deferral - it attaches a` &&
             ` listener and calls goToStep only inside it - stays dropped: Wizard complete -> NavContainer 'to' the review page; each Edit link -> 'to' the content page then Wizard 'goToStep' the target step` &&
-            ` (whitelisted). Cancel and Submit open a MessageBox (warning/confirm) with YES/NO; on YES the wizard resets via 'to' the content page + 'discardProgress' ProductTypeStep, matching` &&
-            ` _handleMessageBoxOpen. **Bounded 2026-08-27, CLOSED 2026-08-28.** For five days "they now use it" was true of the port and false of what a reader got when they ran it. ``backToPage`` was not in the`.
-    text1 = text1 && ` frontend's ``CONTROL_METHODS`` until abap2UI5 ``329e0c84`` (#2670), so it took the unlisted-method path, which infers argument types and hands the RAW ABAP literal over.` &&
-            ` ``sap.m.NavContainer.backToPage`` does not rescue that: ``_backTo`` normalises only a Control, then ``_findClosestPreviousPageInfo`` compares ``info.id === sRequestedPreviousPageId`` strictly against` &&
-            ` a ``_pageStack`` whose entries were all pushed as ``page.getId()`` and therefore carry the runtime view prefix the backend never sees. Measured 2026-08-27 on this port against the live Node backend` &&
-            ` (#2670): after the complete leg the stack read ["mainView--wizardContentPage", "mainView--wizardReviewPage"], the Edit link fired ``backToPage("wizardContentPage")``, and UI5 answered "Cannot` &&
-            ` navigate backToPage('wizardContentPage') because target page was not found among the previous pages." with the review page still on screen. A SILENT no-op - no wrong target, no exception - which is` &&
-            ` why nothing here caught it. The four Edit links and the Cancel/Submit reset therefore left the review page up; only the Wizard-complete ``to`` leg, and the ``goToStep``/``discardProgress`` that`.
-    text1 = text1 && ` follow the dead back-navigation, did anything. The fix is the ``pageId`` argument kind, which resolves the control and hands over ``control.getId()``; it reached the reproducible builds when` &&
-            ` ``A2UI5_PIN`` moved on 2026-08-28, so all six legs are live here now. **The PORT was never changed by any of this** - it was correct on both sides of the fix and simply could not work before it. Note` &&
-            ` also which way this cuts: the 2026-08-23 correction ABOVE, which switched Edit and Cancel/Submit from ``to`` to ``backToPage`` for fidelity with the original, is what made them stop working - ``to``` &&
-            ` was listed and normalised its argument, so the pre-2026-08-23 port navigated (with the wrong transition direction). Fidelity was bought with function for five days, and this is the record of that.` &&
-            ` The e2e interaction module asserts the NavContainer's CURRENT page after an Edit link since 2026-08-28, which is the only thing that separates a working back-navigation from a dead one - a` &&
-            ` ``goToStep`` assertion passes on both. // NOTE: the cancel leg is closed: **e2e-verified 2026-08-01** (scripts/e2e-smoke.mjs interaction, transpiled backend + real browser): the first wizard step`.
-    text1 = text1 && ` renders and the footer Cancel really round-trips - message_box_display opens the MessageBox 'Are you sure you want to cancel your report?' with its question text (restated 2026-08-23: the module` &&
-            ` asserts the dialog text only; it never locates a YES or NO button and never exercises onclose, so that leg is not covered). Still needs an in-system check: step validation gating the Next button, the` &&
-            ` complete/edit navigation, the goToStep scroll and the submit/cancel reset itself. **e2e-verified 2026-08-04** (nightly e2e interaction, meta/interactions/z2ui5_cl_smpc_app_101.mjs). **Extended` &&
-            ` 2026-08-28:** the module now completes the wizard, asserts the review page, presses the first Edit link and asserts the NavContainer is back on the wizard content page with the wizard on` &&
-            ` ProductTypeStep - the backToPage leg the pin bump made live. // NOTE: Two step body Texts had been TRUNCATED and are restored 2026-08-23: ProductInfoStep's ran 475 of the original's 955 characters` &&
-            ` and OptionalInfoStep's 385 of 575, each a clean prefix that stopped mid-paragraph. OptionalInfoStep had also silently corrected the original's own typo "Donec ppellentesque" to "pellentesque". Both`.
-    text1 = text1 && ` now carry the full text; the original's trailing TAB is written as the single space XML attribute-value normalisation turns it into. No gate compares long text bodies, which is why this survived.`.
+            ` (whitelisted). Cancel and Submit open a MessageBox (warning/confirm) with YES/NO; on YES the wizard resets via 'backToPage' the content page + 'discardProgress' ProductTypeStep, as` &&
+            ` _handleMessageBoxOpen does; the goToStep the original also issues there is left out, because discardProgress already ends on that step. **Bounded 2026-08-27, CLOSED 2026-08-28.** For five days "they`.
+    text1 = text1 && ` now use it" was true of the port and false of what a reader got when they ran it. ``backToPage`` was not in the frontend's ``CONTROL_METHODS`` until abap2UI5 ``329e0c84`` (#2670), so it took the` &&
+            ` unlisted-method path, which infers argument types and hands the RAW ABAP literal over. ``sap.m.NavContainer.backToPage`` does not rescue that: ``_backTo`` normalises only a Control, then` &&
+            ` ``_findClosestPreviousPageInfo`` compares ``info.id === sRequestedPreviousPageId`` strictly against a ``_pageStack`` whose entries were all pushed as ``page.getId()`` and therefore carry the runtime` &&
+            ` view prefix the backend never sees. Measured 2026-08-27 on this port against the live Node backend (#2670): after the complete leg the stack read ["mainView--wizardContentPage",` &&
+            ` "mainView--wizardReviewPage"], the Edit link fired ``backToPage("wizardContentPage")``, and UI5 answered "Cannot navigate backToPage('wizardContentPage') because target page was not found among the` &&
+            ` previous pages." with the review page still on screen. A SILENT no-op - no wrong target, no exception - which is why nothing here caught it. The four Edit links and the Cancel/Submit reset therefore`.
+    text1 = text1 && ` left the review page up; only the Wizard-complete ``to`` leg, and the ``goToStep``/``discardProgress`` that follow the dead back-navigation, did anything. The fix is the ``pageId`` argument kind,` &&
+            ` which resolves the control and hands over ``control.getId()``; it reached the reproducible builds when ``A2UI5_PIN`` moved on 2026-08-28, so all six legs are live here now. **The PORT was never` &&
+            ` changed by any of this** - it was correct on both sides of the fix and simply could not work before it. Note also which way this cuts: the 2026-08-23 correction ABOVE, which switched Edit and` &&
+            ` Cancel/Submit from ``to`` to ``backToPage`` for fidelity with the original, is what made them stop working - ``to`` was listed and normalised its argument, so the pre-2026-08-23 port navigated (with` &&
+            ` the wrong transition direction). Fidelity was bought with function for five days, and this is the record of that. The e2e interaction module asserts the NavContainer's CURRENT page after an Edit link` &&
+            ` since 2026-08-28, which is the only thing that separates a working back-navigation from a dead one - a ``goToStep`` assertion passes on both. // NOTE: the cancel leg is closed: **e2e-verified`.
+    text1 = text1 && ` 2026-08-01** (scripts/e2e-smoke.mjs interaction, transpiled backend + real browser): the first wizard step renders and the footer Cancel really round-trips - message_box_display opens the MessageBox` &&
+            ` 'Are you sure you want to cancel your report?' with its question text (restated 2026-08-23: the module asserts the dialog text only; it never locates a YES or NO button and never exercises onclose,` &&
+            ` so that leg is not covered). Still needs an in-system check: step validation gating the Next button, the complete/edit navigation, the goToStep scroll and the submit/cancel reset itself.` &&
+            ` **e2e-verified 2026-08-04** (nightly e2e interaction, meta/interactions/z2ui5_cl_smpc_app_101.mjs). **Extended 2026-08-28:** the module now completes the wizard, asserts the review page, presses the` &&
+            ` first Edit link and asserts the NavContainer is back on the wizard content page with the wizard on ProductTypeStep - the backToPage leg the pin bump made live. // NOTE: Two step body Texts had been` &&
+            ` TRUNCATED and are restored 2026-08-23: ProductInfoStep's ran 475 of the original's 955 characters and OptionalInfoStep's 385 of 575, each a clean prefix that stopped mid-paragraph. OptionalInfoStep`.
+    text1 = text1 && ` had also silently corrected the original's own typo "Donec ppellentesque" to "pellentesque". Both now carry the full text; the original's trailing TAB is written as the single space XML` &&
+            ` attribute-value normalisation turns it into. No gate compares long text bodies, which is why this survived.`.
     result = VALUE #( BASE result
       ( module = `sap.m`              control = `sap.m.Wizard`                          name = `Wizard`                                                    class = `cl_smpc_app_101` path = `src/01/01/z2ui5_cl_smpc_app_101.clas.abap`
         score = 5
         score_tip = `Rating 5 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 0 reworked, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close` &&
                  ` look.`
-        src_ref = `0de93f844445c3da83c231a8b9e7fff937717c1a`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.30`
-        checked = `LIVE 2026-11-15 (collective)`
+        checked = `LIVE 2026-11-15 (collective) · code changed since`
         notes = text1 ) ).
 
     text1 = `NOTE: The original keeps the form data in nested paths on one JSON model (/CreditCard/Name, /CashOnDelivery/FirstName, /BillingAddress/Address ...). abap2UI5 keeps one default model, so the nested` &&
@@ -10956,6 +10957,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
       ( module = `sap.tnt`            control = `sap.tnt.InfoLabel`                     name = `InfoLabelInTable`                                          class = `cl_smpc_app_192` path = `src/01/05/z2ui5_cl_smpc_app_192.clas.abap`
         score = 3
         score_tip = `Rating 3 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 3 noted, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.54`
         checked = `LIVE 2026-11-15 (collective)`
         notes = text1 ) ).
@@ -11589,16 +11591,18 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
             ` how the server-side command gating reads the current switch state. // NOTE: The manifest-declared viewModel named JSON model (bindings {viewModel>/value}, {viewModel>/countries},` &&
             ` {viewModel>/selected}, {viewModel>key}, {viewModel>text}) is folded onto the one default model as value/t_countries/selected with the same leaf names and the controller's addData seed values` &&
             ` (HelloWorld!, DZ Algeria / AR Argentina) - a pure prefix-drop, renders identically, structural-diff 0 diffs. // POST-1.71: sap.m.Button.ariaHasPopup (since UI5 1.84) is newer than 1.71 but kept for` &&
-            ` the 1:1 port - the two Open-Popover buttons carry ariaHasPopup='Dialog' as in the original; the app needs a UI5 release >= 1.84 to render it. // NOTE: unverified in a running system: (a) the two`.
-    text1 = text1 && ` Open-Popover buttons open the popover anchored to the button via control_by_id openBy ($event.oSource.sId); (b) the Ctrl+S / Ctrl+D keyboard_shortcut registrations firing the backend SAVE/DELETE` &&
-            ` round-trips and their enabled/visible server-side gating; (c) the switch-driven two-way enabled/visible of the popover buttons. The e2e interaction (keyboard Ctrl+S -> save toast) covers (b) for the` &&
-            ` page-level Save. **e2e-verified 2026-07-30** (transpiled-framework interaction, scripts/e2e-smoke.mjs): Ctrl+S fires the SAVE round-trip and toasts 'CTRL+S: save triggered on controller'.` &&
-            ` **e2e-verified 2026-08-04** (nightly e2e interaction, meta/interactions/z2ui5_cl_smpc_app_232.mjs).`.
+            ` the 1:1 port - the two Open-Popover buttons carry ariaHasPopup='Dialog' as in the original; the app needs a UI5 release >= 1.84 to render it. // NOTE: the original's onSave also writes the`.
+    text1 = text1 && ` viewModel's data to the browser console (sap/base/Log info) before it toasts. That developer trace has no counterpart here; the toast, the handler's only visible effect, is kept. // NOTE: unverified` &&
+            ` in a running system: (a) the two Open-Popover buttons open the popover anchored to the button via control_by_id openBy ($event.oSource.sId); (b) the Ctrl+S / Ctrl+D keyboard_shortcut registrations` &&
+            ` firing the backend SAVE/DELETE round-trips and their enabled/visible server-side gating; (c) the switch-driven two-way enabled/visible of the popover buttons. The e2e interaction (keyboard Ctrl+S ->` &&
+            ` save toast) covers (b) for the page-level Save. **e2e-verified 2026-07-30** (transpiled-framework interaction, scripts/e2e-smoke.mjs): Ctrl+S fires the SAVE round-trip and toasts 'CTRL+S: save` &&
+            ` triggered on controller'. **e2e-verified 2026-08-04** (nightly e2e interaction, meta/interactions/z2ui5_cl_smpc_app_232.mjs).`.
     result = VALUE #( BASE result
       ( module = `sap.ui.core`        control = `sap.ui.core.CommandExecution`          name = `Commands`                                                  class = `cl_smpc_app_232` path = `src/02/02/z2ui5_cl_smpc_app_232.clas.abap`
         score = 5
         score_tip = `Rating 5 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 0 reworked, reviewed, live-test). 1 = simple faithful 1:1, 5 = complex / reworked / worth` &&
                  ` a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.70`
         is_post171 = abap_true
         checked = `LIVE 2026-11-15 (collective)`
@@ -11745,7 +11749,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
       ( module = `sap.ui.core`        control = `sap.ui.core.theming.Parameters`        name = `BasicThemeParameters`                                      class = `cl_smpc_app_131` path = `src/01/02/z2ui5_cl_smpc_app_131.clas.abap`
         score = 2
         score_tip = `Rating 2 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: 1 noted, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close look.`
-        src_ref = `0de93f844445c3da83c231a8b9e7fff937717c1a`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         checked = `LIVE 2026-11-15 (collective)`
         notes = `NOTE: The sample itself is just a MessageStrip + Link pointing at the Theme Parameter Toolbox (the real demo content lives in that external tool); reproduced 1:1. The Link href is the original's` &&
                  ` host-relative 'test-resources/sap/m/demokit/theming/webapp/index.html' rewritten to the OpenUI5 host https://sdk.openui5.org/test-resources/sap/m/demokit/theming/webapp/index.html per the runtime` &&
@@ -12346,17 +12350,17 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
             ` control_by_id, sideContentContainer / css / width / ${$parameters>/value} + '%' ), the arg being a full UI5 expression (CAPABILITIES). The Slider keeps its value='100' literal and now resizes the` &&
             ` page again. Residual, recorded 2026-08-23: the guard is NOT reproduced. sap.m.Slider.min defaults to 0, so the left stop is reachable; the original skips the write there and the container keeps its` &&
             ` last width, while the port writes width: 0% and collapses it. A wire that writes a computed value has no way to express "write nothing" - the alternatives would either invent a value the original` &&
-            ` never shows or add a round-trip the rest of this port does not need. // NOTE: The original's onBeforeRendering sets setVisible( !Device.system.phone ) on the width Slider and on the hint Text alike`.
-    text1 = text1 && ` (the view's literal visible="getVisible()" is a sample quirk that resolves to nothing). Both are expressed over the framework's device> model as {= !${device>/system/phone} } - same truth value,` &&
-            ` different binding text (app 030/344 precedent). The two long body texts are shortened representative Lorem (not gate-compared, static). // NOTE: The sample's own style.css is archived and injected` &&
-            ` since 2026-08-21. The view carries class="sapUiDSCExplored" and the rule behind it (.sapUiDSC.sapUiDSCExplored h1{font-size:2rem}) was missing entirely - a class name with nothing behind it, the same` &&
-            ` gap apps 122/124/133 had. style.css now sits in ui5/sap.ui.layout/DynamicSideContent/ (closing the AGENTS section 4 archive gap) and reaches the view through a core:HTML style leaf.`.
+            ` never shows or add a round-trip the rest of this port does not need. // NOTE: The original's onBeforeRendering sets setVisible( !Device.system.phone ) on the width Slider and on the hint Text alike.`.
+    text1 = text1 && ` Both are expressed over the framework's device> model as {= !${device>/system/phone} } - the port therefore adds a visible attribute to each, which the original sets from the controller (app 030/344` &&
+            ` precedent). The two long body texts are shortened representative Lorem (not gate-compared, static). // NOTE: The sample's own style.css is archived and injected since 2026-08-21. The view carries` &&
+            ` class="sapUiDSCExplored" and the rule behind it (.sapUiDSC.sapUiDSCExplored h1{font-size:2rem}) was missing entirely - a class name with nothing behind it, the same gap apps 122/124/133 had.` &&
+            ` style.css now sits in ui5/sap.ui.layout/DynamicSideContent/ (closing the AGENTS section 4 archive gap) and reaches the view through a core:HTML style leaf.`.
     result = VALUE #( BASE result
       ( module = `sap.ui.layout`      control = `sap.ui.layout.DynamicSideContent`      name = `DynamicSideContent`                                        class = `cl_smpc_app_138` path = `src/01/02/z2ui5_cl_smpc_app_138.clas.abap`
         score = 4
         score_tip = `Rating 4 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 0 reworked, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close` &&
                  ` look.`
-        src_ref = `0de93f844445c3da83c231a8b9e7fff937717c1a`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.30`
         checked = `LIVE 2026-11-15 (collective)`
         notes = text1 ) ).
@@ -12402,21 +12406,22 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
             ` where the button is enabled. An unlisted public method is callable through the wire (the denylist covers teardown, model/binding swaps, event-handler tampering and the render lifecycle), and toggle(`.
     text1 = text1 && ` ) takes no argument, so nothing can be lost in the cast. (c) handleSliderChange resizes the containing Page through jQuery - this.byId('sideContentContainer').$().width(iValue + '%') - and sap.m.Page` &&
             ` has no width property to bind, so the port uses the ``css`` control method roundtrip-free: follow_up_action( control_by_id, sideContentContainer / css / width / ${$parameters>/value} + '%' ). Same` &&
-            ` wiring as app 138, which ports the plain DynamicSideContent sample; what this sample adds is sideContentPosition="Begin", kept 1:1. // NOTE: style.css (.sapUiDSC.sapUiDSCExplored h1 { font-size:` &&
-            ` 1.5rem }) is injected through a core:HTML <style> leaf, so the port adds one core:HTML control the original view does not have - abap2UI5 ships no separate stylesheet. The CSS braces are escaped \{` &&
-            ` \} in a backtick literal so the XMLView parser does not read them as bindings. // NOTE: onBeforeRendering hides the width Slider and the hint Text on a phone (Device.system.phone). Both are bound to` &&
-            ` the shared device model instead - visible="{= !${device>/system/phone} }" - which is the live equivalent and needs no round-trip; the original's literal visible="getVisible()" on the hint Text (a`.
-    text1 = text1 && ` sample quirk that evaluates to nothing) is replaced by that binding. The two body texts are the sample's full Lorem paragraphs verbatim, with the XML attribute's line breaks normalized to single` &&
-            ` spaces as an XML parser would. // NOTE: Unverified in a running system: the breakpointChanged round-trip enabling the Toggle button on S, the Toggle press reaching the control's own toggle( ), and` &&
-            ` the Slider's css width write on the container Page. The e2e module drives the first two only - it never touches the Slider, so the css wire stays uncovered by it; the same wire IS live-verified on` &&
-            ` app 138 below. The same three wires are live-verified on app 138 (the plain DynamicSideContent sample), which uses them identically. **e2e-verified 2026-08-17** (nightly e2e interaction,` &&
-            ` meta/interactions/z2ui5_cl_smpc_app_344.mjs).`.
+            ` wiring as app 138, which ports the plain DynamicSideContent sample; what this sample adds is sideContentPosition="Begin", kept 1:1. The guard around that write is not reproduced: the original skips` &&
+            ` the value 0 and keeps the last width, while the port writes width: 0% at the Slider's left stop, because a wire that writes a computed value cannot express "write nothing" (same as app 138). // NOTE:` &&
+            ` style.css (.sapUiDSC.sapUiDSCExplored h1 { font-size: 1.5rem }) is injected through a core:HTML <style> leaf, so the port adds one core:HTML control the original view does not have - abap2UI5 ships`.
+    text1 = text1 && ` no separate stylesheet. The CSS braces are escaped \{ \} in a backtick literal so the XMLView parser does not read them as bindings. // NOTE: onBeforeRendering hides the width Slider and the hint` &&
+            ` Text on a phone (Device.system.phone). Both are bound to the shared device model instead - visible="{= !${device>/system/phone} }" - which is the live equivalent and needs no round-trip; the port` &&
+            ` therefore adds a visible attribute to each, which the original sets from the controller. The two body texts are the sample's full Lorem paragraphs verbatim, with the XML attribute's line breaks` &&
+            ` normalized to single spaces as an XML parser would. // NOTE: Unverified in a running system: the breakpointChanged round-trip enabling the Toggle button on S, the Toggle press reaching the control's` &&
+            ` own toggle( ), and the Slider's css width write on the container Page. The e2e module drives the first two only - it never touches the Slider, so the css wire stays uncovered by it; the same wire IS` &&
+            ` live-verified on app 138 below. The same three wires are live-verified on app 138 (the plain DynamicSideContent sample), which uses them identically. **e2e-verified 2026-08-17** (nightly e2e`.
+    text1 = text1 && ` interaction, meta/interactions/z2ui5_cl_smpc_app_344.mjs).`.
     result = VALUE #( BASE result
       ( module = `sap.ui.layout`      control = `sap.ui.layout.DynamicSideContent`      name = `DynamicSideContentPosition`                                class = `cl_smpc_app_344` path = `src/01/02/z2ui5_cl_smpc_app_344.clas.abap`
         score = 4
         score_tip = `Rating 4 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 0 reworked, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close` &&
                  ` look.`
-        src_ref = `0de93f844445c3da83c231a8b9e7fff937717c1a`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.30`
         checked = `LIVE 2026-11-15 (collective)`
         notes = text1 ) ).
@@ -13177,26 +13182,30 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         notes = text1 ) ).
 
     result = VALUE #( BASE result
-      ( module = `sap.ui.layout`      control = `sap.ui.layout.Grid`                    name = `GridInfo`                                                  class = `cl_smpc_app_194` path = `src/01/02/z2ui5_cl_smpc_app_194.clas.abap`
+      ( module = `sap.ui.layout`      control = `sap.ui.layout.Grid`                    name = `GridInfo`                                                  class = `cl_smpc_app_194` path = `src/02/02/z2ui5_cl_smpc_app_194.clas.abap`
         score = 2
         score_tip = `Rating 2 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close look.`
-        src_ref = `61b67281830ed7f71376e33b695c33a58d8f01b2`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.15.0`
-        checked = `LIVE 2026-11-15 (collective)` ) ).
+        is_post171 = abap_true
+        checked = `LIVE 2026-11-15 (collective) · code changed since`
+        notes = `POST-1.71: the sap.m.Avatar control (since UI5 1.73) is newer than 1.71 and shows the initials in front of each person - kept 1:1, the app needs a UI5 release >= 1.73.`
+        post171 = `the sap.m.Avatar control (since UI5 1.73) is newer than 1.71 and shows the initials in front of each person - kept 1:1, the app needs a UI5 release >= 1.73.` ) ).
 
     text1 = `NOTE: The eleven Sliders lose their Slider.liveChange attribute: the original's onSliderMoved walks the DOM to find the NEXT grid wrapper (oSlider.$().parent().next().find('.gridWrapper')) and calls` &&
             ` setWidth(iValue + '%') on it. The port binds each Slider's value two-way instead and makes the matching wrapper's width an expression binding over it - width="{= ${/SLIDERnn} + '%' }" - so the resize` &&
             ` happens entirely on the client, with no round-trip, no DOM walk and no frontend action. That is the bindable-property route the porting recipe asks for over an imperative setWidth` &&
-            ` (sap.ui.layout.VerticalLayout.width is a plain bindable property). // NOTE: resources/styles.css (.GridPropertiesSample .exampleDiv and .contrastColor) is injected through an extra core:HTML <style>` &&
-            ` leaf, so the port has 38 core:HTML controls where the original view has 37 - abap2UI5 ships no separate stylesheet. The CSS braces are escaped \{ \} in a backtick literal so the XMLView parser does` &&
-            ` not read them as bindings; without the rules behind them the 37 example divs would render as unstyled empty boxes (the app-122/124 lesson). // NOTE: Unverified in a running system: whether the`.
-    text1 = text1 && ` expression binding over the Slider value resizes its own wrapper live while dragging (it needs no round-trip, so it should follow the slider continuously, unlike the original's per-event DOM write).` &&
-            ` **e2e-verified 2026-08-17** (nightly e2e interaction, meta/interactions/z2ui5_cl_smpc_app_345.mjs).`.
+            ` (sap.ui.layout.VerticalLayout.width is a plain bindable property). // NOTE: The original's 37 example boxes are <html:div class="exampleDiv"/> elements of the sap.html library, which UI5 knows only` &&
+            ` from 1.154 on - on an older release the namespace resolves to no control and the whole view fails to load. The port writes each box as a core:HTML with the same <div class="exampleDiv" /> as its` &&
+            ` content, which renders the same box on every release. One more core:HTML carries resources/styles.css (.GridPropertiesSample .exampleDiv and .contrastColor) as a <style> leaf, because abap2UI5 ships`.
+    text1 = text1 && ` no separate stylesheet and the boxes would be empty and unstyled without it - 38 core:HTML controls in total. The CSS braces are escaped \{ \} in a backtick literal so the XMLView parser does not` &&
+            ` read them as bindings. // NOTE: Unverified in a running system: whether the expression binding over the Slider value resizes its own wrapper live while dragging (it needs no round-trip, so it should` &&
+            ` follow the slider continuously, unlike the original's per-event DOM write). **e2e-verified 2026-08-17** (nightly e2e interaction, meta/interactions/z2ui5_cl_smpc_app_345.mjs).`.
     result = VALUE #( BASE result
       ( module = `sap.ui.layout`      control = `sap.ui.layout.Grid`                    name = `GridProperties`                                            class = `cl_smpc_app_345` path = `src/01/02/z2ui5_cl_smpc_app_345.clas.abap`
         score = 4
         score_tip = `Rating 4 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 3 noted, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close look.`
-        src_ref = `0de93f844445c3da83c231a8b9e7fff937717c1a`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.15.0`
         checked = `LIVE 2026-11-15 (collective)`
         notes = text1 ) ).
@@ -13206,14 +13215,14 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
             ` verbatim with upper-cased field names. // NOTE: Image asset URLs are host-prefixed to https://sdk.openui5.org/ per the project asset-URL rule: the static demoAppsTeaser.png src, and the bound` &&
             ` ProductPicUrl/ProductPicUrl2 values seeded in model_init (originally host-relative test-resources/ paths). // NOTE: **e2e-verified 2026-08-01** (scripts/e2e-smoke.mjs interaction, transpiled backend` &&
             ` + real browser): the Grid element-binding to the array path resolves against the serialized default model: the {0/INTROTEXT1} index-relative binding renders its real text in the running app.` &&
-            ` Residual: the GridData breakpoint behaviour (visibleOnSmall / moveForward), which needs real viewport rendering.`.
+            ` Residual: the GridData breakpoint behaviour (visibleS / moveForward), which needs real viewport rendering.`.
     result = VALUE #( BASE result
       ( module = `sap.ui.layout`      control = `sap.ui.layout.Grid`                    name = `GridXL`                                                    class = `cl_smpc_app_226` path = `src/01/02/z2ui5_cl_smpc_app_226.clas.abap`
         score = 3
         score_tip = `Rating 3 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 3 noted, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close look.`
-        src_ref = `61b67281830ed7f71376e33b695c33a58d8f01b2`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.15.0`
-        checked = `LIVE 2026-11-15 (collective)`
+        checked = `LIVE 2026-11-15 (collective) · code changed since`
         notes = text1 ) ).
 
     text1 = `NOTE: The original uses a separate 'img' JSON model for the image src ({img>/products/pic1}) alongside the default model for the widths. abap2UI5 has one default model, so the picture path is folded` &&
@@ -13287,7 +13296,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 5
         score_tip = `Rating 5 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 1 reworked, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close` &&
                  ` look.`
-        src_ref = `0de93f844445c3da83c231a8b9e7fff937717c1a`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.22.0`
         checked = `LIVE 2026-11-15 (collective)`
         notes = text1 ) ).
@@ -13307,24 +13316,16 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         checked = `LIVE 2026-11-15 (collective)` )
       ( module = `sap.ui.layout`      control = `sap.ui.layout.Splitter`                name = `Splitter4`                                                 class = `cl_smpc_app_340` path = `src/01/02/z2ui5_cl_smpc_app_340.clas.abap`
         score = 2
-        score_tip = `Rating 2 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: 1 noted, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close look.`
-        src_ref = `0de93f844445c3da83c231a8b9e7fff937717c1a`
+        score_tip = `Rating 2 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.22.0`
-        checked = `LIVE 2026-11-15 (collective)`
-        notes = `NOTE: the original view writes minSize="200px" on the third SplitterLayoutData, but sap.ui.layout.SplitterLayoutData.minSize is typed int - UI5 would parse the px suffix fine (int.parseValue is` &&
-                 ` parseInt); what rejects it is the corpus linter's invalid-property-value rule for a non-numeric literal on a numeric type. The port writes the numeric value 200 the original means.` ) ).
-
-    result = VALUE #( BASE result
+        checked = `LIVE 2026-11-15 (collective)` )
       ( module = `sap.ui.layout`      control = `sap.ui.layout.Splitter`                name = `SplitterNested1`                                           class = `cl_smpc_app_266` path = `src/01/02/z2ui5_cl_smpc_app_266.clas.abap`
         score = 2
-        score_tip = `Rating 2 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 1 noted, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close look.`
-        src_ref = `0de93f844445c3da83c231a8b9e7fff937717c1a`
+        score_tip = `Rating 2 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.22.0`
-        checked = `LIVE 2026-11-15 (collective)`
-        notes = `NOTE: the original view writes minSize="200px" on the Content 5 SplitterLayoutData, but sap.ui.layout.SplitterLayoutData.minSize is typed int - UI5 would parse the px suffix fine (int.parseValue is` &&
-                 ` parseInt, so "200px" yields 200 on both sides); what rejects it is the corpus linter's invalid-property-value rule for a non-numeric literal on a numeric type, and the chain linter rejects the` &&
-                 ` literal outright (invalid-property-value, expected int). The port writes the numeric value 200 the original means, which renders identically. Same as app 340, which declared it and this one did not:` &&
-                 ` structural-diff never compares a LITERAL attribute value, so the sidecar's empty deviations array was the only thing claiming a clean 1:1 port, and it was wrong. Declared 2026-08-21.` ) ).
+        checked = `LIVE 2026-11-15 (collective)` ) ).
 
     text1 = `NOTE: The original binds the image src against a separate 'img' JSON model ({img>/products/pic1} from sap/ui/demo/mock/img.json) alongside the default model for the widths. abap2UI5 has one default` &&
             ` model, so the picture path is folded into it and the src binds it directly (client->_bind( pic1 )) - the 'img>' prefix is dropped, the last path segment (pic1) is identical and the value is the` &&
@@ -13361,7 +13362,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 5
         score_tip = `Rating 5 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 1 reworked, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close` &&
                  ` look.`
-        src_ref = `0de93f844445c3da83c231a8b9e7fff937717c1a`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         checked = `LIVE 2026-11-15 (collective) · code changed since`
         notes = text1 ) ).
 
@@ -13396,7 +13397,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 5
         score_tip = `Rating 5 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 1 reworked, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close` &&
                  ` look.`
-        src_ref = `0de93f844445c3da83c231a8b9e7fff937717c1a`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         checked = `LIVE 2026-11-15 (collective) · code changed since`
         notes = text1 ) ).
 
@@ -13433,7 +13434,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 5
         score_tip = `Rating 5 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 0 reworked, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close` &&
                  ` look.`
-        src_ref = `0de93f844445c3da83c231a8b9e7fff937717c1a`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         checked = `LIVE 2026-11-15 (collective)`
         notes = text1 ) ).
 
@@ -13487,39 +13488,40 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
     text1 = `NOTE: Every filter of this sample is applied in ABAP and the Table binds the RESULT, so the controller's Filter objects and its binding.filter( ) calls become one server-side selection - the` &&
             ` thin-frontend move. The global SearchField filter (Name OR Category contains the query), the availability toggle and the price band are ANDed with them. (_filter( ) itself combines only the global` &&
             ` and the price filter, both Application-type; the availability toggle goes through the COLUMN's filter( 'X' ) and the binding ANDs it as a Control filter. Same net result, different mechanism), and` &&
-            ` clearAllFilters resets all three. The Table's filter event carries the pressed column's filterProperty and the entered value (${$parameters>/column}.getFilterProperty() and ${$parameters>/value}) and` &&
-            ` vetoes the built-in filter for the PRICE COLUMN ONLY, through s_ctrl-prevent_default_expr - which is what the original does by returning from filterPrice before oEvent.preventDefault( ) for every` &&
-            ` other column. Until 2026-08-21 this was the boolean check_prevent_default, and that is baked per WIRE rather than per firing: it vetoed all five columns while the backend implemented only the price`.
-    text1 = text1 && ` rule, so Name, Category, Available and Quantity filtered nothing at all and the enableCellFilter feature was inert everywhere but on Price. The four now keep the table's own client-side filtering,` &&
-            ` including Category's defaultFilterOperator StartsWith and Available's EQ, which is the behaviour the original has and no gate can see. Worked precedent for the conditional form: app 247's` &&
-            ` columnResize. The price column keeps its special rule - a +/- 20 BAND around the entered value rather than an exact match, which is the point of the original's filterPrice. // NOTE: The named ``ui>``` &&
-            ` model (globalFilter, availabilityFilterOn, cellFilterOn) is folded onto the one default model, prefix dropped and leaf names kept. cellFilterOn needs no handler at all - the ToggleButton's pressed` &&
-            ` and the Table's enableCellFilter bind the same field, which is what the original's two-way {ui>/cellFilterOn} binding already does. The availability ToggleButton keeps its pressed binding AND its` &&
-            ` press wire, because pressing it has to re-run the server-side selection. The filterProperty values are the ABAP (upper-cased) field names, since that is what the backend switches on. // NOTE: The`.
-    text1 = text1 && ` full 123-row catalog is returned by a method rather than held in a public attribute: only the filtered rows are bound, so only they belong in the model that travels on every round-trip (the` &&
-            ` overview-app lesson in AGENTS section 10). The controller's formatAvailableToObjectState is precomputed into the AVAILABLESTATE column, since business logic belongs in the backend, and the boolean` &&
-            ` Available is kept as its own column because the availability filter needs it. ProductPicUrl values point at the OpenUI5 host per the asset-URL rule; the mock carries them host-relative. //` &&
-            ` IMPROVISED: The footer OverflowToolbar stays empty: onInit lazily requires sap/ui/table/sample/TableExampleUtils and appends a ToolbarSpacer plus its createInfoButton( ) to it. That helper lives in` &&
-            ` the demo kit's own sample folder, not in any UI5 library, and only opens a popover pointing at the sample's source. Every sap.ui.table sample of this batch drops it the same way. // NOTE: The price` &&
-            ` band's guard tests the SHAPE of the entered text, not only which characters it contains (2026-08-26). ``price_filter CO `` 0123456789.```` admitted ``.``, ``12.``, ``1.2.3`` and ``1 2``, none of`.
-    text1 = text1 && ` which is valid ABAP numeric text, so CONV decfloat34 raised CX_SY_CONVERSION_NO_NUMBER and the round-trip died with no way back but a reload. They are one Enter away: sap.ui.table.Column.filter( )` &&
-            ` fires the table's filter event with the RAW value BEFORE it parses anything (Column.js:914), and the price column declares no filterType, so the column menu's text field submits whatever was typed` &&
-            ` and nothing on the client validates it. The guard now SPLITs the condensed text at the point and requires digits on each side with at least one digit present, which decides the shape completely. For` &&
-            ` ``.``, ``..``, ``1 2`` and an empty entry that is the original's own NaN branch - clear( ), i.e. no price filter. It DEVIATES from the original for mid-string garbage: JS parseFloat('1.2.3') is 1.2` &&
-            ` and parseFloat('12abc') is 12, so upstream bands around the prefix where the port now leaves the rows unfiltered. Rebuilding parseFloat's prefix parse in ABAP is not worth it for an entry the sample` &&
-            ` has no meaning for, and the CO guard already carried that same deviation for '12abc'. // NOTE: Unverified in a running system: whether the price column's prevented default plus the server-side band`.
-    text1 = text1 && ` show the expected rows, whether the other four columns still filter client-side through the conditional veto (the leg the 2026-08-21 review found broken), and whether the enableCellFilter binding` &&
-            ` lets a cell filter fire that same event. **e2e-verified 2026-08-25** (nightly e2e interaction, meta/interactions/z2ui5_cl_smpc_app_354.mjs). // NOTE: The sample's asset paths are host-absolutized.` &&
-            ` The demo kit serves them relative (test-resources/...), which an abap2UI5 app has no document root to resolve against, so the port points at https://sdk.openui5.org/... instead. The values are` &&
-            ` otherwise the mock's own. Declared 2026-08-21 for consistency, and RE-COUNTED 2026-08-23: the sentence used to claim the rewrite was 'declared by all 77 ports that do it', which had stopped being` &&
-            ` true as the corpus grew past that day's snapshot - 126 ports do it now, and 17 of them declared it nowhere. Those 17 carry the declaration since today, so the claim holds again; a stale absolute` &&
-            ` count is what made it wrong, so this wording names the date the count was taken.`.
+            ` clearAllFilters resets all three. Its loop over oTable.filter( column, null ), which drops the client-side column filters, becomes one control_by_id filter call per column; the Name, Category and` &&
+            ` Quantity columns carry an added id for that. The Table's filter event carries the pressed column's filterProperty and the entered value (${$parameters>/column}.getFilterProperty() and` &&
+            ` ${$parameters>/value}) and vetoes the built-in filter for the PRICE COLUMN ONLY, through s_ctrl-prevent_default_expr - which is what the original does by returning from filterPrice before`.
+    text1 = text1 && ` oEvent.preventDefault( ) for every other column. Until 2026-08-21 this was the boolean check_prevent_default, and that is baked per WIRE rather than per firing: it vetoed all five columns while the` &&
+            ` backend implemented only the price rule, so Name, Category, Available and Quantity filtered nothing at all and the enableCellFilter feature was inert everywhere but on Price. The four now keep the` &&
+            ` table's own client-side filtering, including Category's defaultFilterOperator StartsWith and Available's EQ, which is the behaviour the original has and no gate can see. Worked precedent for the` &&
+            ` conditional form: app 247's columnResize. The price column keeps its special rule - a +/- 20 BAND around the entered value rather than an exact match, which is the point of the original's` &&
+            ` filterPrice. // NOTE: The named ``ui>`` model (globalFilter, availabilityFilterOn, cellFilterOn) is folded onto the one default model, prefix dropped and leaf names kept. cellFilterOn needs no` &&
+            ` handler at all - the ToggleButton's pressed and the Table's enableCellFilter bind the same field, which is what the original's two-way {ui>/cellFilterOn} binding already does. The availability`.
+    text1 = text1 && ` ToggleButton keeps its pressed binding AND its press wire, because pressing it has to re-run the server-side selection. The filterProperty values are the ABAP (upper-cased) field names, since that is` &&
+            ` what the backend switches on. // NOTE: The full 123-row catalog is returned by a method rather than held in a public attribute: only the filtered rows are bound, so only they belong in the model that` &&
+            ` travels on every round-trip (the overview-app lesson in AGENTS section 10). The controller's formatAvailableToObjectState is precomputed into the AVAILABLESTATE column, since business logic belongs` &&
+            ` in the backend, and the boolean Available is kept as its own column because the availability filter needs it. ProductPicUrl values point at the OpenUI5 host per the asset-URL rule; the mock carries` &&
+            ` them host-relative. // IMPROVISED: The footer OverflowToolbar stays empty: onInit lazily requires sap/ui/table/sample/TableExampleUtils and appends a ToolbarSpacer plus its createInfoButton( ) to it.`.
+    text1 = text1 && ` That helper lives in the demo kit's own sample folder, not in any UI5 library, and only opens a popover pointing at the sample's source. Every sap.ui.table sample of this batch drops it the same way.` &&
+            ` // NOTE: The price band's guard tests the SHAPE of the entered text, not only which characters it contains (2026-08-26). ``price_filter CO `` 0123456789.```` admitted ``.``, ``12.``, ``1.2.3`` and` &&
+            ` ``1 2``, none of which is valid ABAP numeric text, so CONV decfloat34 raised CX_SY_CONVERSION_NO_NUMBER and the round-trip died with no way back but a reload. They are one Enter away:` &&
+            ` sap.ui.table.Column.filter( ) fires the table's filter event with the RAW value BEFORE it parses anything (Column.js:914), and the price column declares no filterType, so the column menu's text field` &&
+            ` submits whatever was typed and nothing on the client validates it. The guard now SPLITs the condensed text at the point and requires digits on each side with at least one digit present, which decides` &&
+            ` the shape completely. For ``.``, ``..``, ``1 2`` and an empty entry that is the original's own NaN branch - clear( ), i.e. no price filter. It DEVIATES from the original for mid-string garbage: JS`.
+    text1 = text1 && ` parseFloat('1.2.3') is 1.2 and parseFloat('12abc') is 12, so upstream bands around the prefix where the port now leaves the rows unfiltered. Rebuilding parseFloat's prefix parse in ABAP is not worth` &&
+            ` it for an entry the sample has no meaning for, and the CO guard already carried that same deviation for '12abc'. // NOTE: Unverified in a running system: whether the price column's prevented default` &&
+            ` plus the server-side band show the expected rows, whether the other four columns still filter client-side through the conditional veto (the leg the 2026-08-21 review found broken), and whether the` &&
+            ` enableCellFilter binding lets a cell filter fire that same event. **e2e-verified 2026-08-25** (nightly e2e interaction, meta/interactions/z2ui5_cl_smpc_app_354.mjs). // NOTE: The sample's asset paths` &&
+            ` are host-absolutized. The demo kit serves them relative (test-resources/...), which an abap2UI5 app has no document root to resolve against, so the port points at https://sdk.openui5.org/... instead.`.
+    text1 = text1 && ` The values are otherwise the mock's own. Declared 2026-08-21 for consistency, and RE-COUNTED 2026-08-23: the sentence used to claim the rewrite was 'declared by all 77 ports that do it', which had` &&
+            ` stopped being true as the corpus grew past that day's snapshot - 126 ports do it now, and 17 of them declared it nowhere. Those 17 carry the declaration since today, so the claim holds again; a stale` &&
+            ` absolute count is what made it wrong, so this wording names the date the count was taken.`.
     result = VALUE #( BASE result
       ( module = `sap.ui.table`       control = `sap.ui.table.Table`                    name = `Filtering`                                                 class = `cl_smpc_app_354` path = `src/01/02/z2ui5_cl_smpc_app_354.clas.abap`
         score = 5
         score_tip = `Rating 5 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 1 reworked, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close` &&
                  ` look.`
-        src_ref = `0de93f844445c3da83c231a8b9e7fff937717c1a`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         checked = `LIVE 2026-11-15 (collective) · code changed since`
         notes = text1 ) ).
 
@@ -13554,7 +13556,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 5
         score_tip = `Rating 5 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 2 reworked, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close` &&
                  ` look.`
-        src_ref = `0de93f844445c3da83c231a8b9e7fff937717c1a`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         checked = `LIVE 2026-11-15 (collective)`
         notes = text1 ) ).
 
@@ -13658,38 +13660,41 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         notes = text1 ) ).
 
     text1 = `POST-1.71: sap.ui.table.RowSettings.navigated (@since 1.72) is used 1:1 - it is the property the sample's 'Toggle Navigated Indicators' button drives. Newer than UI5 1.71; declared per the` &&
-            ` fidelity-first property-171 policy, so the app needs a UI5 release >= 1.72. // NOTE: The original builds a DIFFERENT RowAction template per mode in the controller (five handlers returning a fresh` &&
-            ` RowAction with its RowActionItems, handed to setRowActionTemplate/setRowActionCount). Building controls at runtime is the capability boundary CAPABILITIES marks as not expressible, and the decision` &&
-            ` behind it is data, so the port declares the UNION of the items once - Navigation, Delete, Attachment, Search, Edit, Analyze - and switches them with bound visible flags plus a bound rowActionCount` &&
-            ` that the backend sets from the picked mode. Every mode renders exactly the items the original's handler would return: Navigation (1 action), Navigation & Delete, Navigation & Custom (the Edit item),` &&
-            ` Multiple Actions (all four), No Actions (count 0). The Navigation item keeps the original's per-row visible="{Available}" condition, ANDed with the mode flag in an expression binding. structural-diff`.
-    text1 = text1 && ` sees the rowActionTemplate subtree - the RowAction and its six RowActionItem controls - as added controls, which is what the controller built. // NOTE: onNavIndicatorsToggle sets or destroys a` &&
-            ` RowSettings template; the port declares the RowSettings once and makes its navigated an expression binding over the ToggleButton's two-way bound state AND the row's own NavigatedState - so the toggle` &&
-            ` needs no handler at all and its press attribute goes away. The original marks the SECOND product as navigated (i === 1), which the model reproduces. // NOTE: handleActionPress is client-composed and` &&
-            ` roundtrip-free: control_global MESSAGE_TOAST with 'Item {0} pressed for product with id {1}', filled by ${$parameters>/item}.getText() || ${$parameters>/item}.getType() and` &&
-            ` ${$parameters>/row}.getBindingContext().getProperty('PRODUCTID') - the same two values the original reads off the event, an event arg being a full UI5 expression. The named ``modes>`` model is folded` &&
-            ` onto the one default model, prefix dropped and leaf names kept. // NOTE: The shared 123-row demo ProductCollection (sap/ui/demo/mock/products.json) is inlined with the four columns the sample binds`.
-    text1 = text1 && ` plus the derived Available flag the Navigation item's visible binding needs - the controller derives it the same way (Status === 'Available'). // NOTE: Unverified in a running system: whether the` &&
-            ` bound rowActionCount plus the per-item visible flags reproduce each mode's row actions, and whether the two-argument client-composed toast fills both placeholders. **e2e-verified 2026-08-25**` &&
-            ` (nightly e2e interaction, meta/interactions/z2ui5_cl_smpc_app_359.mjs). // NOTE: switchState always calls setRowActionTemplate BEFORE setRowActionCount, and that ordering is load-bearing:` &&
-            ` setRowActionTemplate ends in invalidateRowsAggregation( ), setRowActionCount only setProperty( ). A row's _rowAction is attached exclusively in _getRowClone( ), guarded by hasRowActions( ) which` &&
-            ` needs getRowActionCount( ) > 0 - so any row created while the count is 0 has NO _rowAction, and merely raising the count afterwards never re-creates the clones. The port drives only the count from` &&
-            ` the model and had no counterpart for that invalidation, which left a dead end reachable without anything exotic: pick 'No Actions', leave and come back, and check_on_navigated rebuilds the view with`.
-    text1 = text1 && ` mode_key still 'None' - every row is then created actionless and no later mode switch brings the actions back. invalidateRowsAggregation( ) cannot be wired (the frontend action allowlist denies the` &&
-            ` whole invalidate* prefix), so since 2026-08-24 a mode change that raises the count off 0 re-displays the slot instead, rebuilding the Table with the new count already set. Note the e2e module's` &&
-            ` 2026-08-21 experiment - setRowActionCount(2) + invalidate( ) direct on the table - did NOT rule the port out as that comment claimed: neither call re-creates a row clone, so it reproduced this very` &&
-            ` gap.`.
+            ` fidelity-first property-171 policy, so the app needs a UI5 release >= 1.72. // POST-1.71: sap.ui.table.RowActionItem.enabled (@since 1.155) is used 1:1 - it is what the 'Temporarily Disabled Actions'` &&
+            ` mode demonstrates. On an older release the property is unknown and ignored: that mode then shows Delete and Edit as enabled on every row, the other modes are unaffected. // NOTE: The original builds` &&
+            ` a DIFFERENT RowAction template per mode in the controller (six handlers returning a fresh RowAction with its RowActionItems, handed to setRowActionTemplate/setRowActionCount). Building controls at` &&
+            ` runtime is the capability boundary CAPABILITIES marks as not expressible, and the decision behind it is data, so the port declares the UNION of the items once - Navigation, Delete, Attachment,` &&
+            ` Search, Edit, Analyze - and switches them with bound visible flags plus a bound rowActionCount that the backend sets from the picked mode. Every mode renders exactly the items the original's handler`.
+    text1 = text1 && ` would return: Navigation (1 action), Navigation & Delete, Navigation & Custom (the Edit item), Multiple Actions (all four), Temporarily Disabled Actions (Delete and Edit), No Actions (count 0). The` &&
+            ` Navigation item keeps the original's per-row visible="{Available}" condition, ANDed with the mode flag in an expression binding; the disabled mode's per-row enabled="{Available}" on Delete and Edit` &&
+            ` is an expression binding too, which leaves both enabled in every other mode. structural-diff sees the rowActionTemplate subtree - the RowAction and its six RowActionItem controls - as added controls,` &&
+            ` which is what the controller built. // NOTE: onNavIndicatorsToggle sets or destroys a RowSettings template; the port declares the RowSettings once and makes its navigated an expression binding over` &&
+            ` the ToggleButton's two-way bound state AND the row's own NavigatedState - so the toggle needs no handler at all and its press attribute goes away. The original marks the SECOND product as navigated` &&
+            ` (i === 1), which the model reproduces. // NOTE: handleActionPress is client-composed and roundtrip-free: control_global MESSAGE_TOAST with 'Item {0} pressed for product with id {1}', filled by`.
+    text1 = text1 && ` ${$parameters>/item}.getText() || ${$parameters>/item}.getType() and ${$parameters>/row}.getBindingContext().getProperty('PRODUCTID') - the same two values the original reads off the event, an event` &&
+            ` arg being a full UI5 expression. The named ``modes>`` model is folded onto the one default model, prefix dropped and leaf names kept. // NOTE: The shared 123-row demo ProductCollection` &&
+            ` (sap/ui/demo/mock/products.json) is inlined with the four columns the sample binds plus the derived Available flag the Navigation item's visible binding needs - the controller derives it the same way` &&
+            ` (Status === 'Available'). // NOTE: Unverified in a running system: whether the bound rowActionCount plus the per-item visible flags reproduce each mode's row actions, and whether the two-argument` &&
+            ` client-composed toast fills both placeholders. **e2e-verified 2026-08-25** (nightly e2e interaction, meta/interactions/z2ui5_cl_smpc_app_359.mjs). // NOTE: switchState always calls` &&
+            ` setRowActionTemplate BEFORE setRowActionCount, and that ordering is load-bearing: setRowActionTemplate ends in invalidateRowsAggregation( ), setRowActionCount only setProperty( ). A row's _rowAction`.
+    text1 = text1 && ` is attached exclusively in _getRowClone( ), guarded by hasRowActions( ) which needs getRowActionCount( ) > 0 - so any row created while the count is 0 has NO _rowAction, and merely raising the count` &&
+            ` afterwards never re-creates the clones. The port drives only the count from the model and had no counterpart for that invalidation, which left a dead end reachable without anything exotic: pick 'No` &&
+            ` Actions', leave and come back, and check_on_navigated rebuilds the view with mode_key still 'None' - every row is then created actionless and no later mode switch brings the actions back.` &&
+            ` invalidateRowsAggregation( ) cannot be wired (the frontend action allowlist denies the whole invalidate* prefix), so since 2026-08-24 a mode change that raises the count off 0 re-displays the slot` &&
+            ` instead, rebuilding the Table with the new count already set. Note the e2e module's 2026-08-21 experiment - setRowActionCount(2) + invalidate( ) direct on the table - did NOT rule the port out as` &&
+            ` that comment claimed: neither call re-creates a row clone, so it reproduced this very gap.`.
     result = VALUE #( BASE result
       ( module = `sap.ui.table`       control = `sap.ui.table.Table`                    name = `RowAction`                                                 class = `cl_smpc_app_359` path = `src/02/02/z2ui5_cl_smpc_app_359.clas.abap`
         score = 5
         score_tip = `Rating 5 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 0 reworked, reviewed, live-test). 1 = simple faithful 1:1, 5 = complex / reworked / worth` &&
                  ` a close look.`
-        src_ref = `0de93f844445c3da83c231a8b9e7fff937717c1a`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         is_post171 = abap_true
-        checked = `LIVE 2026-11-15 (collective)`
+        checked = `LIVE 2026-11-15 (collective) · code changed since`
         notes = text1
         post171 = `sap.ui.table.RowSettings.navigated (@since 1.72) is used 1:1 - it is the property the sample's 'Toggle Navigated Indicators' button drives. Newer than UI5 1.71; declared per the fidelity-first` &&
-                 ` property-171 policy, so the app needs a UI5 release >= 1.72.` ) ).
+                 ` property-171 policy, so the app needs a UI5 release >= 1.72. // sap.ui.table.RowActionItem.enabled (@since 1.155) is used 1:1 - it is what the 'Temporarily Disabled Actions' mode demonstrates. On an` &&
+                 ` older release the property is unknown and ignored: that mode then shows Delete and Edit as enabled on every row, the other modes are unaffected.` ) ).
 
     text1 = `NOTE: The three toolbar handlers imperatively mutate Table properties in the original controller: onSelectionModeChange calls setSelectionMode, onAlternateToggle calls setAlternateRowColors,` &&
             ` onHighlightToggle swaps the rowSettingsTemplate between a RowSettings and null. abap2UI5 is a thin frontend, so all three are reproduced as two-way property bindings on the one default model with no` &&
@@ -13739,7 +13744,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 4
         score_tip = `Rating 4 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 0 reworked, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close` &&
                  ` look.`
-        src_ref = `0de93f844445c3da83c231a8b9e7fff937717c1a`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         is_post171 = abap_true
         checked = `LIVE 2026-07-27 · code changed since: verified in a running system 2026-07-27 - sap.ui.table RowModes renders the regenerated 123-row set; rowMode switching works. **e2e-verified 2026-09-12**` &&
                  ` (interaction module meta/interactions/z2ui5_cl_smpc_app_164.mjs: the rows binding carries the 123-row set, the table boots in Fixed, and picking Auto from the row-mode control (a Select inside the` &&
@@ -13800,25 +13805,25 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
             ` entirely (the only attribute structural-diff reports missing). onSelectionModeChange is the one that KEEPS its change wire, because it is not a plain setter: it REFUSES the deprecated All mode with a` &&
             ` MessageToast and leaves the table on its previous mode. The port therefore keeps the Select's key and the Table's selectionMode as two separate fields and copies one into the other in the handler,` &&
             ` snapping the Select back when All was picked - exactly the original's behaviour. // NOTE: getSelectedIndices / getContextByIndex read state that lives in the CONTROL, not in the model. Rather than` &&
-            ` faking a value, the port mirrors the selection into the model: the Table's rowSelectionChange event carries ${$parameters>/rowIndices} and ${$parameters>/rowIndex} to the backend, and the two buttons`.
-    text1 = text1 && ` then report from that - the index list, or 'no item selected' when it is empty, exactly as the original branches. getContextByIndex toasts the last selected row's model path (/T_PRODUCTS/<n>), which` &&
-            ` is what a sap.ui.model.Context renders as when the original passes it to MessageToast. clearSelection stays imperative because the selection is control state: follow_up_action control_by_id` &&
-            ` table1/clearSelection, plus clearing the mirrored fields. // NOTE: The named ``selectionmodel>`` model (the SelectionMode / SelectionBehavior enum values the controller enumerates at runtime,` &&
-            ` skipping Multi) is folded onto the one default model as two tables; the values are the sap.ui.table enum members as of the current release. The controller's two formatters are computed in ABAP per` &&
-            ` the thin-frontend principle: formatAvailableToObjectState and formatAvailableToIcon become the precomputed AVAILABLESTATE (Success/Error) and AVAILABLEICON (sap-icon://accept / sap-icon://decline)` &&
-            ` columns. handleDetailsPress is client-composed and roundtrip-free: control_global MESSAGE_TOAST with 'Details for product with id {0}' and the row's ${PRODUCTID}. Corrected 2026-08-21: the first list`.
-    text1 = text1 && ` carried a fourth entry ``All``, which SelectionMode does not define, and both lists were in an order the enums do not have. Unlike app 356, where the same wrong entry crashes on validateProperty,` &&
-            ` on_event refuses ``All`` here before it reaches selection_mode - it still showed an item the original never shows and made a dead upstream branch reachable. // NOTE: The Suppliers and Categories` &&
-            ` collections the controller derives from the products (the distinct SupplierName / Category values in first-appearance order) are inlined as their own tables, and the two in-cell dropdowns keep the` &&
-            ` original's binding-info form with templateShareable - only the path switches to the ABAP table. The Heavy CheckBox and the DeliveryDate DatePicker keep their typed complex bindings 1:1 with the path` &&
-            ` pointed at the ABAP field. // NOTE: The shared 123-row demo ProductCollection (sap/ui/demo/mock/products.json) is inlined with the columns the twelve table columns bind. The original computes` &&
-            ` DeliveryDate from Date.now() with an i-mod-10 offset in 4-day steps; a fixed base date (2026-07-23) is used here so the port is deterministic - the corpus convention of app 164. ProductPicUrl values`.
-    text1 = text1 && ` point at the OpenUI5 host per the asset-URL rule; the mock carries them host-relative. // NOTE: Unverified in a running system: whether rowSelectionChange delivers the index array as JSON to` &&
-            ` get_event_arg, whether the two bound Selects drive selectionMode/selectionBehavior without a round-trip, and the control_by_id clearSelection wire. **e2e-verified 2026-08-17** - but that stamp` &&
-            ` predates the wire it certifies. On 2026-08-21 the t_arg was rewritten from ${$parameters>/rowIndices} to ${$source>}.getSelectedIndices( ) (see the deviation below), and the module was not changed:` &&
-            ` it selected exactly ONE row, the single case where the changed-rows parameter and the current selection coincide, so it kept passing across the rewrite without ever exercising either case that` &&
-            ` motivated it. The module selects a second row and checks both indices are reported since 2026-08-24 (nightly e2e interaction, meta/interactions/z2ui5_cl_smpc_app_361.mjs). // NOTE: The three buttons` &&
-            ` read the table's CURRENT selection, so rowSelectionChange transports ${$source>}.getSelectedIndices() and ${$source>}.getSelectedIndex() - what the original's getSelectedIndices( ) and`.
+            ` faking a value, the port mirrors the selection into the model: the Table's rowSelectionChange event (an added attribute) carries ${$source>}.getSelectedIndices() and ${$source>}.getSelectedIndex() to`.
+    text1 = text1 && ` the backend, and the two buttons then report from that - the index list, or 'no item selected' when it is empty, exactly as the original branches. getContextByIndex toasts the last selected row's` &&
+            ` model path (/T_PRODUCTS/<n>), which is what a sap.ui.model.Context renders as when the original passes it to MessageToast. clearSelection stays imperative because the selection is control state:` &&
+            ` follow_up_action control_by_id table1/clearSelection, plus clearing the mirrored fields. // NOTE: The named ``selectionmodel>`` model (the SelectionMode / SelectionBehavior enum values the controller` &&
+            ` enumerates at runtime, skipping Multi) is folded onto the one default model as two tables; the values are the sap.ui.table enum members as of the current release. The controller's two formatters are` &&
+            ` computed in ABAP per the thin-frontend principle: formatAvailableToObjectState and formatAvailableToIcon become the precomputed AVAILABLESTATE (Success/Error) and AVAILABLEICON (sap-icon://accept /` &&
+            ` sap-icon://decline) columns. handleDetailsPress is client-composed and roundtrip-free: control_global MESSAGE_TOAST with 'Details for product with id {0}' and the row's ${PRODUCTID}. Corrected`.
+    text1 = text1 && ` 2026-08-21: the first list carried a fourth entry ``All``, which SelectionMode does not define, and both lists were in an order the enums do not have. Unlike app 356, where the same wrong entry` &&
+            ` crashes on validateProperty, on_event refuses ``All`` here before it reaches selection_mode - it still showed an item the original never shows and made a dead upstream branch reachable. // NOTE: The` &&
+            ` Suppliers and Categories collections the controller derives from the products (the distinct SupplierName / Category values in first-appearance order) are inlined as their own tables, and the two` &&
+            ` in-cell dropdowns keep the original's binding-info form with templateShareable - only the path switches to the ABAP table. The Heavy CheckBox and the DeliveryDate DatePicker keep their typed complex` &&
+            ` bindings 1:1 with the path pointed at the ABAP field. // NOTE: The shared 123-row demo ProductCollection (sap/ui/demo/mock/products.json) is inlined with the columns the twelve table columns bind.` &&
+            ` The original computes DeliveryDate from Date.now() with an i-mod-10 offset in 4-day steps; a fixed base date (2026-07-23) is used here so the port is deterministic - the corpus convention of app 164.`.
+    text1 = text1 && ` ProductPicUrl values point at the OpenUI5 host per the asset-URL rule; the mock carries them host-relative. // NOTE: Unverified in a running system: whether rowSelectionChange delivers the index` &&
+            ` array as JSON to get_event_arg, whether the two bound Selects drive selectionMode/selectionBehavior without a round-trip, and the control_by_id clearSelection wire. **e2e-verified 2026-08-17** - but` &&
+            ` that stamp predates the wire it certifies. On 2026-08-21 the t_arg was rewritten from ${$parameters>/rowIndices} to ${$source>}.getSelectedIndices( ) (see the deviation below), and the module was not` &&
+            ` changed: it selected exactly ONE row, the single case where the changed-rows parameter and the current selection coincide, so it kept passing across the rewrite without ever exercising either case` &&
+            ` that motivated it. The module selects a second row and checks both indices are reported since 2026-08-24 (nightly e2e interaction, meta/interactions/z2ui5_cl_smpc_app_361.mjs). // NOTE: The three` &&
+            ` buttons read the table's CURRENT selection, so rowSelectionChange transports ${$source>}.getSelectedIndices() and ${$source>}.getSelectedIndex() - what the original's getSelectedIndices( ) and`.
     text1 = text1 && ` getContextByIndex( ) ask the control for. Until 2026-08-21 the wire carried ${$parameters>/rowIndices} instead, and that parameter is documented as "array of row indices which selection has been` &&
             ` CHANGED (either selected or deselected)": ctrl-clicking a second row reported [1] where the original reports [0,1], and deselecting the only selected row reported [0] where the original says "no item` &&
             ` selected". The interaction module selected exactly one row, the single case where the two sets coincide, so the nightly saw nothing. The toast also strips the JSON brackets now - MessageToast coerces` &&
@@ -13831,7 +13836,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 5
         score_tip = `Rating 5 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 0 reworked, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close` &&
                  ` look.`
-        src_ref = `0de93f844445c3da83c231a8b9e7fff937717c1a`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         checked = `LIVE 2026-11-15 (collective) · code changed since`
         notes = text1 ) ).
 
@@ -13881,43 +13886,44 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 5
         score_tip = `Rating 5 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 1 reworked, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close` &&
                  ` look.`
-        src_ref = `0de93f844445c3da83c231a8b9e7fff937717c1a`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         checked = `LIVE 2026-11-15 (collective) · code changed since`
         notes = text1 ) ).
 
     text1 = `POST-1.71: sap.ui.table.Table.rowMode (aggregation, @since 1.119) and the control sap.ui.table.rowmodes.Fixed it holds are used 1:1 - the sample declares them in its view and the freeze demo drives` &&
             ` the row mode's fixedTopRowCount / fixedBottomRowCount. Both are newer than UI5 1.71; declared per the fidelity-first property-171 policy, so the app needs a UI5 release >= 1.119. // NOTE: buttonPress` &&
-            ` becomes a clamp instead of three setters: the three count Inputs are two-way bound and the Table's fixedColumnCount plus the rowMode's fixedTopRowCount / fixedBottomRowCount bind the SAME fields, so` &&
-            ` the Apply press only has to run the original's validation (fixed column count against the column total, fixed top + bottom rows against the visible row total) and push the corrected values back -` &&
-            ` with the same two MessageToast texts, verbatim. The two totals the original reads off the live control (getColumns().length, getRows().length) are constants here: twelve columns as declared in the` &&
-            ` view, and the ten visible rows the Fixed row mode defaults to. // NOTE: The controller's two formatters are computed in ABAP, per the thin-frontend principle: formatAvailableToObjectState and`.
-    text1 = text1 && ` formatAvailableToIcon become the precomputed AVAILABLESTATE (Success/Error) and AVAILABLEICON (sap-icon://accept / sap-icon://decline) columns the ObjectStatus and core:Icon bind. handleDetailsPress` &&
-            ` is client-composed and needs no round-trip at all: control_global MESSAGE_TOAST with 'Details for product with id {0}' and the row's ${PRODUCTID} as the argument, which is what the original builds` &&
-            ` from the row's binding context. // NOTE: The Suppliers and Categories collections the controller derives from the products (the distinct SupplierName / Category values in first-appearance order) are` &&
-            ` inlined as their own tables, and the two in-cell dropdowns keep the original's binding-info form with templateShareable - only the path switches to the ABAP table. The Heavy CheckBox and the` &&
-            ` DeliveryDate DatePicker keep their typed complex bindings 1:1 with the path pointed at the ABAP field. // NOTE: The shared 123-row demo ProductCollection (sap/ui/demo/mock/products.json) is inlined` &&
-            ` with the columns the twelve table columns bind. The original computes DeliveryDate from Date.now() with an i-mod-10 offset in 4-day steps; a fixed base date (2026-07-23) is used here so the port is`.
-    text1 = text1 && ` deterministic - the corpus convention of app 164. Heavy is WeightMeasure > 1000 as the string the typed CheckBox binding expects. ProductPicUrl values point at the OpenUI5 host per the asset-URL` &&
-            ` rule; the mock carries them host-relative. // NOTE: Unverified in a running system: whether the bound fixedColumnCount and the bound rowMode counts freeze the expected columns/rows, and whether the` &&
-            ` Apply clamp round-trip updates the Inputs. **e2e-verified 2026-08-21** (nightly e2e interaction, meta/interactions/z2ui5_cl_smpc_app_363.mjs). // NOTE: The three count Inputs start EMPTY, as in the` &&
-            ` original, which gives them no value attribute at all - so the placeholders ("fixed column count" and friends) are what the user sees, and buttonPress reads them as getValue( ) || 0. Until 2026-08-21` &&
-            ` they were seeded from the freeze counts, i.e. with "0", and sap.m.Input hides the placeholder as soon as a value is set: the port opened with three zeroes where the sample opens with three hints. The` &&
-            ` interaction module could not see it because every assertion started by filling over whatever was there; it asserts the empty start now. // NOTE: The sample's asset paths are host-absolutized. The`.
-    text1 = text1 && ` demo kit serves them relative (test-resources/...), which an abap2UI5 app has no document root to resolve against, so the port points at https://sdk.openui5.org/... instead. The values are otherwise` &&
-            ` the mock's own. Declared 2026-08-21 for consistency, and RE-COUNTED 2026-08-23: the sentence used to claim the rewrite was 'declared by all 77 ports that do it', which had stopped being true as the` &&
-            ` corpus grew past that day's snapshot - 126 ports do it now, and 17 of them declared it nowhere. Those 17 carry the declaration since today, so the claim holds again; a stale absolute count is what` &&
-            ` made it wrong, so this wording names the date the count was taken. // NOTE: Two corrections to the Apply handler, both 2026-08-24. (a) The port treated an EMPTY Input like a non-numeric one and kept` &&
-            ` the previous count, which left no way to UN-freeze: the original reads ``getValue() || 0``, so a cleared Input parseInts to 0 and Apply sets the count to 0. count_read( ) now separates the two -` &&
-            ` empty is 0, a clean number is that number, and only a non-empty non-numeric entry keeps the last value, which is where the original would hand the setter a NaN. (b) The corrected numbers were written`.
-    text1 = text1 && ` back into all three Inputs unconditionally; the original calls setValue( ) only INSIDE its two clamp branches. So the first Apply on a freshly loaded app - all three Inputs legitimately empty,` &&
-            ` nothing clamped - stamped '0' into each and dropped all three placeholders, re-introducing on the first press exactly the defect the initial render already avoids. The write-backs now sit inside the` &&
-            ` branches, as in the original. Neither is visible to the e2e module, which always fill( )s before pressing Apply.`.
+            ` becomes a clamp instead of three setters: the three count Inputs are two-way bound to text fields and the Table's fixedColumnCount plus the rowMode's fixedTopRowCount / fixedBottomRowCount bind three` &&
+            ` integer fields of their own (an Input writes a string back, which an int property rejects), so the Apply press only has to convert and run the original's validation (fixed column count against the` &&
+            ` column total, fixed top + bottom rows against the visible row total) and push the corrected values back - with the same two MessageToast texts, verbatim. The two totals the original reads off the`.
+    text1 = text1 && ` live control (getColumns().length, getRows().length) are constants here: twelve columns as declared in the view, and the ten visible rows the Fixed row mode defaults to. // NOTE: The controller's two` &&
+            ` formatters are computed in ABAP, per the thin-frontend principle: formatAvailableToObjectState and formatAvailableToIcon become the precomputed AVAILABLESTATE (Success/Error) and AVAILABLEICON` &&
+            ` (sap-icon://accept / sap-icon://decline) columns the ObjectStatus and core:Icon bind. handleDetailsPress is client-composed and needs no round-trip at all: control_global MESSAGE_TOAST with 'Details` &&
+            ` for product with id {0}' and the row's ${PRODUCTID} as the argument, which is what the original builds from the row's binding context. // NOTE: The Suppliers and Categories collections the controller` &&
+            ` derives from the products (the distinct SupplierName / Category values in first-appearance order) are inlined as their own tables, and the two in-cell dropdowns keep the original's binding-info form`.
+    text1 = text1 && ` with templateShareable - only the path switches to the ABAP table. The Heavy CheckBox and the DeliveryDate DatePicker keep their typed complex bindings 1:1 with the path pointed at the ABAP field. //` &&
+            ` NOTE: The shared 123-row demo ProductCollection (sap/ui/demo/mock/products.json) is inlined with the columns the twelve table columns bind. The original computes DeliveryDate from Date.now() with an` &&
+            ` i-mod-10 offset in 4-day steps; a fixed base date (2026-07-23) is used here so the port is deterministic - the corpus convention of app 164. Heavy is WeightMeasure > 1000 as the string the typed` &&
+            ` CheckBox binding expects. ProductPicUrl values point at the OpenUI5 host per the asset-URL rule; the mock carries them host-relative. // NOTE: Unverified in a running system: whether the bound` &&
+            ` fixedColumnCount and the bound rowMode counts freeze the expected columns/rows, and whether the Apply clamp round-trip updates the Inputs. **e2e-verified 2026-08-21** (nightly e2e interaction,` &&
+            ` meta/interactions/z2ui5_cl_smpc_app_363.mjs). // NOTE: The three count Inputs start EMPTY, as in the original, which gives them no value attribute at all - so the placeholders ("fixed column count"`.
+    text1 = text1 && ` and friends) are what the user sees, and buttonPress reads them as getValue( ) || 0. Until 2026-08-21 they were seeded from the freeze counts, i.e. with "0", and sap.m.Input hides the placeholder as` &&
+            ` soon as a value is set: the port opened with three zeroes where the sample opens with three hints. The interaction module could not see it because every assertion started by filling over whatever was` &&
+            ` there; it asserts the empty start now. // NOTE: The sample's asset paths are host-absolutized. The demo kit serves them relative (test-resources/...), which an abap2UI5 app has no document root to` &&
+            ` resolve against, so the port points at https://sdk.openui5.org/... instead. The values are otherwise the mock's own. Declared 2026-08-21 for consistency, and RE-COUNTED 2026-08-23: the sentence used` &&
+            ` to claim the rewrite was 'declared by all 77 ports that do it', which had stopped being true as the corpus grew past that day's snapshot - 126 ports do it now, and 17 of them declared it nowhere.`.
+    text1 = text1 && ` Those 17 carry the declaration since today, so the claim holds again; a stale absolute count is what made it wrong, so this wording names the date the count was taken. // NOTE: Two corrections to the` &&
+            ` Apply handler, both 2026-08-24. (a) The port treated an EMPTY Input like a non-numeric one and kept the previous count, which left no way to UN-freeze: the original reads ``getValue() || 0``, so a` &&
+            ` cleared Input parseInts to 0 and Apply sets the count to 0. count_read( ) now separates the two - empty is 0, a clean number is that number, and only a non-empty non-numeric entry keeps the last` &&
+            ` value, which is where the original would hand the setter a NaN. (b) The corrected numbers were written back into all three Inputs unconditionally; the original calls setValue( ) only INSIDE its two` &&
+            ` clamp branches. So the first Apply on a freshly loaded app - all three Inputs legitimately empty, nothing clamped - stamped '0' into each and dropped all three placeholders, re-introducing on the` &&
+            ` first press exactly the defect the initial render already avoids. The write-backs now sit inside the branches, as in the original. Neither is visible to the e2e module, which always fill( )s before`.
+    text1 = text1 && ` pressing Apply.`.
     result = VALUE #( BASE result
       ( module = `sap.ui.table`       control = `sap.ui.table.Table`                    name = `TableFreeze`                                               class = `cl_smpc_app_363` path = `src/02/02/z2ui5_cl_smpc_app_363.clas.abap`
         score = 5
         score_tip = `Rating 5 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 0 reworked, reviewed, live-test). 1 = simple faithful 1:1, 5 = complex / reworked / worth` &&
                  ` a close look.`
-        src_ref = `0de93f844445c3da83c231a8b9e7fff937717c1a`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         is_post171 = abap_true
         checked = `LIVE 2026-11-15 (collective) · code changed since`
         notes = text1
@@ -13963,7 +13969,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 5
         score_tip = `Rating 5 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 1 reworked, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close` &&
                  ` look.`
-        src_ref = `0de93f844445c3da83c231a8b9e7fff937717c1a`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         checked = `LIVE 2026-11-15 (collective)`
         notes = text1 ) ).
 
@@ -14481,22 +14487,21 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
                  ` nested single (non-array) structure bound {OBJ/FIELD}, marked available, and it cites THIS port as its evidence; and the live check it asks for is the one this same deviation opens with and` &&
                  ` checked.note records.` ) ).
 
-    text1 = `NOTE: The full upload cycle is backend/endpoint dependent, so it is reduced to client-side MessageToasts: 'Upload File' press shows an upload-started toast (original handleUploadPress ran` &&
-            ` checkFileReadable().then(upload)), and FileUploader.uploadComplete shows the hardcoded success message the original built - which until 2026-08-23 could never fire: nothing called upload( ) and` &&
-            ` uploadOnChange defaults to false, so the event's only firing paths were unreachable, and the press raised an invented 'Uploading file to the local server ...' toast the original does not have. The` &&
-            ` press now calls upload( ) through control_by_id, which is what handleUploadPress does and what makes the uploadComplete toast live. Its checkFileReadable( ) guard and the error toast it feeds stay` &&
-            ` dropped (handleUploadComplete parsed a hardcoded 'Status: 200' response and toasted '(Upload Success)'). The uploadUrl='upload/' is kept 1:1. **e2e-verified 2026-08-04** (nightly e2e interaction,` &&
-            ` meta/interactions/z2ui5_cl_smpc_app_126.mjs). // NOTE: The sample's own stylesheet is injected since 2026-08-21 through an added core:HTML style leaf (no counterpart in the original view). This`.
-    text1 = text1 && ` sample's manifest lists ``../style.css`` - the sheet the sap.ui.unified samples SHARE one folder up - and it was never archived, so the viewPadding class the view carries had no rule behind it` &&
-            ` (corrected 2026-08-23 - labelMarginLeft was named here too and this sample's view does not carry it; it is a rule of the shared sap.ui.unified sheet that other samples use) and the port rendered` &&
-            ` flush against the page edge where the sample renders padded. The sheet now sits at ui5/sap.ui.unified/style.css (closing the AGENTS section 4 archive gap) and only the rules this view actually uses` &&
-            ` are injected. Found by scripts/probes/orphan-style-class-probe.mjs.`.
+    text1 = `NOTE: handleUploadPress runs checkFileReadable( ).then( upload ) and then clear( ). The press calls upload( ) and clear( ) through two control_by_id actions in one wire; the checkFileReadable( ) guard` &&
+            ` - a client-side File API probe - has no declarative equivalent, so neither it nor its rejection toast 'The file cannot be read. It may have changed.' is reproduced. handleUploadComplete parses a` &&
+            ` hardcoded 'File upload complete. Status: 200' response and toasts it with ' (Upload Success)'; the port toasts that resolved literal from the uploadComplete wire, so the original's unreachable` &&
+            ` '(Upload Error)' branch is not reproduced. The upload is e2e-verified against a stubbed endpoint (meta/interactions/z2ui5_cl_smpc_app_126.mjs); uploadUrl='upload/' is the sample's own placeholder. //` &&
+            ` NOTE: The sample's own stylesheet is injected since 2026-08-21 through an added core:HTML style leaf (no counterpart in the original view). This sample's manifest lists ``../style.css`` - the sheet` &&
+            ` the sap.ui.unified samples SHARE one folder up - and it was never archived, so the viewPadding class the view carries had no rule behind it (corrected 2026-08-23 - labelMarginLeft was named here too`.
+    text1 = text1 && ` and this sample's view does not carry it; it is a rule of the shared sap.ui.unified sheet that other samples use) and the port rendered flush against the page edge where the sample renders padded.` &&
+            ` The sheet now sits at ui5/sap.ui.unified/style.css (closing the AGENTS section 4 archive gap) and only the rules this view actually uses are injected. Found by` &&
+            ` scripts/probes/orphan-style-class-probe.mjs.`.
     result = VALUE #( BASE result
       ( module = `sap.ui.unified`     control = `sap.ui.unified.FileUploader`           name = `FileUploaderBasic`                                         class = `cl_smpc_app_126` path = `src/01/02/z2ui5_cl_smpc_app_126.clas.abap`
         score = 3
         score_tip = `Rating 3 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 2 noted, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close look.`
-        src_ref = `0de93f844445c3da83c231a8b9e7fff937717c1a`
-        checked = `LIVE 2026-11-15 (collective)`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
+        checked = `LIVE 2026-11-15 (collective) · code changed since`
         notes = text1 ) ).
 
     text1 = `NOTE: handleUploadPress reproduced since 2026-07-30: the Upload File press fires a backend UPLOAD round-trip; FileUploader.value is two-way bound (an added value attribute, declared) so the backend` &&
@@ -14522,8 +14527,8 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 5
         score_tip = `Rating 5 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 0 reworked, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close` &&
                  ` look.`
-        src_ref = `0de93f844445c3da83c231a8b9e7fff937717c1a`
-        checked = `LIVE 2026-11-15 (collective)`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
+        checked = `LIVE 2026-11-15 (collective) · code changed since`
         notes = text1 ) ).
 
     text1 = `POST-1.71: Button.ariaHasPopup (since UI5 1.84) is newer than 1.71 but kept for the 1:1 port - the app needs a UI5 release >= 1.84 to render it. // NOTE: anchored open works since the framework` &&
@@ -14603,30 +14608,22 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         post171 = `sap.ui.unified.MenuItemGroup (control @since 1.127) with itemSelectionMode SingleSelect/MultiSelect and MenuItem.selected (@since 1.127) are the whole point of this sample and are kept 1:1;` &&
                  ` sap.m.Button.ariaHasPopup (@since 1.84) is kept 1:1 on the trigger button. All newer than UI5 1.71.` ) ).
 
-    text1 = `IMPROVISED: Block->content inlining, two levels deep (app 161/178/261 precedent, CAPABILITIES 'Custom BlockBase blocks in a sap.uxap.ObjectPageLayout'): the blocks aggregation holds the custom` &&
-            ` BlockBase blockinblock:Block (id='block', mode='Collapsed'), whose view content is an html:div (height:24em, background #A9EAFF) that itself instantiates a second BlockBase sample:InnerBlock` &&
-            ` (id='vendorName') - the block-in-block point of the sample - whose view content is another html:div (height:16em, blue, margin 1em). Both block views are pure HTML with no controls, so the whole` &&
-            ` two-level structure is rendered as ONE core:HTML leaf carrying the nested divs verbatim in its content attribute (the 161/178 form; a core:HTML cannot wrap another control, but here the inner level` &&
-            ` is markup too, so nothing is flattened away). Absent as a result: the two BlockBase controls blockinblock:Block and sample:InnerBlock with their ids and the block-mode config mode='Collapsed' (both` &&
-            ` block JS classes declare no additional views, so the mode selects nothing and Collapsed has no visual effect), plus the block views' own mvc:View roots (they carry only xmlns declarations - no`.
-    text1 = text1 && ` width/height to lose). Present in their place: one core:HTML. // IMPROVISED: The two uxap ModelMapping config controls are dropped: the main view's ModelMapping (externalModelName='jsonModel'` &&
-            ` externalPath='/Vendor' internalModelName='FirstBlock') inside blockinblock:Block, and Block.view.xml's uxap:ModelMapping (externalModelName='FirstBlock' externalPath='VendorName'` &&
-            ` internalModelName='NameDisplay') inside sample:InnerBlock. abap2UI5 serves one default model and the inlining removes the BlockBase internal-model machinery the mappings configure (app 230 precedent` &&
-            ` - dropping a declared config control is a loss even when it renders identically). In this sample the mapped chain carries no data at all in the original either: no jsonModel is ever instantiated (the` &&
-            ` manifest declares no models and there is no controller), and InnerBlock's view binds nothing against NameDisplay - the mappings are pure demonstration config, so nothing renders differently and there` &&
-            ` is no data to fold statically; the port consequently has no model_init. // NOTE: Static sample: no model, no controller, no event handlers - the port is init-only with neither model_init nor`.
-    text1 = text1 && ` on_event, which is behaviour-identical. All members used (ObjectPageLayout.id/upperCaseAnchorBar, ObjectPageHeader.objectTitle, ObjectPageSection.titleUppercase/title,` &&
-            ` ObjectPageSubSection.title/titleUppercase, core:HTML content) are <= 1.71 per ui5/properties.json - no POST_171 needed, the port stays in src/01/03. // NOTE: Rendering not verified in a running` &&
-            ` system: the core:HTML nested-div block content inside the ObjectPageSubSection blocks aggregation (the light-blue 24em outer div containing the blue 16em inner div with 1em margin) is render-gate` &&
-            ` green but the visual result was not checked live. There is no round-trip to verify - the app is static. **e2e-verified 2026-08-21** (nightly e2e interaction,` &&
-            ` meta/interactions/z2ui5_cl_smpc_app_409.mjs).`.
+    text1 = `IMPROVISED: Block->content inlining, two levels deep (CAPABILITIES 'Custom BlockBase blocks in a sap.uxap.ObjectPageLayout'). The blocks aggregation holds the custom BlockBase blockinblock:Block` &&
+            ` (id='block', mode='Collapsed'), whose view is an html:div (height:24em, #A9EAFF) around a second BlockBase sample:InnerBlock (id='vendorName'), whose view is an html:div (height:16em, #E3F2FD, margin` &&
+            ` and padding 1em) around a Title and a Text. Both block controls are absent, with the mode attribute (no block class declares additional views, so it selects nothing) and the block views' own mvc:View` &&
+            ` roots. A core:HTML cannot wrap controls, so each html:div is an m:VBox that carries the block's id (app 410 precedent); renderType Bare keeps the flex item wrappers out, and the inline styles move` &&
+            ` into one core:HTML style tag that also sets display:block and box-sizing:content-box, which is how a plain div lays out. // IMPROVISED: The two ModelMapping elements are dropped: jsonModel>/Vendor to` &&
+            ` FirstBlock on the outer block, and FirstBlock>Details to NameDisplay on the inner one. abap2UI5 serves one default model and the inlining removes the BlockBase the mappings configure (app 230`.
+    text1 = text1 && ` precedent). The model keeps the original's shape, and the chain is resolved by hand: {NameDisplay>VendorName} and {NameDisplay>City} are bound as {/VENDOR/DETAILS/VENDORNAME} and` &&
+            ` {/VENDOR/DETAILS/CITY}. The values shown are the same; that the inner block does not know the absolute path, which is the sample's point, is lost.`.
     result = VALUE #( BASE result
       ( module = `sap.uxap`           control = `sap.uxap.BlockBase`                    name = `BlockBaseBlockInBlock`                                     class = `cl_smpc_app_409` path = `src/01/03/z2ui5_cl_smpc_app_409.clas.abap`
         score = 4
-        score_tip = `Rating 4 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: 2 reworked, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close look.`
-        src_ref = `0de93f844445c3da83c231a8b9e7fff937717c1a`
+        score_tip = `Rating 4 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 2 reworked, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close` &&
+                 ` look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.26`
-        checked = `LIVE 2026-11-15 (collective)`
+        checked = `LIVE 2026-11-15 (collective) · code changed since`
         notes = text1 ) ).
 
     text1 = `IMPROVISED: Block-content inlining with a folded block event (app 187/239/261 precedent, CAPABILITIES 'Custom BlockBase blocks in a sap.uxap.ObjectPageLayout'): the blocks aggregation holds the` &&
@@ -14653,7 +14650,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 5
         score_tip = `Rating 5 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 2 reworked, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close` &&
                  ` look.`
-        src_ref = `0de93f844445c3da83c231a8b9e7fff937717c1a`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.26`
         checked = `LIVE 2026-11-15 (collective)`
         notes = text1 ) ).
@@ -14715,34 +14712,34 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
     text1 = text1 && ` says "Declare the block→content substitution (IMPROVISED)", and the recipe's refinement is explicit that removing a control the original declares - even a zero-visual-output one - is a loss` &&
             ` regardless of a pixel-identical render. 26 of the 31 sidecars citing that row carried NOTE, which hid a measurable loss: columnLayout is honoured only for a real BlockBase instance, so an inlined` &&
             ` form falls back to automatic column assignment, and the block ids and view roots go with it. // NOTE: The QuickView fragment is rebuilt 1:1 and shown via client->popover_display( xml = ..., by_id =` &&
-            ` ... ) anchored at the pressed link: handleTitleSelectorPress on the 'Created By:' (Julie Armstrong) and 'Changed By:' (John Miller) links round-trips TITLE_SELECTOR transporting $event.oSource.sId,` &&
-            ` and the backend opens the fragment at that control - the original's Fragment.load + oQuickView.openBy(oButton) (app 100 precedent). Dropped with that rewiring: the navigate='.onNavigate' attribute on` &&
-            ` the QuickView - the sample's controller defines no onNavigate handler at all, so the wire is dead code upstream and a dead event wire is not ported. The pages aggregation is bound via client->_bind`.
-    text1 = text1 && ` (t_pages); the binding-info templateShareable: true is kept 1:1 on the relative groups / elements bindings and dropped on pages - each popover_display builds a fresh fragment, so no template outlives` &&
-            ` its binding. // NOTE: CompanyData.json is seeded verbatim (both /pages rows, all groups and elements). Elements without an elementType in the source JSON (the page-2 Address and Slogan rows) are` &&
-            ` filled with the QuickViewGroupElementType default 'text', and every element row seeds target '_blank' (the QuickViewGroupElement.target default) - absent JSON properties must not serialize as empty` &&
-            ` strings, which would override the UI5 defaults (app 099/100 precedent). The page-2 titleUrl stays the empty string, which is the QuickViewPage.titleUrl default. // NOTE: The controller's two` &&
-            ` constant-text MessageToast handlers are wired as round-trip-free client toasts (follow_up_action cs_event-control_global MESSAGE_TOAST show, app 005/401 idiom): onExternalApplicationLinkPress` &&
-            ` ('Navigate to external application.') on the 'Robotech (234242343)' and 'Average User Rating' links, and onAnotherPageLinkPress ('Navigate to another page in the same application (List of delivery`.
-    text1 = text1 && ` items)') on the 'Status' link. // NOTE: onOrderDetailsPress does oObjectPageLayout.setSelectedSection(byId('orderDetailsSection')). sap.uxap.ObjectPageLayout.selectedSection is an ASSOCIATION, so it` &&
-            ` cannot be data-bound (app 263 precedent); the 'Order Details' header link is wired round-trip-free via follow_up_action( control_by_id, ObjectPageLayout / setSelectedSection / orderDetailsSection ) -` &&
-            ` the controlIdOrNull argument kind resolves the section id to the control, exactly like the original's byId lookup. Re-verified 2026-08-23: still true. An association cannot be data-bound at all,` &&
-            ` which is a UI5 fact rather than an abap2UI5 limit, and the frontend action is the reproduction rather than a workaround. // NOTE: The two avatar image paths are absolutized to the sdk.openui5.org` &&
-            ` host per the offline asset-URL rule (corrected 2026-08-24). They were kept in the original's './test-resources/...' form, justified as "matching app 261" - which is false in two ways: app 261 does` &&
-            ` not use that asset at all - both its avatars are sap-icon://picture, and it carries zero occurrences of imageID_275314.png - and the two icons it DOES share with the family (linkedin.png,`.
-    text1 = text1 && ` Twitter.png) were rewritten to the absolute form on 2026-08-23 for exactly this reason, its own sidecar recording that they had rendered broken until then. A relative path resolves against the demo` &&
-            ` kit's document root; an abap2UI5 app is served from the ABAP ICF node and has no such root, so the request 404s and the control falls back to its placeholder. No gate sees it - data-fidelity only` &&
-            ` rejects a non-OpenUI5 HOST, and a relative path has none. // POST-1.71: sap.m.Avatar is a control @since 1.73 (kept for 1:1 fidelity, the sample is in scope via its entity): the snappedHeading avatar` &&
-            ` and the headerContent avatar (displaySize='L'), plus the QuickView page avatar in the fragment. Needs a UI5 runtime >= 1.73. // POST-1.71: the avatar aggregation of sap.m.QuickViewPage (since UI5` &&
-            ` 1.92) is newer than 1.71 but kept for the 1:1 port - the fragment fills it with an Avatar bound to {ICON} / {DISPLAYSHAPE} exactly like the original. The app needs UI5 >= 1.92 to show the page icons.`.
-    text1 = text1 && ` // POST-1.71: showTitle on sap.uxap.ObjectPageSubSection (since UI5 1.77) is newer than 1.71 but kept for the 1:1 port - the Order Details subsection hides its duplicate title with showTitle='false'.` &&
-            ` Needs UI5 >= 1.77 for the title to be hidden. // POST-1.71: the content aggregation of sap.m.Title (since UI5 1.87) is newer than 1.71 but kept for the 1:1 port - the 'Order Details', 'Status' and` &&
-            ` 'Average User Rating' header titles each hold an m:Link child, exactly like the original (invisible to the property gate: a default aggregation never appears as an XML attribute). Needs UI5 >= 1.87.` &&
-            ` // NOTE: Round-trip behaviour not verified in a running system: the TITLE_SELECTOR event with its $event.oSource.sId anchor and the popover_display of the QuickView fragment at the pressed link` &&
-            ` (including the pageLink navigation to companyEmployeePageId inside the popover), the follow_up_action setSelectedSection frontend action on the 'Order Details' link, and the two client toasts. One` &&
-            ` leg of that is weaker than it reads: the Order Details check asserts the ObjectPageLayout CONTAINS '589946637'. enableLazyLoading defaults to false, so all four sections are in the DOM from load and`.
-    text1 = text1 && ` toContainText reads textContent, not visibility - a dead setSelectedSection follow-up passes it unchanged. The real check is the one app 595's module uses: resolve getSelectedSection( ) and assert` &&
-            ` its title. **e2e-verified 2026-08-21** (nightly e2e interaction, meta/interactions/z2ui5_cl_smpc_app_412.mjs).`.
+            ` ... ) anchored at the pressed link: handleTitleSelectorPress on the 'Created By:' (Julie Armstrong) and 'Changed By:' (John Miller) links round-trips TITLE_SELECTOR transporting` &&
+            ` $event.getSource().getId(), and the backend opens the fragment at that control - the original's Fragment.load + oQuickView.openBy(oButton) (app 100 precedent). The pages aggregation is bound via` &&
+            ` client->_bind (t_pages); the binding-info templateShareable: true is kept 1:1 on the relative groups / elements bindings and dropped on pages - each popover_display builds a fresh fragment, so no`.
+    text1 = text1 && ` template outlives its binding. // NOTE: CompanyData.json is seeded verbatim (both /pages rows, all groups and elements). Elements without an elementType in the source JSON (the page-2 Address and` &&
+            ` Slogan rows) are filled with the QuickViewGroupElementType default 'text', and every element row seeds target '_blank' (the QuickViewGroupElement.target default) - absent JSON properties must not` &&
+            ` serialize as empty strings, which would override the UI5 defaults (app 099/100 precedent). The page-2 titleUrl stays the empty string, which is the QuickViewPage.titleUrl default. // NOTE: The` &&
+            ` controller's two constant-text MessageToast handlers are wired as round-trip-free client toasts (follow_up_action cs_event-control_global MESSAGE_TOAST show, app 005/401 idiom):` &&
+            ` onExternalApplicationLinkPress ('Navigate to external application.') on the 'Robotech (234242343)' and 'Average User Rating' links, and onAnotherPageLinkPress ('Navigate to another page in the same` &&
+            ` application (List of delivery items)') on the 'Status' link. // NOTE: onOrderDetailsPress does oObjectPageLayout.setSelectedSection(byId('orderDetailsSection')).`.
+    text1 = text1 && ` sap.uxap.ObjectPageLayout.selectedSection is an ASSOCIATION, so it cannot be data-bound (app 263 precedent); the 'Order Details' header link is wired round-trip-free via follow_up_action(` &&
+            ` control_by_id, ObjectPageLayout / setSelectedSection / orderDetailsSection ) - the controlIdOrNull argument kind resolves the section id to the control, exactly like the original's byId lookup.` &&
+            ` Re-verified 2026-08-23: still true. An association cannot be data-bound at all, which is a UI5 fact rather than an abap2UI5 limit, and the frontend action is the reproduction rather than a` &&
+            ` workaround. // NOTE: The two avatar image paths are absolutized to the sdk.openui5.org host per the offline asset-URL rule (corrected 2026-08-24). They were kept in the original's` &&
+            ` './test-resources/...' form, justified as "matching app 261" - which is false in two ways: app 261 does not use that asset at all - both its avatars are sap-icon://picture, and it carries zero` &&
+            ` occurrences of imageID_275314.png - and the two icons it DOES share with the family (linkedin.png, Twitter.png) were rewritten to the absolute form on 2026-08-23 for exactly this reason, its own`.
+    text1 = text1 && ` sidecar recording that they had rendered broken until then. A relative path resolves against the demo kit's document root; an abap2UI5 app is served from the ABAP ICF node and has no such root, so` &&
+            ` the request 404s and the control falls back to its placeholder. No gate sees it - data-fidelity only rejects a non-OpenUI5 HOST, and a relative path has none. // POST-1.71: sap.m.Avatar is a control` &&
+            ` @since 1.73 (kept for 1:1 fidelity, the sample is in scope via its entity): the snappedHeading avatar and the headerContent avatar (displaySize='L'), plus the QuickView page avatar in the fragment.` &&
+            ` Needs a UI5 runtime >= 1.73. // POST-1.71: the avatar aggregation of sap.m.QuickViewPage (since UI5 1.92) is newer than 1.71 but kept for the 1:1 port - the fragment fills it with an Avatar bound to` &&
+            ` {ICON} / {DISPLAYSHAPE} exactly like the original. The app needs UI5 >= 1.92 to show the page icons. // POST-1.71: showTitle on sap.uxap.ObjectPageSubSection (since UI5 1.77) is newer than 1.71 but` &&
+            ` kept for the 1:1 port - the Order Details subsection hides its duplicate title with showTitle='false'. Needs UI5 >= 1.77 for the title to be hidden. // POST-1.71: the content aggregation of`.
+    text1 = text1 && ` sap.m.Title (since UI5 1.87) is newer than 1.71 but kept for the 1:1 port - the 'Order Details', 'Status' and 'Average User Rating' header titles each hold an m:Link child, exactly like the original` &&
+            ` (invisible to the property gate: a default aggregation never appears as an XML attribute). Needs UI5 >= 1.87. // NOTE: Round-trip behaviour not verified in a running system: the TITLE_SELECTOR event` &&
+            ` with its $event.getSource().getId() anchor and the popover_display of the QuickView fragment at the pressed link (including the pageLink navigation to companyEmployeePageId inside the popover), the` &&
+            ` follow_up_action setSelectedSection frontend action on the 'Order Details' link, and the two client toasts. One leg of that is weaker than it reads: the Order Details check asserts the` &&
+            ` ObjectPageLayout CONTAINS '589946637'. enableLazyLoading defaults to false, so all four sections are in the DOM from load and toContainText reads textContent, not visibility - a dead` &&
+            ` setSelectedSection follow-up passes it unchanged. The real check is the one app 595's module uses: resolve getSelectedSection( ) and assert its title. **e2e-verified 2026-08-21** (nightly e2e`.
+    text1 = text1 && ` interaction, meta/interactions/z2ui5_cl_smpc_app_412.mjs).`.
     text2 = `sap.m.Avatar is a control @since 1.73 (kept for 1:1 fidelity, the sample is in scope via its entity): the snappedHeading avatar and the headerContent avatar (displaySize='L'), plus the QuickView page` &&
             ` avatar in the fragment. Needs a UI5 runtime >= 1.73. // the avatar aggregation of sap.m.QuickViewPage (since UI5 1.92) is newer than 1.71 but kept for the 1:1 port - the fragment fills it with an` &&
             ` Avatar bound to {ICON} / {DISPLAYSHAPE} exactly like the original. The app needs UI5 >= 1.92 to show the page icons. // showTitle on sap.uxap.ObjectPageSubSection (since UI5 1.77) is newer than 1.71` &&
@@ -14754,7 +14751,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 5
         score_tip = `Rating 5 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 1 reworked, reviewed, live-test). 1 = simple faithful 1:1, 5 = complex / reworked / worth` &&
                  ` a close look.`
-        src_ref = `0de93f844445c3da83c231a8b9e7fff937717c1a`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         ui5_only = abap_true
         is_post171 = abap_true
         checked = `LIVE 2026-11-15 (collective)`
@@ -14855,20 +14852,19 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
             ` lazy-loading wrapper around a view, and ObjectPageSubSection.blocks/moreBlocks accept any sap.ui.core.Control, so each block's rendered content (a sap.ui.layout.form.SimpleForm) is inlined directly` &&
             ` here as a form:SimpleForm holding its core:Title, m:Label and m:Text children. Consequently all seven block controls (GoalsBlock, BlockPhoneNumber, BlockSocial, BlockAdresses, BlockMailing,` &&
             ` PersonalBlockPart1, PersonalBlockPart2) are absent from the port and seven form:SimpleForm controls with their core:Title (6), m:Label and m:Text content are present in their place (the m:Label count`.
-    text1 = text1 && ` rises from 2 to 14, the m:Text count from 1 to 13); the goals/personal xmlns prefixes drop with the blocks. The blocks carry no controller behaviour to port; the ObjectPageModel (SharedJSONData` &&
-            ` employee.json) the controller loads is never bound by the view or the inlined blocks, so no default model is seeded. Typed IMPROVISED since 2026-08-23. CAPABILITIES' own row says "Declare the` &&
-            ` block→content substitution (IMPROVISED)", and the recipe's refinement is explicit that removing a control the original declares - even a zero-visual-output one - is a loss regardless of a` &&
-            ` pixel-identical render. 26 of the 31 sidecars citing that row carried NOTE, which hid a measurable loss: columnLayout is honoured only for a real BlockBase instance, so an inlined form falls back to` &&
-            ` automatic column assignment, and the block ids and view roots go with it. // NOTE: Asset URLs: the sample's host-relative image paths - ObjectPageHeader.objectImageURI` &&
-            ` 'test-resources/sap/uxap/images/imageID_273624.png' and the two m:Image src values './test-resources/sap/uxap/images/twitterIcon.png' / './test-resources/sap/uxap/images/linkedInIcon.png' - are`.
-    text1 = text1 && ` rewritten to the absolute OpenUI5 host ('https://sdk.openui5.org/test-resources/...') per the offline asset-URL rule (app 200 precedent). Same assets, literal src values only - structural-diff` &&
-            ` compares attribute names, not literal values. // NOTE: handlePress (the 'Public Profile' ObjectPageHeaderActionButton press): the original controller calls` &&
+    text1 = text1 && ` rises from 2 to 14, the m:Text count from 1 to 13); the goals/personal xmlns prefixes drop with the blocks. The blocks carry no controller behaviour to port. Typed IMPROVISED since 2026-08-23.` &&
+            ` CAPABILITIES' own row says "Declare the block→content substitution (IMPROVISED)", and the recipe's refinement is explicit that removing a control the original declares - even a zero-visual-output one` &&
+            ` - is a loss regardless of a pixel-identical render. 26 of the 31 sidecars citing that row carried NOTE, which hid a measurable loss: columnLayout is honoured only for a real BlockBase instance, so an` &&
+            ` inlined form falls back to automatic column assignment, and the block ids and view roots go with it. // NOTE: Asset URLs: the sample's host-relative image paths - ObjectPageHeader.objectImageURI` &&
+            ` 'test-resources/sap/uxap/images/imageID_273624.png' and the two m:Image src values './test-resources/sap/uxap/images/twitterIcon.png' / './test-resources/sap/uxap/images/linkedInIcon.png' - are` &&
+            ` rewritten to the absolute OpenUI5 host ('https://sdk.openui5.org/test-resources/...') per the offline asset-URL rule (app 200 precedent). Same assets, literal src values only - structural-diff`.
+    text1 = text1 && ` compares attribute names, not literal values. // NOTE: handlePress (the 'Public Profile' ObjectPageHeaderActionButton press): the original controller calls` &&
             ` setShowHeaderContent(!getShowHeaderContent()) on the ObjectPageLayout. showHeaderContent is a bindable property (default true, no @since tag = base version), so the port two-way binds it` &&
             ` (showHeaderContent={/SHOW_HEADER_CONTENT}, seeded abap_true) and the TOGGLE_HEADER_CONTENT event flips the flag server-side - the prefer-a-bindable-property rule; the attribute is added versus the` &&
             ` original view (extra attributes are not flagged by structural-diff). // NOTE: Popover anchoring: handleMarkChangesPress opens the PopoverUnsavedChanges fragment via` &&
-            ` oPopoverChanges.openBy(oEvent.getParameter('domRef')) - the markChangesPress event's domRef parameter, the DOM element of the pressed unsaved-changes marker icon. The port opens the same`.
-    text1 = text1 && ` core:FragmentDefinition/ResponsivePopover via client->popover_display( xml = ... by_id = ... ) anchored at the event source transported as $event.oSource.sId, i.e. the ObjectPageHeader control rather` &&
-            ` than the marker icon's DOM node - the popover placement (Bottom) is preserved, only the exact anchor element differs. The controller's oPopoverChanges.setModel(oEvent.getSource().getModel()) folds` &&
+            ` oPopoverChanges.openBy(oEvent.getParameter('domRef')) - the markChangesPress event's domRef parameter, the DOM element of the pressed unsaved-changes marker icon. The port opens the same` &&
+            ` core:FragmentDefinition/ResponsivePopover via client->popover_display( xml = ... by_id = ... ) anchored at the event source transported as $event.oSource.sId, i.e. the ObjectPageHeader control rather`.
+    text1 = text1 && ` than the marker icon's DOM node - the popover placement (Bottom) is preserved, only the exact anchor element differs. The controller's oPopoverChanges.setModel(oEvent.getSource().getModel()) folds` &&
             ` away: abap2UI5 serves one default model and the fragment binds nothing. // NOTE: Round-trip behaviour unverified in a running system: the MARK_CHANGES_PRESS wire (markChangesPress -> popover_display` &&
             ` of the ResponsivePopover anchored by $event.oSource.sId) and the TOGGLE_HEADER_CONTENT wire (press -> xsdbool flip of the two-way bound showHeaderContent) have not been live-tested. **e2e-verified` &&
             ` 2026-08-21** (nightly e2e interaction, meta/interactions/z2ui5_cl_smpc_app_414.mjs).`.
@@ -14877,9 +14873,9 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 5
         score_tip = `Rating 5 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 1 reworked, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close` &&
                  ` look.`
-        src_ref = `0de93f844445c3da83c231a8b9e7fff937717c1a`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.26`
-        checked = `LIVE 2026-11-15 (collective)`
+        checked = `LIVE 2026-11-15 (collective) · code changed since`
         notes = text1 ) ).
 
     text1 = `IMPROVISED: Block->content inlining (app 217/401/402 precedent, CAPABILITIES 'Custom BlockBase blocks in a sap.uxap.ObjectPageLayout'). The original blocks/moreBlocks aggregations each hold a custom` &&
@@ -14888,26 +14884,25 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
             ` lazy-loading wrapper around a view, and ObjectPageSubSection.blocks/moreBlocks accept any sap.ui.core.Control, so each block's rendered content (a sap.ui.layout.form.SimpleForm) is inlined directly` &&
             ` here as a form:SimpleForm holding its core:Title, m:Label and m:Text children. Consequently all seven block controls (GoalsBlock, BlockPhoneNumber, BlockSocial, BlockAdresses, BlockMailing,` &&
             ` PersonalBlockPart1, PersonalBlockPart2) are absent from the port and seven form:SimpleForm controls with their core:Title, m:Label and m:Text content are present in their place. The blocks carry no`.
-    text1 = text1 && ` controller behaviour to port; the ObjectPageModel (employee.json) and the default products.json model the controller loads are never bound by the view, so neither is seeded. Typed IMPROVISED since` &&
-            ` 2026-08-23. CAPABILITIES' own row says "Declare the block→content substitution (IMPROVISED)", and the recipe's refinement is explicit that removing a control the original declares - even a` &&
-            ` zero-visual-output one - is a loss regardless of a pixel-identical render. 26 of the 31 sidecars citing that row carried NOTE, which hid a measurable loss: columnLayout is honoured only for a real` &&
-            ` BlockBase instance, so an inlined form falls back to automatic column assignment, and the block ids and view roots go with it. // NOTE: The controller's named 'buttons' JSONModel ({ text: 'working` &&
-            ` binding', icon: 'sap-icon://chain-link' }) is folded onto the one default model root (same-data prefix-drop): the fifth ObjectPageHeaderActionButton's text='{buttons>/text}' becomes the bound root` &&
-            ` field {/TEXT} seeded 'working binding', the sixth button's icon='{buttons>/icon}' becomes {/ICON} seeded 'sap-icon://chain-link' - same values, same leaf names, identical render. The sixth button's`.
-    text1 = text1 && ` composite text binding {path:'/text', model:'buttons', formatter:'.onFormat'} runs the controller formatter .onFormat, which ignores its input and returns the constant 'formatted link'; per the` &&
-            ` thin-frontend rule that result is computed in model_init and bound as {/FORMATTED_TEXT} (apps 009/010/022/092 formatter precedent). // NOTE: The ObjectPageHeader objectImageURI points at the` &&
-            ` sdk.openui5.org host (https://sdk.openui5.org/test-resources/sap/uxap/images/imageID_275314.png) per the offline asset-URL rule; the original uses the relative ./test-resources path (apps 244/262/263` &&
-            ` carry the same absolutization for the same image). Literal attribute values are not compared by structural-diff. // NOTE: Unverified in a running system: the breadcrumb m:Link press round-trip (event` &&
-            ` LINK2_PRESS) - the controller's handleLink2Press constant-text MessageToast is served via client->message_toast_display( 'Page 2 long link clicked' ) from on_event. **e2e-verified 2026-08-21**` &&
-            ` (nightly e2e interaction, meta/interactions/z2ui5_cl_smpc_app_416.mjs).`.
+    text1 = text1 && ` controller behaviour to port. Typed IMPROVISED since 2026-08-23. CAPABILITIES' own row says "Declare the block→content substitution (IMPROVISED)", and the recipe's refinement is explicit that` &&
+            ` removing a control the original declares - even a zero-visual-output one - is a loss regardless of a pixel-identical render. 26 of the 31 sidecars citing that row carried NOTE, which hid a measurable` &&
+            ` loss: columnLayout is honoured only for a real BlockBase instance, so an inlined form falls back to automatic column assignment, and the block ids and view roots go with it. // NOTE: The controller's` &&
+            ` named 'buttons' JSONModel ({ text: 'working binding', icon: 'sap-icon://chain-link' }) is folded onto the one default model root (same-data prefix-drop): the fifth ObjectPageHeaderActionButton's` &&
+            ` text='{buttons>/text}' becomes the bound root field {/TEXT} seeded 'working binding', the sixth button's icon='{buttons>/icon}' becomes {/ICON} seeded 'sap-icon://chain-link' - same values, same leaf` &&
+            ` names, identical render. The sixth button's composite text binding {path:'/text', model:'buttons', formatter:'.onFormat'} runs the controller formatter .onFormat, which returns the bound text in`.
+    text1 = text1 && ` upper case ('WORKING BINDING'); per the thin-frontend rule that result is computed in model_init with to_upper( ) and bound as {/FORMATTED_TEXT} (apps 009/010/022/092 formatter precedent). // NOTE:` &&
+            ` The ObjectPageHeader objectImageURI points at the sdk.openui5.org host (https://sdk.openui5.org/test-resources/sap/uxap/images/imageID_275314.png) per the offline asset-URL rule; the original uses` &&
+            ` the relative ./test-resources path (apps 244/262/263 carry the same absolutization for the same image). Literal attribute values are not compared by structural-diff. // NOTE: Unverified in a running` &&
+            ` system: the breadcrumb m:Link press round-trip (event LINK2_PRESS) - the controller's handleLink2Press constant-text MessageToast is served via client->message_toast_display( 'Page 2 long link` &&
+            ` clicked' ) from on_event. **e2e-verified 2026-08-21** (nightly e2e interaction, meta/interactions/z2ui5_cl_smpc_app_416.mjs).`.
     result = VALUE #( BASE result
       ( module = `sap.uxap`           control = `sap.uxap.ObjectPageHeader`             name = `ChildObjectPage`                                           class = `cl_smpc_app_416` path = `src/01/03/z2ui5_cl_smpc_app_416.clas.abap`
         score = 5
         score_tip = `Rating 5 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 1 reworked, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close` &&
                  ` look.`
-        src_ref = `0de93f844445c3da83c231a8b9e7fff937717c1a`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.26`
-        checked = `LIVE 2026-11-15 (collective)`
+        checked = `LIVE 2026-11-15 (collective) · code changed since`
         notes = text1 ) ).
 
     text1 = `IMPROVISED: Block->content inlining (app 188/178/161 precedent, CAPABILITIES 'Custom BlockBase blocks in a sap.uxap.ObjectPageLayout'). The original blocks/moreBlocks aggregations each hold a custom` &&
@@ -14916,18 +14911,18 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
             ` lazy-loading wrapper around a view, and ObjectPageSubSection.blocks/moreBlocks accept any sap.ui.core.Control, so each block's rendered content (a sap.ui.layout.form.SimpleForm) is inlined directly` &&
             ` here as a form:SimpleForm holding its core:Title, m:Label and m:Text children. Consequently all seven block controls (GoalsBlock, BlockPhoneNumber, BlockSocial, BlockAdresses, BlockMailing,` &&
             ` PersonalBlockPart1, PersonalBlockPart2) are absent from the port and seven form:SimpleForm controls with their core:Title, m:Label and m:Text content are present in their place (the m:Label count`.
-    text1 = text1 && ` rises from 3 to 15). The blocks carry no controller behaviour to port; the ObjectPageModel (employee.json) the controller loads is never bound by the view, so no default model is seeded. Typed` &&
-            ` IMPROVISED since 2026-08-23. CAPABILITIES' own row says "Declare the block→content substitution (IMPROVISED)", and the recipe's refinement is explicit that removing a control the original declares -` &&
-            ` even a zero-visual-output one - is a loss regardless of a pixel-identical render. 26 of the 31 sidecars citing that row carried NOTE, which hid a measurable loss: columnLayout is honoured only for a` &&
-            ` real BlockBase instance, so an inlined form falls back to automatic column assignment, and the block ids and view roots go with it.`.
+    text1 = text1 && ` rises from 3 to 15). The blocks carry no controller behaviour to port. Typed IMPROVISED since 2026-08-23. CAPABILITIES' own row says "Declare the block→content substitution (IMPROVISED)", and the` &&
+            ` recipe's refinement is explicit that removing a control the original declares - even a zero-visual-output one - is a loss regardless of a pixel-identical render. 26 of the 31 sidecars citing that row` &&
+            ` carried NOTE, which hid a measurable loss: columnLayout is honoured only for a real BlockBase instance, so an inlined form falls back to automatic column assignment, and the block ids and view roots` &&
+            ` go with it.`.
     result = VALUE #( BASE result
       ( module = `sap.uxap`           control = `sap.uxap.ObjectPageHeader`             name = `KPIObjectPageHeader`                                       class = `cl_smpc_app_217` path = `src/01/03/z2ui5_cl_smpc_app_217.clas.abap`
         score = 4
         score_tip = `Rating 4 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 1 reworked, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close` &&
                  ` look.`
-        src_ref = `61b67281830ed7f71376e33b695c33a58d8f01b2`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.26`
-        checked = `LIVE 2026-11-15 (collective)`
+        checked = `LIVE 2026-11-15 (collective) · code changed since`
         notes = text1 ) ).
 
     text1 = `NOTE: handleSCBtnPress branches on the breakpoint - DynamicSideContent.toggle( ) on S, setShowSideContent( true ) everywhere else - and the port branches with it since 2026-08-21, driving toggle( )` &&
@@ -14935,33 +14930,28 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
             ` S'. They do not fold: setShowSideContent re-derives the control's private visibility pair through _setResizeData( S ), which puts _SCVisible back to (sideContentVisibility === AlwaysShow) - false,` &&
             ` since the default is ShowAboveS - and _MCVisible to true, so _changeGridState keeps the MAIN content on screen and the side content never appears. toggle( ) is the branch that swaps the pair. On S` &&
             ` the port therefore showed nothing while hiding the open button in the same round-trip, with SET_FOCUS pointing at a Close button inside the invisible side content - a dead end until the viewport was` &&
-            ` resized. Same defect as apps 344 and 138. // NOTE: style.css (.sapUiTheme-sap_bluecrystal .sapUiDSC gets background-color rgb(242, 248, 252) - a blue-crystal-theme-only rule) is injected through a`.
-    text1 = text1 && ` core:HTML <style> leaf, so the port adds one core:HTML control the original view does not have - abap2UI5 ships no separate stylesheet. The CSS braces are escaped \{ \} in a backtick literal so the` &&
-            ` XMLView parser does not read them as bindings (app 344 precedent). // NOTE: The controller's JSONModel (SharedJSONData/employee.json, set as the named 'ObjectPageModel') is never bound by any control` &&
-            ` in this view - every text is a literal - so the port seeds no model data and has no model_init (app 217/260 precedent); the two bound flags are control state, seeded inline in main. // NOTE: The` &&
-            ` three image assets point at the sdk.openui5.org host per the offline asset-URL rule - https://sdk.openui5.org/test-resources/sap/uxap/images/imageID_273624.png (objectImageURI), twitterIcon.png and` &&
-            ` linkedInIcon.png (the two m:Image src values); the original uses relative test-resources paths (app 263 precedent). // NOTE: The original's empty blocks and moreBlocks aggregation tags on the` &&
-            ` paymentSubSection ObjectPageSubSection are not written - they hold no children, and aggregation elements are optional in XML (ignored by the structural diff). The side content's long Lorem Text keeps`.
-    text1 = text1 && ` the original wording verbatim with the XML attribute's line breaks and tab indentation normalized to single spaces, as an XML attribute-value parser would (app 344 precedent). // NOTE: Unverified in` &&
-            ` a running system: the breakpointChanged round-trip transporting currentBreakpoint and recomputing the open button's bound visible flag, the showSideContent flip on the two press round-trips, and the` &&
-            ` SET_FOCUS follow-up on the openSideContentBtn / closeSideContentBtn ids. The breakpointChanged transport and the showSideContent flip use the same wiring that is e2e-verified on app 267 and live on` &&
-            ` apps 138/344. **e2e-verified 2026-08-21** (nightly e2e interaction, meta/interactions/z2ui5_cl_smpc_app_417.mjs). // NOTE: Both handleSCBtnPress and handleSideContentHide branch on the CURRENT` &&
-            ` breakpoint, and the port reproduced neither branch reliably until 2026-08-24. (a) breakpoint was written only in the BP_CHANGED round-trip, and that event provably never fires on the first` &&
-            ` measurement - _setBreakpointFromWidth guards the fire with ``if (sCurrentBreakpoint !== undefined)`` and _currentBreakpoint is undefined until that very call. An app OPENED at a small viewport (a`.
-    text1 = text1 && ` phone, where nothing ever resizes) therefore kept breakpoint initial forever and took the non-S leg every time, which is exactly the dead end the S branch exists to avoid. at_breakpoint_s( ) now` &&
-            ` falls back to the server-side device mirror, client->get( )-s_device-resize-width <= 720, which is the control's own S_M_BREAKPOINT; containerQuery is true, so the control measures its CONTAINER,` &&
-            ` which can never be wider than the window - so window <= 720 implies S, and the converse is what breakpointChanged still reports. (b) handleSideContentHide's own S branch (toggle( ) rather than` &&
-            ` setShowSideContent( abap_false )) was dropped entirely. It matters past the close: toggle( ) reaches its swap through setShowSideContent( true, true ), leaving the PROPERTY true, while` &&
-            ` setShowSideContent( abap_false ) leaves it false - so after a close at S and a resize up to M/L the original's isSideContentVisible( ) still reports true and the side content returns, where the port` &&
-            ` left it hidden next to a re-shown open button.`.
+            ` resized. Same defect as apps 344 and 138. // NOTE: The three image assets point at the sdk.openui5.org host per the offline asset-URL rule -`.
+    text1 = text1 && ` https://sdk.openui5.org/test-resources/sap/uxap/images/imageID_273624.png (objectImageURI), twitterIcon.png and linkedInIcon.png (the two m:Image src values); the original uses relative` &&
+            ` test-resources paths (app 263 precedent). // NOTE: The side content's long Lorem Text keeps the original wording verbatim with the XML attribute's line breaks and tab indentation normalized to single` &&
+            ` spaces, as an XML attribute-value parser would (app 344 precedent). // NOTE: Unverified in a running system: the breakpointChanged round-trip transporting currentBreakpoint and recomputing the open` &&
+            ` button's bound visible flag, the showSideContent flip on the two press round-trips, and the SET_FOCUS follow-up on the openSideContentBtn / closeSideContentBtn ids. The breakpointChanged transport` &&
+            ` and the showSideContent flip use the same wiring that is e2e-verified on app 267 and live on apps 138/344. **e2e-verified 2026-08-21** (nightly e2e interaction,` &&
+            ` meta/interactions/z2ui5_cl_smpc_app_417.mjs). // NOTE: Both handleSCBtnPress and handleSideContentHide branch on the CURRENT breakpoint, and the port reproduced neither branch reliably until`.
+    text1 = text1 && ` 2026-08-24. (a) breakpoint was written only in the BP_CHANGED round-trip, and that event provably never fires on the first measurement - _setBreakpointFromWidth guards the fire with ``if` &&
+            ` (sCurrentBreakpoint !== undefined)`` and _currentBreakpoint is undefined until that very call. An app OPENED at a small viewport (a phone, where nothing ever resizes) therefore kept breakpoint` &&
+            ` initial forever and took the non-S leg every time, which is exactly the dead end the S branch exists to avoid. at_breakpoint_s( ) now falls back to the server-side device mirror, client->get(` &&
+            ` )-s_device-resize-width <= 720, which is the control's own S_M_BREAKPOINT; containerQuery is true, so the control measures its CONTAINER, which can never be wider than the window - so window <= 720` &&
+            ` implies S, and the converse is what breakpointChanged still reports. (b) handleSideContentHide's own S branch (toggle( ) rather than setShowSideContent( abap_false )) was dropped entirely. It matters` &&
+            ` past the close: toggle( ) reaches its swap through setShowSideContent( true, true ), leaving the PROPERTY true, while setShowSideContent( abap_false ) leaves it false - so after a close at S and a`.
+    text1 = text1 && ` resize up to M/L the original's isSideContentVisible( ) still reports true and the side content returns, where the port left it hidden next to a re-shown open button.`.
     result = VALUE #( BASE result
       ( module = `sap.uxap`           control = `sap.uxap.ObjectPageHeader`             name = `ObjectPageDynamicSideContentBtn`                           class = `cl_smpc_app_417` path = `src/01/03/z2ui5_cl_smpc_app_417.clas.abap`
         score = 5
         score_tip = `Rating 5 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 0 reworked, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close` &&
                  ` look.`
-        src_ref = `0de93f844445c3da83c231a8b9e7fff937717c1a`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.26`
-        checked = `LIVE 2026-11-15 (collective)`
+        checked = `LIVE 2026-11-15 (collective) · code changed since`
         notes = text1 ) ).
 
     text1 = `IMPROVISED: Block->content inlining (app 217/188/161 precedent, CAPABILITIES 'Custom BlockBase blocks in a sap.uxap.ObjectPageLayout'). The original blocks/moreBlocks aggregations each hold a custom` &&
@@ -14970,32 +14960,30 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
             ` lazy-loading wrapper around a view, and ObjectPageSubSection.blocks/moreBlocks accept any sap.ui.core.Control, so each block's rendered content (a sap.ui.layout.form.SimpleForm) is inlined directly` &&
             ` here as a form:SimpleForm holding its core:Title, m:Label and m:Text children. Consequently all seven block controls (GoalsBlock, BlockPhoneNumber, BlockSocial, BlockAdresses, BlockMailing,` &&
             ` PersonalBlockPart1, PersonalBlockPart2) and their columnLayout attribute are absent from the port and seven form:SimpleForm controls with their core:Title, m:Label and m:Text content are present in`.
-    text1 = text1 && ` their place (the m:Label count rises from 4 to 16, the m:Text count from 1 to 13). The ObjectPageModel (SharedJSONData/employee.json) the controller loads is never bound by the view or the inlined` &&
-            ` blocks, so it is not reproduced. Typed IMPROVISED since 2026-08-23. CAPABILITIES' own row says "Declare the block→content substitution (IMPROVISED)", and the recipe's refinement is explicit that` &&
-            ` removing a control the original declares - even a zero-visual-output one - is a loss regardless of a pixel-identical render. 26 of the 31 sidecars citing that row carried NOTE, which hid a measurable` &&
-            ` loss: columnLayout is honoured only for a real BlockBase instance, so an inlined form falls back to automatic column assignment, and the block ids and view roots go with it. // NOTE: Named-model` &&
-            ` fold, pure prefix-drop rendering identically: the controller's inline 'buttons' JSONModel ({text: 'working binding', icon: 'sap-icon://chain-link'}) is flattened into the one default model - the` &&
-            ` fifth ObjectPageHeaderActionButton's text='{buttons>/text}' becomes the root binding {/TEXT} (value 'working binding') and the sixth one's icon='{buttons>/icon}' becomes {/ICON} (value`.
-    text1 = text1 && ` 'sap-icon://chain-link'). The sixth button's text binding-info {path:'/text', model:'buttons', formatter:'.onFormat'} goes through the controller formatter .onFormat, which returns the constant` &&
-            ` 'formatted link' regardless of input; per the thin-frontend rule that result is computed in model_init and bound as {/FORMATTED_TEXT}. The controller's third model (SharedJSONData/products.json as` &&
-            ` the OneWay default model) is seeded verbatim as the productcollection table for the Popover fragment's List. // NOTE: Popover anchoring: the original controller opens each ResponsivePopover fragment` &&
-            ` with oPopover.openBy(oEvent.getParameter('domRef')) - the DOM element of the pressed title-arrow (titleSelectorPress) resp. lock marker (markLockedPress) inside the ObjectPageHeader. abap2UI5's` &&
-            ` popover_display anchors by control id, so both wires transport the event source's control id via $event.oSource.sId and the popovers open by the ObjectPageHeader control (id headerForTest) instead of` &&
-            ` the exact icon DOM element - same placement='Bottom', slightly coarser anchor. The fragments themselves (Popover.fragment.xml, PopoverLock.fragment.xml) are rebuilt 1:1 as core:FragmentDefinition`.
-    text1 = text1 && ` chains shown via popover_display. // NOTE: Round-trip behaviour unverified in a running system: the two anchored ResponsivePopover opens (TITLE_SELECTOR via titleSelectorPress, MARK_LOCKED via` &&
-            ` markLockedPress, both anchored at $event.oSource.sId), the ITEM_SELECT selectionChange round-trip that closes the popover via follow_up_action popover_close (the INTENT of handleItemSelect (selecting` &&
-            ` an item closes the popover). Not literally 1:1: the original's handler reads this._oPopover, which its controller never assigns - it only ever sets _oPopoverPromise and _oPopoverLock - so upstream` &&
-            ` the handler throws a TypeError and the popover stays open. The port's behaviour is the intended one; the word '1:1' was wrong and is corrected 2026-08-21), and the LINK1/LINK2 breadcrumb Link press` &&
-            ` toasts ('Page 1 a very long link clicked' / 'Page 2 long link clicked'). **e2e-verified 2026-08-21** (nightly e2e interaction, meta/interactions/z2ui5_cl_smpc_app_415.mjs). // NOTE: The header's` &&
-            ` objectImageURI is re-hosted: the view carries the demo-kit-relative './test-resources/sap/uxap/images/imageID_275314.png', which an abap2UI5 app has no document root to resolve against, so the port`.
-    text1 = text1 && ` serves it from https://sdk.openui5.org/test-resources/sap/uxap/images/. The sibling ports 413 and 417 declare exactly this and 415 did not - only an inline comment recorded it, and data-fidelity` &&
-            ` tolerates the absolutization, so nothing else would have said so. Added 2026-08-21.`.
+    text1 = text1 && ` their place (the m:Label count rises from 4 to 16, the m:Text count from 1 to 13). Typed IMPROVISED since 2026-08-23. CAPABILITIES' own row says "Declare the block→content substitution (IMPROVISED)",` &&
+            ` and the recipe's refinement is explicit that removing a control the original declares - even a zero-visual-output one - is a loss regardless of a pixel-identical render. 26 of the 31 sidecars citing` &&
+            ` that row carried NOTE, which hid a measurable loss: columnLayout is honoured only for a real BlockBase instance, so an inlined form falls back to automatic column assignment, and the block ids and` &&
+            ` view roots go with it. // NOTE: Named-model fold, pure prefix-drop rendering identically: the controller's inline 'buttons' JSONModel ({text: 'working binding', icon: 'sap-icon://chain-link'}) is` &&
+            ` flattened into the one default model - the fifth ObjectPageHeaderActionButton's text='{buttons>/text}' becomes the root binding {/TEXT} (value 'working binding') and the sixth one's` &&
+            ` icon='{buttons>/icon}' becomes {/ICON} (value 'sap-icon://chain-link'). The sixth button's text binding-info {path:'/text', model:'buttons', formatter:'.onFormat'} goes through the controller`.
+    text1 = text1 && ` formatter .onFormat, which returns the constant 'formatted link' regardless of input; per the thin-frontend rule that result is computed in model_init and bound as {/FORMATTED_TEXT}. The controller's` &&
+            ` second model (SharedJSONData/products.json as the OneWay default model) is seeded verbatim as the productcollection table for the Popover fragment's List. // NOTE: Popover anchoring: the original` &&
+            ` controller opens each ResponsivePopover fragment with oPopover.openBy(oEvent.getParameter('domRef')) - the DOM element of the pressed title-arrow (titleSelectorPress) resp. lock marker` &&
+            ` (markLockedPress) inside the ObjectPageHeader. abap2UI5's popover_display anchors by control id, so both wires transport the event source's control id via $event.oSource.sId and the popovers open by` &&
+            ` the ObjectPageHeader control (id headerForTest) instead of the exact icon DOM element - same placement='Bottom', slightly coarser anchor. The fragments themselves (Popover.fragment.xml,` &&
+            ` PopoverLock.fragment.xml) are rebuilt 1:1 as core:FragmentDefinition chains shown via popover_display. // NOTE: Event wiring: titleSelectorPress (TITLE_SELECTOR) and markLockedPress (MARK_LOCKED) are`.
+    text1 = text1 && ` round-trips that open the two anchored ResponsivePopovers; the List's selectionChange (ITEM_SELECT) is a round-trip answered with follow_up_action popover_close, where the original's handleItemSelect` &&
+            ` closes the popover on the client - same result, selecting an item closes it; the two breadcrumb Link presses (LINK1 / LINK2) answer with the original's toasts ('Page 1 a very long link clicked' /` &&
+            ` 'Page 2 long link clicked'). All five are driven by meta/interactions/z2ui5_cl_smpc_app_415.mjs. // NOTE: The header's objectImageURI is re-hosted: the view carries the demo-kit-relative` &&
+            ` './test-resources/sap/uxap/images/imageID_275314.png', which an abap2UI5 app has no document root to resolve against, so the port serves it from` &&
+            ` https://sdk.openui5.org/test-resources/sap/uxap/images/. The sibling ports 413 and 417 declare exactly this and 415 did not - only an inline comment recorded it, and data-fidelity tolerates the` &&
+            ` absolutization, so nothing else would have said so. Added 2026-08-21.`.
     result = VALUE #( BASE result
       ( module = `sap.uxap`           control = `sap.uxap.ObjectPageHeader`             name = `ObjectPageHeaderWithAllControls`                           class = `cl_smpc_app_415` path = `src/01/03/z2ui5_cl_smpc_app_415.clas.abap`
         score = 5
         score_tip = `Rating 5 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 1 reworked, reviewed, live-test). 1 = simple faithful 1:1, 5 = complex / reworked / worth` &&
                  ` a close look.`
-        src_ref = `0de93f844445c3da83c231a8b9e7fff937717c1a`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.26`
         checked = `LIVE 2026-11-15 (collective)`
         notes = text1 ) ).
@@ -15005,25 +14993,24 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
             ` personal:BlockMailing (id mailing, columnLayout=1), personal:PersonalBlockPart1 (id part1, columnLayout=1) and personal:PersonalBlockPart2 (id part2, columnLayout=1). A BlockBase is only a` &&
             ` lazy-loading wrapper around a view, and ObjectPageSubSection.blocks/moreBlocks accept any sap.ui.core.Control, so each block's rendered content (a sap.ui.layout.form.SimpleForm) is inlined directly` &&
             ` here as a form:SimpleForm holding its core:Title, m:Label and m:Text children. Consequently all seven block controls (GoalsBlock, BlockPhoneNumber, BlockSocial, BlockAdresses, BlockMailing,` &&
-            ` PersonalBlockPart1, PersonalBlockPart2) are absent from the port and seven form:SimpleForm controls with their core:Title, m:Label and m:Text content are present in their place. The blocks carry no`.
-    text1 = text1 && ` controller behaviour to port; the named ObjectPageModel (SharedJSONData/employee.json) the controller loads is never bound by the view or the blocks, so no default model is seeded and the port is` &&
-            ` init-only (no model_init, no on_event). Typed IMPROVISED since 2026-08-23. CAPABILITIES' own row says "Declare the block→content substitution (IMPROVISED)", and the recipe's refinement is explicit` &&
-            ` that removing a control the original declares - even a zero-visual-output one - is a loss regardless of a pixel-identical render. 26 of the 31 sidecars citing that row carried NOTE, which hid a` &&
-            ` measurable loss: columnLayout is honoured only for a real BlockBase instance, so an inlined form falls back to automatic column assignment, and the block ids and view roots go with it. // NOTE: The` &&
-            ` three social-icon image assets (linkedInIcon.png, facebookIcon.png, twitterIcon.png) use the sample's relative './test-resources/sap/uxap/images/...' src paths; rewritten to the absolute` &&
-            ` sdk.openui5.org host ('https://sdk.openui5.org/test-resources/sap/uxap/images/linkedInIcon.png' etc.) per the offline asset-URL rule (app 200/262 precedent). Same assets, literal src values only -`.
-    text1 = text1 && ` structural-diff compares literal attribute names, not values. // NOTE: Rendering not yet verified in a running system: the port is init-only and fully static (no bindings, no events, no round-trip),` &&
-            ` so the open behaviours are render-time only - the ObjectPageHeader navigationBar Bar, the showPlaceholder=true Circle placeholder avatar (no objectImageURI is set), showTitleInHeaderContent=true and` &&
-            ` the always/snapped visibility flags (isObjectTitleAlwaysVisible/isObjectSubtitleAlwaysVisible=false, isActionAreaAlwaysVisible=true) are unverified live. The module covers the boot-and-render half` &&
-            ` only - it asserts the layout is visible, the header title contains Rowan Atkinson, and the layout contains Bangalore, India and 2014 Goals Plan. None of the five header flags listed above is` &&
-            ` asserted, and it never touches the navigationBar Bar, the placeholder avatar or the two action buttons. **e2e-verified 2026-08-16** (nightly e2e interaction,` &&
-            ` meta/interactions/z2ui5_cl_smpc_app_413.mjs).`.
+            ` PersonalBlockPart1, PersonalBlockPart2) are absent from the port and seven form:SimpleForm controls with their core:Title, m:Label and m:Text content are present in their place. Neither the blocks`.
+    text1 = text1 && ` nor the sample's own (empty) controller carry a model or a behaviour to port, so the port is init-only (no model_init, no on_event). Typed IMPROVISED since 2026-08-23. CAPABILITIES' own row says` &&
+            ` "Declare the block→content substitution (IMPROVISED)", and the recipe's refinement is explicit that removing a control the original declares - even a zero-visual-output one - is a loss regardless of` &&
+            ` a pixel-identical render. 26 of the 31 sidecars citing that row carried NOTE, which hid a measurable loss: columnLayout is honoured only for a real BlockBase instance, so an inlined form falls back` &&
+            ` to automatic column assignment, and the block ids and view roots go with it. // NOTE: The three social-icon image assets (linkedInIcon.png, facebookIcon.png, twitterIcon.png) use the sample's` &&
+            ` relative './test-resources/sap/uxap/images/...' src paths; rewritten to the absolute sdk.openui5.org host ('https://sdk.openui5.org/test-resources/sap/uxap/images/linkedInIcon.png' etc.) per the` &&
+            ` offline asset-URL rule (app 200/262 precedent). Same assets, literal src values only - structural-diff compares literal attribute names, not values. // NOTE: Rendering not yet verified in a running`.
+    text1 = text1 && ` system: the port is init-only and fully static (no bindings, no events, no round-trip), so the open behaviours are render-time only - the ObjectPageHeader navigationBar Bar, the showPlaceholder=true` &&
+            ` Circle placeholder avatar (no objectImageURI is set), showTitleInHeaderContent=true and the always/snapped visibility flags (isObjectTitleAlwaysVisible/isObjectSubtitleAlwaysVisible=false,` &&
+            ` isActionAreaAlwaysVisible=true) are unverified live. The module covers the boot-and-render half only - it asserts the layout is visible, the header title contains Rowan Atkinson, and the layout` &&
+            ` contains Bangalore, India and 2014 Goals Plan. None of the five header flags listed above is asserted, and it never touches the navigationBar Bar, the placeholder avatar or the two action buttons.` &&
+            ` **e2e-verified 2026-08-16** (nightly e2e interaction, meta/interactions/z2ui5_cl_smpc_app_413.mjs).`.
     result = VALUE #( BASE result
       ( module = `sap.uxap`           control = `sap.uxap.ObjectPageHeader`             name = `ProfileObjectPageHeader`                                   class = `cl_smpc_app_413` path = `src/01/03/z2ui5_cl_smpc_app_413.clas.abap`
         score = 4
         score_tip = `Rating 4 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 1 reworked, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close` &&
                  ` look.`
-        src_ref = `0de93f844445c3da83c231a8b9e7fff937717c1a`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.26`
         checked = `LIVE 2026-11-15 (collective)`
         notes = text1 ) ).
@@ -15055,13 +15042,10 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
     result = VALUE #( BASE result
       ( module = `sap.uxap`           control = `sap.uxap.ObjectPageHeaderContent`      name = `HeaderContent`                                             class = `cl_smpc_app_216` path = `src/01/03/z2ui5_cl_smpc_app_216.clas.abap`
         score = 2
-        score_tip = `Rating 2 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 1 noted, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close look.`
-        src_ref = `61b67281830ed7f71376e33b695c33a58d8f01b2`
+        score_tip = `Rating 2 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.30`
-        checked = `LIVE 2026-11-15 (collective)`
-        notes = `NOTE: The view is a 1:1 static rebuild - every ObjectStatus/ObjectNumber/Label/Text/ProgressIndicator/ObjectAttribute/Button/Tokenizer value is a literal, exactly as in the original` &&
-                 ` ObjectPageHeaderContent view.xml. The sample's controller loads sap/uxap/sample/SharedJSONData/employee.json into a named 'ObjectPageModel', but the view never binds a single field from it (all` &&
-                 ` header content is hard-coded in the XML), so the port carries no model_init - omitting a dead model changes nothing in the rendered view.` ) ).
+        checked = `LIVE 2026-11-15 (collective)` ) ).
 
     text1 = `IMPROVISED: Block->content inlining (app 178/161 precedent, CAPABILITIES 'Custom BlockBase blocks in a sap.uxap.ObjectPageLayout'): the original blocks aggregations each hold a custom BlockBase` &&
             ` control goals:GoalsBlock (from the sample's SharedBlocks JS, xmlns:goals='sap.uxap.sample.SharedBlocks.goals'), used 4 times in the four ObjectPageSubSection blocks aggregations. A BlockBase is only` &&
@@ -15086,27 +15070,22 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         post171 = `the sap.m.Avatar control (since UI5 1.73) is newer than 1.71 but kept for the 1:1 port - the app needs a UI5 release >= 1.73 to render it. @since verified in sap/m/Avatar.js:99 (control-level, which` &&
                  ` the member-level property gate never saw).` ) ).
 
-    text1 = `IMPROVISED: Block->content inlining (app 217/401/402/416 precedent, CAPABILITIES 'Custom BlockBase blocks in a sap.uxap.ObjectPageLayout'). All fifteen blocks aggregations hold one` &&
-            ` sample:mySimpleBlock each - a BlockBase wrapper whose only job is to lazy-load the static view/blocks/mySimpleBlock.view.xml. That view is a forms:SimpleForm (maxContainerCols 2,` &&
-            ` ResponsiveGridLayout, editable false) with a Label 'Content' and a Text 'some content goes here...', and it is inlined into each of the fifteen. That is the whole missing/extra pairing:` &&
-            ` forms:SimpleForm 2 vs 15, Label / Text 2 vs 0 against m:Label / m:Text 0 vs 15 - the block view defaults to xmlns="sap.m" while the port's one view defaults to sap.uxap, so the same controls carry a` &&
-            ` prefix, and the archived-once template is emitted fifteen times. Typed IMPROVISED since 2026-08-23. CAPABILITIES' own row says "Declare the block→content substitution (IMPROVISED)", and the recipe's` &&
-            ` refinement is explicit that removing a control the original declares - even a zero-visual-output one - is a loss regardless of a pixel-identical render. 26 of the 31 sidecars citing that row carried`.
-    text1 = text1 && ` NOTE, which hid a measurable loss: columnLayout is honoured only for a real BlockBase instance, so an inlined form falls back to automatic column assignment, and the block ids and view roots go with` &&
-            ` it. // NOTE: view/blocks/myBlock.view.xml is DEAD in this sample: AnchorBar.view.xml references only sample:mySimpleBlock, never sample:myBlock. Its core:Title 'my Block' is the whole core:Title 1 vs` &&
-            ` 0 line, and its own Label / Text are one of the two counted pairs. Nothing was dropped from the rendered page. // NOTE: mySimpleBlock.view.xml wraps its SimpleForm in an <html:div style="font-size:` &&
-            ` 0.875rem;"> from the XHTML namespace. abap2UI5 serves sap.* controls, not raw XHTML, so the wrapper and its inline font-size go; the form itself renders identically. Each block view also carries` &&
-            ` width="100%" on its own mvc:View root (the View.width line) - the port has one view, and its root carries the sample's height="100%" instead. // NOTE: the sample's subject is what the anchor bar does`.
-    text1 = text1 && ` with FIFTEEN sections: section 2 has no subsection at all (an anchor without a target), sections 1 has two, and nine of the fifteen give their single subsection the title " " - a single space, which` &&
-            ` is what keeps the subsection title row empty while the anchor still reads 'Section n'. All of that is carried literally, trailing blanks included ('Subsection 1.1 ', 'Subsection 4.1 '), because it is` &&
-            ` the point. Only the first seven sections and their subsections carry ids in the original; so do they here. // NOTE: the fifteen BlockBase ids (bbt1..bbt5, b1..b10) have no counterpart: they identify` &&
-            ` the wrapper control the port inlines away, and nothing in the sample addresses them.`.
+    text1 = `IMPROVISED: Block->content inlining (CAPABILITIES 'Custom BlockBase blocks in a sap.uxap.ObjectPageLayout'). All fifteen blocks aggregations hold one sample:mySimpleBlock each - a BlockBase wrapper` &&
+            ` whose only job is to lazy-load the static view/blocks/mySimpleBlock.view.xml. That view is a forms:SimpleForm (maxContainerCols 2, ResponsiveGridLayout, editable false) with a Label 'Content' and a` &&
+            ` Text 'some content goes here...', and it is inlined into each of the fifteen, so the template the original holds once is emitted fifteen times. The BlockBase itself is lost: columnLayout is honoured` &&
+            ` only for a real BlockBase instance, so an inlined form falls back to automatic column assignment, and the block ids and view roots go with it. // NOTE: mySimpleBlock.view.xml wraps its SimpleForm in` &&
+            ` an <html:div style="font-size: 0.875rem;"> from the sap.html namespace. abap2UI5 serves controls, not native HTML elements, so the wrapper and its inline font-size go; the form itself renders` &&
+            ` identically. Each block view also carries width="100%" on its own mvc:View root (the View.width line) - the port has one view, and its root carries the sample's height="100%" instead. // NOTE: the`.
+    text1 = text1 && ` sample's subject is what the anchor bar does with FIFTEEN sections: section 2 has no subsection at all (an anchor without a target), sections 1 has two, and nine of the fifteen give their single` &&
+            ` subsection the title " " - a single space, which is what keeps the subsection title row empty while the anchor still reads 'Section n'. All of that is carried literally, trailing blanks included` &&
+            ` ('Subsection 1.1 ', 'Subsection 4.1 '), because it is the point. Only the first seven sections and their subsections carry ids in the original; so do they here. // NOTE: the fifteen BlockBase ids` &&
+            ` (bbt1..bbt5, b1..b10) have no counterpart: they identify the wrapper control the port inlines away, and nothing in the sample addresses them.`.
     result = VALUE #( BASE result
       ( module = `sap.uxap`           control = `sap.uxap.ObjectPageLayout`             name = `AnchorBar`                                                 class = `cl_smpc_app_586` path = `src/01/03/z2ui5_cl_smpc_app_586.clas.abap`
         score = 5
         score_tip = `Rating 5 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 1 reworked, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close` &&
                  ` look.`
-        src_ref = `0de93f844445c3da83c231a8b9e7fff937717c1a`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.26`
         checked = `LIVE 2026-11-15 (collective)`
         notes = text1 ) ).
@@ -15234,26 +15213,17 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
             ` show ) (app 005/401 idiom). // NOTE: GoalsBlock.view.json's Image points at http://www.sap.com/global/ui/images/global/sap-logo.png - a marketing asset on a non-UI5 host, over plain http, which the`.
     text1 = text1 && ` repo's asset rule does not allow a port to carry. It is replaced by ``logo_ui5.png`` on the sanctioned sdk.openui5.org host (/resources/sap/ui/documentation/sdk/images/logo_ui5.png), which is the` &&
             ` only asset value in this port that the sample's own files do not carry; the sample's point (that a JSON view can declare an Image at all) is unaffected. The remaining three assets` &&
-            ` (imageID_275314.png, linkedin.png, Twitter.png) point at sdk.openui5.org per the offline asset-URL rule; the original writes them relative. // POST-1.71:` &&
-            ` sap.uxap.ObjectPageAccessibleLandmarkInfo.headerContentLabel is @since 1.127.0 - newer than the 1.71 floor but kept for the 1:1 port, since the sample sets every one of the eleven landmark properties` &&
-            ` precisely to show what the aggregation does. The app needs a UI5 release >= 1.127 for that one label to be applied; the other ten work from 1.61. // NOTE: toggleFooter does` &&
-            ` oObjectPageLayout.setShowFooter(!getShowFooter()) on the third ObjectPageHeaderActionButton. showFooter IS a bindable property, so the port binds it two-way and flips the ABAP flag in on_event rather`.
-    text1 = text1 && ` than calling the setter through a frontend action - the bindable-property-beats-frontend-action rule (app 401 precedent). The showFooter attribute is therefore present where the original view does` &&
-            ` not write it, and the footer starts hidden as it does in the original. // NOTE: showEditHeaderButton='true' is set but editHeaderButtonPress is NOT wired in this sample's view, even though the` &&
-            ` controller defines handleEditBtnPress - upstream the edit-header button therefore does nothing. The port carries the same: the property is set, no handler is attached. // NOTE: not yet verified in a` &&
-            ` running system: the four sections in the anchor bar, the three block buttons and the footer toggle. **e2e-verified 2026-08-25** (nightly e2e interaction, meta/interactions/z2ui5_cl_smpc_app_589.mjs).`.
+            ` (imageID_275314.png, linkedin.png, Twitter.png) point at sdk.openui5.org per the offline asset-URL rule; the original writes them relative. // NOTE: onInit loads SharedJSONData/HRData.json as the` &&
+            ` named model 'ObjectPageModel', for 'any block that binds to it' - none of the four goals blocks binds anything, so the model has no reader and is not ported.`.
     result = VALUE #( BASE result
-      ( module = `sap.uxap`           control = `sap.uxap.ObjectPageLayout`             name = `ObjectPageBlockViewTypes`                                  class = `cl_smpc_app_589` path = `src/02/03/z2ui5_cl_smpc_app_589.clas.abap`
+      ( module = `sap.uxap`           control = `sap.uxap.ObjectPageLayout`             name = `ObjectPageBlockViewTypes`                                  class = `cl_smpc_app_589` path = `src/01/03/z2ui5_cl_smpc_app_589.clas.abap`
         score = 5
-        score_tip = `Rating 5 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 2 reworked, reviewed, live-test). 1 = simple faithful 1:1, 5 = complex / reworked / worth` &&
-                 ` a close look.`
-        src_ref = `0de93f844445c3da83c231a8b9e7fff937717c1a`
+        score_tip = `Rating 5 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 2 reworked, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close` &&
+                 ` look.`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.26`
-        is_post171 = abap_true
-        checked = `LIVE 2026-11-15 (collective)`
-        notes = text1
-        post171 = `sap.uxap.ObjectPageAccessibleLandmarkInfo.headerContentLabel is @since 1.127.0 - newer than the 1.71 floor but kept for the 1:1 port, since the sample sets every one of the eleven landmark properties` &&
-                 ` precisely to show what the aggregation does. The app needs a UI5 release >= 1.127 for that one label to be applied; the other ten work from 1.61.` ) ).
+        checked = `LIVE 2026-11-15 (collective) · code changed since`
+        notes = text1 ) ).
 
     text1 = `NOTE: Block->content inlining (app 401/416 precedent): the six 'Personal n' sections each hold one blockcolor:BlockBlue, a BlockBase around blocks/BlockBlue.view.xml whose entire body is <html:div` &&
             ` style="height:4em; background-color: #A9EAFF ; padding: 1rem">Arbitrary block content...</html:div>. abap2UI5 serves sap.* controls, not raw XHTML, so the div and its inline style go and the sentence` &&
@@ -15275,7 +15245,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         score = 5
         score_tip = `Rating 5 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 1 reworked, reviewed, live-test). 1 = simple faithful 1:1, 5 = complex / reworked / worth` &&
                  ` a close look.`
-        src_ref = `0de93f844445c3da83c231a8b9e7fff937717c1a`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.26`
         is_post171 = abap_true
         checked = `LIVE 2026-11-15 (collective)`
@@ -15297,14 +15267,15 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
             ` avatar and the headerContent avatar (displaySize='L'). Needs a UI5 runtime >= 1.73. // NOTE: the sample declares three namespace prefixes - personal:, employment: and blockcolor: - that all resolve`.
     text1 = text1 && ` to the SAME package, sap.uxap.sample.ObjectPageFormLayout.controller.blocks. They are naming, not structure; the port names each inlined block in a comment instead. // NOTE: the two breadcrumb Links` &&
             ` call handleLink1Press / handleLink2Press, both constant-text MessageToasts, so they are wired round-trip-free as follow_up_action( control_global, MESSAGE_TOAST show ) (app 005/401 idiom). The four` &&
-            ` header action buttons (Edit, Delete, Copy, Share) carry no handler in the sample either. // NOTE: the four asset paths (the imageID_275314.png avatar twice, linkedin.png and Twitter.png) point at the` &&
-            ` sdk.openui5.org host per the offline asset-URL rule; the original writes them relative as './test-resources/sap/uxap/images/...'.`.
+            ` header action buttons (Edit, Delete, Copy, Share) carry no handler in the sample either. The controller's onInit also loads SharedJSONData/HRData.json into a named 'ObjectPageModel' that neither the` &&
+            ` view nor any block view binds, so the port seeds no model. // NOTE: the four asset paths (the imageID_275314.png avatar twice, linkedin.png and Twitter.png) point at the sdk.openui5.org host per the` &&
+            ` offline asset-URL rule; the original writes them relative as './test-resources/sap/uxap/images/...'.`.
     result = VALUE #( BASE result
       ( module = `sap.uxap`           control = `sap.uxap.ObjectPageLayout`             name = `ObjectPageFormLayout`                                      class = `cl_smpc_app_591` path = `src/02/03/z2ui5_cl_smpc_app_591.clas.abap`
         score = 5
         score_tip = `Rating 5 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 1 reworked, reviewed, live-test). 1 = simple faithful 1:1, 5 = complex / reworked / worth` &&
                  ` a close look.`
-        src_ref = `0de93f844445c3da83c231a8b9e7fff937717c1a`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.26`
         is_post171 = abap_true
         checked = `LIVE 2026-11-15 (collective)`
@@ -15321,17 +15292,15 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
     text1 = text1 && ` root; that width belongs to the inner SimpleForm and the port reproduces it. Typed IMPROVISED since 2026-08-23. CAPABILITIES' own row says "Declare the block→content substitution (IMPROVISED)", and` &&
             ` the recipe's refinement is explicit that removing a control the original declares - even a zero-visual-output one - is a loss regardless of a pixel-identical render. 26 of the 31 sidecars citing that` &&
             ` row carried NOTE, which hid a measurable loss: columnLayout is honoured only for a real BlockBase instance, so an inlined form falls back to automatic column assignment, and the block ids and view` &&
-            ` roots go with it. // NOTE: The controller's three JSONModels (SharedJSONData/employee.json as 'ObjectPageModel', an inline 'buttons' model with text/icon, SharedJSONData/products.json as the default` &&
-            ` OneWay model) are not reproduced: no control in this sample's view or in any of its inlined block views binds against them - every text is a literal. The port therefore has no model at all (no` &&
-            ` model_init), which renders identically. // NOTE: preserveHeaderStateOnScroll='true' (@since 1.52) is the whole point of the sample - the header content staying expanded while scrolling on desktop.`.
-    text1 = text1 && ` The property is passed through 1:1 but the scroll behaviour was not verified in a running system. **e2e-verified 2026-07-31** (scripts/e2e-smoke.mjs interaction, transpiled backend + real browser):` &&
-            ` after scrolling the ObjectPage wrapper to 1500px the header content ('Cost Center') is still visible - that IS preserveHeaderStateOnScroll; without it the header snaps away.`.
+            ` roots go with it. // NOTE: preserveHeaderStateOnScroll='true' (@since 1.52) is the whole point of the sample - the header content staying expanded while scrolling on desktop. The property is passed` &&
+            ` through 1:1 but the scroll behaviour was not verified in a running system. **e2e-verified 2026-07-31** (scripts/e2e-smoke.mjs interaction, transpiled backend + real browser): after scrolling the` &&
+            ` ObjectPage wrapper to 1500px the header content ('Cost Center') is still visible - that IS preserveHeaderStateOnScroll; without it the header snaps away.`.
     result = VALUE #( BASE result
       ( module = `sap.uxap`           control = `sap.uxap.ObjectPageLayout`             name = `ObjectPageHeaderExpanded`                                  class = `cl_smpc_app_260` path = `src/01/03/z2ui5_cl_smpc_app_260.clas.abap`
         score = 4
         score_tip = `Rating 4 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 1 reworked, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close` &&
                  ` look.`
-        src_ref = `0de93f844445c3da83c231a8b9e7fff937717c1a`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.26`
         checked = `LIVE 2026-11-15 (collective)`
         notes = text1 ) ).
@@ -15360,40 +15329,39 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
             ` controls - goals:GoalsBlock, personal:BlockPhoneNumber / BlockSocial / BlockAdresses / BlockMailing / PersonalBlockPart1 / PersonalBlockPart2, employment:BlockJobInfoPart1 / BlockJobInfoPart2 /` &&
             ` BlockJobInfoPart3 / BlockEmpDetailPart1 / BlockEmpDetailPart2 / BlockEmpDetailPart3 / EmploymentBlockJob. Each BlockBase is only a lazy-loading wrapper around a static view (a forms:SimpleForm with` &&
             ` core:Title / m:Label / m:Text, or a layout:HorizontalLayout / layout:VerticalLayout tree), so every block view is inlined 1:1 into its aggregation. Absent as a result: the 14 BlockBase controls with` &&
-            ` their ids and their columnLayout / showSubSectionMore properties, plus the block views' own mvc:View roots with their width='100%'. Present in their place: forms:SimpleForm, core:Title and the` &&
-            ` additional m:Label / m:Text / layout:VerticalLayout / layout:HorizontalLayout the block views contain. Typed IMPROVISED since 2026-08-23. CAPABILITIES' own row says "Declare the block→content`.
-    text1 = text1 && ` substitution (IMPROVISED)", and the recipe's refinement is explicit that removing a control the original declares - even a zero-visual-output one - is a loss regardless of a pixel-identical render.` &&
-            ` 26 of the 31 sidecars citing that row carried NOTE, which hid a measurable loss: columnLayout is honoured only for a real BlockBase instance, so an inlined form falls back to automatic column` &&
-            ` assignment, and the block ids and view roots go with it. // IMPROVISED: EmploymentBlockJob is a two-view BlockBase (Collapsed / Expanded, selected by the block mode, with showSubSectionMore='true'` &&
-            ` offering the toggle) whose views bind six internal named models emp1>..emp6> that six uxap:ModelMapping elements map onto ObjectPageModel>/Employee/0..5. abap2UI5 serves one default model and has no` &&
-            ` BlockBase mode toggle, so: the Collapsed view (the block's initial state, two employees - a layout:Grid / layout:VerticalLayout tree with layout:GridData layoutData) is inlined, and emp1>/emp2> are` &&
-            ` folded onto ONE table (t_employees, the row type name/job) whose rows the view addresses individually - client->_bind( val = t_employees[ N ]-field tab = t_employees tab_index = N ), rendering`.
-    text1 = text1 && ` {/T_EMPLOYEES/(N-1)/FIELD} (app 230/261/263 precedent). So the ModelMapping indirection is what goes, not the /Employee array shape the elements address. Lost: the six ModelMapping config controls,` &&
-            ` the Expanded view with employees 3-6, the more/less toggle behind showSubSectionMore, and the mapping indirection - the two records are resolved statically to HRData.json /Employee/0 (Michael Adams,` &&
-            ` Scrum Master) and /Employee/1 (John Miller, Product Owner). // POST-1.71: headerContentPinned on sap.uxap.ObjectPageLayout (since UI5 1.93) is newer than 1.71 but kept for the 1:1 port - the sample` &&
-            ` opens with a pinned header content. The app needs a UI5 release >= 1.93 for it to take effect. // POST-1.71: the heading aggregation of sap.uxap.ObjectPageSection (since UI5 1.106) is newer than 1.71` &&
-            ` but kept for the 1:1 port - the Goals and Personal sections each carry an m:MessageStrip in it. The app needs a UI5 release >= 1.106 to show those two strips. // POST-1.71: sap.m.Avatar is a control` &&
-            ` @since 1.73 (kept for 1:1 fidelity, the sample entity sap.uxap.ObjectPageLayout is in scope): the snappedHeading avatar and the headerContent avatar (displaySize='L'), both on the sample's own`.
-    text1 = text1 && ` imageID_275314.png. Needs a UI5 runtime >= 1.73. // NOTE: The controller's three constant-text MessageToast handlers (handleLink1Press, handleLink2Press, handleEditBtnPress) are wired as` &&
-            ` round-trip-free client toasts (follow_up_action cs_event-control_global MESSAGE_TOAST.show, app 005 idiom), so the two breadcrumb Links and the edit-header button behave exactly as in the original` &&
-            ` without a backend round-trip. // NOTE: toggleFooter does oObjectPageLayout.setShowFooter(!getShowFooter()). showFooter IS a bindable property, so the port binds it two-way (client->_bind on the` &&
-            ` abap_bool flag; the first draft wrote a static as_bool literal the round-trip could never reach, caught by the e2e interaction before its first run) and flips the ABAP flag in on_event instead of` &&
-            ` calling the setter through a frontend action - the bindable-property-beats-frontend-action rule. The showFooter attribute is therefore present in the port where the original view does not write it,` &&
-            ` and the footer starts hidden as it does in the original. The round-trip toggle itself is not verified in a running system yet. **e2e-verified 2026-08-21** (nightly e2e interaction,`.
-    text1 = text1 && ` meta/interactions/z2ui5_cl_smpc_app_401.mjs). // NOTE: The four asset paths (the imageID_275314.png avatar twice, linkedin.png and Twitter.png) are absolutized to the sdk.openui5.org host per the` &&
-            ` offline asset-URL rule (corrected 2026-08-24). They were kept in the original's './test-resources/...' form, justified as "matching app 261" - which is false: 261 was rewritten to the absolute form` &&
-            ` on 2026-08-23 for exactly this reason, and its own sidecar records that both icons had rendered broken. A relative path resolves against the demo kit's document root; an abap2UI5 app is served from` &&
-            ` the ABAP ICF node and has no such root, so the request 404s and the control falls back to its placeholder. No gate sees it - data-fidelity only rejects a non-OpenUI5 HOST, and a relative path has` &&
-            ` none.`.
+            ` their ids and their columnLayout / showSubSectionMore properties, plus the block views' own mvc:View roots. Present in their place: forms:SimpleForm, core:Title and the additional m:Label / m:Text /` &&
+            ` layout:VerticalLayout / layout:HorizontalLayout the block views contain. Typed IMPROVISED since 2026-08-23. CAPABILITIES' own row says "Declare the block→content substitution (IMPROVISED)", and the`.
+    text1 = text1 && ` recipe's refinement is explicit that removing a control the original declares - even a zero-visual-output one - is a loss regardless of a pixel-identical render. 26 of the 31 sidecars citing that row` &&
+            ` carried NOTE, which hid a measurable loss: columnLayout is honoured only for a real BlockBase instance, so an inlined form falls back to automatic column assignment, and the block ids and view roots` &&
+            ` go with it. // IMPROVISED: EmploymentBlockJob is a two-view BlockBase (Collapsed / Expanded, selected by the block mode, with showSubSectionMore='true' offering the toggle) whose views bind six` &&
+            ` internal named models emp1>..emp6> that six uxap:ModelMapping elements map onto ObjectPageModel>/Employee/0..5. abap2UI5 serves one default model and has no BlockBase mode toggle, so: the Collapsed` &&
+            ` view (the block's initial state, two employees - a layout:Grid / layout:VerticalLayout tree with layout:GridData layoutData) is inlined, and emp1>/emp2> are folded onto ONE table (t_employees, the` &&
+            ` row type name/job) whose rows the view addresses individually - client->_bind( val = t_employees[ N ]-field tab = t_employees tab_index = N ), rendering {/T_EMPLOYEES/(N-1)/FIELD} (app 230/261/263`.
+    text1 = text1 && ` precedent). So the ModelMapping indirection is what goes, not the /Employee array shape the elements address. Lost: the six ModelMapping config controls, the Expanded view with employees 3-6, the` &&
+            ` more/less toggle behind showSubSectionMore, and the mapping indirection - the two records are resolved statically to HRData.json /Employee/0 (Michael Adams, Scrum Master) and /Employee/1 (John` &&
+            ` Miller, Product Owner). // POST-1.71: headerContentPinned on sap.uxap.ObjectPageLayout (since UI5 1.93) is newer than 1.71 but kept for the 1:1 port - the sample opens with a pinned header content.` &&
+            ` The app needs a UI5 release >= 1.93 for it to take effect. // POST-1.71: the heading aggregation of sap.uxap.ObjectPageSection (since UI5 1.106) is newer than 1.71 but kept for the 1:1 port - the` &&
+            ` Goals and Personal sections each carry an m:MessageStrip in it. The app needs a UI5 release >= 1.106 to show those two strips. // POST-1.71: sap.m.Avatar is a control @since 1.73 (kept for 1:1` &&
+            ` fidelity, the sample entity sap.uxap.ObjectPageLayout is in scope): the snappedHeading avatar and the headerContent avatar (displaySize='L'), both on the sample's own imageID_275314.png. Needs a UI5`.
+    text1 = text1 && ` runtime >= 1.73. // NOTE: The controller's three constant-text MessageToast handlers (handleLink1Press, handleLink2Press, handleEditBtnPress) are wired as round-trip-free client toasts` &&
+            ` (follow_up_action cs_event-control_global MESSAGE_TOAST.show, app 005 idiom), so the two breadcrumb Links and the edit-header button behave exactly as in the original without a backend round-trip. //` &&
+            ` NOTE: toggleFooter does oObjectPageLayout.setShowFooter(!getShowFooter()). showFooter IS a bindable property, so the port binds it two-way (client->_bind on the abap_bool flag; the first draft wrote` &&
+            ` a static as_bool literal the round-trip could never reach, caught by the e2e interaction before its first run) and flips the ABAP flag in on_event instead of calling the setter through a frontend` &&
+            ` action - the bindable-property-beats-frontend-action rule. The showFooter attribute is therefore present in the port where the original view does not write it, and the footer starts hidden as it does` &&
+            ` in the original. The round-trip toggle itself is not verified in a running system yet. **e2e-verified 2026-08-21** (nightly e2e interaction, meta/interactions/z2ui5_cl_smpc_app_401.mjs). // NOTE: The`.
+    text1 = text1 && ` four asset paths (the imageID_275314.png avatar twice, linkedin.png and Twitter.png) are absolutized to the sdk.openui5.org host per the offline asset-URL rule (corrected 2026-08-24). They were kept` &&
+            ` in the original's './test-resources/...' form, justified as "matching app 261" - which is false: 261 was rewritten to the absolute form on 2026-08-23 for exactly this reason, and its own sidecar` &&
+            ` records that both icons had rendered broken. A relative path resolves against the demo kit's document root; an abap2UI5 app is served from the ABAP ICF node and has no such root, so the request 404s` &&
+            ` and the control falls back to its placeholder. No gate sees it - data-fidelity only rejects a non-OpenUI5 HOST, and a relative path has none.`.
     result = VALUE #( BASE result
       ( module = `sap.uxap`           control = `sap.uxap.ObjectPageLayout`             name = `ObjectPageOnJSON`                                          class = `cl_smpc_app_401` path = `src/02/03/z2ui5_cl_smpc_app_401.clas.abap`
         score = 5
         score_tip = `Rating 5 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 2 reworked, reviewed, live-test). 1 = simple faithful 1:1, 5 = complex / reworked / worth` &&
                  ` a close look.`
-        src_ref = `0de93f844445c3da83c231a8b9e7fff937717c1a`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.26`
         is_post171 = abap_true
-        checked = `LIVE 2026-11-15 (collective)`
+        checked = `LIVE 2026-11-15 (collective) · code changed since`
         notes = text1
         post171 = `headerContentPinned on sap.uxap.ObjectPageLayout (since UI5 1.93) is newer than 1.71 but kept for the 1:1 port - the sample opens with a pinned header content. The app needs a UI5 release >= 1.93 for` &&
                  ` it to take effect. // the heading aggregation of sap.uxap.ObjectPageSection (since UI5 1.106) is newer than 1.71 but kept for the 1:1 port - the Goals and Personal sections each carry an` &&
@@ -15443,30 +15411,29 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
     text1 = text1 && ` the elements address: the model keeps that shape and only the named-model names are gone. The cell is matched by data reference, which an abaplint downport older than 2.120.51 lost for a` &&
             ` component-level table expression (it outlined into a work area); that lowering is ASSIGNING upstream since abaplint/abaplint#4276, so the port writes the natural t_employees[ N ]-field and needs no` &&
             ` field symbols. EmploymentBlockJob is additionally a two-view BlockBase (Collapsed / Expanded with showSubSectionMore='true'); only the Collapsed view (employees 1-2) is inlined - the Expanded view` &&
-            ` with employees 3-6 and the more/less toggle are lost. // NOTE: The ModelMapping elements in this sample name externalModelName='data' while the controller registers the JSONModel as 'ObjectPageModel'` &&
-            ` - upstream those block labels therefore resolve to nothing. The port seeds the evidently intended SharedJSONData/HRData.json /Employee rows (Michael Adams / Scrum Master, John Miller / Product Owner,` &&
-            ` Richard Wilson / Ux Designer, Julie Armstrong / Quality Engineer, Denise Smith / Team Member, Richard Adams / Team Member) and the person.png picture, i.e. it renders the data the sample means rather`.
-    text1 = text1 && ` than the empty labels the name mismatch produces. // NOTE: onNavigate's setSelectedSection(null): sap.uxap.ObjectPageLayout.selectedSection is an ASSOCIATION, so it cannot be data-bound and the reset` &&
-            ` must go through the frontend action. Since 2026-08-05 an EMPTY argument reaches the setter as null (the controlIdOrNull argument kind, pr/control-method-null-arg; the framework pads a trailing empty` &&
-            ` argument for that kind, because the wire drops trailing empties), so the NAVIGATE round-trip - the NavContainer's navigate event, transporting ${$parameters>/toId} - issues follow_up_action(` &&
-            ` control_by_id, ObjectPageLayout / setSelectedSection / ```` ) and clears the association exactly like the original. The earlier substitute (naming the first section 'goals', which is what UI5's` &&
+            ` with employees 3-6 and the more/less toggle are lost. // NOTE: The picture of each employee record comes from SharedJSONData/HRData.json /Employee, the shared data file the controller loads as` &&
+            ` ObjectPageModel. That file lies outside the sample folder and is not archived with it, so person.png cannot be found in the archived original; the six rows (name, job, picture) are seeded from it` &&
+            ` with the picture path host-absolutized. // NOTE: onNavigate's setSelectedSection(null): sap.uxap.ObjectPageLayout.selectedSection is an ASSOCIATION, so it cannot be data-bound and the reset must go`.
+    text1 = text1 && ` through the frontend action. Since 2026-08-05 an EMPTY argument reaches the setter as null (the controlIdOrNull argument kind, pr/control-method-null-arg; the framework pads a trailing empty argument` &&
+            ` for that kind, because the wire drops trailing empties), so the NAVIGATE round-trip - the NavContainer's navigate event, transporting ${$parameters>/toId} - issues follow_up_action( control_by_id,` &&
+            ` ObjectPageLayout / setSelectedSection / ```` ) and clears the association exactly like the original. The earlier substitute (naming the first section 'goals', which is what UI5's` &&
             ` _adjustSelectedSectionByUXRules falls back to) is gone. The checkbox that guards the reset is two-way bound ({/RESET_CHECK}, seeded true like the original selected='true'), so the backend can read it` &&
-            ` without touching the DOM. // POST-1.71: sap.m.Avatar is a control @since 1.73 (kept for 1:1 fidelity, the sample entity sap.uxap.ObjectPageLayout is in scope): the snappedHeading avatar and the`.
-    text1 = text1 && ` headerContent avatar (displaySize='L'). Needs a UI5 runtime >= 1.73. // NOTE: The page navigation is roundtrip-free follow_up_action( control_by_id, navigationContainer / to / page1|page2 ) - the` &&
-            ` client-side equivalent of the controller's _navTo (oNavContainer.to(oPage)); 'to' is whitelisted in CONTROL_METHODS. Neither the navigation, the NAVIGATE round-trip nor the setSelectedSection` &&
+            ` without touching the DOM. // POST-1.71: sap.m.Avatar is a control @since 1.73 (kept for 1:1 fidelity, the sample entity sap.uxap.ObjectPageLayout is in scope): the snappedHeading avatar and the` &&
+            ` headerContent avatar (displaySize='L'). Needs a UI5 runtime >= 1.73. // NOTE: The page navigation is roundtrip-free follow_up_action( control_by_id, navigationContainer / to / page1|page2 ) - the`.
+    text1 = text1 && ` client-side equivalent of the controller's _navTo (oNavContainer.to(oPage)); 'to' is whitelisted in CONTROL_METHODS. Neither the navigation, the NAVIGATE round-trip nor the setSelectedSection` &&
             ` follow-up was verified in a running system. **e2e-verified 2026-07-31** (scripts/e2e-smoke.mjs interaction, transpiled backend + real browser): the 'To ObjectPage' list item navigates to page 2` &&
             ` (NavContainer.to via follow_up_action control_by_id, ObjectPage with 'Denise Smith' renders) and the nav-back button returns to page 1. Residual: the setSelectedSection reset itself (NAVIGATE` &&
             ` round-trip with the checkbox ticked) is not asserted - the page has no icon tab bar, so the selected section has no stable DOM marker. // NOTE: The Avatar / Image src values point at the` &&
-            ` sdk.openui5.org host (imageID_275314.png, linkedin.png, Twitter.png, person.png) per the offline asset-URL rule; the original and HRData.json use the relative ./test-resources path. // NOTE: The six`.
-    text1 = text1 && ` ConnectionsBlock Panels are built in a loop (the app 520 idiom): one DO 6 TIMES over a sub-handle of the Connections blocks aggregation, each Panel binding its t_employees row with client->_bind( tab` &&
-            ` / tab_index ) on the row index sy-index gives. structural-diff therefore reads the port as dynamic - control counts built in a loop cannot match statically. The rendered view is identical to the` &&
+            ` sdk.openui5.org host (imageID_275314.png, linkedin.png, Twitter.png, person.png) per the offline asset-URL rule; the original and HRData.json use the relative ./test-resources path. // NOTE: The six` &&
+            ` ConnectionsBlock Panels are built in a loop (the app 520 idiom): one DO 6 TIMES over a sub-handle of the Connections blocks aggregation, each Panel binding its t_employees row with client->_bind( tab`.
+    text1 = text1 && ` / tab_index ) on the row index sy-index gives. structural-diff therefore reads the port as dynamic - control counts built in a loop cannot match statically. The rendered view is identical to the` &&
             ` unrolled form it replaced (both expanded and diffed, 2026-09-12): a rewrite of the source, not of the behaviour, so the reviewed status is untouched.`.
     result = VALUE #( BASE result
       ( module = `sap.uxap`           control = `sap.uxap.ObjectPageLayout`             name = `ObjectPageResetSelectedSection`                            class = `cl_smpc_app_263` path = `src/02/03/z2ui5_cl_smpc_app_263.clas.abap`
         score = 5
         score_tip = `Rating 5 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 2 reworked, reviewed, live-test). 1 = simple faithful 1:1, 5 = complex / reworked / worth` &&
                  ` a close look.`
-        src_ref = `0de93f844445c3da83c231a8b9e7fff937717c1a`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.26`
         is_post171 = abap_true
         checked = `LIVE 2026-11-15 (collective)`
@@ -15666,21 +15633,20 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
             ` {/T_EMPLOYEES/(N-1)/FIELD} (app 230/263 precedent). So the ModelMapping indirection is what goes, not the /Employee array shape the elements address. Lost: the six ModelMapping config controls, the` &&
             ` Expanded view with employees 3-6, the more/less toggle behind showSubSectionMore, and the mapping indirection - the two records are resolved statically to HRData.json /Employee/0 (Michael Adams,` &&
             ` Scrum Master) and /Employee/1 (John Miller, Product Owner). // POST-1.71: sap.m.Avatar is a control @since 1.73 (kept for 1:1 fidelity, the sample entity sap.uxap.ObjectPageLayout is in scope):` &&
-            ` src='sap-icon://picture' in the snappedHeading and in the headerContent (displaySize='L'). Needs a UI5 runtime >= 1.73. // NOTE: The controller's three MessageToast handlers (handleLink1Press,`.
-    text1 = text1 && ` handleLink2Press, handleEditBtnPress) are dead code in this sample - the view wires no press event and sets no showEditHeaderButton, so nothing can reach them. The port therefore has no on_event` &&
-            ` method, which is behaviour-identical. // NOTE: subSectionLayout='TitleOnLeft' is the point of the sample (subsection titles rendered in a left column instead of above the content). The property is` &&
-            ` passed through 1:1 but the resulting layout was not verified in a running system. **e2e-verified 2026-07-31** (scripts/e2e-smoke.mjs interaction, transpiled backend + real browser): the ObjectPage` &&
-            ` renders and the folded emp1>/emp2> ModelMapping records show ('Michael Adams'), and the Job Relationship subsection title is there. The TitleOnLeft layout itself stays a human check: measured in the` &&
-            ` source, subSectionLayout only changes the subsection's grid column math (ObjectPageSubSection._calculateLayoutConfiguration) - it emits no own CSS class an assertion could hook onto. **e2e-verified` &&
-            ` 2026-08-04** (nightly e2e interaction, meta/interactions/z2ui5_cl_smpc_app_261.mjs). // NOTE: The two social images (linkedin.png, Twitter.png) are host-absolutized to https://sdk.openui5.org/...`.
-    text1 = text1 && ` since 2026-08-23. The demo kit serves them as ./test-resources/..., which an abap2UI5 app has no document root to resolve against, so both icons rendered broken. The sibling ports 262/263 rewrite the` &&
-            ` same two files and declare it; this port kept the relative form and declared nothing.`.
+            ` src='sap-icon://picture' in the snappedHeading and in the headerContent (displaySize='L'). Needs a UI5 runtime >= 1.73. // NOTE: subSectionLayout='TitleOnLeft' is the point of the sample (subsection`.
+    text1 = text1 && ` titles rendered in a left column instead of above the content). The property is passed through 1:1 but the resulting layout was not verified in a running system. **e2e-verified 2026-07-31**` &&
+            ` (scripts/e2e-smoke.mjs interaction, transpiled backend + real browser): the ObjectPage renders and the folded emp1>/emp2> ModelMapping records show ('Michael Adams'), and the Job Relationship` &&
+            ` subsection title is there. The TitleOnLeft layout itself stays a human check: measured in the source, subSectionLayout only changes the subsection's grid column math` &&
+            ` (ObjectPageSubSection._calculateLayoutConfiguration) - it emits no own CSS class an assertion could hook onto. **e2e-verified 2026-08-04** (nightly e2e interaction,` &&
+            ` meta/interactions/z2ui5_cl_smpc_app_261.mjs). // NOTE: The two social images (linkedin.png, Twitter.png) are host-absolutized to https://sdk.openui5.org/... since 2026-08-23. The demo kit serves them` &&
+            ` as ./test-resources/..., which an abap2UI5 app has no document root to resolve against, so both icons rendered broken. The sibling ports 262/263 rewrite the same two files and declare it; this port` &&
+            ` kept the relative form and declared nothing.`.
     result = VALUE #( BASE result
       ( module = `sap.uxap`           control = `sap.uxap.ObjectPageLayout`             name = `ObjectPageTitleOnLeft`                                     class = `cl_smpc_app_261` path = `src/02/03/z2ui5_cl_smpc_app_261.clas.abap`
         score = 5
         score_tip = `Rating 5 of 5 - how much attention this port deserves (complexity + rework + review + test-priority: complex, 2 reworked, reviewed). 1 = simple faithful 1:1, 5 = complex / reworked / worth a close` &&
                  ` look.`
-        src_ref = `0de93f844445c3da83c231a8b9e7fff937717c1a`
+        src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         since = `1.26`
         is_post171 = abap_true
         checked = `LIVE 2026-11-15 (collective)`

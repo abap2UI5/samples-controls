@@ -10,6 +10,10 @@
     "note": "the two breadcrumb toasts are round-trip-free control_global actions; nothing comes back to the backend"
   },
   "evidence": {
+    "read": {
+      "date": "2027-01-02",
+      "code": "2a4efb4c0792"
+    },
     "live": {
       "date": "2026-11-15",
       "scope": "collective",
@@ -45,7 +49,7 @@
     },
     {
       "type": "NOTE",
-      "what": "the two breadcrumb Links call handleLink1Press / handleLink2Press, both constant-text MessageToasts, so they are wired round-trip-free as follow_up_action( control_global, MESSAGE_TOAST show ) (app 005/401 idiom). The four header action buttons (Edit, Delete, Copy, Share) carry no handler in the sample either."
+      "what": "the two breadcrumb Links call handleLink1Press / handleLink2Press, both constant-text MessageToasts, so they are wired round-trip-free as follow_up_action( control_global, MESSAGE_TOAST show ) (app 005/401 idiom). The four header action buttons (Edit, Delete, Copy, Share) carry no handler in the sample either. The controller's onInit also loads SharedJSONData/HRData.json into a named 'ObjectPageModel' that neither the view nor any block view binds, so the port seeds no model."
     },
     {
       "type": "NOTE",

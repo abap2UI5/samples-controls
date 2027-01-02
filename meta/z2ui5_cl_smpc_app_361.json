@@ -10,8 +10,8 @@
   },
   "evidence": {
     "read": {
-      "date": "2026-08-21",
-      "code": "0fe5d08d0a15"
+      "date": "2027-01-02",
+      "code": "d0b946d8f393"
     },
     "live": {
       "date": "2026-11-15",
@@ -29,7 +29,7 @@
     },
     {
       "type": "NOTE",
-      "what": "getSelectedIndices / getContextByIndex read state that lives in the CONTROL, not in the model. Rather than faking a value, the port mirrors the selection into the model: the Table's rowSelectionChange event carries ${$parameters>/rowIndices} and ${$parameters>/rowIndex} to the backend, and the two buttons then report from that - the index list, or 'no item selected' when it is empty, exactly as the original branches. getContextByIndex toasts the last selected row's model path (/T_PRODUCTS/<n>), which is what a sap.ui.model.Context renders as when the original passes it to MessageToast. clearSelection stays imperative because the selection is control state: follow_up_action control_by_id table1/clearSelection, plus clearing the mirrored fields."
+      "what": "getSelectedIndices / getContextByIndex read state that lives in the CONTROL, not in the model. Rather than faking a value, the port mirrors the selection into the model: the Table's rowSelectionChange event (an added attribute) carries ${$source>}.getSelectedIndices() and ${$source>}.getSelectedIndex() to the backend, and the two buttons then report from that - the index list, or 'no item selected' when it is empty, exactly as the original branches. getContextByIndex toasts the last selected row's model path (/T_PRODUCTS/<n>), which is what a sap.ui.model.Context renders as when the original passes it to MessageToast. clearSelection stays imperative because the selection is control state: follow_up_action control_by_id table1/clearSelection, plus clearing the mirrored fields."
     },
     {
       "type": "NOTE",

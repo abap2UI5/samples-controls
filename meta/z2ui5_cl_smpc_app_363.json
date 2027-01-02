@@ -10,8 +10,8 @@
   },
   "evidence": {
     "read": {
-      "date": "2026-08-21",
-      "code": "720ba5371fb7"
+      "date": "2027-01-02",
+      "code": "4d1c3481ae15"
     },
     "live": {
       "date": "2026-11-15",
@@ -31,7 +31,7 @@
     },
     {
       "type": "NOTE",
-      "what": "buttonPress becomes a clamp instead of three setters: the three count Inputs are two-way bound and the Table's fixedColumnCount plus the rowMode's fixedTopRowCount / fixedBottomRowCount bind the SAME fields, so the Apply press only has to run the original's validation (fixed column count against the column total, fixed top + bottom rows against the visible row total) and push the corrected values back - with the same two MessageToast texts, verbatim. The two totals the original reads off the live control (getColumns().length, getRows().length) are constants here: twelve columns as declared in the view, and the ten visible rows the Fixed row mode defaults to."
+      "what": "buttonPress becomes a clamp instead of three setters: the three count Inputs are two-way bound to text fields and the Table's fixedColumnCount plus the rowMode's fixedTopRowCount / fixedBottomRowCount bind three integer fields of their own (an Input writes a string back, which an int property rejects), so the Apply press only has to convert and run the original's validation (fixed column count against the column total, fixed top + bottom rows against the visible row total) and push the corrected values back - with the same two MessageToast texts, verbatim. The two totals the original reads off the live control (getColumns().length, getRows().length) are constants here: twelve columns as declared in the view, and the ten visible rows the Fixed row mode defaults to."
     },
     {
       "type": "NOTE",

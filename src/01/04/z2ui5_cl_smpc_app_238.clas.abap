@@ -1,6 +1,6 @@
 " @keywords dynamicpage dynamic sap.f dynamicpagewithstickysubheader dynamicpagetitle title breadcrumbs link label overflowtoolbar generictag objectnumber
 " @summary Dynamic Page containing an sap.m.IconTabBar in the sticky subheader content area.
-" @origin sap.f.sample.DynamicPageWithStickySubheader - https://sdk.openui5.org/entity/sap.f.DynamicPage/sample/sap.f.sample.DynamicPageWithStickySubheader (evidence: live 2026-11-15 - part of a collective run)
+" @origin sap.f.sample.DynamicPageWithStickySubheader - https://sdk.openui5.org/entity/sap.f.DynamicPage/sample/sap.f.sample.DynamicPageWithStickySubheader (evidence: live 2026-11-15 - part of a collective run; code changed since)
 CLASS z2ui5_cl_smpc_app_238 DEFINITION PUBLIC.
 
   PUBLIC SECTION.
@@ -183,7 +183,7 @@ CLASS z2ui5_cl_smpc_app_238 IMPLEMENTATION.
                                 )->a( n = `title` v = `Location`
                                 )->a( n = `text`  v = `Warehouse A`
                             )->tag( `ObjectAttribute`
-                                )->a( n = `title` v = `Halway`
+                                )->a( n = `title` v = `Hallway`
                                 )->a( n = `text`  v = `23L`
                             )->tag( `ObjectAttribute`
                                 )->a( n = `title` v = `Rack`

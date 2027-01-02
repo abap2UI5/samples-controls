@@ -10,6 +10,10 @@
     "note": "control_global MESSAGE_TOAST composed from the pressed ProductSwitchItem; the switcher button id anchors the popover"
   },
   "evidence": {
+    "read": {
+      "date": "2027-01-02",
+      "code": "a825b5493eb8"
+    },
     "live": {
       "date": "2026-11-15",
       "scope": "collective",
@@ -37,7 +41,7 @@
     },
     {
       "type": "NOTE",
-      "what": "model/data.json is seeded verbatim - all fourteen entries with their src and title, and the subtitle on the seven rows that carry one. The fragment also binds targetSrc and target, which the mock never sets: they are undefined there and empty here, which renders the same."
+      "what": "model/data.json is seeded verbatim - all fourteen entries with their src and title, and the subTitle on the eight rows that carry one. The fragment also binds targetSrc and target, which the mock never sets: they are undefined there and empty here, which renders the same."
     },
     {
       "type": "NOTE",

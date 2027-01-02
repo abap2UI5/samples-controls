@@ -10,6 +10,10 @@
     "note": "the anchor-bar section index and the columnResize beginColumn flag travel with the events; the section re-selection rides a control_by_id follow-up action addressing the section as an aggregation item"
   },
   "evidence": {
+    "read": {
+      "date": "2027-01-02",
+      "code": "989f5fec6ca5"
+    },
     "live": {
       "date": "2026-11-15",
       "scope": "collective",

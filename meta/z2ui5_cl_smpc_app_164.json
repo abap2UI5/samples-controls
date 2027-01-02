@@ -9,6 +9,10 @@
     "event_t_arg": false
   },
   "evidence": {
+    "read": {
+      "date": "2027-01-02",
+      "code": "994d4b2ba88d"
+    },
     "live": {
       "date": "2026-07-27",
       "scope": "port",

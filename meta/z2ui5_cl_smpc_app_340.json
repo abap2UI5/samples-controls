@@ -10,8 +10,8 @@
   },
   "evidence": {
     "read": {
-      "date": "2026-08-21",
-      "code": "c85fe647fcf1"
+      "date": "2027-01-02",
+      "code": "f4e3d2bbfaaa"
     },
     "live": {
       "date": "2026-11-15",
@@ -19,10 +19,5 @@
       "code": "f4e3d2bbfaaa"
     }
   },
-  "deviations": [
-    {
-      "type": "NOTE",
-      "what": "the original view writes minSize=\"200px\" on the third SplitterLayoutData, but sap.ui.layout.SplitterLayoutData.minSize is typed int - UI5 would parse the px suffix fine (int.parseValue is parseInt); what rejects it is the corpus linter's invalid-property-value rule for a non-numeric literal on a numeric type. The port writes the numeric value 200 the original means."
-    }
-  ]
+  "deviations": []
 }

@@ -48,9 +48,9 @@
    "digest": "eea490907f81bb21"
   },
   "sap.f/AvatarGroup": {
-   "commit": "0de93f844445c3da83c231a8b9e7fff937717c1a",
-   "committed": "2026-06-16",
-   "digest": "19b0f4c599d326a4"
+   "commit": "e3efbd9bf3779c0530696dcb26fe65ab4c74f973",
+   "committed": "2026-12-18",
+   "digest": "7eb9e4b23cb0e7bd"
   },
   "sap.f/Card": {
    "commit": "e3efbd9bf3779c0530696dcb26fe65ab4c74f973",
@@ -58,40 +58,34 @@
    "digest": "624a53c7519ad7e1"
   },
   "sap.f/DynamicPageAnalyticalTable": {
-   "commit": "0de93f844445c3da83c231a8b9e7fff937717c1a",
-   "committed": "2026-06-16",
-   "digest": "c79772eaeb80dcc3"
+   "commit": "e3efbd9bf3779c0530696dcb26fe65ab4c74f973",
+   "committed": "2026-12-18",
+   "digest": "de1d984f1a01f38a"
   },
   "sap.f/DynamicPageFreeStyle": {
-   "commit": "61b67281830ed7f71376e33b695c33a58d8f01b2",
-   "committed": "2026-11-10",
-   "digest": "fd47debf1f70045a",
-   "differs": [
-    "manifest.json"
-   ]
+   "commit": "e3efbd9bf3779c0530696dcb26fe65ab4c74f973",
+   "committed": "2026-12-18",
+   "digest": "e45e06a6d808f217"
   },
   "sap.f/DynamicPageResponsiveAvatar": {
-   "commit": null,
-   "reason": "no commit of the compared history (back to 2026-06-02) holds these files as archived",
-   "digest": "f33f846af88435fe"
+   "commit": "e3efbd9bf3779c0530696dcb26fe65ab4c74f973",
+   "committed": "2026-12-18",
+   "digest": "bc94e54ba9cc8670"
   },
   "sap.f/DynamicPageWithStickySubheader": {
-   "commit": "61b67281830ed7f71376e33b695c33a58d8f01b2",
-   "committed": "2026-11-10",
-   "digest": "a5fa1a5ddbfa69e3",
-   "differs": [
-    "manifest.json"
-   ]
+   "commit": "e3efbd9bf3779c0530696dcb26fe65ab4c74f973",
+   "committed": "2026-12-18",
+   "digest": "c5f49ec566e99f5d"
   },
   "sap.f/DynamicPageWithWizard": {
-   "commit": "0de93f844445c3da83c231a8b9e7fff937717c1a",
-   "committed": "2026-06-16",
-   "digest": "109c13341ec30cab"
+   "commit": "e3efbd9bf3779c0530696dcb26fe65ab4c74f973",
+   "committed": "2026-12-18",
+   "digest": "9509978d47e12e19"
   },
   "sap.f/FlexibleColumnLayoutColumnResize": {
-   "commit": "9b26c16b11b131da7944645577028540e219f283",
-   "committed": "2026-08-19",
-   "digest": "04f6871e3bae59fc"
+   "commit": "e3efbd9bf3779c0530696dcb26fe65ab4c74f973",
+   "committed": "2026-12-18",
+   "digest": "ea57f6446a64f20c"
   },
   "sap.f/FlexibleColumnLayoutLandmarkInfo": {
    "commit": "e3efbd9bf3779c0530696dcb26fe65ab4c74f973",
@@ -114,14 +108,14 @@
    "digest": "a5cd8556881dd9a3"
   },
   "sap.f/FlexibleColumnLayoutWithOneColumnStart": {
-   "commit": "9b26c16b11b131da7944645577028540e219f283",
-   "committed": "2026-08-19",
-   "digest": "29de25d22c83a337"
+   "commit": "e3efbd9bf3779c0530696dcb26fe65ab4c74f973",
+   "committed": "2026-12-18",
+   "digest": "a537c6d97ed4e123"
   },
   "sap.f/FlexibleColumnLayoutWithTwoColumnStart": {
-   "commit": "9b26c16b11b131da7944645577028540e219f283",
-   "committed": "2026-08-19",
-   "digest": "674a83641442417d"
+   "commit": "e3efbd9bf3779c0530696dcb26fe65ab4c74f973",
+   "committed": "2026-12-18",
+   "digest": "5ec5e81c28406bf3"
   },
   "sap.f/GridContainer": {
    "commit": "e3efbd9bf3779c0530696dcb26fe65ab4c74f973",
@@ -219,9 +213,9 @@
    "digest": "30710272f1b087ea"
   },
   "sap.f/ProductSwitchNavigation": {
-   "commit": "0de93f844445c3da83c231a8b9e7fff937717c1a",
-   "committed": "2026-06-16",
-   "digest": "7ec60e9f5f3ba38c"
+   "commit": "e3efbd9bf3779c0530696dcb26fe65ab4c74f973",
+   "committed": "2026-12-18",
+   "digest": "1a9edb49e7074dbb"
   },
   "sap.f/SemanticPage": {
    "commit": "e3efbd9bf3779c0530696dcb26fe65ab4c74f973",
@@ -239,14 +233,14 @@
    "digest": "772a224407a9fb46"
   },
   "sap.f/ShellBarProductSwitch": {
-   "commit": "0de93f844445c3da83c231a8b9e7fff937717c1a",
-   "committed": "2026-06-16",
-   "digest": "b602fa00ef82dd3f"
+   "commit": "e3efbd9bf3779c0530696dcb26fe65ab4c74f973",
+   "committed": "2026-12-18",
+   "digest": "bc084a0d2c13c1fa"
   },
   "sap.f/ShellBarWithFlexibleColumnLayout": {
-   "commit": "9b26c16b11b131da7944645577028540e219f283",
-   "committed": "2026-08-19",
-   "digest": "752e753adb4e8ae2"
+   "commit": "e3efbd9bf3779c0530696dcb26fe65ab4c74f973",
+   "committed": "2026-12-18",
+   "digest": "2e3e3ab071acbf74"
   },
   "sap.f/ShellBarWithMenuButton": {
    "commit": "e3efbd9bf3779c0530696dcb26fe65ab4c74f973",
@@ -344,9 +338,9 @@
    "digest": "35a7c93f2e086c9d"
   },
   "sap.m/ButtonWithBadge": {
-   "commit": "0de93f844445c3da83c231a8b9e7fff937717c1a",
-   "committed": "2026-06-16",
-   "digest": "30f435d3ba080aa8"
+   "commit": "e3efbd9bf3779c0530696dcb26fe65ab4c74f973",
+   "committed": "2026-12-18",
+   "digest": "240cec64eb781e86"
   },
   "sap.m/Carousel": {
    "commit": "e3efbd9bf3779c0530696dcb26fe65ab4c74f973",
@@ -914,14 +908,14 @@
    "digest": "d959608c0699705b"
   },
   "sap.m/ImageErrorWithIllustration": {
-   "commit": "0de93f844445c3da83c231a8b9e7fff937717c1a",
-   "committed": "2026-06-16",
-   "digest": "f01f8662b7a4ffc4"
+   "commit": "e3efbd9bf3779c0530696dcb26fe65ab4c74f973",
+   "committed": "2026-12-18",
+   "digest": "d5d661c04407cba9"
   },
   "sap.m/ImageModeBackground": {
-   "commit": "0de93f844445c3da83c231a8b9e7fff937717c1a",
-   "committed": "2026-06-16",
-   "digest": "911b104f32b3f0f0"
+   "commit": "e3efbd9bf3779c0530696dcb26fe65ab4c74f973",
+   "committed": "2026-12-18",
+   "digest": "260112b24fa40b9d"
   },
   "sap.m/InitialPagePattern": {
    "commit": "e3efbd9bf3779c0530696dcb26fe65ab4c74f973",
@@ -1139,9 +1133,9 @@
    "digest": "f63417622f928571"
   },
   "sap.m/MaxNumberOfNotificationsReached": {
-   "commit": "0de93f844445c3da83c231a8b9e7fff937717c1a",
-   "committed": "2026-06-16",
-   "digest": "68238053dba417f6"
+   "commit": "e3efbd9bf3779c0530696dcb26fe65ab4c74f973",
+   "committed": "2026-12-18",
+   "digest": "03ef4c1073a7d649"
   },
   "sap.m/Menu": {
    "commit": "e3efbd9bf3779c0530696dcb26fe65ab4c74f973",
@@ -1194,9 +1188,9 @@
    "digest": "5c5e4f3178a238db"
   },
   "sap.m/MessageStripWithEnableFormattedText": {
-   "commit": "0de93f844445c3da83c231a8b9e7fff937717c1a",
-   "committed": "2026-06-16",
-   "digest": "d749bb1beef3e5e3"
+   "commit": "e3efbd9bf3779c0530696dcb26fe65ab4c74f973",
+   "committed": "2026-12-18",
+   "digest": "661f57011d3aa2ad"
   },
   "sap.m/MessageToast": {
    "commit": "e3efbd9bf3779c0530696dcb26fe65ab4c74f973",
@@ -1349,24 +1343,24 @@
    "digest": "91fbbb70db713bdc"
   },
   "sap.m/NotificationListGroup": {
-   "commit": "0de93f844445c3da83c231a8b9e7fff937717c1a",
-   "committed": "2026-06-16",
-   "digest": "30c9785fa5bb056a"
+   "commit": "e3efbd9bf3779c0530696dcb26fe65ab4c74f973",
+   "committed": "2026-12-18",
+   "digest": "cbe160a62b801fc1"
   },
   "sap.m/NotificationListGroupBindings": {
-   "commit": "0de93f844445c3da83c231a8b9e7fff937717c1a",
-   "committed": "2026-06-16",
-   "digest": "2addf0c890becd57"
+   "commit": "e3efbd9bf3779c0530696dcb26fe65ab4c74f973",
+   "committed": "2026-12-18",
+   "digest": "32c6749ca83e045e"
   },
   "sap.m/NotificationListGroupLazyLoading": {
-   "commit": "0de93f844445c3da83c231a8b9e7fff937717c1a",
-   "committed": "2026-06-16",
-   "digest": "8e52e19f3022896e"
+   "commit": "e3efbd9bf3779c0530696dcb26fe65ab4c74f973",
+   "committed": "2026-12-18",
+   "digest": "e8fa9ad73c1fbc53"
   },
   "sap.m/NotificationListItem": {
-   "commit": "0de93f844445c3da83c231a8b9e7fff937717c1a",
-   "committed": "2026-06-16",
-   "digest": "6b2fa5ce06b0bc1c"
+   "commit": "e3efbd9bf3779c0530696dcb26fe65ab4c74f973",
+   "committed": "2026-12-18",
+   "digest": "2ad3fa0a8369c813"
   },
   "sap.m/NumericContentDifColors": {
    "commit": "e3efbd9bf3779c0530696dcb26fe65ab4c74f973",
@@ -1509,19 +1503,19 @@
    "digest": "b16ff484ebfeb77d"
   },
   "sap.m/PDFViewerEmbedded": {
-   "commit": "0de93f844445c3da83c231a8b9e7fff937717c1a",
-   "committed": "2026-06-16",
-   "digest": "761f07d5e7874f6e"
+   "commit": "e3efbd9bf3779c0530696dcb26fe65ab4c74f973",
+   "committed": "2026-12-18",
+   "digest": "afc3d8867628ddb6"
   },
   "sap.m/PDFViewerMultiple": {
-   "commit": "0de93f844445c3da83c231a8b9e7fff937717c1a",
-   "committed": "2026-06-16",
-   "digest": "3f9d8f94674fbff8"
+   "commit": "e3efbd9bf3779c0530696dcb26fe65ab4c74f973",
+   "committed": "2026-12-18",
+   "digest": "15631db6ced42fca"
   },
   "sap.m/PDFViewerPopup": {
-   "commit": "0de93f844445c3da83c231a8b9e7fff937717c1a",
-   "committed": "2026-06-16",
-   "digest": "7e414bb8e8ccdbc9"
+   "commit": "e3efbd9bf3779c0530696dcb26fe65ab4c74f973",
+   "committed": "2026-12-18",
+   "digest": "f1cc6e629d21f5aa"
   },
   "sap.m/Page": {
    "commit": "e3efbd9bf3779c0530696dcb26fe65ab4c74f973",
@@ -1909,12 +1903,9 @@
    "digest": "e7e16f164a76a651"
   },
   "sap.m/StandardListItemInfo": {
-   "commit": "0de93f844445c3da83c231a8b9e7fff937717c1a",
-   "committed": "2026-06-16",
-   "digest": "81790e5f048beaee",
-   "differs": [
-    "manifest.json"
-   ]
+   "commit": "e3efbd9bf3779c0530696dcb26fe65ab4c74f973",
+   "committed": "2026-12-18",
+   "digest": "df94f4724b6e01ab"
   },
   "sap.m/StandardListItemInfoStateInverted": {
    "commit": "e3efbd9bf3779c0530696dcb26fe65ab4c74f973",
@@ -1987,9 +1978,9 @@
    "digest": "42ba9ea98ba588ed"
   },
   "sap.m/Switch": {
-   "commit": "0de93f844445c3da83c231a8b9e7fff937717c1a",
-   "committed": "2026-06-16",
-   "digest": "0e03280c8ed31a13"
+   "commit": "e3efbd9bf3779c0530696dcb26fe65ab4c74f973",
+   "committed": "2026-12-18",
+   "digest": "e835c017fc6f5408"
   },
   "sap.m/TabContainer": {
    "commit": "e3efbd9bf3779c0530696dcb26fe65ab4c74f973",
@@ -2067,9 +2058,9 @@
    "digest": "23b1e1001d92d2e3"
   },
   "sap.m/TableMultiSelectMode": {
-   "commit": "0de93f844445c3da83c231a8b9e7fff937717c1a",
-   "committed": "2026-06-16",
-   "digest": "857b7159a69836ed"
+   "commit": "e3efbd9bf3779c0530696dcb26fe65ab4c74f973",
+   "committed": "2026-12-18",
+   "digest": "bb57e7d8ca6ce016"
   },
   "sap.m/TableNavigated": {
    "commit": "e3efbd9bf3779c0530696dcb26fe65ab4c74f973",
@@ -2387,9 +2378,9 @@
    "digest": "2bf8f3e16f4869c6"
   },
   "sap.m/Wizard": {
-   "commit": "0de93f844445c3da83c231a8b9e7fff937717c1a",
-   "committed": "2026-06-16",
-   "digest": "1cb41e8daf6c8956"
+   "commit": "e3efbd9bf3779c0530696dcb26fe65ab4c74f973",
+   "committed": "2026-12-18",
+   "digest": "78b1372532782b61"
   },
   "sap.m/WizardBranching": {
    "commit": "e3efbd9bf3779c0530696dcb26fe65ab4c74f973",
@@ -2452,9 +2443,9 @@
    "digest": "eed2f160e7476cf7"
   },
   "sap.tnt/InfoLabelInTable": {
-   "commit": null,
-   "reason": "no commit of the compared history (back to 2026-06-02) holds these files as archived",
-   "digest": "d925a9507ca694e7"
+   "commit": "e3efbd9bf3779c0530696dcb26fe65ab4c74f973",
+   "committed": "2026-12-18",
+   "digest": "54ff195069b7d6d4"
   },
   "sap.tnt/NavigationList": {
    "commit": "e3efbd9bf3779c0530696dcb26fe65ab4c74f973",
@@ -2537,9 +2528,9 @@
    "digest": "a0d16bcebd8cb566"
   },
   "sap.ui.core/BasicThemeParameters": {
-   "commit": "0de93f844445c3da83c231a8b9e7fff937717c1a",
-   "committed": "2026-06-16",
-   "digest": "6bd70597516655f9"
+   "commit": "e3efbd9bf3779c0530696dcb26fe65ab4c74f973",
+   "committed": "2026-12-18",
+   "digest": "540e439a54028a09"
   },
   "sap.ui.core/BoundFilters.FilterBar": {
    "commit": "e3efbd9bf3779c0530696dcb26fe65ab4c74f973",
@@ -2557,9 +2548,9 @@
    "digest": "a2216124b6618075"
   },
   "sap.ui.core/Commands": {
-   "commit": null,
-   "reason": "no commit of the compared history (back to 2026-06-02) holds these files as archived",
-   "digest": "e3aa1ed18ba128c7"
+   "commit": "e3efbd9bf3779c0530696dcb26fe65ab4c74f973",
+   "committed": "2026-12-18",
+   "digest": "072d5c4f622a122c"
   },
   "sap.ui.core/ControlBusyIndicator": {
    "commit": "e3efbd9bf3779c0530696dcb26fe65ab4c74f973",
@@ -2687,9 +2678,9 @@
    "digest": "1db5516e27a38313"
   },
   "sap.ui.layout/DynamicSideContent": {
-   "commit": "0de93f844445c3da83c231a8b9e7fff937717c1a",
-   "committed": "2026-06-16",
-   "digest": "65b5260836ab23b0"
+   "commit": "e3efbd9bf3779c0530696dcb26fe65ab4c74f973",
+   "committed": "2026-12-18",
+   "digest": "53b4c7737378b668"
   },
   "sap.ui.layout/DynamicSideContentEqualSplit": {
    "commit": "e3efbd9bf3779c0530696dcb26fe65ab4c74f973",
@@ -2697,9 +2688,9 @@
    "digest": "3049f526fe0c68c6"
   },
   "sap.ui.layout/DynamicSideContentPosition": {
-   "commit": "0de93f844445c3da83c231a8b9e7fff937717c1a",
-   "committed": "2026-06-16",
-   "digest": "8024a9427a79f01e"
+   "commit": "e3efbd9bf3779c0530696dcb26fe65ab4c74f973",
+   "committed": "2026-12-18",
+   "digest": "4cde20ac86ab2936"
   },
   "sap.ui.layout/DynamicSideContentProduct": {
    "commit": "e3efbd9bf3779c0530696dcb26fe65ab4c74f973",
@@ -2817,17 +2808,14 @@
    "digest": "fbf7ac0478683f2f"
   },
   "sap.ui.layout/GridInfo": {
-   "commit": "61b67281830ed7f71376e33b695c33a58d8f01b2",
-   "committed": "2026-11-10",
-   "digest": "c21bd764962b2847",
-   "differs": [
-    "manifest.json"
-   ]
+   "commit": "e3efbd9bf3779c0530696dcb26fe65ab4c74f973",
+   "committed": "2026-12-18",
+   "digest": "5b1ba54b83563f1c"
   },
   "sap.ui.layout/GridProperties": {
-   "commit": "0de93f844445c3da83c231a8b9e7fff937717c1a",
-   "committed": "2026-06-16",
-   "digest": "016d604278c71ac2"
+   "commit": "e3efbd9bf3779c0530696dcb26fe65ab4c74f973",
+   "committed": "2026-12-18",
+   "digest": "0869be59e06297df"
   },
   "sap.ui.layout/GridResponsiveColumnLayout": {
    "commit": "e3efbd9bf3779c0530696dcb26fe65ab4c74f973",
@@ -2845,12 +2833,9 @@
    "digest": "67027406944c1a0d"
   },
   "sap.ui.layout/GridXL": {
-   "commit": "61b67281830ed7f71376e33b695c33a58d8f01b2",
-   "committed": "2026-11-10",
-   "digest": "5243d79413e7a5dd",
-   "differs": [
-    "manifest.json"
-   ]
+   "commit": "e3efbd9bf3779c0530696dcb26fe65ab4c74f973",
+   "committed": "2026-12-18",
+   "digest": "da1f98a46cd2453e"
   },
   "sap.ui.layout/HorizontalLayout": {
    "commit": "e3efbd9bf3779c0530696dcb26fe65ab4c74f973",
@@ -2943,9 +2928,9 @@
    "digest": "2cf374e008489501"
   },
   "sap.ui.layout/Splitter": {
-   "commit": "0de93f844445c3da83c231a8b9e7fff937717c1a",
-   "committed": "2026-06-16",
-   "digest": "856437c320f6283c"
+   "commit": "e3efbd9bf3779c0530696dcb26fe65ab4c74f973",
+   "committed": "2026-12-18",
+   "digest": "4a3660c4350f2c15"
   },
   "sap.ui.layout/Splitter2": {
    "commit": "e3efbd9bf3779c0530696dcb26fe65ab4c74f973",
@@ -2958,14 +2943,14 @@
    "digest": "79f3100b142fcbf1"
   },
   "sap.ui.layout/Splitter4": {
-   "commit": "0de93f844445c3da83c231a8b9e7fff937717c1a",
-   "committed": "2026-06-16",
-   "digest": "8d80b54d62821b72"
+   "commit": "e3efbd9bf3779c0530696dcb26fe65ab4c74f973",
+   "committed": "2026-12-18",
+   "digest": "dea961136df84db7"
   },
   "sap.ui.layout/SplitterNested1": {
-   "commit": "0de93f844445c3da83c231a8b9e7fff937717c1a",
-   "committed": "2026-06-16",
-   "digest": "e65a0988161588e6"
+   "commit": "e3efbd9bf3779c0530696dcb26fe65ab4c74f973",
+   "committed": "2026-12-18",
+   "digest": "28db4668e1fa37e6"
   },
   "sap.ui.layout/VerticalLayout": {
    "commit": "e3efbd9bf3779c0530696dcb26fe65ab4c74f973",
@@ -2973,22 +2958,19 @@
    "digest": "e9a472fddc9471bb"
   },
   "sap.ui.table/Aggregations": {
-   "commit": "0de93f844445c3da83c231a8b9e7fff937717c1a",
-   "committed": "2026-06-16",
-   "digest": "0d170d50036171fd"
+   "commit": "e3efbd9bf3779c0530696dcb26fe65ab4c74f973",
+   "committed": "2026-12-18",
+   "digest": "c9554fed2be0c0d7"
   },
   "sap.ui.table/Basic": {
-   "commit": "0de93f844445c3da83c231a8b9e7fff937717c1a",
-   "committed": "2026-06-16",
-   "digest": "ca3b3e7eea628a70"
+   "commit": "e3efbd9bf3779c0530696dcb26fe65ab4c74f973",
+   "committed": "2026-12-18",
+   "digest": "cb63174455b11562"
   },
   "sap.ui.table/ColumnResizing": {
-   "commit": "0de93f844445c3da83c231a8b9e7fff937717c1a",
-   "committed": "2026-06-16",
-   "digest": "cd13bc600dd0f296",
-   "differs": [
-    "manifest.json"
-   ]
+   "commit": "e3efbd9bf3779c0530696dcb26fe65ab4c74f973",
+   "committed": "2026-12-18",
+   "digest": "25e152de57d1e56e"
   },
   "sap.ui.table/DnD": {
    "commit": "e3efbd9bf3779c0530696dcb26fe65ab4c74f973",
@@ -2996,14 +2978,14 @@
    "digest": "8b7f5428536ccbc5"
   },
   "sap.ui.table/Filtering": {
-   "commit": "0de93f844445c3da83c231a8b9e7fff937717c1a",
-   "committed": "2026-06-16",
-   "digest": "17fe462b4b04aa4c"
+   "commit": "e3efbd9bf3779c0530696dcb26fe65ab4c74f973",
+   "committed": "2026-12-18",
+   "digest": "be96cdc6108fd19b"
   },
   "sap.ui.table/Menus": {
-   "commit": "0de93f844445c3da83c231a8b9e7fff937717c1a",
-   "committed": "2026-06-16",
-   "digest": "0ed6522361dc59d4"
+   "commit": "e3efbd9bf3779c0530696dcb26fe65ab4c74f973",
+   "committed": "2026-12-18",
+   "digest": "1553efdad4b89f25"
   },
   "sap.ui.table/MultiHeader": {
    "commit": "e3efbd9bf3779c0530696dcb26fe65ab4c74f973",
@@ -3023,12 +3005,12 @@
   "sap.ui.table/OData2": {
    "commit": null,
    "reason": "no commit of the compared history (back to 2026-06-02) holds these files as archived",
-   "digest": "23546a78793d20a3"
+   "digest": "c09472865d38f647"
   },
   "sap.ui.table/RowAction": {
-   "commit": "0de93f844445c3da83c231a8b9e7fff937717c1a",
-   "committed": "2026-06-16",
-   "digest": "97ca4aba71982927"
+   "commit": "e3efbd9bf3779c0530696dcb26fe65ab4c74f973",
+   "committed": "2026-12-18",
+   "digest": "6420131ad58fee7c"
   },
   "sap.ui.table/RowHighlights": {
    "commit": "e3efbd9bf3779c0530696dcb26fe65ab4c74f973",
@@ -3036,9 +3018,9 @@
    "digest": "04d7db307db727d9"
   },
   "sap.ui.table/RowModes": {
-   "commit": "0de93f844445c3da83c231a8b9e7fff937717c1a",
-   "committed": "2026-06-16",
-   "digest": "d33707bcdbbf0ade"
+   "commit": "e3efbd9bf3779c0530696dcb26fe65ab4c74f973",
+   "committed": "2026-12-18",
+   "digest": "9691381653b9c72a"
   },
   "sap.ui.table/SelectCopyPaste": {
    "commit": "e3efbd9bf3779c0530696dcb26fe65ab4c74f973",
@@ -3046,19 +3028,19 @@
    "digest": "21c49649bce0ed1c"
   },
   "sap.ui.table/Selection": {
-   "commit": "0de93f844445c3da83c231a8b9e7fff937717c1a",
-   "committed": "2026-06-16",
-   "digest": "ddca697ecd7d4bfb"
+   "commit": "e3efbd9bf3779c0530696dcb26fe65ab4c74f973",
+   "committed": "2026-12-18",
+   "digest": "d3b87f92e33a5930"
   },
   "sap.ui.table/Sorting": {
-   "commit": "0de93f844445c3da83c231a8b9e7fff937717c1a",
-   "committed": "2026-06-16",
-   "digest": "aab85908f671b643"
+   "commit": "e3efbd9bf3779c0530696dcb26fe65ab4c74f973",
+   "committed": "2026-12-18",
+   "digest": "3731069cb3212785"
   },
   "sap.ui.table/TableFreeze": {
-   "commit": "0de93f844445c3da83c231a8b9e7fff937717c1a",
-   "committed": "2026-06-16",
-   "digest": "29a1db6b4242975f"
+   "commit": "e3efbd9bf3779c0530696dcb26fe65ab4c74f973",
+   "committed": "2026-12-18",
+   "digest": "95832f35cf59b172"
   },
   "sap.ui.table/TreeTable.BasicODataTreeBinding": {
    "commit": "e3efbd9bf3779c0530696dcb26fe65ab4c74f973",
@@ -3066,9 +3048,9 @@
    "digest": "33df248c29f9fd6e"
   },
   "sap.ui.table/TreeTable.HierarchyMaintenanceJSONTreeBinding": {
-   "commit": "0de93f844445c3da83c231a8b9e7fff937717c1a",
-   "committed": "2026-06-16",
-   "digest": "a5350f840dea4df2"
+   "commit": "e3efbd9bf3779c0530696dcb26fe65ab4c74f973",
+   "committed": "2026-12-18",
+   "digest": "60e9795f834ac75f"
   },
   "sap.ui.table/TreeTable.JSONTreeBinding": {
    "commit": "e3efbd9bf3779c0530696dcb26fe65ab4c74f973",
@@ -3166,17 +3148,14 @@
    "digest": "8f981af334383718"
   },
   "sap.ui.unified/FileUploaderBasic": {
-   "commit": "0de93f844445c3da83c231a8b9e7fff937717c1a",
-   "committed": "2026-06-16",
-   "digest": "34d16454b880c2d8"
+   "commit": "e3efbd9bf3779c0530696dcb26fe65ab4c74f973",
+   "committed": "2026-12-18",
+   "digest": "6f09d57669e1048e"
   },
   "sap.ui.unified/FileUploaderComplex": {
-   "commit": "0de93f844445c3da83c231a8b9e7fff937717c1a",
-   "committed": "2026-06-16",
-   "digest": "23ff64d62b74f09d",
-   "differs": [
-    "manifest.json"
-   ]
+   "commit": "e3efbd9bf3779c0530696dcb26fe65ab4c74f973",
+   "committed": "2026-12-18",
+   "digest": "899397f834974763"
   },
   "sap.ui.unified/MenuItemEventing": {
    "commit": "e3efbd9bf3779c0530696dcb26fe65ab4c74f973",
@@ -3194,14 +3173,14 @@
    "digest": "668305c44d462d95"
   },
   "sap.uxap/AlternativeProfileObjectPageHeader": {
-   "commit": "0de93f844445c3da83c231a8b9e7fff937717c1a",
-   "committed": "2026-06-16",
-   "digest": "4b40c04ee98e83a0"
+   "commit": "e3efbd9bf3779c0530696dcb26fe65ab4c74f973",
+   "committed": "2026-12-18",
+   "digest": "944286abc521245b"
   },
   "sap.uxap/AnchorBar": {
-   "commit": "0de93f844445c3da83c231a8b9e7fff937717c1a",
-   "committed": "2026-06-16",
-   "digest": "879753e19dcb340f"
+   "commit": "e3efbd9bf3779c0530696dcb26fe65ab4c74f973",
+   "committed": "2026-12-18",
+   "digest": "6ae225747ed0eb8d"
   },
   "sap.uxap/AnchorBarNoPopover": {
    "commit": "e3efbd9bf3779c0530696dcb26fe65ab4c74f973",
@@ -3214,14 +3193,14 @@
    "digest": "5ba6c84072184259"
   },
   "sap.uxap/BlockBaseBlockInBlock": {
-   "commit": "0de93f844445c3da83c231a8b9e7fff937717c1a",
-   "committed": "2026-06-16",
-   "digest": "ff600eb641a6b74a"
+   "commit": "e3efbd9bf3779c0530696dcb26fe65ab4c74f973",
+   "committed": "2026-12-18",
+   "digest": "3f6fbccb424c4c69"
   },
   "sap.uxap/BlockBaseEventing": {
-   "commit": "0de93f844445c3da83c231a8b9e7fff937717c1a",
-   "committed": "2026-06-16",
-   "digest": "f3b98be78499641a"
+   "commit": "e3efbd9bf3779c0530696dcb26fe65ab4c74f973",
+   "committed": "2026-12-18",
+   "digest": "0ac0123231fee092"
   },
   "sap.uxap/BoundModelMapping": {
    "commit": "e3efbd9bf3779c0530696dcb26fe65ab4c74f973",
@@ -3229,25 +3208,19 @@
    "digest": "03a472a0c22bc117"
   },
   "sap.uxap/ChildObjectPage": {
-   "commit": "0de93f844445c3da83c231a8b9e7fff937717c1a",
-   "committed": "2026-06-16",
-   "digest": "e3366f00d324a4c1"
+   "commit": "e3efbd9bf3779c0530696dcb26fe65ab4c74f973",
+   "committed": "2026-12-18",
+   "digest": "46e3b6f6c2cd6fb9"
   },
   "sap.uxap/HeaderContent": {
-   "commit": "61b67281830ed7f71376e33b695c33a58d8f01b2",
-   "committed": "2026-11-10",
-   "digest": "ad1fc9a944a15e48",
-   "differs": [
-    "manifest.json"
-   ]
+   "commit": "e3efbd9bf3779c0530696dcb26fe65ab4c74f973",
+   "committed": "2026-12-18",
+   "digest": "29c55e484a0f65f1"
   },
   "sap.uxap/KPIObjectPageHeader": {
-   "commit": "61b67281830ed7f71376e33b695c33a58d8f01b2",
-   "committed": "2026-11-10",
-   "digest": "a9c60f910f978e39",
-   "differs": [
-    "manifest.json"
-   ]
+   "commit": "e3efbd9bf3779c0530696dcb26fe65ab4c74f973",
+   "committed": "2026-12-18",
+   "digest": "7a06ffffb97e80b0"
   },
   "sap.uxap/MPModelMapping": {
    "commit": "e3efbd9bf3779c0530696dcb26fe65ab4c74f973",
@@ -3265,24 +3238,24 @@
    "digest": "0c9b1e21b7caa0c8"
   },
   "sap.uxap/ObjectPageBlockViewTypes": {
-   "commit": "0de93f844445c3da83c231a8b9e7fff937717c1a",
-   "committed": "2026-06-16",
-   "digest": "00a3567721f0e472"
+   "commit": "e3efbd9bf3779c0530696dcb26fe65ab4c74f973",
+   "committed": "2026-12-18",
+   "digest": "663033c3621f6ea3"
   },
   "sap.uxap/ObjectPageDynamicSideContentBtn": {
-   "commit": "0de93f844445c3da83c231a8b9e7fff937717c1a",
-   "committed": "2026-06-16",
-   "digest": "75415b7c3b5d4597"
+   "commit": "e3efbd9bf3779c0530696dcb26fe65ab4c74f973",
+   "committed": "2026-12-18",
+   "digest": "5bb40475c134f5f3"
   },
   "sap.uxap/ObjectPageFormFocusableInput": {
-   "commit": "0de93f844445c3da83c231a8b9e7fff937717c1a",
-   "committed": "2026-06-16",
-   "digest": "e8d60b1729e5cbd4"
+   "commit": "e3efbd9bf3779c0530696dcb26fe65ab4c74f973",
+   "committed": "2026-12-18",
+   "digest": "717f92a2d0f735b5"
   },
   "sap.uxap/ObjectPageFormLayout": {
-   "commit": "0de93f844445c3da83c231a8b9e7fff937717c1a",
-   "committed": "2026-06-16",
-   "digest": "ca1c194a63c1fee2"
+   "commit": "e3efbd9bf3779c0530696dcb26fe65ab4c74f973",
+   "committed": "2026-12-18",
+   "digest": "5b12bead8d829807"
   },
   "sap.uxap/ObjectPageHeaderActionButtons": {
    "commit": "e3efbd9bf3779c0530696dcb26fe65ab4c74f973",
@@ -3300,14 +3273,14 @@
    "digest": "e1cfd6d12d6adf72"
   },
   "sap.uxap/ObjectPageHeaderExpanded": {
-   "commit": "0de93f844445c3da83c231a8b9e7fff937717c1a",
-   "committed": "2026-06-16",
-   "digest": "465b3f222f7c94fb"
+   "commit": "e3efbd9bf3779c0530696dcb26fe65ab4c74f973",
+   "committed": "2026-12-18",
+   "digest": "80d8615594d6bb83"
   },
   "sap.uxap/ObjectPageHeaderWithAllControls": {
-   "commit": "0de93f844445c3da83c231a8b9e7fff937717c1a",
-   "committed": "2026-06-16",
-   "digest": "e86b475eef7730ad"
+   "commit": "e3efbd9bf3779c0530696dcb26fe65ab4c74f973",
+   "committed": "2026-12-18",
+   "digest": "7c4d736812e7195b"
   },
   "sap.uxap/ObjectPageLazyLoadingWithoutBlocks": {
    "commit": "e3efbd9bf3779c0530696dcb26fe65ab4c74f973",
@@ -3315,9 +3288,9 @@
    "digest": "ae781e1ccac5a562"
   },
   "sap.uxap/ObjectPageOnJSON": {
-   "commit": "0de93f844445c3da83c231a8b9e7fff937717c1a",
-   "committed": "2026-06-16",
-   "digest": "92143253b33d3ff2"
+   "commit": "e3efbd9bf3779c0530696dcb26fe65ab4c74f973",
+   "committed": "2026-12-18",
+   "digest": "76a924c688625524"
   },
   "sap.uxap/ObjectPageOnJSONWithLazyLoading": {
    "commit": "e3efbd9bf3779c0530696dcb26fe65ab4c74f973",
@@ -3330,9 +3303,9 @@
    "digest": "79b35433bff2654b"
   },
   "sap.uxap/ObjectPageResetSelectedSection": {
-   "commit": "0de93f844445c3da83c231a8b9e7fff937717c1a",
-   "committed": "2026-06-16",
-   "digest": "3bb8e92ce7af181b"
+   "commit": "e3efbd9bf3779c0530696dcb26fe65ab4c74f973",
+   "committed": "2026-12-18",
+   "digest": "dd51e67ce9e92072"
   },
   "sap.uxap/ObjectPageResponsiveAvatar": {
    "commit": "e3efbd9bf3779c0530696dcb26fe65ab4c74f973",
@@ -3395,9 +3368,9 @@
    "digest": "a4152eb258b128d6"
   },
   "sap.uxap/ObjectPageTitleOnLeft": {
-   "commit": "0de93f844445c3da83c231a8b9e7fff937717c1a",
-   "committed": "2026-06-16",
-   "digest": "61807ba65aa9c9e4"
+   "commit": "e3efbd9bf3779c0530696dcb26fe65ab4c74f973",
+   "committed": "2026-12-18",
+   "digest": "e251610f1fda21be"
   },
   "sap.uxap/ObjectPageWithHeaderContainer": {
    "commit": "e3efbd9bf3779c0530696dcb26fe65ab4c74f973",
@@ -3405,9 +3378,9 @@
    "digest": "cb3b88b5d3ac469b"
   },
   "sap.uxap/ObjectPageWithLinksAndObjectStatus": {
-   "commit": "0de93f844445c3da83c231a8b9e7fff937717c1a",
-   "committed": "2026-06-16",
-   "digest": "1e14cedde48949b6"
+   "commit": "e3efbd9bf3779c0530696dcb26fe65ab4c74f973",
+   "committed": "2026-12-18",
+   "digest": "2d001494a32bc4b3"
   },
   "sap.uxap/ObjectPageXML": {
    "commit": "e3efbd9bf3779c0530696dcb26fe65ab4c74f973",
@@ -3415,9 +3388,9 @@
    "digest": "5948d5ec796ac17e"
   },
   "sap.uxap/ProfileObjectPageHeader": {
-   "commit": "0de93f844445c3da83c231a8b9e7fff937717c1a",
-   "committed": "2026-06-16",
-   "digest": "f0eac0e793b4fb2f"
+   "commit": "e3efbd9bf3779c0530696dcb26fe65ab4c74f973",
+   "committed": "2026-12-18",
+   "digest": "6152fb19efc3b7b9"
   },
   "sap.uxap/SingleView": {
    "commit": "e3efbd9bf3779c0530696dcb26fe65ab4c74f973",

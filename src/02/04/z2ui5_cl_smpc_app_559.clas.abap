@@ -170,7 +170,7 @@ CLASS z2ui5_cl_smpc_app_559 IMPLEMENTATION.
                                         )->a( n = `title` v = `Location`
                                         )->a( n = `text`  v = `Warehouse A`
                                     )->tag( `ObjectAttribute`
-                                        )->a( n = `title` v = `Halway`
+                                        )->a( n = `title` v = `Hallway`
                                         )->a( n = `text`  v = `23L`
                                     )->tag( `ObjectAttribute`
                                         )->a( n = `title` v = `Rack`
