@@ -1,6 +1,6 @@
 " @keywords container sap.m.p13n p13n.container vbox radiobuttongroup radiobutton label button text
 " @summary Dialog & Popover with a sap.m.P13nContainer as content.
-" @origin sap.m.sample.p13n.Container - https://sdk.openui5.org/entity/sap.m.p13n.Container/sample/sap.m.sample.p13n.Container (status: checked - verified in a running system)
+" @origin sap.m.sample.p13n.Container - https://sdk.openui5.org/entity/sap.m.p13n.Container/sample/sap.m.sample.p13n.Container (evidence: live 2026-11-15 - part of a collective run)
 CLASS /z2ui5/cl_smpc_app_644 DEFINITION PUBLIC.
 
   PUBLIC SECTION.

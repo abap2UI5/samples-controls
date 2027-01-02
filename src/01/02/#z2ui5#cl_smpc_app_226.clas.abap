@@ -1,6 +1,6 @@
 " @keywords grid sap.ui.layout gridxl verticallayout title text image griddata
 " @summary The major layout features of the Grid control are shown in this example. Features like indentation, making content visible/invisible based on the screen size, moving content forward and backwards are demonstrated.
-" @origin sap.ui.layout.sample.GridXL - https://sdk.openui5.org/entity/sap.ui.layout.Grid/sample/sap.ui.layout.sample.GridXL (status: checked - verified in a running system)
+" @origin sap.ui.layout.sample.GridXL - https://sdk.openui5.org/entity/sap.ui.layout.Grid/sample/sap.ui.layout.sample.GridXL (evidence: live 2026-11-15 - part of a collective run; code changed since)
 CLASS /z2ui5/cl_smpc_app_226 DEFINITION PUBLIC.
 
   PUBLIC SECTION.
@@ -195,12 +195,12 @@ CLASS /z2ui5/cl_smpc_app_226 IMPLEMENTATION.
     CLEAR temp1.
     CLEAR temp2.
     temp2-introtext1 = `This Grid Layout sample application demonstrates the major features and capabilites of the Grid Layout. There are 3 Grid Layouts used in this application.`.
-    temp2-introtext2 = `In the first Grid Layout, when the screen size is reduced to 'Small' or 'Mobile', the image on the right is made invisible by using the property 'visibleOnSmall=false' of the GridData control.`.
+    temp2-introtext2 = `In the first Grid Layout, when the screen size is reduced to 'Small' or 'Mobile', the image on the right is made invisible by using the property 'visibleS=false' of the GridData control.`.
     temp2-introtext3 = `In the second Grid Layout, that is in the Products section, when the screen size is reduced to 'Medium' or 'Tablet', the images are swapped by using properties 'moveForward' and 'moveBackwards' of the` &&
 ` GridData control. There is also indentation applied the images when the screen sizes are 'Extra-large, Large and Medium'.`.
     temp2-description1 = `In this Grid Layout, when the screen size is 'Extra-large' or 'Large Desktop' then there are 2 Images and 1 Text control rendered in 1 row. But when the screen is reduced to 'Large' or 'Smaller` &&
 ` Desktop', there is a line break for the image on the right and it is rendered in a new row. This is achieved by using the properties 'linebreakXL=false' and 'linebreakL=true' of the GridData control.`.
-    temp2-description2 = `When the screen is further reduced to 'Medium' or 'Tablet', the image rendered in the new row is made invisible by using the property 'visibleOnMedium=false' of the GridData control and this image is` &&
+    temp2-description2 = `When the screen is further reduced to 'Medium' or 'Tablet', the image rendered in the new row is made invisible by using the property 'visibleM=false' of the GridData control and this image is` &&
 ` visible again when the screen size if further reduced to 'Small' or 'Mobile'.`.
     temp2-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1111.jpg`.
     temp2-productpicurl2 = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1030.jpg`.

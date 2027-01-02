@@ -1,6 +1,6 @@
 " @keywords overflowtoolbar overflow toolbar sap.m toolbaractive checkbox text toolbarspacer icon
 " @summary Making an OverflowToolbar or a Toolbar active allows them to react to the click event.
-" @origin sap.m.sample.ToolbarActive - https://sdk.openui5.org/entity/sap.m.OverflowToolbar/sample/sap.m.sample.ToolbarActive (status: checked - verified in a running system)
+" @origin sap.m.sample.ToolbarActive - https://sdk.openui5.org/entity/sap.m.OverflowToolbar/sample/sap.m.sample.ToolbarActive (evidence: live 2026-11-15 - part of a collective run)
 CLASS /z2ui5/cl_smpc_app_424 DEFINITION PUBLIC.
 
   PUBLIC SECTION.

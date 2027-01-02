@@ -1,6 +1,6 @@
 " @keywords list sap.m listloading overflowtoolbar title toolbarspacer button standardlistitem
 " @summary You can use enableBusyIndicator property to display loading animation while the data is being loaded from server. By default, this property is true and busy indicator will be shown after 1000ms.
-" @origin sap.m.sample.ListLoading - https://sdk.openui5.org/entity/sap.m.List/sample/sap.m.sample.ListLoading (status: checked - verified in a running system)
+" @origin sap.m.sample.ListLoading - https://sdk.openui5.org/entity/sap.m.List/sample/sap.m.sample.ListLoading (evidence: live 2026-11-15 - part of a collective run)
 CLASS /z2ui5/cl_smpc_app_522 DEFINITION PUBLIC.
 
   PUBLIC SECTION.

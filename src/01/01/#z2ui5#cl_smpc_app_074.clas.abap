@@ -1,6 +1,6 @@
 " @keywords objectlistitem object list item sap.m status attributes currency objectstatus objectattribute
 " @summary The Object List Item has many possibilities to provide a quick overview for an object within a list.
-" @origin sap.m.sample.ObjectListItem - https://sdk.openui5.org/entity/sap.m.ObjectListItem/sample/sap.m.sample.ObjectListItem (status: checked - verified in a running system)
+" @origin sap.m.sample.ObjectListItem - https://sdk.openui5.org/entity/sap.m.ObjectListItem/sample/sap.m.sample.ObjectListItem (evidence: live 2026-11-15 - part of a collective run)
 CLASS /z2ui5/cl_smpc_app_074 DEFINITION PUBLIC.
 
   PUBLIC SECTION.

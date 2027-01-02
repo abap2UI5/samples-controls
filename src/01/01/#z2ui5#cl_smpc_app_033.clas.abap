@@ -1,6 +1,6 @@
 " @keywords link sap.m usually object identifier table toolbar title column text columnlistitem objectnumber
 " @summary Usually you use an Object Identifier in the first column of a table. But if you need an active identifier you should use an 'emphasized' link instead.
-" @origin sap.m.sample.LinkEmphasized - https://sdk.openui5.org/entity/sap.m.Link/sample/sap.m.sample.LinkEmphasized (status: checked - verified in a running system)
+" @origin sap.m.sample.LinkEmphasized - https://sdk.openui5.org/entity/sap.m.Link/sample/sap.m.sample.LinkEmphasized (evidence: live 2026-07-19 - run in a system; code changed since)
 CLASS /z2ui5/cl_smpc_app_033 DEFINITION PUBLIC.
 
   PUBLIC SECTION.

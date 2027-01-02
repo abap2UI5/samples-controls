@@ -1,6 +1,6 @@
 " @keywords objectpageheaderactionbutton object header action button sap.uxap objectpageheaderactionbuttons html objectpagelayout objectpagedynamicheadertitle breadcrumbs link
 " @summary This example demonstrates ObjectPage with ObjectPageHeaderActionButtons and a GenericTag in the header.
-" @origin sap.uxap.sample.ObjectPageHeaderActionButtons - https://sdk.openui5.org/entity/sap.uxap.ObjectPageHeaderActionButton/sample/sap.uxap.sample.ObjectPageHeaderActionButtons (status: checked - verified in a running system)
+" @origin sap.uxap.sample.ObjectPageHeaderActionButtons - https://sdk.openui5.org/entity/sap.uxap.ObjectPageHeaderActionButton/sample/sap.uxap.sample.ObjectPageHeaderActionButtons (evidence: live 2026-11-15 - part of a collective run)
 CLASS /z2ui5/cl_smpc_app_239 DEFINITION PUBLIC.
 
   PUBLIC SECTION.

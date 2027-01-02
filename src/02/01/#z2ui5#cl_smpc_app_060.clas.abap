@@ -1,6 +1,6 @@
 " @keywords menu sap.m shown another openby vbox button menuitem
 " @summary This control is used to show a menu in both desktop and mobile.
-" @origin sap.m.sample.Menu - https://sdk.openui5.org/entity/sap.m.Menu/sample/sap.m.sample.Menu (status: checked - verified in a running system)
+" @origin sap.m.sample.Menu - https://sdk.openui5.org/entity/sap.m.Menu/sample/sap.m.sample.Menu (evidence: live 2026-07-22 - run in a system; code changed since)
 CLASS /z2ui5/cl_smpc_app_060 DEFINITION PUBLIC.
 
   PUBLIC SECTION.

@@ -1,6 +1,6 @@
 " @keywords table sap.ui.table rowaction overflowtoolbar title toolbarspacer select item togglebutton column label text
 " @summary Shows how row actions can be used.
-" @origin sap.ui.table.sample.RowAction - https://sdk.openui5.org/entity/sap.ui.table.Table/sample/sap.ui.table.sample.RowAction (status: checked - verified in a running system)
+" @origin sap.ui.table.sample.RowAction - https://sdk.openui5.org/entity/sap.ui.table.Table/sample/sap.ui.table.sample.RowAction (evidence: live 2026-11-15 - part of a collective run; code changed since)
 CLASS /z2ui5/cl_smpc_app_359 DEFINITION PUBLIC.
 
   PUBLIC SECTION.
@@ -36,6 +36,8 @@ DATA t_modes  TYPE temp2_72dcc0e1f1.
     DATA show_delete      TYPE abap_bool.
     DATA show_edit        TYPE abap_bool.
     DATA show_multi       TYPE abap_bool.
+    " the mode that disables Delete and Edit on rows that are not available
+    DATA disable_unavailable TYPE abap_bool.
 
     " the navigated-indicator ToggleButton
     DATA show_navigated TYPE abap_bool.
@@ -228,6 +230,7 @@ CLASS /z2ui5/cl_smpc_app_359 IMPLEMENTATION.
                             )->tag( `RowActionItem`
                                 )->a( n = `type`    v = `Delete`
                                 )->a( n = `visible` v = client->_bind( show_delete )
+                                )->a( n = `enabled` v = |\{= !${ client->_bind( disable_unavailable ) } \|\| $\{AVAILABLE\} \}|
                                 )->a( n = `press`   v = client->follow_up_action(
                                           val   = client->cs_event-control_global
                                           t_arg = temp2 )
@@ -252,6 +255,7 @@ CLASS /z2ui5/cl_smpc_app_359 IMPLEMENTATION.
                                 )->a( n = `icon`    v = `sap-icon://edit`
                                 )->a( n = `text`    v = `Edit`
                                 )->a( n = `visible` v = client->_bind( show_edit )
+                                )->a( n = `enabled` v = |\{= !${ client->_bind( disable_unavailable ) } \|\| $\{AVAILABLE\} \}|
                                 )->a( n = `press`   v = client->follow_up_action(
                                           val   = client->cs_event-control_global
                                           t_arg = temp5 )
@@ -317,22 +321,25 @@ CLASS /z2ui5/cl_smpc_app_359 IMPLEMENTATION.
 
   METHOD mode_apply.
 
-    " the five handlers of the controller's `modes` array, as data
+    " the six handlers of the controller's `modes` array, as data
     DATA temp2 TYPE xsdboolean.
     DATA temp4 TYPE xsdboolean.
     DATA temp5 TYPE xsdboolean.
     DATA temp6 TYPE xsdboolean.
+    DATA temp7 TYPE xsdboolean.
     DATA temp3 TYPE i.
     temp2 = boolc( mode_key = `Navigation`
 OR mode_key = `NavigationDelete`
 OR mode_key = `NavigationCustom` ).
     show_navigation = temp2.
-    temp4 = boolc( mode_key = `NavigationDelete` ).
+    temp4 = boolc( mode_key = `NavigationDelete` OR mode_key = `Disabled` ).
     show_delete     = temp4.
-    temp5 = boolc( mode_key = `NavigationCustom` OR mode_key = `Multi` ).
+    temp5 = boolc( mode_key = `NavigationCustom` OR mode_key = `Multi` OR mode_key = `Disabled` ).
     show_edit       = temp5.
     temp6 = boolc( mode_key = `Multi` ).
     show_multi      = temp6.
+    temp7 = boolc( mode_key = `Disabled` ).
+    disable_unavailable = temp7.
     CASE mode_key.
       WHEN `None`.
         temp3 = 0.
@@ -365,6 +372,9 @@ OR mode_key = `NavigationCustom` ).
     INSERT temp5 INTO TABLE temp4.
     temp5-key = `Multi`.
     temp5-text = `Multiple Actions`.
+    INSERT temp5 INTO TABLE temp4.
+    temp5-key = `Disabled`.
+    temp5-text = `Temporarily Disabled Actions`.
     INSERT temp5 INTO TABLE temp4.
     temp5-key = `None`.
     temp5-text = `No Actions`.

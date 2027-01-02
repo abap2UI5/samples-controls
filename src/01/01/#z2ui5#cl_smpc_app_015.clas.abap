@@ -1,6 +1,6 @@
 " @keywords customtreeitem custom tree item sap.m flexbox button input flexitemdata
 " @summary With the Custom Tree Item you can add any kind of content to Tree.
-" @origin sap.m.sample.CustomTreeItem - https://sdk.openui5.org/entity/sap.m.CustomTreeItem/sample/sap.m.sample.CustomTreeItem (status: checked - verified in a running system)
+" @origin sap.m.sample.CustomTreeItem - https://sdk.openui5.org/entity/sap.m.CustomTreeItem/sample/sap.m.sample.CustomTreeItem (evidence: live 2026-07-20 - run in a system; code changed since)
 CLASS /z2ui5/cl_smpc_app_015 DEFINITION PUBLIC.
 
   PUBLIC SECTION.

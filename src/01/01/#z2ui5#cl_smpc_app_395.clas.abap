@@ -1,6 +1,6 @@
 " @keywords overflowtoolbar overflow toolbar sap.m titletoolbar title toolbarspacer button
 " @summary The sap.m.Title control can be used to place a title inside an OverflowToolbar/Toolbar.
-" @origin sap.m.sample.TitleToolBar - https://sdk.openui5.org/entity/sap.m.OverflowToolbar/sample/sap.m.sample.TitleToolBar (status: checked - verified in a running system)
+" @origin sap.m.sample.TitleToolBar - https://sdk.openui5.org/entity/sap.m.OverflowToolbar/sample/sap.m.sample.TitleToolBar (evidence: live 2026-11-15 - part of a collective run)
 CLASS /z2ui5/cl_smpc_app_395 DEFINITION PUBLIC.
 
   PUBLIC SECTION.

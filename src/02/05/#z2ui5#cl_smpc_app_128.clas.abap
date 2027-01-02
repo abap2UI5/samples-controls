@@ -1,6 +1,6 @@
 " @keywords sidenavigation side navigation sap.tnt groups vbox button navigationlist navigationlistitem navigationlistgroup
 " @summary SideNavigation in container with fixed width.
-" @origin sap.tnt.sample.SideNavigation - https://sdk.openui5.org/entity/sap.tnt.SideNavigation/sample/sap.tnt.sample.SideNavigation (status: checked - verified in a running system)
+" @origin sap.tnt.sample.SideNavigation - https://sdk.openui5.org/entity/sap.tnt.SideNavigation/sample/sap.tnt.sample.SideNavigation (evidence: live 2026-11-15 - part of a collective run)
 CLASS /z2ui5/cl_smpc_app_128 DEFINITION PUBLIC.
 
   PUBLIC SECTION.

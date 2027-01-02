@@ -1,6 +1,6 @@
 " @keywords rangeslider range slider sap.m user specify verticallayout text responsivescale
 " @summary With the RangeSlider a user can specify range from a numerical interval.
-" @origin sap.m.sample.RangeSlider - https://sdk.openui5.org/entity/sap.m.RangeSlider/sample/sap.m.sample.RangeSlider (status: checked - verified in a running system)
+" @origin sap.m.sample.RangeSlider - https://sdk.openui5.org/entity/sap.m.RangeSlider/sample/sap.m.sample.RangeSlider (evidence: live 2026-11-15 - part of a collective run)
 CLASS /z2ui5/cl_smpc_app_045 DEFINITION PUBLIC.
 
   PUBLIC SECTION.

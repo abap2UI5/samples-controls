@@ -1,6 +1,6 @@
 " @keywords generictag generic tag sap.m overflowtoolbarsimple messagestrip slider overflowtoolbar label toolbarspacer button overflowtoolbarlayoutdata
 " @summary Overflow Toolbar can contain the same controls as Toolbar with the added benefit that buttons that do not fit are moved to an overflow area when overflow occurs.
-" @origin sap.m.sample.OverflowToolbarSimple - https://sdk.openui5.org/entity/sap.m.GenericTag/sample/sap.m.sample.OverflowToolbarSimple (status: checked - verified in a running system)
+" @origin sap.m.sample.OverflowToolbarSimple - https://sdk.openui5.org/entity/sap.m.GenericTag/sample/sap.m.sample.OverflowToolbarSimple (evidence: live 2026-11-15 - part of a collective run)
 CLASS /z2ui5/cl_smpc_app_530 DEFINITION PUBLIC.
 
   PUBLIC SECTION.

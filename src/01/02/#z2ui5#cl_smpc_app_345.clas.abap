@@ -1,6 +1,6 @@
 " @keywords grid sap.ui.layout gridproperties html verticallayout messagestrip title formattedtext slider
 " @summary You can see how the different properties of the sap.ui.layout.Grid affect it's final appearance.
-" @origin sap.ui.layout.sample.GridProperties - https://sdk.openui5.org/entity/sap.ui.layout.Grid/sample/sap.ui.layout.sample.GridProperties (status: checked - verified in a running system)
+" @origin sap.ui.layout.sample.GridProperties - https://sdk.openui5.org/entity/sap.ui.layout.Grid/sample/sap.ui.layout.sample.GridProperties (evidence: live 2026-11-15 - part of a collective run)
 CLASS /z2ui5/cl_smpc_app_345 DEFINITION PUBLIC.
 
   PUBLIC SECTION.
@@ -57,7 +57,9 @@ CLASS /z2ui5/cl_smpc_app_345 IMPLEMENTATION.
     " two-way bound value, so the resize happens on the client with no
     " round-trip and no DOM walk. resources/styles.css is injected through a
     " core:HTML style leaf (CSS braces escaped so the XMLView parser does not
-    " read them as bindings).
+    " read them as bindings). The boxes are html:div elements of the sap.html
+    " library in the original; that library is new in UI5 1.154, so each box is
+    " a core:HTML with the same div, which every release renders.
     view->ele( n = `View` ns = `mvc`
         )->a( n = `xmlns`      v = `sap.m`
         )->a( n = `xmlns:l`    v = `sap.ui.layout`

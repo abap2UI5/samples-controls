@@ -1,6 +1,6 @@
 " @keywords actionlistitem action list item sap.m
 " @summary Use the Action List Item to trigger an action directly from a list
-" @origin sap.m.sample.ActionListItem - https://sdk.openui5.org/entity/sap.m.ActionListItem/sample/sap.m.sample.ActionListItem (status: checked - verified in a running system)
+" @origin sap.m.sample.ActionListItem - https://sdk.openui5.org/entity/sap.m.ActionListItem/sample/sap.m.sample.ActionListItem (evidence: live 2026-07-20 - run in a system; code changed since)
 CLASS /z2ui5/cl_smpc_app_001 DEFINITION PUBLIC.
 
   PUBLIC SECTION.

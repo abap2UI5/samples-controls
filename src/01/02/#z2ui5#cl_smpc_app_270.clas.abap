@@ -1,6 +1,6 @@
 " @keywords cssgrid sap.ui.layout.cssgrid nestedgrids html slider panel overflowtoolbar title vbox text griditemlayoutdata
 " @summary CSSGrid example nested grids.
-" @origin sap.ui.layout.sample.NestedGrids - https://sdk.openui5.org/entity/sap.ui.layout.cssgrid.CSSGrid/sample/sap.ui.layout.sample.NestedGrids (status: checked - verified in a running system)
+" @origin sap.ui.layout.sample.NestedGrids - https://sdk.openui5.org/entity/sap.ui.layout.cssgrid.CSSGrid/sample/sap.ui.layout.sample.NestedGrids (evidence: live 2026-11-15 - part of a collective run)
 CLASS /z2ui5/cl_smpc_app_270 DEFINITION PUBLIC.
 
   PUBLIC SECTION.

@@ -1,18 +1,15 @@
-" @keywords objectpagelayout object layout sap.uxap objectpageblockviewtypes objectpageaccessiblelandmarkinfo objectpageheader objectpageheaderactionbutton breadcrumbs link verticallayout horizontallayout
+" @keywords objectpagelayout object layout sap.uxap objectpageblockviewtypes objectpageheader breadcrumbs link verticallayout horizontallayout image label
 " @summary ObjectPage sample with blocks that use different view types
-" @origin sap.uxap.sample.ObjectPageBlockViewTypes - https://sdk.openui5.org/entity/sap.uxap.ObjectPageLayout/sample/sap.uxap.sample.ObjectPageBlockViewTypes (status: checked - verified in a running system)
+" @origin sap.uxap.sample.ObjectPageBlockViewTypes - https://sdk.openui5.org/entity/sap.uxap.ObjectPageLayout/sample/sap.uxap.sample.ObjectPageBlockViewTypes (evidence: live 2026-11-15 - part of a collective run; code changed since)
 CLASS /z2ui5/cl_smpc_app_589 DEFINITION PUBLIC.
 
   PUBLIC SECTION.
     INTERFACES /z2ui5/if_app.
 
-    DATA show_footer TYPE abap_bool.
-
   PROTECTED SECTION.
     DATA client TYPE REF TO /z2ui5/if_client.
 
     METHODS view_display.
-    METHODS on_event.
 
   PRIVATE SECTION.
 ENDCLASS.
@@ -25,8 +22,6 @@ CLASS /z2ui5/cl_smpc_app_589 IMPLEMENTATION.
     me->client = client.
     IF client->check_on_navigated( ) IS NOT INITIAL.
       view_display( ).
-    ELSEIF client->check_on_event( ) IS NOT INITIAL.
-      on_event( ).
     ENDIF.
 
   ENDMETHOD.
@@ -79,27 +74,7 @@ CLASS /z2ui5/cl_smpc_app_589 IMPLEMENTATION.
             )->a( n = `id`                       v = `ObjectPageLayout`
             )->a( n = `enableLazyLoading`        v = `false`
             )->a( n = `showTitleInHeaderContent` v = `true`
-            )->a( n = `showEditHeaderButton`     v = `true`
             )->a( n = `upperCaseAnchorBar`       v = `false`
-            " the third action button's toggleFooter does setShowFooter( !getShowFooter( ) );
-            " a bindable property beats a frontend action, so it is bound two-way
-            )->a( n = `showFooter`               v = client->_bind( show_footer )
-
-            )->ele( `landmarkInfo`
-                )->tag( `ObjectPageAccessibleLandmarkInfo`
-                    )->a( n = `rootRole`           v = `Region`
-                    )->a( n = `rootLabel`          v = `Order Information`
-                    )->a( n = `contentRole`        v = `Main`
-                    )->a( n = `contentLabel`       v = `Order Details`
-                    )->a( n = `headerRole`         v = `Region`
-                    )->a( n = `headerLabel`        v = `Order Header`
-                    )->a( n = `footerRole`         v = `Region`
-                    )->a( n = `footerLabel`        v = `Order Footer`
-                    )->a( n = `navigationRole`     v = `Navigation`
-                    )->a( n = `navigationLabel`    v = `Order navigation`
-                    )->a( n = `headerContentLabel` v = `Header Content Label`
-
-            )->end(
 
             )->ele( `headerTitle`
                 )->ele( `ObjectPageHeader`
@@ -110,24 +85,6 @@ CLASS /z2ui5/cl_smpc_app_589 IMPLEMENTATION.
                     )->a( n = `objectSubtitle`                v = `Senior UI Developer`
                     )->a( n = `isObjectTitleAlwaysVisible`    v = `false`
                     )->a( n = `isObjectSubtitleAlwaysVisible` v = `false`
-
-                    )->ele( `actions`
-                        )->tag( `ObjectPageHeaderActionButton`
-                            )->a( n = `icon` v = `sap-icon://pull-down`
-                            )->a( n = `text` v = `show section`
-                            )->a( n = `type` v = `Emphasized`
-                        )->tag( `ObjectPageHeaderActionButton`
-                            )->a( n = `icon` v = `sap-icon://show`
-                            )->a( n = `text` v = `show state`
-                            )->a( n = `type` v = `Emphasized`
-                        )->tag( `ObjectPageHeaderActionButton`
-                            )->a( n = `text`     v = `Toggle Footer`
-                            )->a( n = `hideIcon` v = `true`
-                            )->a( n = `hideText` v = `false`
-                            )->a( n = `type`     v = `Emphasized`
-                            )->a( n = `press`    v = client->_event( `TOGGLE_FOOTER` )
-
-                    )->end(
 
                     )->ele( `breadcrumbs`
                         )->ele( n = `Breadcrumbs` ns = `m`
@@ -167,7 +124,7 @@ CLASS /z2ui5/cl_smpc_app_589 IMPLEMENTATION.
 
                 )->ele( n = `VerticalLayout` ns = `l`
                     )->tag( n = `Label` ns = `m`
-                        )->a( n = `text` v = `Hello! I am Tim and I use UxAP`
+                        )->a( n = `text` v = `Hello! I am Denise and I use UxAP`
 
                     )->ele( n = `VBox` ns = `m`
                         )->a( n = `height` v = `63px`
@@ -273,9 +230,12 @@ CLASS /z2ui5/cl_smpc_app_589 IMPLEMENTATION.
                                     )->a( n = `text` v = `This is the content of an HTML view`
 
                                 )->ele( n = `Panel` ns = `m`
-                                    )->a( n = `id` v = `myPanel`
+                                    )->a( n = `id`    v = `myPanel`
+                                    )->a( n = `class` v = `test test2 test3`
+
                                     )->tag( n = `Button` ns = `m`
                                         )->a( n = `id`    v = `Button1`
+                                        )->a( n = `class` v = `test test2 test3`
                                         )->a( n = `text`  v = `Hello from HTML view`
                                         )->a( n = `press` v = client->follow_up_action( val   = client->cs_event-control_global
                                                                                         t_arg = temp5 )
@@ -313,36 +273,9 @@ CLASS /z2ui5/cl_smpc_app_589 IMPLEMENTATION.
                                     )->tag( n = `Text` ns = `m`
                                         )->a( n = `text` v = `Due Dec 31 Cascaded`
 
-                                )->end(
-                            )->end(
-                        )->end(
-                    )->end(
-                )->end(
-            )->end(
-
-            )->ele( `footer`
-                )->ele( n = `OverflowToolbar` ns = `m`
-                    )->tag( n = `ToolbarSpacer` ns = `m`
-                    )->tag( n = `Button` ns = `m`
-                        )->a( n = `type` v = `Accept`
-                        )->a( n = `text` v = `Accept`
-                    )->tag( n = `Button` ns = `m`
-                        )->a( n = `type` v = `Reject`
-                        )->a( n = `text` v = `Reject` ).
+                                )->end( ).
 
     client->view_display( view->stringify( ) ).
-
-  ENDMETHOD.
-
-
-  METHOD on_event.
-      DATA temp1 TYPE xsdboolean.
-
-    IF client->get_event( ) = `TOGGLE_FOOTER`.
-      " toggleFooter: setShowFooter( !getShowFooter( ) )
-      temp1 = boolc( show_footer = abap_false ).
-      show_footer = temp1.
-    ENDIF.
 
   ENDMETHOD.
 

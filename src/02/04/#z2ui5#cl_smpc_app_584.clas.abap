@@ -1,6 +1,6 @@
 " @keywords flexiblecolumnlayout flexible column layout sap.f shellbarwithflexiblecolumnlayout shellbar menu menuitem avatar dynamicpage dynamicpagetitle
 " @summary Example of Shell Bar in combination with Flexible Column Layout.
-" @origin sap.f.sample.ShellBarWithFlexibleColumnLayout - https://sdk.openui5.org/entity/sap.f.FlexibleColumnLayout/sample/sap.f.sample.ShellBarWithFlexibleColumnLayout (status: checked - verified in a running system)
+" @origin sap.f.sample.ShellBarWithFlexibleColumnLayout - https://sdk.openui5.org/entity/sap.f.FlexibleColumnLayout/sample/sap.f.sample.ShellBarWithFlexibleColumnLayout (evidence: live 2026-11-15 - part of a collective run; code changed since)
 CLASS /z2ui5/cl_smpc_app_584 DEFINITION PUBLIC.
 
   PUBLIC SECTION.
@@ -58,6 +58,8 @@ CLASS /z2ui5/cl_smpc_app_584 DEFINITION PUBLIC.
     METHODS detail_bind IMPORTING productid TYPE string.
     METHODS on_event.
     METHODS hash_apply IMPORTING hash TYPE string.
+    METHODS end_page_show.
+    METHODS rows_sort.
     METHODS hash_push IMPORTING check_replace TYPE abap_bool OPTIONAL.
     METHODS model_init.
 
@@ -73,6 +75,7 @@ CLASS /z2ui5/cl_smpc_app_584 IMPLEMENTATION.
     IF client->check_on_init( ) IS NOT INITIAL.
       model_init( ).
       t_rows = t_products.
+      rows_sort( ).
       total_count = lines( t_products ).
       view_display( ).
     ELSEIF client->check_on_navigated( ) IS NOT INITIAL.
@@ -309,7 +312,7 @@ CLASS /z2ui5/cl_smpc_app_584 IMPLEMENTATION.
                 )->a( n = `type`    v = `Transparent`
                 )->a( n = `icon`    v = `sap-icon://full-screen`
                 )->a( n = `tooltip` v = `Enter Full Screen Mode`
-                )->a( n = `visible` v = |\{= ${ client->_bind( layout ) } !== 'MidColumnFullScreen' \}|
+                )->a( n = `visible` v = |\{= ${ client->_bind( layout ) }.indexOf('TwoColumns') === 0 \|\| ${ client->_bind( layout ) }.indexOf('EndHidden') > 0 \}|
                 )->a( n = `press`   v = client->_event( `MID_FULL_SCREEN` )
             )->tag( `OverflowToolbarButton`
                 )->a( n = `id`      v = `exitFullScreenBtn`
@@ -322,7 +325,7 @@ CLASS /z2ui5/cl_smpc_app_584 IMPLEMENTATION.
                 )->a( n = `type`    v = `Transparent`
                 )->a( n = `icon`    v = `sap-icon://decline`
                 )->a( n = `tooltip` v = `Close middle column`
-                )->a( n = `visible` v = |\{= ${ client->_bind( layout ) } !== 'OneColumn' \}|
+                )->a( n = `visible` v = |\{= ${ client->_bind( layout ) }.indexOf('TwoColumns') === 0 \|\| ${ client->_bind( layout ) }.indexOf('EndHidden') > 0 \|\| ${ client->_bind( layout ) } === 'MidColumnFullScreen' \}|
                 )->a( n = `press`   v = client->_event( `MID_CLOSE` )
 
         )->end(
@@ -471,6 +474,7 @@ CLASS /z2ui5/cl_smpc_app_584 IMPLEMENTATION.
     end_column = fcl->ele( n = `endColumnPages` ns = `f` ).
 
     end_column->ele( n = `DynamicPage` ns = `f`
+        )->a( n = `id`                       v = `supplierPage`
         )->a( n = `toggleHeaderOnTitleClick` v = `false`
 
         )->ele( n = `title` ns = `f`
@@ -513,13 +517,14 @@ CLASS /z2ui5/cl_smpc_app_584 IMPLEMENTATION.
         )->end(
         )->ele( n = `content` ns = `f`
             )->tag( `Link`
-                )->a( n = `text`  v = `Navigate to next page…`
+                )->a( n = `text`  v = `Navigate to next page...`
                 )->a( n = `press` v = client->_event( `ABOUT` )
 
         )->end(
     )->end( ).
 
     end_column->ele( n = `DynamicPage` ns = `f`
+        )->a( n = `id`                       v = `aboutPage`
         )->a( n = `toggleHeaderOnTitleClick` v = `false`
 
         )->ele( n = `title` ns = `f`
@@ -552,6 +557,11 @@ CLASS /z2ui5/cl_smpc_app_584 IMPLEMENTATION.
     client->follow_up_action( val   = client->cs_event-hash_attach_changed
                               t_arg = temp5 ).
 
+    " a rebuilt end column is back on its first page
+    IF route = `page2`.
+      end_page_show( ).
+    ENDIF.
+
   ENDMETHOD.
 
 
@@ -582,10 +592,12 @@ CLASS /z2ui5/cl_smpc_app_584 IMPLEMENTATION.
   METHOD on_event.
         DATA temp7 LIKE sy-subrc.
           DATA temp8 LIKE sy-subrc.
-        DATA temp9 LIKE sy-subrc.
-          DATA temp10 LIKE sy-subrc.
+        DATA temp9 TYPE string.
+        DATA temp10 LIKE sy-subrc.
+          DATA temp11 LIKE sy-subrc.
+        DATA temp12 TYPE string.
         DATA query TYPE string.
-          DATA temp11 TYPE /z2ui5/cl_smpc_app_584=>ty_t_product.
+          DATA temp13 TYPE /z2ui5/cl_smpc_app_584=>ty_t_product.
           DATA product LIKE LINE OF t_products.
         DATA temp1 TYPE xsdboolean.
 
@@ -607,26 +619,41 @@ CLASS /z2ui5/cl_smpc_app_584 IMPLEMENTATION.
           product_ix = temp8 - 1.
         ENDIF.
         route  = `detail`.
-        layout = `TwoColumnsMidExpanded`.
+        CASE layout.
+          WHEN `TwoColumnsBeginExpanded`.
+            temp9 = layout.
+          WHEN OTHERS.
+            temp9 = `TwoColumnsMidExpanded`.
+        ENDCASE.
+        layout = temp9.
         hash_push( ).
 
       WHEN `SUPPLIER_ITEM`.
         " handleItemPress: navTo('detailDetail') - level 2 opens the end column
         dd_text = client->get_event_arg( ).
         READ TABLE t_suppliers WITH KEY text = dd_text TRANSPORTING NO FIELDS.
-        temp9 = sy-subrc.
-        IF temp9 = 0.
+        temp10 = sy-subrc.
+        IF temp10 = 0.
           READ TABLE t_suppliers WITH KEY text = dd_text TRANSPORTING NO FIELDS.
           IF sy-subrc = 0.
-            temp10 = sy-tabix.
+            temp11 = sy-tabix.
           ELSE.
-            temp10 = 0.
+            temp11 = 0.
           ENDIF.
-          supplier_ix = temp10 - 1.
+          supplier_ix = temp11 - 1.
         ENDIF.
         route  = `detailDetail`.
-        layout = `ThreeColumnsMidExpanded`.
+        CASE layout.
+          WHEN `ThreeColumnsEndExpanded`.
+            temp12 = layout.
+          WHEN `MidColumnFullScreen`.
+            temp12 = `EndColumnFullScreen`.
+          WHEN OTHERS.
+            temp12 = `ThreeColumnsMidExpanded`.
+        ENDCASE.
+        layout = temp12.
         hash_push( ).
+        end_page_show( ).
 
       WHEN `ABOUT`.
         " handleAboutPress: navTo('page2') - the about page, full screen in
@@ -634,6 +661,7 @@ CLASS /z2ui5/cl_smpc_app_584 IMPLEMENTATION.
         route  = `page2`.
         layout = `EndColumnFullScreen`.
         hash_push( ).
+        end_page_show( ).
 
       WHEN `MID_FULL_SCREEN`.
         " handleFullScreen: navTo('detail') with the helper's fullScreen layout
@@ -683,6 +711,7 @@ CLASS /z2ui5/cl_smpc_app_584 IMPLEMENTATION.
         " the hash this request carries. The instance itself is untouched,
         " so search text and sort order survive like in the original
         hash_apply( client->get( )-s_config-hash ).
+        end_page_show( ).
 
       WHEN `SEARCH`.
         " onSearch filters the table's items on Name
@@ -690,24 +719,21 @@ CLASS /z2ui5/cl_smpc_app_584 IMPLEMENTATION.
         IF query IS INITIAL.
           t_rows = t_products.
         ELSE.
-          CLEAR temp11.
-          t_rows = temp11.
+          CLEAR temp13.
+          t_rows = temp13.
           LOOP AT t_products INTO product.
             IF to_upper( product-name ) CS query.
               INSERT product INTO TABLE t_rows.
             ENDIF.
           ENDLOOP.
         ENDIF.
+        rows_sort( ).
 
       WHEN `SORT`.
         " onSort flips the Name sorter; a thin frontend sorts the data it sends
         temp1 = boolc( descending = abap_false ).
         descending = temp1.
-        IF descending = abap_true.
-          SORT t_rows BY name DESCENDING.
-        ELSE.
-          SORT t_rows BY name ASCENDING.
-        ENDIF.
+        rows_sort( ).
 
       WHEN `ADD`.
         " onAdd: MessageBox.show( 'This functionality is not ready yet.' )
@@ -715,6 +741,45 @@ CLASS /z2ui5/cl_smpc_app_584 IMPLEMENTATION.
                                      type  = `information`
                                      title = `Aw, Snap!` ).
 
+    ENDCASE.
+
+  ENDMETHOD.
+
+
+  METHOD rows_sort.
+
+    " the sorter on the items binding: Name ascending from the start, flipped
+    " by onSort and kept across a search
+    IF descending = abap_true.
+      SORT t_rows BY name DESCENDING.
+    ELSE.
+      SORT t_rows BY name ASCENDING.
+    ENDIF.
+
+  ENDMETHOD.
+
+
+  METHOD end_page_show.
+        DATA temp14 TYPE string_table.
+        DATA temp16 TYPE string_table.
+
+    " the routes detailDetail and page2 both target the end column: the router
+    " moves its NavContainer to the supplier page or to the about page
+    CASE route.
+      WHEN `page2`.
+        CLEAR temp14.
+        INSERT `fcl` INTO TABLE temp14.
+        INSERT `to` INTO TABLE temp14.
+        INSERT `aboutPage` INTO TABLE temp14.
+        client->follow_up_action( val   = client->cs_event-control_by_id
+                                  t_arg = temp14 ).
+      WHEN `detailDetail`.
+        CLEAR temp16.
+        INSERT `fcl` INTO TABLE temp16.
+        INSERT `to` INTO TABLE temp16.
+        INSERT `supplierPage` INTO TABLE temp16.
+        client->follow_up_action( val   = client->cs_event-control_by_id
+                                  t_arg = temp16 ).
     ENDCASE.
 
   ENDMETHOD.
@@ -731,31 +796,31 @@ CLASS /z2ui5/cl_smpc_app_584 IMPLEMENTATION.
     " `arguments.product || this._product || "0"`
     DATA path LIKE hash.
     DATA t_seg TYPE STANDARD TABLE OF string WITH DEFAULT KEY.
-    DATA temp12 TYPE string.
-    DATA temp13 TYPE string.
-    DATA seg2 LIKE temp12.
-    DATA temp14 TYPE string.
-    DATA temp15 TYPE string.
-    DATA seg3 LIKE temp14.
-    DATA temp16 TYPE string.
-    DATA temp17 TYPE string.
-        DATA temp18 TYPE i.
-        DATA temp19 TYPE string.
-          FIELD-SYMBOLS <temp20> LIKE LINE OF t_products.
-          DATA temp21 LIKE sy-tabix.
-        DATA temp22 TYPE i.
-        DATA temp23 TYPE i.
-        DATA temp24 TYPE string.
+    DATA temp18 TYPE string.
+    DATA temp19 TYPE string.
+    DATA seg2 LIKE temp18.
+    DATA temp20 TYPE string.
+    DATA temp21 TYPE string.
+    DATA seg3 LIKE temp20.
+    DATA temp22 TYPE string.
+    DATA temp23 TYPE string.
+        DATA temp24 TYPE i.
         DATA temp25 TYPE string.
+          FIELD-SYMBOLS <temp26> LIKE LINE OF t_products.
+          DATA temp27 LIKE sy-tabix.
+        DATA temp28 TYPE i.
+        DATA temp29 TYPE i.
+        DATA temp30 TYPE string.
+        DATA temp31 TYPE string.
         DATA temp1 TYPE string.
           FIELD-SYMBOLS <temp1> LIKE LINE OF t_seg.
           DATA temp2 LIKE sy-tabix.
-          FIELD-SYMBOLS <temp26> LIKE LINE OF t_products.
-          DATA temp27 LIKE sy-tabix.
-          FIELD-SYMBOLS <temp28> LIKE LINE OF t_suppliers.
-          DATA temp29 LIKE sy-tabix.
-        FIELD-SYMBOLS <temp30> LIKE LINE OF t_seg.
-        DATA temp31 LIKE sy-tabix.
+          FIELD-SYMBOLS <temp32> LIKE LINE OF t_products.
+          DATA temp33 LIKE sy-tabix.
+          FIELD-SYMBOLS <temp34> LIKE LINE OF t_suppliers.
+          DATA temp35 LIKE sy-tabix.
+        FIELD-SYMBOLS <temp36> LIKE LINE OF t_seg.
+        DATA temp37 LIKE sy-tabix.
     path = hash.
     IF path CS `#`.
       path = substring_after( val = path sub = `#` ).
@@ -764,25 +829,25 @@ CLASS /z2ui5/cl_smpc_app_584 IMPLEMENTATION.
     SPLIT path AT `/` INTO TABLE t_seg.
     DELETE t_seg WHERE table_line IS INITIAL.
 
-    CLEAR temp12.
-    READ TABLE t_seg INTO temp13 INDEX 2.
+    CLEAR temp18.
+    READ TABLE t_seg INTO temp19 INDEX 2.
     IF sy-subrc = 0.
-      temp12 = temp13.
+      temp18 = temp19.
     ENDIF.
-    seg2 = temp12.
-    CLEAR temp14.
-    READ TABLE t_seg INTO temp15 INDEX 3.
+    seg2 = temp18.
+    CLEAR temp20.
+    READ TABLE t_seg INTO temp21 INDEX 3.
     IF sy-subrc = 0.
-      temp14 = temp15.
+      temp20 = temp21.
     ENDIF.
-    seg3 = temp14.
+    seg3 = temp20.
 
-    CLEAR temp16.
-    READ TABLE t_seg INTO temp17 INDEX 1.
+    CLEAR temp22.
+    READ TABLE t_seg INTO temp23 INDEX 1.
     IF sy-subrc = 0.
-      temp16 = temp17.
+      temp22 = temp23.
     ENDIF.
-    CASE temp16.
+    CASE temp22.
       WHEN ``.
         route  = `list`.
         layout = `OneColumn`.
@@ -794,47 +859,47 @@ CLASS /z2ui5/cl_smpc_app_584 IMPLEMENTATION.
       WHEN `detail`.
         route      = `detail`.
         IF seg2 CO `0123456789` AND seg2 IS NOT INITIAL AND strlen( seg2 ) <= 4.
-          temp18 = seg2.
+          temp24 = seg2.
         ELSE.
-          CLEAR temp18.
+          CLEAR temp24.
         ENDIF.
-        product_ix = temp18.
+        product_ix = temp24.
         IF seg3 IS NOT INITIAL.
-          temp19 = seg3.
+          temp25 = seg3.
         ELSE.
-          temp19 = `TwoColumnsMidExpanded`.
+          temp25 = `TwoColumnsMidExpanded`.
         ENDIF.
-        layout     = temp19.
+        layout     = temp25.
         IF product_ix < lines( t_products ).
-          temp21 = sy-tabix.
-          READ TABLE t_products INDEX product_ix + 1 ASSIGNING <temp20>.
-          sy-tabix = temp21.
+          temp27 = sy-tabix.
+          READ TABLE t_products INDEX product_ix + 1 ASSIGNING <temp26>.
+          sy-tabix = temp27.
           IF sy-subrc <> 0.
             ASSERT 1 = 0.
           ENDIF.
-          detail_bind( <temp20>-productid ).
+          detail_bind( <temp26>-productid ).
         ENDIF.
 
       WHEN `detailDetail`.
         route       = `detailDetail`.
         IF seg2 CO `0123456789` AND seg2 IS NOT INITIAL AND strlen( seg2 ) <= 4.
-          temp22 = seg2.
+          temp28 = seg2.
         ELSE.
-          CLEAR temp22.
+          CLEAR temp28.
         ENDIF.
-        product_ix  = temp22.
+        product_ix  = temp28.
         IF seg3 CO `0123456789` AND seg3 IS NOT INITIAL AND strlen( seg3 ) <= 4.
-          temp23 = seg3.
+          temp29 = seg3.
         ELSE.
-          CLEAR temp23.
+          CLEAR temp29.
         ENDIF.
-        supplier_ix = temp23.
-        CLEAR temp24.
-        READ TABLE t_seg INTO temp25 INDEX 4.
+        supplier_ix = temp29.
+        CLEAR temp30.
+        READ TABLE t_seg INTO temp31 INDEX 4.
         IF sy-subrc = 0.
-          temp24 = temp25.
+          temp30 = temp31.
         ENDIF.
-        IF temp24 IS NOT INITIAL.
+        IF temp30 IS NOT INITIAL.
           temp2 = sy-tabix.
           READ TABLE t_seg INDEX 4 ASSIGNING <temp1>.
           sy-tabix = temp2.
@@ -847,34 +912,34 @@ CLASS /z2ui5/cl_smpc_app_584 IMPLEMENTATION.
         ENDIF.
         layout      = temp1.
         IF product_ix < lines( t_products ).
-          temp27 = sy-tabix.
-          READ TABLE t_products INDEX product_ix + 1 ASSIGNING <temp26>.
-          sy-tabix = temp27.
+          temp33 = sy-tabix.
+          READ TABLE t_products INDEX product_ix + 1 ASSIGNING <temp32>.
+          sy-tabix = temp33.
           IF sy-subrc <> 0.
             ASSERT 1 = 0.
           ENDIF.
-          detail_bind( <temp26>-productid ).
+          detail_bind( <temp32>-productid ).
         ENDIF.
         IF supplier_ix < lines( t_suppliers ).
-          temp29 = sy-tabix.
-          READ TABLE t_suppliers INDEX supplier_ix + 1 ASSIGNING <temp28>.
-          sy-tabix = temp29.
+          temp35 = sy-tabix.
+          READ TABLE t_suppliers INDEX supplier_ix + 1 ASSIGNING <temp34>.
+          sy-tabix = temp35.
           IF sy-subrc <> 0.
             ASSERT 1 = 0.
           ENDIF.
-          dd_text = <temp28>-text.
+          dd_text = <temp34>-text.
         ENDIF.
 
       WHEN OTHERS.
         " the single-segment ':layout:' list route, e.g. '#/OneColumn'
         route  = `list`.
-        temp31 = sy-tabix.
-        READ TABLE t_seg INDEX 1 ASSIGNING <temp30>.
-        sy-tabix = temp31.
+        temp37 = sy-tabix.
+        READ TABLE t_seg INDEX 1 ASSIGNING <temp36>.
+        sy-tabix = temp37.
         IF sy-subrc <> 0.
           ASSERT 1 = 0.
         ENDIF.
-        layout = <temp30>.
+        layout = <temp36>.
     ENDCASE.
 
   ENDMETHOD.
@@ -915,1280 +980,1280 @@ CLASS /z2ui5/cl_smpc_app_584 IMPLEMENTATION.
     " change (ClientListBinding.applySort), so it becomes the primary key and
     " the ABAP order survives only as a tiebreak - which is exactly what made
     " the Sort button unable to sort here
-    DATA temp32 TYPE /z2ui5/cl_smpc_app_584=>ty_t_product.
-    DATA temp33 LIKE LINE OF temp32.
-    DATA temp34 TYPE /z2ui5/cl_smpc_app_584=>ty_t_product.
-    DATA temp35 LIKE LINE OF temp34.
-    DATA temp36 TYPE /z2ui5/cl_smpc_app_584=>ty_t_product.
-    DATA temp37 LIKE LINE OF temp36.
-    DATA temp38 TYPE /z2ui5/cl_smpc_app_584=>ty_t_supplier.
+    DATA temp38 TYPE /z2ui5/cl_smpc_app_584=>ty_t_product.
     DATA temp39 LIKE LINE OF temp38.
-    CLEAR temp32.
-    temp33-productid = `HT-1000`.
-    temp33-name = `Notebook Basic 15`.
-    temp33-maincategory = `Computer Systems`.
-    temp33-category = `Laptops`.
-    temp33-suppliername = `Very Best Screens`.
-    temp33-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1000.jpg`.
-    temp33-description = `Notebook Basic 15 with 2,80 GHz quad core, 15" LCD, 4 GB DDR3 RAM, 500 GB Hard Disc, Windows 8 Pro`.
-    temp33-price = `956`.
-    temp33-currencycode = `EUR`.
-    INSERT temp33 INTO TABLE temp32.
-    temp33-productid = `HT-1001`.
-    temp33-name = `Notebook Basic 17`.
-    temp33-maincategory = `Computer Systems`.
-    temp33-category = `Laptops`.
-    temp33-suppliername = `Very Best Screens`.
-    temp33-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1001.jpg`.
-    temp33-description = `Notebook Basic 17 with 2,80 GHz quad core, 17" LCD, 4 GB DDR3 RAM, 500 GB Hard Disc, Windows 8 Pro`.
-    temp33-price = `1249`.
-    temp33-currencycode = `EUR`.
-    INSERT temp33 INTO TABLE temp32.
-    temp33-productid = `HT-1002`.
-    temp33-name = `Notebook Basic 18`.
-    temp33-maincategory = `Computer Systems`.
-    temp33-category = `Laptops`.
-    temp33-suppliername = `Very Best Screens`.
-    temp33-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1002.jpg`.
-    temp33-description = `Notebook Basic 18 with 2,80 GHz quad core, 18" LCD, 8 GB DDR3 RAM, 1000 GB Hard Disc, Windows 8 Pro`.
-    temp33-price = `1570`.
-    temp33-currencycode = `EUR`.
-    INSERT temp33 INTO TABLE temp32.
-    temp33-productid = `HT-1003`.
-    temp33-name = `Notebook Basic 19`.
-    temp33-maincategory = `Computer Systems`.
-    temp33-category = `Laptops`.
-    temp33-suppliername = `Smartcards`.
-    temp33-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1003.jpg`.
-    temp33-description = `Notebook Basic 19 with 2,80 GHz quad core, 19" LCD, 8 GB DDR3 RAM, 1000 GB Hard Disc, Windows 8 Pro`.
-    temp33-price = `1650`.
-    temp33-currencycode = `EUR`.
-    INSERT temp33 INTO TABLE temp32.
-    temp33-productid = `HT-1007`.
-    temp33-name = `ITelO Vault`.
-    temp33-maincategory = `Computer Components`.
-    temp33-category = `Accessories`.
-    temp33-suppliername = `Technocom`.
-    temp33-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1007.jpg`.
-    temp33-description = `Digital Organizer with State-of-the-Art Storage Encryption`.
-    temp33-price = `299`.
-    temp33-currencycode = `EUR`.
-    INSERT temp33 INTO TABLE temp32.
-    temp33-productid = `HT-1010`.
-    temp33-name = `Notebook Professional 15`.
-    temp33-maincategory = `Computer Systems`.
-    temp33-category = `Accessories`.
-    temp33-suppliername = `Very Best Screens`.
-    temp33-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1010.jpg`.
-    temp33-description = `Notebook Professional 15 with 2,80 GHz quad core, 15" Multitouch LCD, 8 GB DDR3 RAM, 500 GB SSD - DVD-Writer (DVD-R/+R/-RW/-RAM),Windows 8 Pro`.
-    temp33-price = `1999`.
-    temp33-currencycode = `EUR`.
-    INSERT temp33 INTO TABLE temp32.
-    temp33-productid = `HT-1011`.
-    temp33-name = `Notebook Professional 17`.
-    temp33-maincategory = `Computer Systems`.
-    temp33-category = `Laptops`.
-    temp33-suppliername = `Very Best Screens`.
-    temp33-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1011.jpg`.
-    temp33-description = `Notebook Professional 17 with 2,80 GHz quad core, 17" Multitouch LCD, 8 GB DDR3 RAM, 500 GB SSD - DVD-Writer (DVD-R/+R/-RW/-RAM),Windows 8 Pro`.
-    temp33-price = `2299`.
-    temp33-currencycode = `EUR`.
-    INSERT temp33 INTO TABLE temp32.
-    temp33-productid = `HT-1020`.
-    temp33-name = `ITelO Vault Net`.
-    temp33-maincategory = `Computer Components`.
-    temp33-category = `Accessories`.
-    temp33-suppliername = `Technocom`.
-    temp33-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1020.jpg`.
-    temp33-description = `Digital Organizer with State-of-the-Art Encryption for Storage and Network Communications`.
-    temp33-price = `459`.
-    temp33-currencycode = `EUR`.
-    INSERT temp33 INTO TABLE temp32.
-    temp33-productid = `HT-1021`.
-    temp33-name = `ITelO Vault SAT`.
-    temp33-maincategory = `Computer Components`.
-    temp33-category = `Accessories`.
-    temp33-suppliername = `Technocom`.
-    temp33-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1021.jpg`.
-    temp33-description = `Digital Organizer with State-of-the-Art Encryption for Storage and Secure Stellite Link`.
-    temp33-price = `149`.
-    temp33-currencycode = `EUR`.
-    INSERT temp33 INTO TABLE temp32.
-    temp33-productid = `HT-1022`.
-    temp33-name = `Comfort Easy`.
-    temp33-maincategory = `Computer Components`.
-    temp33-category = `Accessories`.
-    temp33-suppliername = `Technocom`.
-    temp33-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1022.jpg`.
-    temp33-description = `32 GB Digital Assistant with high-resolution color screen`.
-    temp33-price = `1679`.
-    temp33-currencycode = `EUR`.
-    INSERT temp33 INTO TABLE temp32.
-    temp33-productid = `HT-1023`.
-    temp33-name = `Comfort Senior`.
-    temp33-maincategory = `Computer Components`.
-    temp33-category = `Accessories`.
-    temp33-suppliername = `Technocom`.
-    temp33-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1023.jpg`.
-    temp33-description = `64 GB Digital Assistant with high-resolution color screen and synthesized voice output`.
-    temp33-price = `512`.
-    temp33-currencycode = `EUR`.
-    INSERT temp33 INTO TABLE temp32.
-    temp33-productid = `HT-1030`.
-    temp33-name = `Ergo Screen E-I`.
-    temp33-maincategory = `Computer Components`.
-    temp33-category = `Flat Screen Monitors`.
-    temp33-suppliername = `Very Best Screens`.
-    temp33-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1030.jpg`.
-    temp33-description = `Optimum Hi-Resolution max. 1920 x 1080 @ 85Hz, Dot Pitch: 0.27mm`.
-    temp33-price = `230`.
-    temp33-currencycode = `EUR`.
-    INSERT temp33 INTO TABLE temp32.
-    temp33-productid = `HT-1031`.
-    temp33-name = `Ergo Screen E-II`.
-    temp33-maincategory = `Computer Components`.
-    temp33-category = `Flat Screen Monitors`.
-    temp33-suppliername = `Very Best Screens`.
-    temp33-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1031.jpg`.
-    temp33-description = `Optimum Hi-Resolution max. 1920 x 1200 @ 85Hz, Dot Pitch: 0.26mm`.
-    temp33-price = `285`.
-    temp33-currencycode = `EUR`.
-    INSERT temp33 INTO TABLE temp32.
-    temp33-productid = `HT-1032`.
-    temp33-name = `Ergo Screen E-III`.
-    temp33-maincategory = `Computer Components`.
-    temp33-category = `Flat Screen Monitors`.
-    temp33-suppliername = `Very Best Screens`.
-    temp33-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1032.jpg`.
-    temp33-description = `Optimum Hi-Resolution max. 2560 x 1440 @ 85Hz, Dot Pitch: 0.25mm`.
-    temp33-price = `345`.
-    temp33-currencycode = `EUR`.
-    INSERT temp33 INTO TABLE temp32.
-    temp33-productid = `HT-1035`.
-    temp33-name = `Flat Basic`.
-    temp33-maincategory = `Computer Components`.
-    temp33-category = `Flat Screen Monitors`.
-    temp33-suppliername = `Very Best Screens`.
-    temp33-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1035.jpg`.
-    temp33-description = `Optimum Hi-Resolution max. 1600 x 1200 @ 85Hz, Dot Pitch: 0.24mm`.
-    temp33-price = `399`.
-    temp33-currencycode = `EUR`.
-    INSERT temp33 INTO TABLE temp32.
-    temp33-productid = `HT-1036`.
-    temp33-name = `Flat Future`.
-    temp33-maincategory = `Computer Components`.
-    temp33-category = `Flat Screen Monitors`.
-    temp33-suppliername = `Very Best Screens`.
-    temp33-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1036.jpg`.
-    temp33-description = `Optimum Hi-Resolution max. 2048 x 1080 @ 85Hz, Dot Pitch: 0.26mm`.
-    temp33-price = `430`.
-    temp33-currencycode = `EUR`.
-    INSERT temp33 INTO TABLE temp32.
-    temp33-productid = `HT-1037`.
-    temp33-name = `Flat XL`.
-    temp33-maincategory = `Computer Components`.
-    temp33-category = `Flat Screen Monitors`.
-    temp33-suppliername = `Very Best Screens`.
-    temp33-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1037.jpg`.
-    temp33-description = `Optimum Hi-Resolution max. 2016 x 1512 @ 85Hz, Dot Pitch: 0.24mm`.
-    temp33-price = `1230`.
-    temp33-currencycode = `EUR`.
-    INSERT temp33 INTO TABLE temp32.
-    temp33-productid = `HT-1040`.
-    temp33-name = `Laser Professional Eco`.
-    temp33-maincategory = `Printers & Scanners`.
-    temp33-category = `Printers`.
-    temp33-suppliername = `Alpha Printers`.
-    temp33-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1040.jpg`.
-    temp33-description = `Print 2400 dpi image quality color documents at speeds of up to 32 ppm (color) or 36 ppm (monochrome), letter/A4. Powerful 500 MHz processor, 512MB of memory`.
-    temp33-price = `830`.
-    temp33-currencycode = `EUR`.
-    INSERT temp33 INTO TABLE temp32.
-    temp33-productid = `HT-1041`.
-    temp33-name = `Laser Basic`.
-    temp33-maincategory = `Printers & Scanners`.
-    temp33-category = `Printers`.
-    temp33-suppliername = `Alpha Printers`.
-    temp33-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1041.jpg`.
-    temp33-description = `Up to 22 ppm color or 24 ppm monochrome A4/letter, powerful 500 MHz processor and 128MB of memory`.
-    temp33-price = `490`.
-    temp33-currencycode = `EUR`.
-    INSERT temp33 INTO TABLE temp32.
-    temp33-productid = `HT-1042`.
-    temp33-name = `Laser Allround`.
-    temp33-maincategory = `Printers & Scanners`.
-    temp33-category = `Printers`.
-    temp33-suppliername = `Alpha Printers`.
-    temp33-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1042.jpg`.
-    temp33-description = `Print up to 25 ppm letter and 24 ppm A4 color or monochrome, with Available first-page-out-time of less than 13 seconds for monochrome and less than 15 seconds for color`.
-    temp33-price = `349`.
-    temp33-currencycode = `EUR`.
-    INSERT temp33 INTO TABLE temp32.
-    temp33-productid = `HT-1050`.
-    temp33-name = `Ultra Jet Super Color`.
-    temp33-maincategory = `Printers & Scanners`.
-    temp33-category = `Printers`.
-    temp33-suppliername = `Alpha Printers`.
-    temp33-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1050.jpg`.
-    temp33-description = `4800 dpi x 1200 dpi - up to 35 ppm (mono) / up to 34 ppm (color) - capacity: 250 sheets - Hi-Speed USB, Ethernet`.
-    temp33-price = `139`.
-    temp33-currencycode = `EUR`.
-    INSERT temp33 INTO TABLE temp32.
-    temp33-productid = `HT-1051`.
-    temp33-name = `Ultra Jet Mobile`.
-    temp33-maincategory = `Printers & Scanners`.
-    temp33-category = `Printers`.
-    temp33-suppliername = `Printer for All`.
-    temp33-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1051.jpg`.
-    temp33-description = `1000 dpi x 1000 dpi - up to 35 ppm (mono) / up to 34 ppm (color) - capacity: 250 sheets - Hi-Speed USB - excellent dimensions for the small office`.
-    temp33-price = `99`.
-    temp33-currencycode = `EUR`.
-    INSERT temp33 INTO TABLE temp32.
-    temp33-productid = `HT-1052`.
-    temp33-name = `Ultra Jet Super Highspeed`.
-    temp33-maincategory = `Printers & Scanners`.
-    temp33-category = `Printers`.
-    temp33-suppliername = `Printer for All`.
-    temp33-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1052.jpg`.
-    temp33-description = `4800 dpi x 1200 dpi - up to 35 ppm (mono) / up to 34 ppm (color) - capacity: 250 sheets - Hi-Speed USB2.0, Ethernet`.
-    temp33-price = `170`.
-    temp33-currencycode = `EUR`.
-    INSERT temp33 INTO TABLE temp32.
-    temp33-productid = `HT-1055`.
-    temp33-name = `Multi Print`.
-    temp33-maincategory = `Printers & Scanners`.
-    temp33-category = `Multifunction Printers`.
-    temp33-suppliername = `Printer for All`.
-    temp33-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1055.jpg`.
-    temp33-description = `1000 dpi x 1000 dpi - up to 16 ppm (mono) / up to 15 ppm (color)- capacity 80 sheets - scanner (216 x 297 mm, 1200dpi x 2400dpi)`.
-    temp33-price = `99`.
-    temp33-currencycode = `EUR`.
-    INSERT temp33 INTO TABLE temp32.
-    temp33-productid = `HT-1056`.
-    temp33-name = `Multi Color`.
-    temp33-maincategory = `Printers & Scanners`.
-    temp33-category = `Multifunction Printers`.
-    temp33-suppliername = `Printer for All`.
-    temp33-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1056.jpg`.
-    temp33-description = `1200 dpi x 1200 dpi - up to 25 ppm (mono) / up to 24 ppm (color)- capacity 80 sheets - scanner (216 x 297 mm, 2400dpi x 4800dpi, high resolution)`.
-    temp33-price = `119`.
-    temp33-currencycode = `EUR`.
-    INSERT temp33 INTO TABLE temp32.
-    temp33-productid = `HT-1060`.
-    temp33-name = `Cordless Mouse`.
-    temp33-maincategory = `Computer Components`.
-    temp33-category = `Mice`.
-    temp33-suppliername = `Oxynum`.
-    temp33-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1060.jpg`.
-    temp33-description = `Cordless Optical USB Mice, Laptop, Color: Black, Plug&Play`.
-    temp33-price = `9`.
-    temp33-currencycode = `EUR`.
-    INSERT temp33 INTO TABLE temp32.
-    temp33-productid = `HT-1061`.
-    temp33-name = `Speed Mouse`.
-    temp33-maincategory = `Computer Components`.
-    temp33-category = `Mice`.
-    temp33-suppliername = `Oxynum`.
-    temp33-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1061.jpg`.
-    temp33-description = `Optical USB, PS/2 Mouse, Color: Blue, 3-button-functionality (incl. Scroll wheel)`.
-    temp33-price = `7`.
-    temp33-currencycode = `EUR`.
-    INSERT temp33 INTO TABLE temp32.
-    temp33-productid = `HT-1062`.
-    temp33-name = `Track Mouse`.
-    temp33-maincategory = `Computer Components`.
-    temp33-category = `Mice`.
-    temp33-suppliername = `Oxynum`.
-    temp33-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1062.jpg`.
-    temp33-description = `Optical USB Mouse, Color: Red, 5-button-functionality(incl. Scroll wheel), Plug&Play`.
-    temp33-price = `11`.
-    temp33-currencycode = `EUR`.
-    INSERT temp33 INTO TABLE temp32.
-    temp33-productid = `HT-1063`.
-    temp33-name = `Ergonomic Keyboard`.
-    temp33-maincategory = `Computer Components`.
-    temp33-category = `Keyboards`.
-    temp33-suppliername = `Oxynum`.
-    temp33-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1063.jpg`.
-    temp33-description = `Ergonomic USB Keyboard for Desktop, Plug&Play`.
-    temp33-price = `14`.
-    temp33-currencycode = `EUR`.
-    INSERT temp33 INTO TABLE temp32.
-    temp33-productid = `HT-1064`.
-    temp33-name = `Internet Keyboard`.
-    temp33-maincategory = `Computer Components`.
-    temp33-category = `Keyboards`.
-    temp33-suppliername = `Oxynum`.
-    temp33-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1064.jpg`.
-    temp33-description = `Corded Keyboard with special keys for Internet Usability, USB`.
-    temp33-price = `16`.
-    temp33-currencycode = `EUR`.
-    INSERT temp33 INTO TABLE temp32.
-    temp33-productid = `HT-1065`.
-    temp33-name = `Media Keyboard`.
-    temp33-maincategory = `Computer Components`.
-    temp33-category = `Keyboards`.
-    temp33-suppliername = `Oxynum`.
-    temp33-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1065.jpg`.
-    temp33-description = `Corded Ergonomic Keyboard with special keys for Media Usability, USB`.
-    temp33-price = `26`.
-    temp33-currencycode = `EUR`.
-    INSERT temp33 INTO TABLE temp32.
-    temp33-productid = `HT-1066`.
-    temp33-name = `Mousepad`.
-    temp33-maincategory = `Computer Components`.
-    temp33-category = `Mousepads`.
-    temp33-suppliername = `Oxynum`.
-    temp33-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1066.jpg`.
-    temp33-description = `Nice mouse pad with ITelO Logo`.
-    temp33-price = `6.99`.
-    temp33-currencycode = `EUR`.
-    INSERT temp33 INTO TABLE temp32.
-    temp33-productid = `HT-1067`.
-    temp33-name = `Ergo Mousepad`.
-    temp33-maincategory = `Computer Components`.
-    temp33-category = `Mousepads`.
-    temp33-suppliername = `Oxynum`.
-    temp33-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1067.jpg`.
-    temp33-description = `Ergonomic mouse pad with ITelO Logo`.
-    temp33-price = `8.99`.
-    temp33-currencycode = `EUR`.
-    INSERT temp33 INTO TABLE temp32.
-    temp33-productid = `HT-1068`.
-    temp33-name = `Designer Mousepad`.
-    temp33-maincategory = `Computer Components`.
-    temp33-category = `Mousepads`.
-    temp33-suppliername = `Fasttech`.
-    temp33-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1068.jpg`.
-    temp33-description = `ITelO Mousepad Special Edition`.
-    temp33-price = `12.99`.
-    temp33-currencycode = `EUR`.
-    INSERT temp33 INTO TABLE temp32.
-    temp33-productid = `HT-1069`.
-    temp33-name = `Universal card reader`.
-    temp33-maincategory = `Computer Systems`.
-    temp33-category = `Computer System Accessories`.
-    temp33-suppliername = `Fasttech`.
-    temp33-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1069.jpg`.
-    temp33-description = `Universal card reader`.
-    temp33-price = `14`.
-    temp33-currencycode = `EUR`.
-    INSERT temp33 INTO TABLE temp32.
-    temp33-productid = `HT-1070`.
-    temp33-name = `Proctra X`.
-    temp33-maincategory = `Computer Components`.
-    temp33-category = `Graphic Cards`.
-    temp33-suppliername = `Ultrasonic United`.
-    temp33-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1070.jpg`.
-    temp33-description = `Proctra X: PCI-E GDDR5 3072MB`.
-    temp33-price = `70.9`.
-    temp33-currencycode = `EUR`.
-    INSERT temp33 INTO TABLE temp32.
-    temp33-productid = `HT-1071`.
-    temp33-name = `Gladiator MX`.
-    temp33-maincategory = `Computer Components`.
-    temp33-category = `Graphic Cards`.
-    temp33-suppliername = `Ultrasonic United`.
-    temp33-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1071.jpg`.
-    temp33-description = `Gladiator XLN: PCI-E GDDR5 3072MB DVI Out, TV Out low-noise`.
-    temp33-price = `81.7`.
-    temp33-currencycode = `EUR`.
-    INSERT temp33 INTO TABLE temp32.
-    temp33-productid = `HT-1072`.
-    temp33-name = `Hurricane GX`.
-    temp33-maincategory = `Computer Components`.
-    temp33-category = `Graphic Cards`.
-    temp33-suppliername = `Ultrasonic United`.
-    temp33-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1072.jpg`.
-    temp33-description = `Hurricane GX: PCI-E 691 GFLOPS game-optimized`.
-    temp33-price = `101.2`.
-    temp33-currencycode = `EUR`.
-    INSERT temp33 INTO TABLE temp32.
-    temp33-productid = `HT-1073`.
-    temp33-name = `Hurricane GX/LN`.
-    temp33-maincategory = `Computer Components`.
-    temp33-category = `Graphic Cards`.
-    temp33-suppliername = `Smartcards`.
-    temp33-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1073.jpg`.
-    temp33-description = `Hurricane GX/LN: PCI-E 691 GFLOPS game-optimized, low-noise.`.
-    temp33-price = `139.99`.
-    temp33-currencycode = `EUR`.
-    INSERT temp33 INTO TABLE temp32.
-    temp33-productid = `HT-1080`.
-    temp33-name = `Photo Scan`.
-    temp33-maincategory = `Printers & Scanners`.
-    temp33-category = `Scanners`.
-    temp33-suppliername = `Printer for All`.
-    temp33-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1080.jpg`.
-    temp33-description = `Flatbed scanner - 9.600 × 9.600 dpi - 216 x 297 mm - Hi-Speed USB - Bluetooth`.
-    temp33-price = `129`.
-    temp33-currencycode = `EUR`.
-    INSERT temp33 INTO TABLE temp32.
-    temp33-productid = `HT-1081`.
-    temp33-name = `Power Scan`.
-    temp33-maincategory = `Printers & Scanners`.
-    temp33-category = `Scanners`.
-    temp33-suppliername = `Printer for All`.
-    temp33-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1081.jpg`.
-    temp33-description = `Flatbed scanner - 9.600 × 9.600 dpi - 216 x 297 mm - SCSI for backward compatibility`.
-    temp33-price = `89`.
-    temp33-currencycode = `EUR`.
-    INSERT temp33 INTO TABLE temp32.
-    temp33-productid = `HT-1082`.
-    temp33-name = `Jet Scan Professional`.
-    temp33-maincategory = `Printers & Scanners`.
-    temp33-category = `Scanners`.
-    temp33-suppliername = `Printer for All`.
-    temp33-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1082.jpg`.
-    temp33-description = `Flatbed scanner - Letter - 2400 dpi x 2400 dpi - 216 x 297 mm - add-on module`.
-    temp33-price = `169`.
-    temp33-currencycode = `EUR`.
-    INSERT temp33 INTO TABLE temp32.
-    temp33-productid = `HT-1083`.
-    temp33-name = `Jet Scan Professional`.
-    temp33-maincategory = `Printers & Scanners`.
-    temp33-category = `Scanners`.
-    temp33-suppliername = `Printer for All`.
-    temp33-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1083.jpg`.
-    temp33-description = `Flatbed scanner - A4 - 2400 dpi x 2400 dpi - 216 x 297 mm - add-on module`.
-    temp33-price = `189`.
-    temp33-currencycode = `EUR`.
-    INSERT temp33 INTO TABLE temp32.
-    temp33-productid = `HT-1085`.
-    temp33-name = `Copymaster`.
-    temp33-maincategory = `Printers & Scanners`.
-    temp33-category = `Multifunction Printers`.
-    temp33-suppliername = `Alpha Printers`.
-    temp33-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1085.jpg`.
-    temp33-description = `Copymaster`.
-    temp33-price = `1499`.
-    temp33-currencycode = `EUR`.
-    INSERT temp33 INTO TABLE temp32.
-    temp33-productid = `HT-1090`.
-    temp33-name = `Surround Sound`.
-    temp33-maincategory = `Computer Components`.
-    temp33-category = `Speakers`.
-    temp33-suppliername = `Speaker Experts`.
-    temp33-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1090.jpg`.
-    temp33-description = `PC multimedia speakers - 5 Watt (Total)`.
-    temp33-price = `39`.
-    temp33-currencycode = `EUR`.
-    INSERT temp33 INTO TABLE temp32.
-    temp33-productid = `HT-1091`.
-    temp33-name = `Blaster Extreme`.
-    temp33-maincategory = `Computer Components`.
-    temp33-category = `Speakers`.
-    temp33-suppliername = `Speaker Experts`.
-    temp33-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1091.jpg`.
-    temp33-description = `PC multimedia speakers - 10 Watt (Total) - 2-way`.
-    temp33-price = `26`.
-    temp33-currencycode = `EUR`.
-    INSERT temp33 INTO TABLE temp32.
-    temp33-productid = `HT-1092`.
-    temp33-name = `Sound Booster`.
-    temp33-maincategory = `Computer Components`.
-    temp33-category = `Speakers`.
-    temp33-suppliername = `Speaker Experts`.
-    temp33-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1092.jpg`.
-    temp33-description = `PC multimedia speakers - optimized for Blutooth/A2DP`.
-    temp33-price = `45`.
-    temp33-currencycode = `EUR`.
-    INSERT temp33 INTO TABLE temp32.
-    temp33-productid = `HT-1095`.
-    temp33-name = `Lovely Sound 5.1 Wireless`.
-    temp33-maincategory = `Computer Components`.
-    temp33-category = `Accessories`.
-    temp33-suppliername = `Fasttech`.
-    temp33-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1095.jpg`.
-    temp33-description = `5.1 Headset, 40 Hz-20 kHz, Wireless`.
-    temp33-price = `49`.
-    temp33-currencycode = `EUR`.
-    INSERT temp33 INTO TABLE temp32.
-    temp33-productid = `HT-1096`.
-    temp33-name = `Lovely Sound 5.1`.
-    temp33-maincategory = `Computer Components`.
-    temp33-category = `Accessories`.
-    temp33-suppliername = `Fasttech`.
-    temp33-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1096.jpg`.
-    temp33-description = `5.1 Headset, 40 Hz-20 kHz, 3m cable`.
-    temp33-price = `39`.
-    temp33-currencycode = `EUR`.
-    INSERT temp33 INTO TABLE temp32.
-    temp33-productid = `HT-1097`.
-    temp33-name = `Lovely Sound Stereo`.
-    temp33-maincategory = `Computer Components`.
-    temp33-category = `Accessories`.
-    temp33-suppliername = `Fasttech`.
-    temp33-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1097.jpg`.
-    temp33-description = `5.1 Headset, 40 Hz-20 kHz, 1m cable`.
-    temp33-price = `29`.
-    temp33-currencycode = `EUR`.
-    INSERT temp33 INTO TABLE temp32.
-    temp33-productid = `HT-1100`.
-    temp33-name = `Smart Office`.
-    temp33-maincategory = `Software`.
-    temp33-category = `Software`.
-    temp33-suppliername = `Technocom`.
-    temp33-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1100.jpg`.
-    temp33-description = `Complete package, 1 User, Office Applications (word processing, spreadsheet, presentations)`.
-    temp33-price = `89.9`.
-    temp33-currencycode = `EUR`.
-    INSERT temp33 INTO TABLE temp32.
-    temp33-productid = `HT-1101`.
-    temp33-name = `Smart Design`.
-    temp33-maincategory = `Software`.
-    temp33-category = `Software`.
-    temp33-suppliername = `Technocom`.
-    temp33-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1101.jpg`.
-    temp33-description = `Complete package, 1 User, Image editing, processing`.
-    temp33-price = `79.9`.
-    temp33-currencycode = `EUR`.
-    INSERT temp33 INTO TABLE temp32.
-    temp33-productid = `HT-1102`.
-    temp33-name = `Smart Network`.
-    temp33-maincategory = `Software`.
-    temp33-category = `Software`.
-    temp33-suppliername = `Technocom`.
-    temp33-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1102.jpg`.
-    temp33-description = `Complete package, 1 User, Network Software Utilities, Useful Applications and Documentation`.
-    temp33-price = `69`.
-    temp33-currencycode = `EUR`.
-    INSERT temp33 INTO TABLE temp32.
-    t_products = temp32.
-    CLEAR temp34.
-    temp34 = t_products.
-    temp35-productid = `HT-1103`.
-    temp35-name = `Smart Multimedia`.
-    temp35-maincategory = `Software`.
-    temp35-category = `Software`.
-    temp35-suppliername = `Technocom`.
-    temp35-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1103.jpg`.
-    temp35-description = `Complete package, 1 User, different Multimedia applications, playing music, watching DVDs, only with this Smart package`.
-    temp35-price = `77`.
-    temp35-currencycode = `EUR`.
-    INSERT temp35 INTO TABLE temp34.
-    temp35-productid = `HT-1104`.
-    temp35-name = `Smart Games`.
-    temp35-maincategory = `Software`.
-    temp35-category = `Software`.
-    temp35-suppliername = `Technocom`.
-    temp35-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1104.jpg`.
-    temp35-description = `Complete package, 1 User, various games for amusement, logic, action, jump&run`.
-    temp35-price = `55`.
-    temp35-currencycode = `EUR`.
-    INSERT temp35 INTO TABLE temp34.
-    temp35-productid = `HT-1105`.
-    temp35-name = `Smart Internet Antivirus`.
-    temp35-maincategory = `Software`.
-    temp35-category = `Software`.
-    temp35-suppliername = `Brainsoft`.
-    temp35-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1105.jpg`.
-    temp35-description = `Complete package, 1 User, highly recommended for internet users as anti-virus protection`.
-    temp35-price = `29`.
-    temp35-currencycode = `EUR`.
-    INSERT temp35 INTO TABLE temp34.
-    temp35-productid = `HT-1106`.
-    temp35-name = `Smart Firewall`.
-    temp35-maincategory = `Software`.
-    temp35-category = `Software`.
-    temp35-suppliername = `Brainsoft`.
-    temp35-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1106.jpg`.
-    temp35-description = `Complete package, 1 User, recommended for internet users, protect your PC against cyber-crime`.
-    temp35-price = `34`.
-    temp35-currencycode = `EUR`.
-    INSERT temp35 INTO TABLE temp34.
-    temp35-productid = `HT-1107`.
-    temp35-name = `Smart Money`.
-    temp35-maincategory = `Software`.
-    temp35-category = `Software`.
-    temp35-suppliername = `Brainsoft`.
-    temp35-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1107.jpg`.
-    temp35-description = `Complete package, 1 User, bring your money in your mind, see what you have and what you want`.
-    temp35-price = `29.9`.
-    temp35-currencycode = `EUR`.
-    INSERT temp35 INTO TABLE temp34.
-    temp35-productid = `HT-1110`.
-    temp35-name = `PC Lock`.
-    temp35-maincategory = `Computer Systems`.
-    temp35-category = `Computer System Accessories`.
-    temp35-suppliername = `Red Point Stores`.
-    temp35-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1110.jpg`.
-    temp35-description = `Robust 3m anti-burglary protection for your laptop computer`.
-    temp35-price = `8.9`.
-    temp35-currencycode = `EUR`.
-    INSERT temp35 INTO TABLE temp34.
-    temp35-productid = `HT-1111`.
-    temp35-name = `Notebook Lock`.
-    temp35-maincategory = `Computer Systems`.
-    temp35-category = `Computer System Accessories`.
-    temp35-suppliername = `Red Point Stores`.
-    temp35-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1111.jpg`.
-    temp35-description = `Robust 1m anti-burglary protection for your desktop computer`.
-    temp35-price = `6.9`.
-    temp35-currencycode = `EUR`.
-    INSERT temp35 INTO TABLE temp34.
-    temp35-productid = `HT-1112`.
-    temp35-name = `Web cam reality`.
-    temp35-maincategory = `Computer Systems`.
-    temp35-category = `Computer System Accessories`.
-    temp35-suppliername = `Red Point Stores`.
-    temp35-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1112.jpg`.
-    temp35-description = `Color webcam, color, High-Speed USB`.
-    temp35-price = `39`.
-    temp35-currencycode = `EUR`.
-    INSERT temp35 INTO TABLE temp34.
-    temp35-productid = `HT-1113`.
-    temp35-name = `Screen clean`.
-    temp35-maincategory = `Computer Systems`.
-    temp35-category = `Computer System Accessories`.
-    temp35-suppliername = `Red Point Stores`.
-    temp35-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1113.jpg`.
-    temp35-description = `10 separately packed screen wipes`.
-    temp35-price = `2.3`.
-    temp35-currencycode = `EUR`.
-    INSERT temp35 INTO TABLE temp34.
-    temp35-productid = `HT-1114`.
-    temp35-name = `Fabric bag professional`.
-    temp35-maincategory = `Computer Systems`.
-    temp35-category = `Computer System Accessories`.
-    temp35-suppliername = `Red Point Stores`.
-    temp35-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1114.jpg`.
-    temp35-description = `Notebook bag, plenty of room for stationery and writing materials`.
-    temp35-price = `31`.
-    temp35-currencycode = `EUR`.
-    INSERT temp35 INTO TABLE temp34.
-    temp35-productid = `HT-1115`.
-    temp35-name = `Wireless DSL Router`.
-    temp35-maincategory = `Computer Components`.
-    temp35-category = `Telecommunications`.
-    temp35-suppliername = `Red Point Stores`.
-    temp35-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1115.jpg`.
-    temp35-description = `Wireless DSL Router (available in blue, black and silver)`.
-    temp35-price = `49`.
-    temp35-currencycode = `EUR`.
-    INSERT temp35 INTO TABLE temp34.
-    temp35-productid = `HT-1116`.
-    temp35-name = `Wireless DSL Router / Repeater`.
-    temp35-maincategory = `Computer Components`.
-    temp35-category = `Telecommunications`.
-    temp35-suppliername = `Red Point Stores`.
-    temp35-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1116.jpg`.
-    temp35-description = `Wireless DSL Router / Repeater (available in blue, black and silver)`.
-    temp35-price = `59`.
-    temp35-currencycode = `EUR`.
-    INSERT temp35 INTO TABLE temp34.
-    temp35-productid = `HT-1117`.
-    temp35-name = `Wireless DSL Router / Repeater and Print Server`.
-    temp35-maincategory = `Computer Components`.
-    temp35-category = `Telecommunications`.
-    temp35-suppliername = `Technocom`.
-    temp35-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1117.jpg`.
-    temp35-description = `Wireless DSL Router / Repeater and Print Server (available in blue, black and silver)`.
-    temp35-price = `69`.
-    temp35-currencycode = `EUR`.
-    INSERT temp35 INTO TABLE temp34.
-    temp35-productid = `HT-1118`.
-    temp35-name = `USB Stick`.
-    temp35-maincategory = `Computer Systems`.
-    temp35-category = `Computer System Accessories`.
-    temp35-suppliername = `Technocom`.
-    temp35-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1118.jpg`.
-    temp35-description = `USB 2.0 High-Speed 64 GB`.
-    temp35-price = `35`.
-    temp35-currencycode = `EUR`.
-    INSERT temp35 INTO TABLE temp34.
-    temp35-productid = `HT-1119`.
-    temp35-name = `Travel Adapter`.
-    temp35-maincategory = `Computer Systems`.
-    temp35-category = `Accessories`.
-    temp35-suppliername = `Titanium`.
-    temp35-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1119.jpg`.
-    temp35-description = `Universal Travel Adapter`.
-    temp35-price = `79`.
-    temp35-currencycode = `EUR`.
-    INSERT temp35 INTO TABLE temp34.
-    temp35-productid = `HT-1120`.
-    temp35-name = `Cordless Bluetooth Keyboard, english international`.
-    temp35-maincategory = `Computer Components`.
-    temp35-category = `Keyboards`.
-    temp35-suppliername = `Technocom`.
-    temp35-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1120.jpg`.
-    temp35-description = `Cordless Bluetooth Keyboard with English keys`.
-    temp35-price = `29`.
-    temp35-currencycode = `EUR`.
-    INSERT temp35 INTO TABLE temp34.
-    temp35-productid = `HT-1137`.
-    temp35-name = `Flat XXL`.
-    temp35-maincategory = `Computer Components`.
-    temp35-category = `Flat Screen Monitors`.
-    temp35-suppliername = `Technocom`.
-    temp35-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1137.jpg`.
-    temp35-description = `Optimum Hi-Resolution max. 2048 × 1536 @ 85Hz, Dot Pitch: 0.24mm`.
-    temp35-price = `1430`.
-    temp35-currencycode = `EUR`.
-    INSERT temp35 INTO TABLE temp34.
-    temp35-productid = `HT-1138`.
-    temp35-name = `Pocket Mouse`.
-    temp35-maincategory = `Computer Components`.
-    temp35-category = `Mice`.
-    temp35-suppliername = `Technocom`.
-    temp35-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1138.jpg`.
-    temp35-description = `Portable pocket Mouse with retracting cord`.
-    temp35-price = `23`.
-    temp35-currencycode = `EUR`.
-    INSERT temp35 INTO TABLE temp34.
-    temp35-productid = `HT-1210`.
-    temp35-name = `PC Power Station`.
-    temp35-maincategory = `Computer Systems`.
-    temp35-category = `PCs`.
-    temp35-suppliername = `Technocom`.
-    temp35-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1210.jpg`.
-    temp35-description = `PC Power Station with 3,4 Ghz quad-core, 32 GB DDR3 SDRAM, feels like Available PC, Windows 8 Pro`.
-    temp35-price = `2399`.
-    temp35-currencycode = `EUR`.
-    INSERT temp35 INTO TABLE temp34.
-    temp35-productid = `HT-1251`.
-    temp35-name = `Astro Laptop 1516`.
-    temp35-maincategory = `Computer Systems`.
-    temp35-category = `Laptops`.
-    temp35-suppliername = `Ultrasonic United`.
-    temp35-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1251.jpg`.
-    temp35-description = `Flexible Laptop with 2,5 GHz Quad Core, 15" HD TN, 16 GB DDR SDRAM, 256 GB SSD, Windows 10 Pro`.
-    temp35-price = `989`.
-    temp35-currencycode = `EUR`.
-    INSERT temp35 INTO TABLE temp34.
-    temp35-productid = `HT-1252`.
-    temp35-name = `Astro Phone 6`.
-    temp35-maincategory = `Smartphones & Tablets`.
-    temp35-category = `Smartphones and Tablets`.
-    temp35-suppliername = `Ultrasonic United`.
-    temp35-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1252.jpg`.
-    temp35-description = `6 inch 1280x800 HD display (216 ppi), Quad-core processor, 8 GB internal storage (actual formatted capacity will be less), 3050 mAh battery (Up to 8 hours of active use), grey or black`.
-    temp35-price = `649`.
-    temp35-currencycode = `EUR`.
-    INSERT temp35 INTO TABLE temp34.
-    temp35-productid = `HT-1253`.
-    temp35-name = `Benda Laptop 1408`.
-    temp35-maincategory = `Computer Systems`.
-    temp35-category = `Laptops`.
-    temp35-suppliername = `Ultrasonic United`.
-    temp35-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1253.jpg`.
-    temp35-description = `Flexible Laptop with 2,5 GHz Dual Core, 14" HD+ TN, 8 GB DDR SDRAM, 324 GB SSD, Windows 10 Pro`.
-    temp35-price = `976`.
-    temp35-currencycode = `EUR`.
-    INSERT temp35 INTO TABLE temp34.
-    temp35-productid = `HT-1254`.
-    temp35-name = `Bending Screen 21HD`.
-    temp35-maincategory = `Computer Components`.
-    temp35-category = `Flat Screens`.
-    temp35-suppliername = `Ultrasonic United`.
-    temp35-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1254.jpg`.
-    temp35-description = `Optimum Hi-Resolution Widescreen max. 1920 x 1080 @ 85Hz, Dot Pitch: 0.27mm, HDMI, Discontinued-Sub`.
-    temp35-price = `250`.
-    temp35-currencycode = `EUR`.
-    INSERT temp35 INTO TABLE temp34.
-    temp35-productid = `HT-1255`.
-    temp35-name = `Broad Screen 22HD`.
-    temp35-maincategory = `Computer Components`.
-    temp35-category = `Flat Screens`.
-    temp35-suppliername = `Ultrasonic United`.
-    temp35-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1255.jpg`.
-    temp35-description = `Optimum Hi-Resolution Widescreen max. 2048 x 1080 @ 85Hz, Dot Pitch: 0.27mm, HDMI, Discontinued-Sub`.
-    temp35-price = `270`.
-    temp35-currencycode = `EUR`.
-    INSERT temp35 INTO TABLE temp34.
-    temp35-productid = `HT-1256`.
-    temp35-name = `Cerdik Phone 7`.
-    temp35-maincategory = `Smartphones & Tablets`.
-    temp35-category = `Smartphones and Tablets`.
-    temp35-suppliername = `Ultrasonic United`.
-    temp35-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1256.jpg`.
-    temp35-description = `7 inch 1280x800 HD display (216 ppi), Quad-core processor, 16 GB internal storage (actual formatted capacity will be less), 4325 mAh battery (Up to 8 hours of active use), white or black`.
-    temp35-price = `549`.
-    temp35-currencycode = `EUR`.
-    INSERT temp35 INTO TABLE temp34.
-    temp35-productid = `HT-1257`.
-    temp35-name = `Cepat Tablet 10.5`.
-    temp35-maincategory = `Smartphones & Tablets`.
-    temp35-category = `Smartphones and Tablets`.
-    temp35-suppliername = `Ultrasonic United`.
-    temp35-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1257.jpg`.
-    temp35-description = `10.5-inch Multitouch HD Screen (1280 x 800), 16GB Internal Memory, Wireless N Wi-Fi; Bluetooth, GPS Enabled, 1GHz Dual-Core Processor`.
-    temp35-price = `549`.
-    temp35-currencycode = `EUR`.
-    INSERT temp35 INTO TABLE temp34.
-    temp35-productid = `HT-1258`.
-    temp35-name = `Cepat Tablet 8`.
-    temp35-maincategory = `Smartphones & Tablets`.
-    temp35-category = `Smartphones and Tablets`.
-    temp35-suppliername = `Ultrasonic United`.
-    temp35-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1258.jpg`.
-    temp35-description = `8-inch Multitouch HD Screen (2000 x 1500) 32GB Internal Memory, Wireless N Wi-Fi, Bluetooth, GPS Enabled, 1.5 GHz Quad-Core Processor`.
-    temp35-price = `529`.
-    temp35-currencycode = `EUR`.
-    INSERT temp35 INTO TABLE temp34.
-    temp35-productid = `HT-1500`.
-    temp35-name = `Server Basic`.
-    temp35-maincategory = `Computer Systems`.
-    temp35-category = `Servers`.
-    temp35-suppliername = `Technocom`.
-    temp35-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1500.jpg`.
-    temp35-description = `Dual socket, quad-core processing server with 1333 MHz Front Side Bus with 10Gb connectivity`.
-    temp35-price = `5000`.
-    temp35-currencycode = `EUR`.
-    INSERT temp35 INTO TABLE temp34.
-    temp35-productid = `HT-1501`.
-    temp35-name = `Server Professional`.
-    temp35-maincategory = `Computer Systems`.
-    temp35-category = `Servers`.
-    temp35-suppliername = `Technocom`.
-    temp35-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1501.jpg`.
-    temp35-description = `Dual socket, quad-core processing server with 1644 MHz Front Side Bus with 10Gb connectivity`.
-    temp35-price = `15000`.
-    temp35-currencycode = `EUR`.
-    INSERT temp35 INTO TABLE temp34.
-    temp35-productid = `HT-1502`.
-    temp35-name = `Server Power Pro`.
-    temp35-maincategory = `Computer Systems`.
-    temp35-category = `Servers`.
-    temp35-suppliername = `Technocom`.
-    temp35-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1502.jpg`.
-    temp35-description = `Dual socket, quad-core processing server with 1644 MHz Front Side Bus with 100Gb connectivity`.
-    temp35-price = `25000`.
-    temp35-currencycode = `EUR`.
-    INSERT temp35 INTO TABLE temp34.
-    temp35-productid = `HT-1600`.
-    temp35-name = `Family PC Basic`.
-    temp35-maincategory = `Computer Systems`.
-    temp35-category = `Desktop Computers`.
-    temp35-suppliername = `Titanium`.
-    temp35-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1600.jpg`.
-    temp35-description = `2,8 Ghz dual core, 4 GB DDR3 SDRAM, 500 GB Hard Disc, Graphic Card: Proctra X, Windows 8`.
-    temp35-price = `600`.
-    temp35-currencycode = `EUR`.
-    INSERT temp35 INTO TABLE temp34.
-    temp35-productid = `HT-1601`.
-    temp35-name = `Family PC Pro`.
-    temp35-maincategory = `Computer Systems`.
-    temp35-category = `Desktop Computers`.
-    temp35-suppliername = `Titanium`.
-    temp35-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1601.jpg`.
-    temp35-description = `2,8 Ghz dual core, 4 GB DDR3 SDRAM, 1000 GB Hard Disc, Graphic Card: Gladiator MX, Windows 8`.
-    temp35-price = `900`.
-    temp35-currencycode = `EUR`.
-    INSERT temp35 INTO TABLE temp34.
-    temp35-productid = `HT-1602`.
-    temp35-name = `Gaming Monster`.
-    temp35-maincategory = `Computer Systems`.
-    temp35-category = `Desktop Computers`.
-    temp35-suppliername = `Titanium`.
-    temp35-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1602.jpg`.
-    temp35-description = `3,4 Ghz quad core, 8 GB DDR3 SDRAM, 2000 GB Hard Disc, Graphic Card: Gladiator MX, Windows 8`.
-    temp35-price = `1200`.
-    temp35-currencycode = `EUR`.
-    INSERT temp35 INTO TABLE temp34.
-    temp35-productid = `HT-1603`.
-    temp35-name = `Gaming Monster Pro`.
-    temp35-maincategory = `Computer Systems`.
-    temp35-category = `Desktop Computers`.
-    temp35-suppliername = `Titanium`.
-    temp35-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1603.jpg`.
-    temp35-description = `3,4 Ghz quad core, 16 GB DDR3 SDRAM, 4000 GB Hard Disc, Graphic Card: Hurricane GX, Windows 8`.
-    temp35-price = `1700`.
-    temp35-currencycode = `EUR`.
-    INSERT temp35 INTO TABLE temp34.
-    temp35-productid = `HT-2000`.
-    temp35-name = `7" Widescreen Portable DVD Player w MP3`.
-    temp35-maincategory = `TV, Video & HiFi`.
-    temp35-category = `Accessories`.
-    temp35-suppliername = `Titanium`.
-    temp35-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-2000.jpg`.
-    temp35-description = `7" LCD Screen, storage battery holds up to 6 hours!`.
-    temp35-price = `249.99`.
-    temp35-currencycode = `EUR`.
-    INSERT temp35 INTO TABLE temp34.
-    temp35-productid = `HT-2001`.
-    temp35-name = `10" Portable DVD player`.
-    temp35-maincategory = `TV, Video & HiFi`.
-    temp35-category = `Accessories`.
-    temp35-suppliername = `Titanium`.
-    temp35-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-2001.jpg`.
-    temp35-description = `10" LCD Screen, storage battery holds up to 8 hours`.
-    temp35-price = `449.99`.
-    temp35-currencycode = `EUR`.
-    INSERT temp35 INTO TABLE temp34.
-    temp35-productid = `HT-2002`.
-    temp35-name = `Portable DVD Player with 9" LCD Monitor`.
-    temp35-maincategory = `TV, Video & HiFi`.
-    temp35-category = `Accessories`.
-    temp35-suppliername = `Technocom`.
-    temp35-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-2002.jpg`.
-    temp35-description = `9" LCD Screen, storage holds up to 8 hours, 2 speakers included`.
-    temp35-price = `853.99`.
-    temp35-currencycode = `EUR`.
-    INSERT temp35 INTO TABLE temp34.
-    temp35-productid = `HT-2025`.
-    temp35-name = `CD/DVD case: 264 sleeves`.
-    temp35-maincategory = `Computer Systems`.
-    temp35-category = `Accessories`.
-    temp35-suppliername = `Titanium`.
-    temp35-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-2025.jpg`.
-    temp35-description = `Organizer and protective case for 264 CDs and DVDs`.
-    temp35-price = `44.99`.
-    temp35-currencycode = `EUR`.
-    INSERT temp35 INTO TABLE temp34.
-    temp35-productid = `HT-2026`.
-    temp35-name = `Audio/Video Cable Kit - 4m`.
-    temp35-maincategory = `Computer Systems`.
-    temp35-category = `Accessories`.
-    temp35-suppliername = `Titanium`.
-    temp35-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-2026.jpg`.
-    temp35-description = `Quality cables for notebooks and projectors`.
-    temp35-price = `29.99`.
-    temp35-currencycode = `EUR`.
-    INSERT temp35 INTO TABLE temp34.
-    temp35-productid = `HT-2027`.
-    temp35-name = `Removable CD/DVD Laser Labels`.
-    temp35-maincategory = `Computer Systems`.
-    temp35-category = `Accessories`.
-    temp35-suppliername = `Titanium`.
-    temp35-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-2027.jpg`.
-    temp35-description = `Removable jewel case labels, zero residues (100)`.
-    temp35-price = `8.99`.
-    temp35-currencycode = `EUR`.
-    INSERT temp35 INTO TABLE temp34.
-    temp35-productid = `HT-6100`.
-    temp35-name = `Beam Breaker B-1`.
-    temp35-maincategory = `TV, Video & HiFi`.
-    temp35-category = `Accessories`.
-    temp35-suppliername = `Titanium`.
-    temp35-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-6100.jpg`.
-    temp35-description = `720p, DLP Projector max. 8,45 Meter, 2D`.
-    temp35-price = `469`.
-    temp35-currencycode = `EUR`.
-    INSERT temp35 INTO TABLE temp34.
-    temp35-productid = `HT-6101`.
-    temp35-name = `Beam Breaker B-2`.
-    temp35-maincategory = `TV, Video & HiFi`.
-    temp35-category = `Accessories`.
-    temp35-suppliername = `Technocom`.
-    temp35-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-6101.jpg`.
-    temp35-description = `1080p, DLP max.9,34 Meter, 2D-ready`.
-    temp35-price = `679`.
-    temp35-currencycode = `EUR`.
-    INSERT temp35 INTO TABLE temp34.
-    temp35-productid = `HT-6102`.
-    temp35-name = `Beam Breaker B-3`.
-    temp35-maincategory = `TV, Video & HiFi`.
-    temp35-category = `Accessories`.
-    temp35-suppliername = `Technocom`.
-    temp35-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-6102.jpg`.
-    temp35-description = `1080p, DLP max. 12,3 Meter, 3D-ready`.
-    temp35-price = `889`.
-    temp35-currencycode = `EUR`.
-    INSERT temp35 INTO TABLE temp34.
-    temp35-productid = `HT-6110`.
-    temp35-name = `Play Movie`.
-    temp35-maincategory = `TV, Video & HiFi`.
-    temp35-category = `Accessories`.
-    temp35-suppliername = `Fasttech`.
-    temp35-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-6110.jpg`.
-    temp35-description = `CD-RW, DVD+R/RW, DVD-R/RW, MPEG 2 (Video-DVD), MPEG 4, VCD, SVCD, DivX, Xvid`.
-    temp35-price = `130`.
-    temp35-currencycode = `EUR`.
-    INSERT temp35 INTO TABLE temp34.
-    temp35-productid = `HT-6111`.
-    temp35-name = `Record Movie`.
-    temp35-maincategory = `TV, Video & HiFi`.
-    temp35-category = `Accessories`.
-    temp35-suppliername = `Fasttech`.
-    temp35-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-6111.jpg`.
-    temp35-description = `160 GB HDD, CD-RW, DVD+R/RW, DVD-R/RW, MPEG 2 (Video-DVD), MPEG 4, VCD, SVCD, DivX, Xvid`.
-    temp35-price = `288`.
-    temp35-currencycode = `EUR`.
-    INSERT temp35 INTO TABLE temp34.
-    temp35-productid = `HT-6120`.
-    temp35-name = `ITelo MusicStick`.
-    temp35-maincategory = `TV, Video & HiFi`.
-    temp35-category = `Accessories`.
-    temp35-suppliername = `Fasttech`.
-    temp35-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-6120.jpg`.
-    temp35-description = `64 GB USB Music-on-Available-Stick`.
-    temp35-price = `45`.
-    temp35-currencycode = `EUR`.
-    INSERT temp35 INTO TABLE temp34.
-    temp35-productid = `HT-6121`.
-    temp35-name = `ITelo Jog-Mate`.
-    temp35-maincategory = `TV, Video & HiFi`.
-    temp35-category = `Accessories`.
-    temp35-suppliername = `Fasttech`.
-    temp35-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-6121.jpg`.
-    temp35-description = `ITelo Jog-Mate 64 GB HDD and Color Display, can play movies`.
-    temp35-price = `63`.
-    temp35-currencycode = `EUR`.
-    INSERT temp35 INTO TABLE temp34.
-    temp35-productid = `HT-6122`.
-    temp35-name = `Power Pro Player 40`.
-    temp35-maincategory = `TV, Video & HiFi`.
-    temp35-category = `Accessories`.
-    temp35-suppliername = `Fasttech`.
-    temp35-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-6122.jpg`.
-    temp35-description = `MP3-Player with 40 GB HDD and Color Display, can play movies`.
-    temp35-price = `167`.
-    temp35-currencycode = `EUR`.
-    INSERT temp35 INTO TABLE temp34.
-    temp35-productid = `HT-6123`.
-    temp35-name = `Power Pro Player 80`.
-    temp35-maincategory = `TV, Video & HiFi`.
-    temp35-category = `Accessories`.
-    temp35-suppliername = `Fasttech`.
-    temp35-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-6123.jpg`.
-    temp35-description = `MP3-Player with 80 GB SSD and Color Display, can play movies`.
-    temp35-price = `299`.
-    temp35-currencycode = `EUR`.
-    INSERT temp35 INTO TABLE temp34.
-    temp35-productid = `HT-6130`.
-    temp35-name = `Flat Watch HD32`.
-    temp35-maincategory = `TV, Video & HiFi`.
-    temp35-category = `Flat Screen TVs`.
-    temp35-suppliername = `Very Best Screens`.
-    temp35-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-6130.jpg`.
-    temp35-description = `32-inch, 1366x768 Pixel, 16:9, HDTV ready`.
-    temp35-price = `1459`.
-    temp35-currencycode = `EUR`.
-    INSERT temp35 INTO TABLE temp34.
-    temp35-productid = `HT-6131`.
-    temp35-name = `Flat Watch HD37`.
-    temp35-maincategory = `TV, Video & HiFi`.
-    temp35-category = `Flat Screen TVs`.
-    temp35-suppliername = `Very Best Screens`.
-    temp35-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-6131.jpg`.
-    temp35-description = `37-inch, 1366x768 Pixel, 16:9, HDTV ready`.
-    temp35-price = `1199`.
-    temp35-currencycode = `EUR`.
-    INSERT temp35 INTO TABLE temp34.
-    temp35-productid = `HT-6132`.
-    temp35-name = `Flat Watch HD41`.
-    temp35-maincategory = `TV, Video & HiFi`.
-    temp35-category = `Flat Screen TVs`.
-    temp35-suppliername = `Very Best Screens`.
-    temp35-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-6132.jpg`.
-    temp35-description = `41-inch, 1366x768 Pixel, 16:9, HDTV ready`.
-    temp35-price = `899`.
-    temp35-currencycode = `EUR`.
-    INSERT temp35 INTO TABLE temp34.
-    temp35-productid = `HT-7000`.
-    temp35-name = `Copperberry`.
-    temp35-maincategory = `Computer Components`.
-    temp35-category = `Accessories`.
-    temp35-suppliername = `Fasttech`.
-    temp35-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-7000.jpg`.
-    temp35-description = `Our new multifunctional Handheld with phone function in copper`.
-    temp35-price = `549`.
-    temp35-currencycode = `EUR`.
-    INSERT temp35 INTO TABLE temp34.
-    t_products = temp34.
-    CLEAR temp36.
-    temp36 = t_products.
-    temp37-productid = `HT-7010`.
-    temp37-name = `Silverberry`.
-    temp37-maincategory = `Computer Components`.
-    temp37-category = `Accessories`.
-    temp37-suppliername = `Fasttech`.
-    temp37-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-7010.jpg`.
-    temp37-description = `Our new multifunctional Handheld with phone function in silver`.
-    temp37-price = `549`.
-    temp37-currencycode = `EUR`.
-    INSERT temp37 INTO TABLE temp36.
-    temp37-productid = `HT-7020`.
-    temp37-name = `Goldberry`.
-    temp37-maincategory = `Computer Components`.
-    temp37-category = `Accessories`.
-    temp37-suppliername = `Fasttech`.
-    temp37-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-7020.jpg`.
-    temp37-description = `Our new multifunctional Handheld with phone function in gold`.
-    temp37-price = `549`.
-    temp37-currencycode = `EUR`.
-    INSERT temp37 INTO TABLE temp36.
-    temp37-productid = `HT-7030`.
-    temp37-name = `Platinberry`.
-    temp37-maincategory = `Computer Components`.
-    temp37-category = `Accessories`.
-    temp37-suppliername = `Fasttech`.
-    temp37-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-7030.jpg`.
-    temp37-description = `Our new multifunctional Handheld with phone function in platinum`.
-    temp37-price = `549`.
-    temp37-currencycode = `EUR`.
-    INSERT temp37 INTO TABLE temp36.
-    temp37-productid = `HT-8000`.
-    temp37-name = `ITelO FlexTop I4000`.
-    temp37-maincategory = `Computer Systems`.
-    temp37-category = `Laptops`.
-    temp37-suppliername = `Titanium`.
-    temp37-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-8000.jpg`.
-    temp37-description = `Notebook with 2,80 GHz dual core, 4 GB DDR3 SDRAM, 500 GB Hard Disc, Windows 8`.
-    temp37-price = `799`.
-    temp37-currencycode = `EUR`.
-    INSERT temp37 INTO TABLE temp36.
-    temp37-productid = `HT-8001`.
-    temp37-name = `ITelO FlexTop I6300c`.
-    temp37-maincategory = `Computer Systems`.
-    temp37-category = `Laptops`.
-    temp37-suppliername = `Titanium`.
-    temp37-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-8001.jpg`.
-    temp37-description = `Notebook with 2,80 GHz dual core, 8 GB DDR3 SDRAM, 500 GB Hard Disc, Windows 8`.
-    temp37-price = `799`.
-    temp37-currencycode = `EUR`.
-    INSERT temp37 INTO TABLE temp36.
-    temp37-productid = `HT-8002`.
-    temp37-name = `ITelO FlexTop I9100`.
-    temp37-maincategory = `Computer Systems`.
-    temp37-category = `Laptops`.
-    temp37-suppliername = `Titanium`.
-    temp37-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-8002.jpg`.
-    temp37-description = `Notebook with 2,80 GHz quad core, 4 GB DDR3 SDRAM, 1000 GB Hard Disc, Windows 8`.
-    temp37-price = `1199`.
-    temp37-currencycode = `EUR`.
-    INSERT temp37 INTO TABLE temp36.
-    temp37-productid = `HT-8003`.
-    temp37-name = `ITelO FlexTop I9800`.
-    temp37-maincategory = `Computer Systems`.
-    temp37-category = `Laptops`.
-    temp37-suppliername = `Titanium`.
-    temp37-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-8003.jpg`.
-    temp37-description = `Notebook with 2,80 GHz quad core, 8 GB DDR3 SDRAM, 1000 GB Hard Disc, Windows 8`.
-    temp37-price = `1388`.
-    temp37-currencycode = `EUR`.
-    INSERT temp37 INTO TABLE temp36.
-    temp37-productid = `HT-9991`.
-    temp37-name = `Smartphone Leather Case`.
-    temp37-maincategory = `Smartphones & Tablets`.
-    temp37-category = `Accessories`.
-    temp37-suppliername = `Ultrasonic United`.
-    temp37-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-9991.jpg`.
-    temp37-description = `Button Clasp, Quality Material, 100% Leather, compatible with many smartphone models`.
-    temp37-price = `25`.
-    temp37-currencycode = `EUR`.
-    INSERT temp37 INTO TABLE temp36.
-    temp37-productid = `HT-9992`.
-    temp37-name = `Smartphone Alpha`.
-    temp37-maincategory = `Smartphones & Tablets`.
-    temp37-category = `Smartphones and Tablets`.
-    temp37-suppliername = `Ultrasonic United`.
-    temp37-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-9992.jpg`.
-    temp37-description = `7 inch 1280x800 HD display (216 ppi), Quad-core processor, 16 GB internal storage (actual formatted capacity will be less), 4325 mAh battery (Up to 8 hours of active use), white or black`.
-    temp37-price = `599`.
-    temp37-currencycode = `EUR`.
-    INSERT temp37 INTO TABLE temp36.
-    temp37-productid = `HT-9993`.
-    temp37-name = `Mini Tablet`.
-    temp37-maincategory = `Smartphones & Tablets`.
-    temp37-category = `Smartphones and Tablets`.
-    temp37-suppliername = `Ultrasonic United`.
-    temp37-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-9993.jpg`.
-    temp37-description = `7 inch 1280x800 HD display (216 ppi), Quad-core processor, 16 GB internal storage, 4325 mAh battery (Up to 8 hours of active use)`.
-    temp37-price = `833`.
-    temp37-currencycode = `EUR`.
-    INSERT temp37 INTO TABLE temp36.
-    temp37-productid = `HT-9994`.
-    temp37-name = `Camcorder View`.
-    temp37-maincategory = `TV, Video & HiFi`.
-    temp37-category = `Accessories`.
-    temp37-suppliername = `Ultrasonic United`.
-    temp37-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-9994.jpg`.
-    temp37-description = `1920x1080 Full HD, image stabilization reduces blur, 27x Optical / 32x Extended Zoom, wide angle Lens, 2.7" wide LCD display`.
-    temp37-price = `1388`.
-    temp37-currencycode = `EUR`.
-    INSERT temp37 INTO TABLE temp36.
-    temp37-productid = `HT-9995`.
-    temp37-name = `Tablet Pouch`.
-    temp37-maincategory = `Smartphones & Tablets`.
-    temp37-category = `Accessories`.
-    temp37-suppliername = `Titanium`.
-    temp37-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-9995.jpg`.
-    temp37-description = `Stylish tablet pouch, protects from scratches, color: black`.
-    temp37-price = `20`.
-    temp37-currencycode = `EUR`.
-    INSERT temp37 INTO TABLE temp36.
-    temp37-productid = `HT-9996`.
-    temp37-name = `Tablet Pouch`.
-    temp37-maincategory = `Smartphones & Tablets`.
-    temp37-category = `Accessories`.
-    temp37-suppliername = `Titanium`.
-    temp37-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-9996.jpg`.
-    temp37-description = `Stylish tablet pouch, protects from scratches, color: black`.
-    temp37-price = `20`.
-    temp37-currencycode = `EUR`.
-    INSERT temp37 INTO TABLE temp36.
-    temp37-productid = `HT-9997`.
-    temp37-name = `e-Book Reader ReadMe`.
-    temp37-maincategory = `Smartphones & Tablets`.
-    temp37-category = `Smartphones and Tablets`.
-    temp37-suppliername = `Titanium`.
-    temp37-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-9997.jpg`.
-    temp37-description = `6-Inch E Ink Screen, Access To e-book Store, Adjustable Font Styles and Sizes, Stores Up To 1,000 Books`.
-    temp37-price = `33`.
-    temp37-currencycode = `EUR`.
-    INSERT temp37 INTO TABLE temp36.
-    temp37-productid = `HT-9998`.
-    temp37-name = `Smartphone Beta`.
-    temp37-maincategory = `Smartphones & Tablets`.
-    temp37-category = `Smartphones and Tablets`.
-    temp37-suppliername = `Titanium`.
-    temp37-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-9998.jpg`.
-    temp37-description = `5 Megapixel Camera, Wi-Fi 802.11 b/g/n, Bluetooth, GPS Available-GPS support`.
-    temp37-price = `30`.
-    temp37-currencycode = `EUR`.
-    INSERT temp37 INTO TABLE temp36.
-    temp37-productid = `HT-9999`.
-    temp37-name = `Maxi Tablet`.
-    temp37-maincategory = `Smartphones & Tablets`.
-    temp37-category = `Tablets`.
-    temp37-suppliername = `Titanium`.
-    temp37-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-9999.jpg`.
-    temp37-description = `10.1-inch Multitouch HD Screen (1280 x 800), 16GB Internal Memory, Wireless N Wi-Fi; Bluetooth, GPS Enabled, 1GHz Dual-Core Processor`.
-    temp37-price = `749`.
-    temp37-currencycode = `EUR`.
-    INSERT temp37 INTO TABLE temp36.
-    temp37-productid = `PF-1000`.
-    temp37-name = `Flyer`.
-    temp37-maincategory = `Computer Systems`.
-    temp37-category = `Accessories`.
-    temp37-suppliername = `Titanium`.
-    temp37-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/PF-1000.jpg`.
-    temp37-description = `Flyer for our product palette`.
-    temp37-price = `0`.
-    temp37-currencycode = `EUR`.
-    INSERT temp37 INTO TABLE temp36.
-    t_products = temp36.
+    DATA temp40 TYPE /z2ui5/cl_smpc_app_584=>ty_t_product.
+    DATA temp41 LIKE LINE OF temp40.
+    DATA temp42 TYPE /z2ui5/cl_smpc_app_584=>ty_t_product.
+    DATA temp43 LIKE LINE OF temp42.
+    DATA temp44 TYPE /z2ui5/cl_smpc_app_584=>ty_t_supplier.
+    DATA temp45 LIKE LINE OF temp44.
+    CLEAR temp38.
+    temp39-productid = `HT-1000`.
+    temp39-name = `Notebook Basic 15`.
+    temp39-maincategory = `Computer Systems`.
+    temp39-category = `Laptops`.
+    temp39-suppliername = `Very Best Screens`.
+    temp39-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1000.jpg`.
+    temp39-description = `Notebook Basic 15 with 2,80 GHz quad core, 15" LCD, 4 GB DDR3 RAM, 500 GB Hard Disc, Windows 8 Pro`.
+    temp39-price = `956`.
+    temp39-currencycode = `EUR`.
+    INSERT temp39 INTO TABLE temp38.
+    temp39-productid = `HT-1001`.
+    temp39-name = `Notebook Basic 17`.
+    temp39-maincategory = `Computer Systems`.
+    temp39-category = `Laptops`.
+    temp39-suppliername = `Very Best Screens`.
+    temp39-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1001.jpg`.
+    temp39-description = `Notebook Basic 17 with 2,80 GHz quad core, 17" LCD, 4 GB DDR3 RAM, 500 GB Hard Disc, Windows 8 Pro`.
+    temp39-price = `1249`.
+    temp39-currencycode = `EUR`.
+    INSERT temp39 INTO TABLE temp38.
+    temp39-productid = `HT-1002`.
+    temp39-name = `Notebook Basic 18`.
+    temp39-maincategory = `Computer Systems`.
+    temp39-category = `Laptops`.
+    temp39-suppliername = `Very Best Screens`.
+    temp39-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1002.jpg`.
+    temp39-description = `Notebook Basic 18 with 2,80 GHz quad core, 18" LCD, 8 GB DDR3 RAM, 1000 GB Hard Disc, Windows 8 Pro`.
+    temp39-price = `1570`.
+    temp39-currencycode = `EUR`.
+    INSERT temp39 INTO TABLE temp38.
+    temp39-productid = `HT-1003`.
+    temp39-name = `Notebook Basic 19`.
+    temp39-maincategory = `Computer Systems`.
+    temp39-category = `Laptops`.
+    temp39-suppliername = `Smartcards`.
+    temp39-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1003.jpg`.
+    temp39-description = `Notebook Basic 19 with 2,80 GHz quad core, 19" LCD, 8 GB DDR3 RAM, 1000 GB Hard Disc, Windows 8 Pro`.
+    temp39-price = `1650`.
+    temp39-currencycode = `EUR`.
+    INSERT temp39 INTO TABLE temp38.
+    temp39-productid = `HT-1007`.
+    temp39-name = `ITelO Vault`.
+    temp39-maincategory = `Computer Components`.
+    temp39-category = `Accessories`.
+    temp39-suppliername = `Technocom`.
+    temp39-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1007.jpg`.
+    temp39-description = `Digital Organizer with State-of-the-Art Storage Encryption`.
+    temp39-price = `299`.
+    temp39-currencycode = `EUR`.
+    INSERT temp39 INTO TABLE temp38.
+    temp39-productid = `HT-1010`.
+    temp39-name = `Notebook Professional 15`.
+    temp39-maincategory = `Computer Systems`.
+    temp39-category = `Accessories`.
+    temp39-suppliername = `Very Best Screens`.
+    temp39-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1010.jpg`.
+    temp39-description = `Notebook Professional 15 with 2,80 GHz quad core, 15" Multitouch LCD, 8 GB DDR3 RAM, 500 GB SSD - DVD-Writer (DVD-R/+R/-RW/-RAM),Windows 8 Pro`.
+    temp39-price = `1999`.
+    temp39-currencycode = `EUR`.
+    INSERT temp39 INTO TABLE temp38.
+    temp39-productid = `HT-1011`.
+    temp39-name = `Notebook Professional 17`.
+    temp39-maincategory = `Computer Systems`.
+    temp39-category = `Laptops`.
+    temp39-suppliername = `Very Best Screens`.
+    temp39-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1011.jpg`.
+    temp39-description = `Notebook Professional 17 with 2,80 GHz quad core, 17" Multitouch LCD, 8 GB DDR3 RAM, 500 GB SSD - DVD-Writer (DVD-R/+R/-RW/-RAM),Windows 8 Pro`.
+    temp39-price = `2299`.
+    temp39-currencycode = `EUR`.
+    INSERT temp39 INTO TABLE temp38.
+    temp39-productid = `HT-1020`.
+    temp39-name = `ITelO Vault Net`.
+    temp39-maincategory = `Computer Components`.
+    temp39-category = `Accessories`.
+    temp39-suppliername = `Technocom`.
+    temp39-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1020.jpg`.
+    temp39-description = `Digital Organizer with State-of-the-Art Encryption for Storage and Network Communications`.
+    temp39-price = `459`.
+    temp39-currencycode = `EUR`.
+    INSERT temp39 INTO TABLE temp38.
+    temp39-productid = `HT-1021`.
+    temp39-name = `ITelO Vault SAT`.
+    temp39-maincategory = `Computer Components`.
+    temp39-category = `Accessories`.
+    temp39-suppliername = `Technocom`.
+    temp39-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1021.jpg`.
+    temp39-description = `Digital Organizer with State-of-the-Art Encryption for Storage and Secure Stellite Link`.
+    temp39-price = `149`.
+    temp39-currencycode = `EUR`.
+    INSERT temp39 INTO TABLE temp38.
+    temp39-productid = `HT-1022`.
+    temp39-name = `Comfort Easy`.
+    temp39-maincategory = `Computer Components`.
+    temp39-category = `Accessories`.
+    temp39-suppliername = `Technocom`.
+    temp39-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1022.jpg`.
+    temp39-description = `32 GB Digital Assistant with high-resolution color screen`.
+    temp39-price = `1679`.
+    temp39-currencycode = `EUR`.
+    INSERT temp39 INTO TABLE temp38.
+    temp39-productid = `HT-1023`.
+    temp39-name = `Comfort Senior`.
+    temp39-maincategory = `Computer Components`.
+    temp39-category = `Accessories`.
+    temp39-suppliername = `Technocom`.
+    temp39-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1023.jpg`.
+    temp39-description = `64 GB Digital Assistant with high-resolution color screen and synthesized voice output`.
+    temp39-price = `512`.
+    temp39-currencycode = `EUR`.
+    INSERT temp39 INTO TABLE temp38.
+    temp39-productid = `HT-1030`.
+    temp39-name = `Ergo Screen E-I`.
+    temp39-maincategory = `Computer Components`.
+    temp39-category = `Flat Screen Monitors`.
+    temp39-suppliername = `Very Best Screens`.
+    temp39-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1030.jpg`.
+    temp39-description = `Optimum Hi-Resolution max. 1920 x 1080 @ 85Hz, Dot Pitch: 0.27mm`.
+    temp39-price = `230`.
+    temp39-currencycode = `EUR`.
+    INSERT temp39 INTO TABLE temp38.
+    temp39-productid = `HT-1031`.
+    temp39-name = `Ergo Screen E-II`.
+    temp39-maincategory = `Computer Components`.
+    temp39-category = `Flat Screen Monitors`.
+    temp39-suppliername = `Very Best Screens`.
+    temp39-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1031.jpg`.
+    temp39-description = `Optimum Hi-Resolution max. 1920 x 1200 @ 85Hz, Dot Pitch: 0.26mm`.
+    temp39-price = `285`.
+    temp39-currencycode = `EUR`.
+    INSERT temp39 INTO TABLE temp38.
+    temp39-productid = `HT-1032`.
+    temp39-name = `Ergo Screen E-III`.
+    temp39-maincategory = `Computer Components`.
+    temp39-category = `Flat Screen Monitors`.
+    temp39-suppliername = `Very Best Screens`.
+    temp39-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1032.jpg`.
+    temp39-description = `Optimum Hi-Resolution max. 2560 x 1440 @ 85Hz, Dot Pitch: 0.25mm`.
+    temp39-price = `345`.
+    temp39-currencycode = `EUR`.
+    INSERT temp39 INTO TABLE temp38.
+    temp39-productid = `HT-1035`.
+    temp39-name = `Flat Basic`.
+    temp39-maincategory = `Computer Components`.
+    temp39-category = `Flat Screen Monitors`.
+    temp39-suppliername = `Very Best Screens`.
+    temp39-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1035.jpg`.
+    temp39-description = `Optimum Hi-Resolution max. 1600 x 1200 @ 85Hz, Dot Pitch: 0.24mm`.
+    temp39-price = `399`.
+    temp39-currencycode = `EUR`.
+    INSERT temp39 INTO TABLE temp38.
+    temp39-productid = `HT-1036`.
+    temp39-name = `Flat Future`.
+    temp39-maincategory = `Computer Components`.
+    temp39-category = `Flat Screen Monitors`.
+    temp39-suppliername = `Very Best Screens`.
+    temp39-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1036.jpg`.
+    temp39-description = `Optimum Hi-Resolution max. 2048 x 1080 @ 85Hz, Dot Pitch: 0.26mm`.
+    temp39-price = `430`.
+    temp39-currencycode = `EUR`.
+    INSERT temp39 INTO TABLE temp38.
+    temp39-productid = `HT-1037`.
+    temp39-name = `Flat XL`.
+    temp39-maincategory = `Computer Components`.
+    temp39-category = `Flat Screen Monitors`.
+    temp39-suppliername = `Very Best Screens`.
+    temp39-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1037.jpg`.
+    temp39-description = `Optimum Hi-Resolution max. 2016 x 1512 @ 85Hz, Dot Pitch: 0.24mm`.
+    temp39-price = `1230`.
+    temp39-currencycode = `EUR`.
+    INSERT temp39 INTO TABLE temp38.
+    temp39-productid = `HT-1040`.
+    temp39-name = `Laser Professional Eco`.
+    temp39-maincategory = `Printers & Scanners`.
+    temp39-category = `Printers`.
+    temp39-suppliername = `Alpha Printers`.
+    temp39-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1040.jpg`.
+    temp39-description = `Print 2400 dpi image quality color documents at speeds of up to 32 ppm (color) or 36 ppm (monochrome), letter/A4. Powerful 500 MHz processor, 512MB of memory`.
+    temp39-price = `830`.
+    temp39-currencycode = `EUR`.
+    INSERT temp39 INTO TABLE temp38.
+    temp39-productid = `HT-1041`.
+    temp39-name = `Laser Basic`.
+    temp39-maincategory = `Printers & Scanners`.
+    temp39-category = `Printers`.
+    temp39-suppliername = `Alpha Printers`.
+    temp39-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1041.jpg`.
+    temp39-description = `Up to 22 ppm color or 24 ppm monochrome A4/letter, powerful 500 MHz processor and 128MB of memory`.
+    temp39-price = `490`.
+    temp39-currencycode = `EUR`.
+    INSERT temp39 INTO TABLE temp38.
+    temp39-productid = `HT-1042`.
+    temp39-name = `Laser Allround`.
+    temp39-maincategory = `Printers & Scanners`.
+    temp39-category = `Printers`.
+    temp39-suppliername = `Alpha Printers`.
+    temp39-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1042.jpg`.
+    temp39-description = `Print up to 25 ppm letter and 24 ppm A4 color or monochrome, with Available first-page-out-time of less than 13 seconds for monochrome and less than 15 seconds for color`.
+    temp39-price = `349`.
+    temp39-currencycode = `EUR`.
+    INSERT temp39 INTO TABLE temp38.
+    temp39-productid = `HT-1050`.
+    temp39-name = `Ultra Jet Super Color`.
+    temp39-maincategory = `Printers & Scanners`.
+    temp39-category = `Printers`.
+    temp39-suppliername = `Alpha Printers`.
+    temp39-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1050.jpg`.
+    temp39-description = `4800 dpi x 1200 dpi - up to 35 ppm (mono) / up to 34 ppm (color) - capacity: 250 sheets - Hi-Speed USB, Ethernet`.
+    temp39-price = `139`.
+    temp39-currencycode = `EUR`.
+    INSERT temp39 INTO TABLE temp38.
+    temp39-productid = `HT-1051`.
+    temp39-name = `Ultra Jet Mobile`.
+    temp39-maincategory = `Printers & Scanners`.
+    temp39-category = `Printers`.
+    temp39-suppliername = `Printer for All`.
+    temp39-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1051.jpg`.
+    temp39-description = `1000 dpi x 1000 dpi - up to 35 ppm (mono) / up to 34 ppm (color) - capacity: 250 sheets - Hi-Speed USB - excellent dimensions for the small office`.
+    temp39-price = `99`.
+    temp39-currencycode = `EUR`.
+    INSERT temp39 INTO TABLE temp38.
+    temp39-productid = `HT-1052`.
+    temp39-name = `Ultra Jet Super Highspeed`.
+    temp39-maincategory = `Printers & Scanners`.
+    temp39-category = `Printers`.
+    temp39-suppliername = `Printer for All`.
+    temp39-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1052.jpg`.
+    temp39-description = `4800 dpi x 1200 dpi - up to 35 ppm (mono) / up to 34 ppm (color) - capacity: 250 sheets - Hi-Speed USB2.0, Ethernet`.
+    temp39-price = `170`.
+    temp39-currencycode = `EUR`.
+    INSERT temp39 INTO TABLE temp38.
+    temp39-productid = `HT-1055`.
+    temp39-name = `Multi Print`.
+    temp39-maincategory = `Printers & Scanners`.
+    temp39-category = `Multifunction Printers`.
+    temp39-suppliername = `Printer for All`.
+    temp39-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1055.jpg`.
+    temp39-description = `1000 dpi x 1000 dpi - up to 16 ppm (mono) / up to 15 ppm (color)- capacity 80 sheets - scanner (216 x 297 mm, 1200dpi x 2400dpi)`.
+    temp39-price = `99`.
+    temp39-currencycode = `EUR`.
+    INSERT temp39 INTO TABLE temp38.
+    temp39-productid = `HT-1056`.
+    temp39-name = `Multi Color`.
+    temp39-maincategory = `Printers & Scanners`.
+    temp39-category = `Multifunction Printers`.
+    temp39-suppliername = `Printer for All`.
+    temp39-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1056.jpg`.
+    temp39-description = `1200 dpi x 1200 dpi - up to 25 ppm (mono) / up to 24 ppm (color)- capacity 80 sheets - scanner (216 x 297 mm, 2400dpi x 4800dpi, high resolution)`.
+    temp39-price = `119`.
+    temp39-currencycode = `EUR`.
+    INSERT temp39 INTO TABLE temp38.
+    temp39-productid = `HT-1060`.
+    temp39-name = `Cordless Mouse`.
+    temp39-maincategory = `Computer Components`.
+    temp39-category = `Mice`.
+    temp39-suppliername = `Oxynum`.
+    temp39-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1060.jpg`.
+    temp39-description = `Cordless Optical USB Mice, Laptop, Color: Black, Plug&Play`.
+    temp39-price = `9`.
+    temp39-currencycode = `EUR`.
+    INSERT temp39 INTO TABLE temp38.
+    temp39-productid = `HT-1061`.
+    temp39-name = `Speed Mouse`.
+    temp39-maincategory = `Computer Components`.
+    temp39-category = `Mice`.
+    temp39-suppliername = `Oxynum`.
+    temp39-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1061.jpg`.
+    temp39-description = `Optical USB, PS/2 Mouse, Color: Blue, 3-button-functionality (incl. Scroll wheel)`.
+    temp39-price = `7`.
+    temp39-currencycode = `EUR`.
+    INSERT temp39 INTO TABLE temp38.
+    temp39-productid = `HT-1062`.
+    temp39-name = `Track Mouse`.
+    temp39-maincategory = `Computer Components`.
+    temp39-category = `Mice`.
+    temp39-suppliername = `Oxynum`.
+    temp39-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1062.jpg`.
+    temp39-description = `Optical USB Mouse, Color: Red, 5-button-functionality(incl. Scroll wheel), Plug&Play`.
+    temp39-price = `11`.
+    temp39-currencycode = `EUR`.
+    INSERT temp39 INTO TABLE temp38.
+    temp39-productid = `HT-1063`.
+    temp39-name = `Ergonomic Keyboard`.
+    temp39-maincategory = `Computer Components`.
+    temp39-category = `Keyboards`.
+    temp39-suppliername = `Oxynum`.
+    temp39-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1063.jpg`.
+    temp39-description = `Ergonomic USB Keyboard for Desktop, Plug&Play`.
+    temp39-price = `14`.
+    temp39-currencycode = `EUR`.
+    INSERT temp39 INTO TABLE temp38.
+    temp39-productid = `HT-1064`.
+    temp39-name = `Internet Keyboard`.
+    temp39-maincategory = `Computer Components`.
+    temp39-category = `Keyboards`.
+    temp39-suppliername = `Oxynum`.
+    temp39-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1064.jpg`.
+    temp39-description = `Corded Keyboard with special keys for Internet Usability, USB`.
+    temp39-price = `16`.
+    temp39-currencycode = `EUR`.
+    INSERT temp39 INTO TABLE temp38.
+    temp39-productid = `HT-1065`.
+    temp39-name = `Media Keyboard`.
+    temp39-maincategory = `Computer Components`.
+    temp39-category = `Keyboards`.
+    temp39-suppliername = `Oxynum`.
+    temp39-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1065.jpg`.
+    temp39-description = `Corded Ergonomic Keyboard with special keys for Media Usability, USB`.
+    temp39-price = `26`.
+    temp39-currencycode = `EUR`.
+    INSERT temp39 INTO TABLE temp38.
+    temp39-productid = `HT-1066`.
+    temp39-name = `Mousepad`.
+    temp39-maincategory = `Computer Components`.
+    temp39-category = `Mousepads`.
+    temp39-suppliername = `Oxynum`.
+    temp39-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1066.jpg`.
+    temp39-description = `Nice mouse pad with ITelO Logo`.
+    temp39-price = `6.99`.
+    temp39-currencycode = `EUR`.
+    INSERT temp39 INTO TABLE temp38.
+    temp39-productid = `HT-1067`.
+    temp39-name = `Ergo Mousepad`.
+    temp39-maincategory = `Computer Components`.
+    temp39-category = `Mousepads`.
+    temp39-suppliername = `Oxynum`.
+    temp39-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1067.jpg`.
+    temp39-description = `Ergonomic mouse pad with ITelO Logo`.
+    temp39-price = `8.99`.
+    temp39-currencycode = `EUR`.
+    INSERT temp39 INTO TABLE temp38.
+    temp39-productid = `HT-1068`.
+    temp39-name = `Designer Mousepad`.
+    temp39-maincategory = `Computer Components`.
+    temp39-category = `Mousepads`.
+    temp39-suppliername = `Fasttech`.
+    temp39-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1068.jpg`.
+    temp39-description = `ITelO Mousepad Special Edition`.
+    temp39-price = `12.99`.
+    temp39-currencycode = `EUR`.
+    INSERT temp39 INTO TABLE temp38.
+    temp39-productid = `HT-1069`.
+    temp39-name = `Universal card reader`.
+    temp39-maincategory = `Computer Systems`.
+    temp39-category = `Computer System Accessories`.
+    temp39-suppliername = `Fasttech`.
+    temp39-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1069.jpg`.
+    temp39-description = `Universal card reader`.
+    temp39-price = `14`.
+    temp39-currencycode = `EUR`.
+    INSERT temp39 INTO TABLE temp38.
+    temp39-productid = `HT-1070`.
+    temp39-name = `Proctra X`.
+    temp39-maincategory = `Computer Components`.
+    temp39-category = `Graphic Cards`.
+    temp39-suppliername = `Ultrasonic United`.
+    temp39-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1070.jpg`.
+    temp39-description = `Proctra X: PCI-E GDDR5 3072MB`.
+    temp39-price = `70.9`.
+    temp39-currencycode = `EUR`.
+    INSERT temp39 INTO TABLE temp38.
+    temp39-productid = `HT-1071`.
+    temp39-name = `Gladiator MX`.
+    temp39-maincategory = `Computer Components`.
+    temp39-category = `Graphic Cards`.
+    temp39-suppliername = `Ultrasonic United`.
+    temp39-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1071.jpg`.
+    temp39-description = `Gladiator XLN: PCI-E GDDR5 3072MB DVI Out, TV Out low-noise`.
+    temp39-price = `81.7`.
+    temp39-currencycode = `EUR`.
+    INSERT temp39 INTO TABLE temp38.
+    temp39-productid = `HT-1072`.
+    temp39-name = `Hurricane GX`.
+    temp39-maincategory = `Computer Components`.
+    temp39-category = `Graphic Cards`.
+    temp39-suppliername = `Ultrasonic United`.
+    temp39-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1072.jpg`.
+    temp39-description = `Hurricane GX: PCI-E 691 GFLOPS game-optimized`.
+    temp39-price = `101.2`.
+    temp39-currencycode = `EUR`.
+    INSERT temp39 INTO TABLE temp38.
+    temp39-productid = `HT-1073`.
+    temp39-name = `Hurricane GX/LN`.
+    temp39-maincategory = `Computer Components`.
+    temp39-category = `Graphic Cards`.
+    temp39-suppliername = `Smartcards`.
+    temp39-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1073.jpg`.
+    temp39-description = `Hurricane GX/LN: PCI-E 691 GFLOPS game-optimized, low-noise.`.
+    temp39-price = `139.99`.
+    temp39-currencycode = `EUR`.
+    INSERT temp39 INTO TABLE temp38.
+    temp39-productid = `HT-1080`.
+    temp39-name = `Photo Scan`.
+    temp39-maincategory = `Printers & Scanners`.
+    temp39-category = `Scanners`.
+    temp39-suppliername = `Printer for All`.
+    temp39-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1080.jpg`.
+    temp39-description = `Flatbed scanner - 9.600 × 9.600 dpi - 216 x 297 mm - Hi-Speed USB - Bluetooth`.
+    temp39-price = `129`.
+    temp39-currencycode = `EUR`.
+    INSERT temp39 INTO TABLE temp38.
+    temp39-productid = `HT-1081`.
+    temp39-name = `Power Scan`.
+    temp39-maincategory = `Printers & Scanners`.
+    temp39-category = `Scanners`.
+    temp39-suppliername = `Printer for All`.
+    temp39-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1081.jpg`.
+    temp39-description = `Flatbed scanner - 9.600 × 9.600 dpi - 216 x 297 mm - SCSI for backward compatibility`.
+    temp39-price = `89`.
+    temp39-currencycode = `EUR`.
+    INSERT temp39 INTO TABLE temp38.
+    temp39-productid = `HT-1082`.
+    temp39-name = `Jet Scan Professional`.
+    temp39-maincategory = `Printers & Scanners`.
+    temp39-category = `Scanners`.
+    temp39-suppliername = `Printer for All`.
+    temp39-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1082.jpg`.
+    temp39-description = `Flatbed scanner - Letter - 2400 dpi x 2400 dpi - 216 x 297 mm - add-on module`.
+    temp39-price = `169`.
+    temp39-currencycode = `EUR`.
+    INSERT temp39 INTO TABLE temp38.
+    temp39-productid = `HT-1083`.
+    temp39-name = `Jet Scan Professional`.
+    temp39-maincategory = `Printers & Scanners`.
+    temp39-category = `Scanners`.
+    temp39-suppliername = `Printer for All`.
+    temp39-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1083.jpg`.
+    temp39-description = `Flatbed scanner - A4 - 2400 dpi x 2400 dpi - 216 x 297 mm - add-on module`.
+    temp39-price = `189`.
+    temp39-currencycode = `EUR`.
+    INSERT temp39 INTO TABLE temp38.
+    temp39-productid = `HT-1085`.
+    temp39-name = `Copymaster`.
+    temp39-maincategory = `Printers & Scanners`.
+    temp39-category = `Multifunction Printers`.
+    temp39-suppliername = `Alpha Printers`.
+    temp39-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1085.jpg`.
+    temp39-description = `Copymaster`.
+    temp39-price = `1499`.
+    temp39-currencycode = `EUR`.
+    INSERT temp39 INTO TABLE temp38.
+    temp39-productid = `HT-1090`.
+    temp39-name = `Surround Sound`.
+    temp39-maincategory = `Computer Components`.
+    temp39-category = `Speakers`.
+    temp39-suppliername = `Speaker Experts`.
+    temp39-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1090.jpg`.
+    temp39-description = `PC multimedia speakers - 5 Watt (Total)`.
+    temp39-price = `39`.
+    temp39-currencycode = `EUR`.
+    INSERT temp39 INTO TABLE temp38.
+    temp39-productid = `HT-1091`.
+    temp39-name = `Blaster Extreme`.
+    temp39-maincategory = `Computer Components`.
+    temp39-category = `Speakers`.
+    temp39-suppliername = `Speaker Experts`.
+    temp39-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1091.jpg`.
+    temp39-description = `PC multimedia speakers - 10 Watt (Total) - 2-way`.
+    temp39-price = `26`.
+    temp39-currencycode = `EUR`.
+    INSERT temp39 INTO TABLE temp38.
+    temp39-productid = `HT-1092`.
+    temp39-name = `Sound Booster`.
+    temp39-maincategory = `Computer Components`.
+    temp39-category = `Speakers`.
+    temp39-suppliername = `Speaker Experts`.
+    temp39-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1092.jpg`.
+    temp39-description = `PC multimedia speakers - optimized for Blutooth/A2DP`.
+    temp39-price = `45`.
+    temp39-currencycode = `EUR`.
+    INSERT temp39 INTO TABLE temp38.
+    temp39-productid = `HT-1095`.
+    temp39-name = `Lovely Sound 5.1 Wireless`.
+    temp39-maincategory = `Computer Components`.
+    temp39-category = `Accessories`.
+    temp39-suppliername = `Fasttech`.
+    temp39-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1095.jpg`.
+    temp39-description = `5.1 Headset, 40 Hz-20 kHz, Wireless`.
+    temp39-price = `49`.
+    temp39-currencycode = `EUR`.
+    INSERT temp39 INTO TABLE temp38.
+    temp39-productid = `HT-1096`.
+    temp39-name = `Lovely Sound 5.1`.
+    temp39-maincategory = `Computer Components`.
+    temp39-category = `Accessories`.
+    temp39-suppliername = `Fasttech`.
+    temp39-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1096.jpg`.
+    temp39-description = `5.1 Headset, 40 Hz-20 kHz, 3m cable`.
+    temp39-price = `39`.
+    temp39-currencycode = `EUR`.
+    INSERT temp39 INTO TABLE temp38.
+    temp39-productid = `HT-1097`.
+    temp39-name = `Lovely Sound Stereo`.
+    temp39-maincategory = `Computer Components`.
+    temp39-category = `Accessories`.
+    temp39-suppliername = `Fasttech`.
+    temp39-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1097.jpg`.
+    temp39-description = `5.1 Headset, 40 Hz-20 kHz, 1m cable`.
+    temp39-price = `29`.
+    temp39-currencycode = `EUR`.
+    INSERT temp39 INTO TABLE temp38.
+    temp39-productid = `HT-1100`.
+    temp39-name = `Smart Office`.
+    temp39-maincategory = `Software`.
+    temp39-category = `Software`.
+    temp39-suppliername = `Technocom`.
+    temp39-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1100.jpg`.
+    temp39-description = `Complete package, 1 User, Office Applications (word processing, spreadsheet, presentations)`.
+    temp39-price = `89.9`.
+    temp39-currencycode = `EUR`.
+    INSERT temp39 INTO TABLE temp38.
+    temp39-productid = `HT-1101`.
+    temp39-name = `Smart Design`.
+    temp39-maincategory = `Software`.
+    temp39-category = `Software`.
+    temp39-suppliername = `Technocom`.
+    temp39-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1101.jpg`.
+    temp39-description = `Complete package, 1 User, Image editing, processing`.
+    temp39-price = `79.9`.
+    temp39-currencycode = `EUR`.
+    INSERT temp39 INTO TABLE temp38.
+    temp39-productid = `HT-1102`.
+    temp39-name = `Smart Network`.
+    temp39-maincategory = `Software`.
+    temp39-category = `Software`.
+    temp39-suppliername = `Technocom`.
+    temp39-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1102.jpg`.
+    temp39-description = `Complete package, 1 User, Network Software Utilities, Useful Applications and Documentation`.
+    temp39-price = `69`.
+    temp39-currencycode = `EUR`.
+    INSERT temp39 INTO TABLE temp38.
+    t_products = temp38.
+    CLEAR temp40.
+    temp40 = t_products.
+    temp41-productid = `HT-1103`.
+    temp41-name = `Smart Multimedia`.
+    temp41-maincategory = `Software`.
+    temp41-category = `Software`.
+    temp41-suppliername = `Technocom`.
+    temp41-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1103.jpg`.
+    temp41-description = `Complete package, 1 User, different Multimedia applications, playing music, watching DVDs, only with this Smart package`.
+    temp41-price = `77`.
+    temp41-currencycode = `EUR`.
+    INSERT temp41 INTO TABLE temp40.
+    temp41-productid = `HT-1104`.
+    temp41-name = `Smart Games`.
+    temp41-maincategory = `Software`.
+    temp41-category = `Software`.
+    temp41-suppliername = `Technocom`.
+    temp41-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1104.jpg`.
+    temp41-description = `Complete package, 1 User, various games for amusement, logic, action, jump&run`.
+    temp41-price = `55`.
+    temp41-currencycode = `EUR`.
+    INSERT temp41 INTO TABLE temp40.
+    temp41-productid = `HT-1105`.
+    temp41-name = `Smart Internet Antivirus`.
+    temp41-maincategory = `Software`.
+    temp41-category = `Software`.
+    temp41-suppliername = `Brainsoft`.
+    temp41-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1105.jpg`.
+    temp41-description = `Complete package, 1 User, highly recommended for internet users as anti-virus protection`.
+    temp41-price = `29`.
+    temp41-currencycode = `EUR`.
+    INSERT temp41 INTO TABLE temp40.
+    temp41-productid = `HT-1106`.
+    temp41-name = `Smart Firewall`.
+    temp41-maincategory = `Software`.
+    temp41-category = `Software`.
+    temp41-suppliername = `Brainsoft`.
+    temp41-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1106.jpg`.
+    temp41-description = `Complete package, 1 User, recommended for internet users, protect your PC against cyber-crime`.
+    temp41-price = `34`.
+    temp41-currencycode = `EUR`.
+    INSERT temp41 INTO TABLE temp40.
+    temp41-productid = `HT-1107`.
+    temp41-name = `Smart Money`.
+    temp41-maincategory = `Software`.
+    temp41-category = `Software`.
+    temp41-suppliername = `Brainsoft`.
+    temp41-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1107.jpg`.
+    temp41-description = `Complete package, 1 User, bring your money in your mind, see what you have and what you want`.
+    temp41-price = `29.9`.
+    temp41-currencycode = `EUR`.
+    INSERT temp41 INTO TABLE temp40.
+    temp41-productid = `HT-1110`.
+    temp41-name = `PC Lock`.
+    temp41-maincategory = `Computer Systems`.
+    temp41-category = `Computer System Accessories`.
+    temp41-suppliername = `Red Point Stores`.
+    temp41-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1110.jpg`.
+    temp41-description = `Robust 3m anti-burglary protection for your laptop computer`.
+    temp41-price = `8.9`.
+    temp41-currencycode = `EUR`.
+    INSERT temp41 INTO TABLE temp40.
+    temp41-productid = `HT-1111`.
+    temp41-name = `Notebook Lock`.
+    temp41-maincategory = `Computer Systems`.
+    temp41-category = `Computer System Accessories`.
+    temp41-suppliername = `Red Point Stores`.
+    temp41-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1111.jpg`.
+    temp41-description = `Robust 1m anti-burglary protection for your desktop computer`.
+    temp41-price = `6.9`.
+    temp41-currencycode = `EUR`.
+    INSERT temp41 INTO TABLE temp40.
+    temp41-productid = `HT-1112`.
+    temp41-name = `Web cam reality`.
+    temp41-maincategory = `Computer Systems`.
+    temp41-category = `Computer System Accessories`.
+    temp41-suppliername = `Red Point Stores`.
+    temp41-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1112.jpg`.
+    temp41-description = `Color webcam, color, High-Speed USB`.
+    temp41-price = `39`.
+    temp41-currencycode = `EUR`.
+    INSERT temp41 INTO TABLE temp40.
+    temp41-productid = `HT-1113`.
+    temp41-name = `Screen clean`.
+    temp41-maincategory = `Computer Systems`.
+    temp41-category = `Computer System Accessories`.
+    temp41-suppliername = `Red Point Stores`.
+    temp41-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1113.jpg`.
+    temp41-description = `10 separately packed screen wipes`.
+    temp41-price = `2.3`.
+    temp41-currencycode = `EUR`.
+    INSERT temp41 INTO TABLE temp40.
+    temp41-productid = `HT-1114`.
+    temp41-name = `Fabric bag professional`.
+    temp41-maincategory = `Computer Systems`.
+    temp41-category = `Computer System Accessories`.
+    temp41-suppliername = `Red Point Stores`.
+    temp41-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1114.jpg`.
+    temp41-description = `Notebook bag, plenty of room for stationery and writing materials`.
+    temp41-price = `31`.
+    temp41-currencycode = `EUR`.
+    INSERT temp41 INTO TABLE temp40.
+    temp41-productid = `HT-1115`.
+    temp41-name = `Wireless DSL Router`.
+    temp41-maincategory = `Computer Components`.
+    temp41-category = `Telecommunications`.
+    temp41-suppliername = `Red Point Stores`.
+    temp41-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1115.jpg`.
+    temp41-description = `Wireless DSL Router (available in blue, black and silver)`.
+    temp41-price = `49`.
+    temp41-currencycode = `EUR`.
+    INSERT temp41 INTO TABLE temp40.
+    temp41-productid = `HT-1116`.
+    temp41-name = `Wireless DSL Router / Repeater`.
+    temp41-maincategory = `Computer Components`.
+    temp41-category = `Telecommunications`.
+    temp41-suppliername = `Red Point Stores`.
+    temp41-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1116.jpg`.
+    temp41-description = `Wireless DSL Router / Repeater (available in blue, black and silver)`.
+    temp41-price = `59`.
+    temp41-currencycode = `EUR`.
+    INSERT temp41 INTO TABLE temp40.
+    temp41-productid = `HT-1117`.
+    temp41-name = `Wireless DSL Router / Repeater and Print Server`.
+    temp41-maincategory = `Computer Components`.
+    temp41-category = `Telecommunications`.
+    temp41-suppliername = `Technocom`.
+    temp41-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1117.jpg`.
+    temp41-description = `Wireless DSL Router / Repeater and Print Server (available in blue, black and silver)`.
+    temp41-price = `69`.
+    temp41-currencycode = `EUR`.
+    INSERT temp41 INTO TABLE temp40.
+    temp41-productid = `HT-1118`.
+    temp41-name = `USB Stick`.
+    temp41-maincategory = `Computer Systems`.
+    temp41-category = `Computer System Accessories`.
+    temp41-suppliername = `Technocom`.
+    temp41-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1118.jpg`.
+    temp41-description = `USB 2.0 High-Speed 64 GB`.
+    temp41-price = `35`.
+    temp41-currencycode = `EUR`.
+    INSERT temp41 INTO TABLE temp40.
+    temp41-productid = `HT-1119`.
+    temp41-name = `Travel Adapter`.
+    temp41-maincategory = `Computer Systems`.
+    temp41-category = `Accessories`.
+    temp41-suppliername = `Titanium`.
+    temp41-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1119.jpg`.
+    temp41-description = `Universal Travel Adapter`.
+    temp41-price = `79`.
+    temp41-currencycode = `EUR`.
+    INSERT temp41 INTO TABLE temp40.
+    temp41-productid = `HT-1120`.
+    temp41-name = `Cordless Bluetooth Keyboard, english international`.
+    temp41-maincategory = `Computer Components`.
+    temp41-category = `Keyboards`.
+    temp41-suppliername = `Technocom`.
+    temp41-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1120.jpg`.
+    temp41-description = `Cordless Bluetooth Keyboard with English keys`.
+    temp41-price = `29`.
+    temp41-currencycode = `EUR`.
+    INSERT temp41 INTO TABLE temp40.
+    temp41-productid = `HT-1137`.
+    temp41-name = `Flat XXL`.
+    temp41-maincategory = `Computer Components`.
+    temp41-category = `Flat Screen Monitors`.
+    temp41-suppliername = `Technocom`.
+    temp41-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1137.jpg`.
+    temp41-description = `Optimum Hi-Resolution max. 2048 × 1536 @ 85Hz, Dot Pitch: 0.24mm`.
+    temp41-price = `1430`.
+    temp41-currencycode = `EUR`.
+    INSERT temp41 INTO TABLE temp40.
+    temp41-productid = `HT-1138`.
+    temp41-name = `Pocket Mouse`.
+    temp41-maincategory = `Computer Components`.
+    temp41-category = `Mice`.
+    temp41-suppliername = `Technocom`.
+    temp41-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1138.jpg`.
+    temp41-description = `Portable pocket Mouse with retracting cord`.
+    temp41-price = `23`.
+    temp41-currencycode = `EUR`.
+    INSERT temp41 INTO TABLE temp40.
+    temp41-productid = `HT-1210`.
+    temp41-name = `PC Power Station`.
+    temp41-maincategory = `Computer Systems`.
+    temp41-category = `PCs`.
+    temp41-suppliername = `Technocom`.
+    temp41-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1210.jpg`.
+    temp41-description = `PC Power Station with 3,4 Ghz quad-core, 32 GB DDR3 SDRAM, feels like Available PC, Windows 8 Pro`.
+    temp41-price = `2399`.
+    temp41-currencycode = `EUR`.
+    INSERT temp41 INTO TABLE temp40.
+    temp41-productid = `HT-1251`.
+    temp41-name = `Astro Laptop 1516`.
+    temp41-maincategory = `Computer Systems`.
+    temp41-category = `Laptops`.
+    temp41-suppliername = `Ultrasonic United`.
+    temp41-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1251.jpg`.
+    temp41-description = `Flexible Laptop with 2,5 GHz Quad Core, 15" HD TN, 16 GB DDR SDRAM, 256 GB SSD, Windows 10 Pro`.
+    temp41-price = `989`.
+    temp41-currencycode = `EUR`.
+    INSERT temp41 INTO TABLE temp40.
+    temp41-productid = `HT-1252`.
+    temp41-name = `Astro Phone 6`.
+    temp41-maincategory = `Smartphones & Tablets`.
+    temp41-category = `Smartphones and Tablets`.
+    temp41-suppliername = `Ultrasonic United`.
+    temp41-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1252.jpg`.
+    temp41-description = `6 inch 1280x800 HD display (216 ppi), Quad-core processor, 8 GB internal storage (actual formatted capacity will be less), 3050 mAh battery (Up to 8 hours of active use), grey or black`.
+    temp41-price = `649`.
+    temp41-currencycode = `EUR`.
+    INSERT temp41 INTO TABLE temp40.
+    temp41-productid = `HT-1253`.
+    temp41-name = `Benda Laptop 1408`.
+    temp41-maincategory = `Computer Systems`.
+    temp41-category = `Laptops`.
+    temp41-suppliername = `Ultrasonic United`.
+    temp41-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1253.jpg`.
+    temp41-description = `Flexible Laptop with 2,5 GHz Dual Core, 14" HD+ TN, 8 GB DDR SDRAM, 324 GB SSD, Windows 10 Pro`.
+    temp41-price = `976`.
+    temp41-currencycode = `EUR`.
+    INSERT temp41 INTO TABLE temp40.
+    temp41-productid = `HT-1254`.
+    temp41-name = `Bending Screen 21HD`.
+    temp41-maincategory = `Computer Components`.
+    temp41-category = `Flat Screens`.
+    temp41-suppliername = `Ultrasonic United`.
+    temp41-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1254.jpg`.
+    temp41-description = `Optimum Hi-Resolution Widescreen max. 1920 x 1080 @ 85Hz, Dot Pitch: 0.27mm, HDMI, Discontinued-Sub`.
+    temp41-price = `250`.
+    temp41-currencycode = `EUR`.
+    INSERT temp41 INTO TABLE temp40.
+    temp41-productid = `HT-1255`.
+    temp41-name = `Broad Screen 22HD`.
+    temp41-maincategory = `Computer Components`.
+    temp41-category = `Flat Screens`.
+    temp41-suppliername = `Ultrasonic United`.
+    temp41-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1255.jpg`.
+    temp41-description = `Optimum Hi-Resolution Widescreen max. 2048 x 1080 @ 85Hz, Dot Pitch: 0.27mm, HDMI, Discontinued-Sub`.
+    temp41-price = `270`.
+    temp41-currencycode = `EUR`.
+    INSERT temp41 INTO TABLE temp40.
+    temp41-productid = `HT-1256`.
+    temp41-name = `Cerdik Phone 7`.
+    temp41-maincategory = `Smartphones & Tablets`.
+    temp41-category = `Smartphones and Tablets`.
+    temp41-suppliername = `Ultrasonic United`.
+    temp41-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1256.jpg`.
+    temp41-description = `7 inch 1280x800 HD display (216 ppi), Quad-core processor, 16 GB internal storage (actual formatted capacity will be less), 4325 mAh battery (Up to 8 hours of active use), white or black`.
+    temp41-price = `549`.
+    temp41-currencycode = `EUR`.
+    INSERT temp41 INTO TABLE temp40.
+    temp41-productid = `HT-1257`.
+    temp41-name = `Cepat Tablet 10.5`.
+    temp41-maincategory = `Smartphones & Tablets`.
+    temp41-category = `Smartphones and Tablets`.
+    temp41-suppliername = `Ultrasonic United`.
+    temp41-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1257.jpg`.
+    temp41-description = `10.5-inch Multitouch HD Screen (1280 x 800), 16GB Internal Memory, Wireless N Wi-Fi; Bluetooth, GPS Enabled, 1GHz Dual-Core Processor`.
+    temp41-price = `549`.
+    temp41-currencycode = `EUR`.
+    INSERT temp41 INTO TABLE temp40.
+    temp41-productid = `HT-1258`.
+    temp41-name = `Cepat Tablet 8`.
+    temp41-maincategory = `Smartphones & Tablets`.
+    temp41-category = `Smartphones and Tablets`.
+    temp41-suppliername = `Ultrasonic United`.
+    temp41-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1258.jpg`.
+    temp41-description = `8-inch Multitouch HD Screen (2000 x 1500) 32GB Internal Memory, Wireless N Wi-Fi, Bluetooth, GPS Enabled, 1.5 GHz Quad-Core Processor`.
+    temp41-price = `529`.
+    temp41-currencycode = `EUR`.
+    INSERT temp41 INTO TABLE temp40.
+    temp41-productid = `HT-1500`.
+    temp41-name = `Server Basic`.
+    temp41-maincategory = `Computer Systems`.
+    temp41-category = `Servers`.
+    temp41-suppliername = `Technocom`.
+    temp41-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1500.jpg`.
+    temp41-description = `Dual socket, quad-core processing server with 1333 MHz Front Side Bus with 10Gb connectivity`.
+    temp41-price = `5000`.
+    temp41-currencycode = `EUR`.
+    INSERT temp41 INTO TABLE temp40.
+    temp41-productid = `HT-1501`.
+    temp41-name = `Server Professional`.
+    temp41-maincategory = `Computer Systems`.
+    temp41-category = `Servers`.
+    temp41-suppliername = `Technocom`.
+    temp41-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1501.jpg`.
+    temp41-description = `Dual socket, quad-core processing server with 1644 MHz Front Side Bus with 10Gb connectivity`.
+    temp41-price = `15000`.
+    temp41-currencycode = `EUR`.
+    INSERT temp41 INTO TABLE temp40.
+    temp41-productid = `HT-1502`.
+    temp41-name = `Server Power Pro`.
+    temp41-maincategory = `Computer Systems`.
+    temp41-category = `Servers`.
+    temp41-suppliername = `Technocom`.
+    temp41-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1502.jpg`.
+    temp41-description = `Dual socket, quad-core processing server with 1644 MHz Front Side Bus with 100Gb connectivity`.
+    temp41-price = `25000`.
+    temp41-currencycode = `EUR`.
+    INSERT temp41 INTO TABLE temp40.
+    temp41-productid = `HT-1600`.
+    temp41-name = `Family PC Basic`.
+    temp41-maincategory = `Computer Systems`.
+    temp41-category = `Desktop Computers`.
+    temp41-suppliername = `Titanium`.
+    temp41-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1600.jpg`.
+    temp41-description = `2,8 Ghz dual core, 4 GB DDR3 SDRAM, 500 GB Hard Disc, Graphic Card: Proctra X, Windows 8`.
+    temp41-price = `600`.
+    temp41-currencycode = `EUR`.
+    INSERT temp41 INTO TABLE temp40.
+    temp41-productid = `HT-1601`.
+    temp41-name = `Family PC Pro`.
+    temp41-maincategory = `Computer Systems`.
+    temp41-category = `Desktop Computers`.
+    temp41-suppliername = `Titanium`.
+    temp41-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1601.jpg`.
+    temp41-description = `2,8 Ghz dual core, 4 GB DDR3 SDRAM, 1000 GB Hard Disc, Graphic Card: Gladiator MX, Windows 8`.
+    temp41-price = `900`.
+    temp41-currencycode = `EUR`.
+    INSERT temp41 INTO TABLE temp40.
+    temp41-productid = `HT-1602`.
+    temp41-name = `Gaming Monster`.
+    temp41-maincategory = `Computer Systems`.
+    temp41-category = `Desktop Computers`.
+    temp41-suppliername = `Titanium`.
+    temp41-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1602.jpg`.
+    temp41-description = `3,4 Ghz quad core, 8 GB DDR3 SDRAM, 2000 GB Hard Disc, Graphic Card: Gladiator MX, Windows 8`.
+    temp41-price = `1200`.
+    temp41-currencycode = `EUR`.
+    INSERT temp41 INTO TABLE temp40.
+    temp41-productid = `HT-1603`.
+    temp41-name = `Gaming Monster Pro`.
+    temp41-maincategory = `Computer Systems`.
+    temp41-category = `Desktop Computers`.
+    temp41-suppliername = `Titanium`.
+    temp41-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-1603.jpg`.
+    temp41-description = `3,4 Ghz quad core, 16 GB DDR3 SDRAM, 4000 GB Hard Disc, Graphic Card: Hurricane GX, Windows 8`.
+    temp41-price = `1700`.
+    temp41-currencycode = `EUR`.
+    INSERT temp41 INTO TABLE temp40.
+    temp41-productid = `HT-2000`.
+    temp41-name = `7" Widescreen Portable DVD Player w MP3`.
+    temp41-maincategory = `TV, Video & HiFi`.
+    temp41-category = `Accessories`.
+    temp41-suppliername = `Titanium`.
+    temp41-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-2000.jpg`.
+    temp41-description = `7" LCD Screen, storage battery holds up to 6 hours!`.
+    temp41-price = `249.99`.
+    temp41-currencycode = `EUR`.
+    INSERT temp41 INTO TABLE temp40.
+    temp41-productid = `HT-2001`.
+    temp41-name = `10" Portable DVD player`.
+    temp41-maincategory = `TV, Video & HiFi`.
+    temp41-category = `Accessories`.
+    temp41-suppliername = `Titanium`.
+    temp41-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-2001.jpg`.
+    temp41-description = `10" LCD Screen, storage battery holds up to 8 hours`.
+    temp41-price = `449.99`.
+    temp41-currencycode = `EUR`.
+    INSERT temp41 INTO TABLE temp40.
+    temp41-productid = `HT-2002`.
+    temp41-name = `Portable DVD Player with 9" LCD Monitor`.
+    temp41-maincategory = `TV, Video & HiFi`.
+    temp41-category = `Accessories`.
+    temp41-suppliername = `Technocom`.
+    temp41-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-2002.jpg`.
+    temp41-description = `9" LCD Screen, storage holds up to 8 hours, 2 speakers included`.
+    temp41-price = `853.99`.
+    temp41-currencycode = `EUR`.
+    INSERT temp41 INTO TABLE temp40.
+    temp41-productid = `HT-2025`.
+    temp41-name = `CD/DVD case: 264 sleeves`.
+    temp41-maincategory = `Computer Systems`.
+    temp41-category = `Accessories`.
+    temp41-suppliername = `Titanium`.
+    temp41-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-2025.jpg`.
+    temp41-description = `Organizer and protective case for 264 CDs and DVDs`.
+    temp41-price = `44.99`.
+    temp41-currencycode = `EUR`.
+    INSERT temp41 INTO TABLE temp40.
+    temp41-productid = `HT-2026`.
+    temp41-name = `Audio/Video Cable Kit - 4m`.
+    temp41-maincategory = `Computer Systems`.
+    temp41-category = `Accessories`.
+    temp41-suppliername = `Titanium`.
+    temp41-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-2026.jpg`.
+    temp41-description = `Quality cables for notebooks and projectors`.
+    temp41-price = `29.99`.
+    temp41-currencycode = `EUR`.
+    INSERT temp41 INTO TABLE temp40.
+    temp41-productid = `HT-2027`.
+    temp41-name = `Removable CD/DVD Laser Labels`.
+    temp41-maincategory = `Computer Systems`.
+    temp41-category = `Accessories`.
+    temp41-suppliername = `Titanium`.
+    temp41-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-2027.jpg`.
+    temp41-description = `Removable jewel case labels, zero residues (100)`.
+    temp41-price = `8.99`.
+    temp41-currencycode = `EUR`.
+    INSERT temp41 INTO TABLE temp40.
+    temp41-productid = `HT-6100`.
+    temp41-name = `Beam Breaker B-1`.
+    temp41-maincategory = `TV, Video & HiFi`.
+    temp41-category = `Accessories`.
+    temp41-suppliername = `Titanium`.
+    temp41-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-6100.jpg`.
+    temp41-description = `720p, DLP Projector max. 8,45 Meter, 2D`.
+    temp41-price = `469`.
+    temp41-currencycode = `EUR`.
+    INSERT temp41 INTO TABLE temp40.
+    temp41-productid = `HT-6101`.
+    temp41-name = `Beam Breaker B-2`.
+    temp41-maincategory = `TV, Video & HiFi`.
+    temp41-category = `Accessories`.
+    temp41-suppliername = `Technocom`.
+    temp41-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-6101.jpg`.
+    temp41-description = `1080p, DLP max.9,34 Meter, 2D-ready`.
+    temp41-price = `679`.
+    temp41-currencycode = `EUR`.
+    INSERT temp41 INTO TABLE temp40.
+    temp41-productid = `HT-6102`.
+    temp41-name = `Beam Breaker B-3`.
+    temp41-maincategory = `TV, Video & HiFi`.
+    temp41-category = `Accessories`.
+    temp41-suppliername = `Technocom`.
+    temp41-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-6102.jpg`.
+    temp41-description = `1080p, DLP max. 12,3 Meter, 3D-ready`.
+    temp41-price = `889`.
+    temp41-currencycode = `EUR`.
+    INSERT temp41 INTO TABLE temp40.
+    temp41-productid = `HT-6110`.
+    temp41-name = `Play Movie`.
+    temp41-maincategory = `TV, Video & HiFi`.
+    temp41-category = `Accessories`.
+    temp41-suppliername = `Fasttech`.
+    temp41-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-6110.jpg`.
+    temp41-description = `CD-RW, DVD+R/RW, DVD-R/RW, MPEG 2 (Video-DVD), MPEG 4, VCD, SVCD, DivX, Xvid`.
+    temp41-price = `130`.
+    temp41-currencycode = `EUR`.
+    INSERT temp41 INTO TABLE temp40.
+    temp41-productid = `HT-6111`.
+    temp41-name = `Record Movie`.
+    temp41-maincategory = `TV, Video & HiFi`.
+    temp41-category = `Accessories`.
+    temp41-suppliername = `Fasttech`.
+    temp41-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-6111.jpg`.
+    temp41-description = `160 GB HDD, CD-RW, DVD+R/RW, DVD-R/RW, MPEG 2 (Video-DVD), MPEG 4, VCD, SVCD, DivX, Xvid`.
+    temp41-price = `288`.
+    temp41-currencycode = `EUR`.
+    INSERT temp41 INTO TABLE temp40.
+    temp41-productid = `HT-6120`.
+    temp41-name = `ITelo MusicStick`.
+    temp41-maincategory = `TV, Video & HiFi`.
+    temp41-category = `Accessories`.
+    temp41-suppliername = `Fasttech`.
+    temp41-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-6120.jpg`.
+    temp41-description = `64 GB USB Music-on-Available-Stick`.
+    temp41-price = `45`.
+    temp41-currencycode = `EUR`.
+    INSERT temp41 INTO TABLE temp40.
+    temp41-productid = `HT-6121`.
+    temp41-name = `ITelo Jog-Mate`.
+    temp41-maincategory = `TV, Video & HiFi`.
+    temp41-category = `Accessories`.
+    temp41-suppliername = `Fasttech`.
+    temp41-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-6121.jpg`.
+    temp41-description = `ITelo Jog-Mate 64 GB HDD and Color Display, can play movies`.
+    temp41-price = `63`.
+    temp41-currencycode = `EUR`.
+    INSERT temp41 INTO TABLE temp40.
+    temp41-productid = `HT-6122`.
+    temp41-name = `Power Pro Player 40`.
+    temp41-maincategory = `TV, Video & HiFi`.
+    temp41-category = `Accessories`.
+    temp41-suppliername = `Fasttech`.
+    temp41-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-6122.jpg`.
+    temp41-description = `MP3-Player with 40 GB HDD and Color Display, can play movies`.
+    temp41-price = `167`.
+    temp41-currencycode = `EUR`.
+    INSERT temp41 INTO TABLE temp40.
+    temp41-productid = `HT-6123`.
+    temp41-name = `Power Pro Player 80`.
+    temp41-maincategory = `TV, Video & HiFi`.
+    temp41-category = `Accessories`.
+    temp41-suppliername = `Fasttech`.
+    temp41-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-6123.jpg`.
+    temp41-description = `MP3-Player with 80 GB SSD and Color Display, can play movies`.
+    temp41-price = `299`.
+    temp41-currencycode = `EUR`.
+    INSERT temp41 INTO TABLE temp40.
+    temp41-productid = `HT-6130`.
+    temp41-name = `Flat Watch HD32`.
+    temp41-maincategory = `TV, Video & HiFi`.
+    temp41-category = `Flat Screen TVs`.
+    temp41-suppliername = `Very Best Screens`.
+    temp41-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-6130.jpg`.
+    temp41-description = `32-inch, 1366x768 Pixel, 16:9, HDTV ready`.
+    temp41-price = `1459`.
+    temp41-currencycode = `EUR`.
+    INSERT temp41 INTO TABLE temp40.
+    temp41-productid = `HT-6131`.
+    temp41-name = `Flat Watch HD37`.
+    temp41-maincategory = `TV, Video & HiFi`.
+    temp41-category = `Flat Screen TVs`.
+    temp41-suppliername = `Very Best Screens`.
+    temp41-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-6131.jpg`.
+    temp41-description = `37-inch, 1366x768 Pixel, 16:9, HDTV ready`.
+    temp41-price = `1199`.
+    temp41-currencycode = `EUR`.
+    INSERT temp41 INTO TABLE temp40.
+    temp41-productid = `HT-6132`.
+    temp41-name = `Flat Watch HD41`.
+    temp41-maincategory = `TV, Video & HiFi`.
+    temp41-category = `Flat Screen TVs`.
+    temp41-suppliername = `Very Best Screens`.
+    temp41-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-6132.jpg`.
+    temp41-description = `41-inch, 1366x768 Pixel, 16:9, HDTV ready`.
+    temp41-price = `899`.
+    temp41-currencycode = `EUR`.
+    INSERT temp41 INTO TABLE temp40.
+    temp41-productid = `HT-7000`.
+    temp41-name = `Copperberry`.
+    temp41-maincategory = `Computer Components`.
+    temp41-category = `Accessories`.
+    temp41-suppliername = `Fasttech`.
+    temp41-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-7000.jpg`.
+    temp41-description = `Our new multifunctional Handheld with phone function in copper`.
+    temp41-price = `549`.
+    temp41-currencycode = `EUR`.
+    INSERT temp41 INTO TABLE temp40.
+    t_products = temp40.
+    CLEAR temp42.
+    temp42 = t_products.
+    temp43-productid = `HT-7010`.
+    temp43-name = `Silverberry`.
+    temp43-maincategory = `Computer Components`.
+    temp43-category = `Accessories`.
+    temp43-suppliername = `Fasttech`.
+    temp43-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-7010.jpg`.
+    temp43-description = `Our new multifunctional Handheld with phone function in silver`.
+    temp43-price = `549`.
+    temp43-currencycode = `EUR`.
+    INSERT temp43 INTO TABLE temp42.
+    temp43-productid = `HT-7020`.
+    temp43-name = `Goldberry`.
+    temp43-maincategory = `Computer Components`.
+    temp43-category = `Accessories`.
+    temp43-suppliername = `Fasttech`.
+    temp43-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-7020.jpg`.
+    temp43-description = `Our new multifunctional Handheld with phone function in gold`.
+    temp43-price = `549`.
+    temp43-currencycode = `EUR`.
+    INSERT temp43 INTO TABLE temp42.
+    temp43-productid = `HT-7030`.
+    temp43-name = `Platinberry`.
+    temp43-maincategory = `Computer Components`.
+    temp43-category = `Accessories`.
+    temp43-suppliername = `Fasttech`.
+    temp43-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-7030.jpg`.
+    temp43-description = `Our new multifunctional Handheld with phone function in platinum`.
+    temp43-price = `549`.
+    temp43-currencycode = `EUR`.
+    INSERT temp43 INTO TABLE temp42.
+    temp43-productid = `HT-8000`.
+    temp43-name = `ITelO FlexTop I4000`.
+    temp43-maincategory = `Computer Systems`.
+    temp43-category = `Laptops`.
+    temp43-suppliername = `Titanium`.
+    temp43-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-8000.jpg`.
+    temp43-description = `Notebook with 2,80 GHz dual core, 4 GB DDR3 SDRAM, 500 GB Hard Disc, Windows 8`.
+    temp43-price = `799`.
+    temp43-currencycode = `EUR`.
+    INSERT temp43 INTO TABLE temp42.
+    temp43-productid = `HT-8001`.
+    temp43-name = `ITelO FlexTop I6300c`.
+    temp43-maincategory = `Computer Systems`.
+    temp43-category = `Laptops`.
+    temp43-suppliername = `Titanium`.
+    temp43-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-8001.jpg`.
+    temp43-description = `Notebook with 2,80 GHz dual core, 8 GB DDR3 SDRAM, 500 GB Hard Disc, Windows 8`.
+    temp43-price = `799`.
+    temp43-currencycode = `EUR`.
+    INSERT temp43 INTO TABLE temp42.
+    temp43-productid = `HT-8002`.
+    temp43-name = `ITelO FlexTop I9100`.
+    temp43-maincategory = `Computer Systems`.
+    temp43-category = `Laptops`.
+    temp43-suppliername = `Titanium`.
+    temp43-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-8002.jpg`.
+    temp43-description = `Notebook with 2,80 GHz quad core, 4 GB DDR3 SDRAM, 1000 GB Hard Disc, Windows 8`.
+    temp43-price = `1199`.
+    temp43-currencycode = `EUR`.
+    INSERT temp43 INTO TABLE temp42.
+    temp43-productid = `HT-8003`.
+    temp43-name = `ITelO FlexTop I9800`.
+    temp43-maincategory = `Computer Systems`.
+    temp43-category = `Laptops`.
+    temp43-suppliername = `Titanium`.
+    temp43-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-8003.jpg`.
+    temp43-description = `Notebook with 2,80 GHz quad core, 8 GB DDR3 SDRAM, 1000 GB Hard Disc, Windows 8`.
+    temp43-price = `1388`.
+    temp43-currencycode = `EUR`.
+    INSERT temp43 INTO TABLE temp42.
+    temp43-productid = `HT-9991`.
+    temp43-name = `Smartphone Leather Case`.
+    temp43-maincategory = `Smartphones & Tablets`.
+    temp43-category = `Accessories`.
+    temp43-suppliername = `Ultrasonic United`.
+    temp43-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-9991.jpg`.
+    temp43-description = `Button Clasp, Quality Material, 100% Leather, compatible with many smartphone models`.
+    temp43-price = `25`.
+    temp43-currencycode = `EUR`.
+    INSERT temp43 INTO TABLE temp42.
+    temp43-productid = `HT-9992`.
+    temp43-name = `Smartphone Alpha`.
+    temp43-maincategory = `Smartphones & Tablets`.
+    temp43-category = `Smartphones and Tablets`.
+    temp43-suppliername = `Ultrasonic United`.
+    temp43-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-9992.jpg`.
+    temp43-description = `7 inch 1280x800 HD display (216 ppi), Quad-core processor, 16 GB internal storage (actual formatted capacity will be less), 4325 mAh battery (Up to 8 hours of active use), white or black`.
+    temp43-price = `599`.
+    temp43-currencycode = `EUR`.
+    INSERT temp43 INTO TABLE temp42.
+    temp43-productid = `HT-9993`.
+    temp43-name = `Mini Tablet`.
+    temp43-maincategory = `Smartphones & Tablets`.
+    temp43-category = `Smartphones and Tablets`.
+    temp43-suppliername = `Ultrasonic United`.
+    temp43-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-9993.jpg`.
+    temp43-description = `7 inch 1280x800 HD display (216 ppi), Quad-core processor, 16 GB internal storage, 4325 mAh battery (Up to 8 hours of active use)`.
+    temp43-price = `833`.
+    temp43-currencycode = `EUR`.
+    INSERT temp43 INTO TABLE temp42.
+    temp43-productid = `HT-9994`.
+    temp43-name = `Camcorder View`.
+    temp43-maincategory = `TV, Video & HiFi`.
+    temp43-category = `Accessories`.
+    temp43-suppliername = `Ultrasonic United`.
+    temp43-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-9994.jpg`.
+    temp43-description = `1920x1080 Full HD, image stabilization reduces blur, 27x Optical / 32x Extended Zoom, wide angle Lens, 2.7" wide LCD display`.
+    temp43-price = `1388`.
+    temp43-currencycode = `EUR`.
+    INSERT temp43 INTO TABLE temp42.
+    temp43-productid = `HT-9995`.
+    temp43-name = `Tablet Pouch`.
+    temp43-maincategory = `Smartphones & Tablets`.
+    temp43-category = `Accessories`.
+    temp43-suppliername = `Titanium`.
+    temp43-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-9995.jpg`.
+    temp43-description = `Stylish tablet pouch, protects from scratches, color: black`.
+    temp43-price = `20`.
+    temp43-currencycode = `EUR`.
+    INSERT temp43 INTO TABLE temp42.
+    temp43-productid = `HT-9996`.
+    temp43-name = `Tablet Pouch`.
+    temp43-maincategory = `Smartphones & Tablets`.
+    temp43-category = `Accessories`.
+    temp43-suppliername = `Titanium`.
+    temp43-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-9996.jpg`.
+    temp43-description = `Stylish tablet pouch, protects from scratches, color: black`.
+    temp43-price = `20`.
+    temp43-currencycode = `EUR`.
+    INSERT temp43 INTO TABLE temp42.
+    temp43-productid = `HT-9997`.
+    temp43-name = `e-Book Reader ReadMe`.
+    temp43-maincategory = `Smartphones & Tablets`.
+    temp43-category = `Smartphones and Tablets`.
+    temp43-suppliername = `Titanium`.
+    temp43-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-9997.jpg`.
+    temp43-description = `6-Inch E Ink Screen, Access To e-book Store, Adjustable Font Styles and Sizes, Stores Up To 1,000 Books`.
+    temp43-price = `33`.
+    temp43-currencycode = `EUR`.
+    INSERT temp43 INTO TABLE temp42.
+    temp43-productid = `HT-9998`.
+    temp43-name = `Smartphone Beta`.
+    temp43-maincategory = `Smartphones & Tablets`.
+    temp43-category = `Smartphones and Tablets`.
+    temp43-suppliername = `Titanium`.
+    temp43-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-9998.jpg`.
+    temp43-description = `5 Megapixel Camera, Wi-Fi 802.11 b/g/n, Bluetooth, GPS Available-GPS support`.
+    temp43-price = `30`.
+    temp43-currencycode = `EUR`.
+    INSERT temp43 INTO TABLE temp42.
+    temp43-productid = `HT-9999`.
+    temp43-name = `Maxi Tablet`.
+    temp43-maincategory = `Smartphones & Tablets`.
+    temp43-category = `Tablets`.
+    temp43-suppliername = `Titanium`.
+    temp43-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/HT-9999.jpg`.
+    temp43-description = `10.1-inch Multitouch HD Screen (1280 x 800), 16GB Internal Memory, Wireless N Wi-Fi; Bluetooth, GPS Enabled, 1GHz Dual-Core Processor`.
+    temp43-price = `749`.
+    temp43-currencycode = `EUR`.
+    INSERT temp43 INTO TABLE temp42.
+    temp43-productid = `PF-1000`.
+    temp43-name = `Flyer`.
+    temp43-maincategory = `Computer Systems`.
+    temp43-category = `Accessories`.
+    temp43-suppliername = `Titanium`.
+    temp43-productpicurl = `https://sdk.openui5.org/test-resources/sap/ui/documentation/sdk/images/PF-1000.jpg`.
+    temp43-description = `Flyer for our product palette`.
+    temp43-price = `0`.
+    temp43-currencycode = `EUR`.
+    INSERT temp43 INTO TABLE temp42.
+    t_products = temp42.
 
     " /ProductCollectionStats/Filters/1/values - the twelve suppliers
-    CLEAR temp38.
-    temp39-text = `Titanium`.
-    INSERT temp39 INTO TABLE temp38.
-    temp39-text = `Technocom`.
-    INSERT temp39 INTO TABLE temp38.
-    temp39-text = `Red Point Stores`.
-    INSERT temp39 INTO TABLE temp38.
-    temp39-text = `Very Best Screens`.
-    INSERT temp39 INTO TABLE temp38.
-    temp39-text = `Smartcards`.
-    INSERT temp39 INTO TABLE temp38.
-    temp39-text = `Alpha Printers`.
-    INSERT temp39 INTO TABLE temp38.
-    temp39-text = `Printer for All`.
-    INSERT temp39 INTO TABLE temp38.
-    temp39-text = `Oxynum`.
-    INSERT temp39 INTO TABLE temp38.
-    temp39-text = `Fasttech`.
-    INSERT temp39 INTO TABLE temp38.
-    temp39-text = `Ultrasonic United`.
-    INSERT temp39 INTO TABLE temp38.
-    temp39-text = `Speaker Experts`.
-    INSERT temp39 INTO TABLE temp38.
-    temp39-text = `Brainsoft`.
-    INSERT temp39 INTO TABLE temp38.
-    t_suppliers = temp38.
+    CLEAR temp44.
+    temp45-text = `Titanium`.
+    INSERT temp45 INTO TABLE temp44.
+    temp45-text = `Technocom`.
+    INSERT temp45 INTO TABLE temp44.
+    temp45-text = `Red Point Stores`.
+    INSERT temp45 INTO TABLE temp44.
+    temp45-text = `Very Best Screens`.
+    INSERT temp45 INTO TABLE temp44.
+    temp45-text = `Smartcards`.
+    INSERT temp45 INTO TABLE temp44.
+    temp45-text = `Alpha Printers`.
+    INSERT temp45 INTO TABLE temp44.
+    temp45-text = `Printer for All`.
+    INSERT temp45 INTO TABLE temp44.
+    temp45-text = `Oxynum`.
+    INSERT temp45 INTO TABLE temp44.
+    temp45-text = `Fasttech`.
+    INSERT temp45 INTO TABLE temp44.
+    temp45-text = `Ultrasonic United`.
+    INSERT temp45 INTO TABLE temp44.
+    temp45-text = `Speaker Experts`.
+    INSERT temp45 INTO TABLE temp44.
+    temp45-text = `Brainsoft`.
+    INSERT temp45 INTO TABLE temp44.
+    t_suppliers = temp44.
 
   ENDMETHOD.
 

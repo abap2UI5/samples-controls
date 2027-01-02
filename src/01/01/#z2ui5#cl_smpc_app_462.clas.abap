@@ -1,6 +1,6 @@
 " @keywords input sap.m inputvalueupdate simpleform label switch text
 " @summary Since 1.24 the value property of sap.m.Input is not updated on every keystroke, but first when the user presses Enter or leaves the input. The change was necessary to fully support the standard UI5 data binding with formatters and types.
-" @origin sap.m.sample.InputValueUpdate - https://sdk.openui5.org/entity/sap.m.Input/sample/sap.m.sample.InputValueUpdate (status: checked - verified in a running system)
+" @origin sap.m.sample.InputValueUpdate - https://sdk.openui5.org/entity/sap.m.Input/sample/sap.m.sample.InputValueUpdate (evidence: live 2026-11-15 - part of a collective run)
 CLASS /z2ui5/cl_smpc_app_462 DEFINITION PUBLIC.
 
   PUBLIC SECTION.

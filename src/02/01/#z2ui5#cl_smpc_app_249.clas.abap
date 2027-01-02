@@ -1,6 +1,6 @@
-" @keywords button sap.m buttonwithbadge verticallayout toolbar title badgecustomdata flexbox text stepinput input select
+" @keywords button sap.m buttonwithbadge verticallayout toolbar title label flexbox badgecustomdata text stepinput input
 " @summary Button with a Badge attached
-" @origin sap.m.sample.ButtonWithBadge - https://sdk.openui5.org/entity/sap.m.Button/sample/sap.m.sample.ButtonWithBadge (status: checked - verified in a running system)
+" @origin sap.m.sample.ButtonWithBadge - https://sdk.openui5.org/entity/sap.m.Button/sample/sap.m.sample.ButtonWithBadge (evidence: live 2026-11-15 - part of a collective run; code changed since)
 CLASS /z2ui5/cl_smpc_app_249 DEFINITION PUBLIC.
 
   PUBLIC SECTION.
@@ -17,15 +17,10 @@ CLASS /z2ui5/cl_smpc_app_249 DEFINITION PUBLIC.
     " to reject. p keeps the JSON node numeric, which the model-serializes-real-
     " numbers rule this port rests on requires - the string-mirror idiom (app
     " 363) would break it. Same type and reason as apps 180 and 247
-    DATA badgemin       TYPE p LENGTH 8 DECIMALS 0.
-    DATA badgemax       TYPE p LENGTH 8 DECIMALS 0.
-    DATA badgecurrent   TYPE p LENGTH 8 DECIMALS 0.
-    DATA buttontext     TYPE string.
-    DATA buttonicon     TYPE string.
-    DATA buttontype     TYPE string.
-    DATA badgestyle     TYPE string.
-    DATA buttonwithicon TYPE abap_bool.
-    DATA buttonwithtext TYPE abap_bool.
+    DATA badgemin     TYPE p LENGTH 8 DECIMALS 0.
+    DATA badgemax     TYPE p LENGTH 8 DECIMALS 0.
+    DATA badgecurrent TYPE p LENGTH 8 DECIMALS 0.
+    DATA buttontype   TYPE string.
 
   PROTECTED SECTION.
     DATA client TYPE REF TO /z2ui5/if_client.
@@ -35,6 +30,8 @@ CLASS /z2ui5/cl_smpc_app_249 DEFINITION PUBLIC.
     DATA max_accepted TYPE i.
 
     METHODS view_display.
+    METHODS badge_min_apply.
+    METHODS badge_max_apply.
     METHODS on_event.
     METHODS model_init.
 
@@ -62,10 +59,6 @@ CLASS /z2ui5/cl_smpc_app_249 IMPLEMENTATION.
   METHOD view_display.
 
     DATA view TYPE REF TO /z2ui5/cl_ui5_view_builder.
-      DATA temp1 TYPE string_table.
-      DATA temp2 LIKE LINE OF temp1.
-      DATA temp3 TYPE string_table.
-      DATA temp4 LIKE LINE OF temp3.
     view = /z2ui5/cl_ui5_view_builder=>factory( ).
 
     view->ele( n = `View` ns = `mvc`
@@ -86,27 +79,90 @@ CLASS /z2ui5/cl_smpc_app_249 IMPLEMENTATION.
                     )->ele( `Toolbar`
                         )->ele( `content`
                             )->tag( `Title`
-                                )->a( n = `text` v = `Button`
+                                )->a( n = `text` v = `Buttons`
 
                         )->end(
                     )->end(
+                    )->tag( `Label`
+                        )->a( n = `class` v = `sapUiTinyMarginBeginEnd sapUiTinyMarginTop`
+                        )->a( n = `text`  v = `Default (Counter) BadgeStyle`
 
-                    )->ele( `Button`
-                        )->a( n = `id`         v = `BadgedButton`
-                        )->a( n = `class`      v = `sapUiTinyMarginBeginEnd`
-                        )->a( n = `icon`       v = |\{= ${ client->_bind( buttonwithicon ) } ? ${ client->_bind( buttonicon ) } : '' \}|
-                        )->a( n = `type`       v = client->_bind( buttontype )
-                        )->a( n = `badgeStyle` v = client->_bind( badgestyle )
-                        )->a( n = `text`       v = |\{= ${ client->_bind( buttonwithtext ) } ? ${ client->_bind( buttontext ) } : '' \}|
+                    )->ele( `FlexBox`
+                        )->a( n = `class` v = `sapUiTinyMarginBeginEnd sapUiTinyMarginTop`
+                        )->a( n = `wrap`  v = `Wrap`
 
-                        )->ele( `customData`
-                            " the controller drove value via setValue from the StepInput; the
-                            " thin-frontend form binds it to the same field (declared)
-                            )->tag( `BadgeCustomData`
-                                )->a( n = `key`     v = `badge`
-                                )->a( n = `value`   v = client->_bind( badgecurrent )
-                                )->a( n = `visible` v = `true`
+                        )->ele( `Button`
+                            )->a( n = `id`         v = `DefaultIconButton`
+                            )->a( n = `class`      v = `sapUiTinyMarginEnd`
+                            )->a( n = `icon`       v = `sap-icon://cart`
+                            )->a( n = `type`       v = client->_bind( buttontype )
+                            )->a( n = `badgeStyle` v = `Default`
 
+                            )->ele( `customData`
+                                " onInit and currentChangeHandler overwrite the literal 5 of the two
+                                " Default buttons with the StepInput's value - bound to the same field
+                                )->tag( `BadgeCustomData`
+                                    )->a( n = `key`     v = `badge`
+                                    )->a( n = `value`   v = client->_bind( badgecurrent )
+                                    )->a( n = `visible` v = `true`
+
+                            )->end(
+                        )->end(
+
+                        )->ele( `Button`
+                            )->a( n = `id`         v = `DefaultTextButton`
+                            )->a( n = `class`      v = `sapUiTinyMarginEnd`
+                            )->a( n = `text`       v = `Button with Badge`
+                            )->a( n = `type`       v = client->_bind( buttontype )
+                            )->a( n = `badgeStyle` v = `Default`
+
+                            )->ele( `customData`
+                                )->tag( `BadgeCustomData`
+                                    )->a( n = `key`     v = `badge`
+                                    )->a( n = `value`   v = client->_bind( badgecurrent )
+                                    )->a( n = `visible` v = `true`
+
+                            )->end(
+                        )->end(
+                    )->end(
+                    )->tag( `Label`
+                        )->a( n = `class` v = `sapUiTinyMarginBeginEnd sapUiTinyMarginTop`
+                        )->a( n = `text`  v = `Attention BadgeStyle`
+
+                    )->ele( `FlexBox`
+                        )->a( n = `class` v = `sapUiTinyMarginBeginEnd sapUiTinyMarginTop`
+                        )->a( n = `wrap`  v = `Wrap`
+
+                        )->ele( `Button`
+                            )->a( n = `id`         v = `AttentionIconButton`
+                            )->a( n = `class`      v = `sapUiTinyMarginEnd`
+                            )->a( n = `icon`       v = `sap-icon://cart`
+                            )->a( n = `type`       v = client->_bind( buttontype )
+                            )->a( n = `badgeStyle` v = `Attention`
+
+                            )->ele( `customData`
+                                )->tag( `BadgeCustomData`
+                                    )->a( n = `key`     v = `badge`
+                                    )->a( n = `value`   v = `5`
+                                    )->a( n = `visible` v = `true`
+
+                            )->end(
+                        )->end(
+
+                        )->ele( `Button`
+                            )->a( n = `id`         v = `AttentionTextButton`
+                            )->a( n = `class`      v = `sapUiTinyMarginEnd`
+                            )->a( n = `text`       v = `Button with Badge`
+                            )->a( n = `type`       v = client->_bind( buttontype )
+                            )->a( n = `badgeStyle` v = `Attention`
+
+                            )->ele( `customData`
+                                )->tag( `BadgeCustomData`
+                                    )->a( n = `key`     v = `badge`
+                                    )->a( n = `value`   v = `5`
+                                    )->a( n = `visible` v = `true`
+
+                            )->end(
                         )->end(
                     )->end(
 
@@ -172,6 +228,16 @@ CLASS /z2ui5/cl_smpc_app_249 IMPLEMENTATION.
 
                         )->end(
                     )->end(
+                    )->tag( `MessageStrip`
+                        )->a( n = `class`               v = `sapUiSmallMarginTop sapUiTinyMarginBeginEnd`
+                        )->a( n = `enableFormattedText` v = `true`
+                        )->a( n = `text`                v = `Although badges can technically be displayed on the <strong>Accept</strong>, <strong>Reject</strong>, and <strong>Attention</strong> button variants, ` &&
+                                                            `this is not recommended. These variants already communicate a specific action through their color, ` &&
+                                                            `making it unclear whether a numeric badge refers to the action's outcome or an associated item count. ` &&
+                                                            `Badges are intended only for the <strong>Default</strong> and <strong>Icon-only</strong> buttons ` &&
+                                                            `to display notification counts or the number of related items (for example, unread messages or selected items).`
+                        )->a( n = `type`                v = `Warning`
+                        )->a( n = `showIcon`            v = `true`
 
                     )->ele( `FlexBox`
                         )->a( n = `class`          v = `sapUiTinyMarginBeginEnd`
@@ -189,54 +255,11 @@ CLASS /z2ui5/cl_smpc_app_249 IMPLEMENTATION.
                                 )->a( n = `key`  v = `Default`
                                 )->a( n = `text` v = `Default`
                             )->tag( n = `Item` ns = `core`
-                                )->a( n = `key`  v = `Ghost`
-                                )->a( n = `text` v = `Ghost`
-                            )->tag( n = `Item` ns = `core`
                                 )->a( n = `key`  v = `Transparent`
                                 )->a( n = `text` v = `Transparent`
                             )->tag( n = `Item` ns = `core`
                                 )->a( n = `key`  v = `Emphasized`
                                 )->a( n = `text` v = `Emphasized`
-
-                        )->end(
-                    )->end(
-
-                    )->ele( `FlexBox`
-                        )->a( n = `class`          v = `sapUiTinyMarginBeginEnd`
-                        )->a( n = `alignItems`     v = `Center`
-                        )->a( n = `justifyContent` v = `Start`
-                        )->tag( `Text`
-                            )->a( n = `renderWhitespace` v = `true`
-                            )->a( n = `text`             v = `With `
-                        )->tag( `CheckBox`
-                            )->a( n = `id`       v = `IconCheckBox`
-                            )->a( n = `text`     v = `Icon`
-                            )->a( n = `selected` v = client->_bind( buttonwithicon )
-                        )->tag( `CheckBox`
-                            )->a( n = `id`       v = `TextCheckBox`
-                            )->a( n = `text`     v = `Text`
-                            )->a( n = `selected` v = client->_bind( buttonwithtext )
-
-                    )->end(
-
-                    )->ele( `FlexBox`
-                        )->a( n = `class`          v = `sapUiTinyMarginBeginEnd`
-                        )->a( n = `alignItems`     v = `Center`
-                        )->a( n = `justifyContent` v = `Start`
-                        )->tag( `Text`
-                            )->a( n = `renderWhitespace` v = `true`
-                            )->a( n = `width`            v = `50px`
-                            )->a( n = `text`             v = `Badge Style`
-
-                        )->ele( `Select`
-                            )->a( n = `id`          v = `BadgeStyle`
-                            )->a( n = `selectedKey` v = client->_bind( badgestyle )
-                            )->tag( n = `Item` ns = `core`
-                                )->a( n = `key`  v = `Default`
-                                )->a( n = `text` v = `Default`
-                            )->tag( n = `Item` ns = `core`
-                                )->a( n = `key`  v = `Attention`
-                                )->a( n = `text` v = `Attention`
 
                         )->end(
                     )->end(
@@ -257,15 +280,11 @@ CLASS /z2ui5/cl_smpc_app_249 IMPLEMENTATION.
                         )->a( n = `class`    v = `sapUiTinyMargin`
                         )->a( n = `wrapping` v = `true`
                         )->a( n = `text`     v = `2. If an application developer wants to control more precisely the value and appearance of the Badge, ` &&
-                                                 `that can be done as it is presented in this sample, but the constraints mentioned in (1) cannot be exceeded!`
-                    )->tag( `Text`
-                        )->a( n = `class`    v = `sapUiTinyMargin`
-                        )->a( n = `wrapping` v = `true`
-                        )->a( n = `text`     v = `3. Badge can be used with all Button types, but it is recommended to use it only with the following Button types: Default, Ghost, Transparent and Emphasized.` ).
+                                                 `that can be done as it is presented in this sample, but the constraints mentioned in (1) cannot be exceeded!` ).
 
     client->view_display( view->stringify( ) ).
 
-    " A rebuilt view is a NEW Button, and the accepted badge bounds do not
+    " A rebuilt view holds NEW Buttons, and the accepted badge bounds do not
     " travel with it: badgeMinValue/badgeMaxValue are no properties at all
     " (badgeStyle is the only badge property Button declares), they live in
     " the private _badgeMinValue/_badgeMaxValue that Button.init resets to
@@ -275,32 +294,65 @@ CLASS /z2ui5/cl_smpc_app_249 IMPLEMENTATION.
     " to the Button's own default needs no call: the setter rejects an
     " unchanged value and logs it as invalid
     IF min_accepted > 1.
-      CLEAR temp1.
-      INSERT `BadgedButton` INTO TABLE temp1.
-      INSERT `setBadgeMinValue` INTO TABLE temp1.
-      temp2 = |{ min_accepted }|.
-      INSERT temp2 INTO TABLE temp1.
-      client->follow_up_action( val   = client->cs_event-control_by_id
-                                t_arg = temp1 ).
+      badge_min_apply( ).
     ENDIF.
     IF max_accepted < 9999.
-      CLEAR temp3.
-      INSERT `BadgedButton` INTO TABLE temp3.
-      INSERT `setBadgeMaxValue` INTO TABLE temp3.
-      temp4 = |{ max_accepted }|.
-      INSERT temp4 INTO TABLE temp3.
-      client->follow_up_action( val   = client->cs_event-control_by_id
-                                t_arg = temp3 ).
+      badge_max_apply( ).
     ENDIF.
 
   ENDMETHOD.
 
 
+  METHOD badge_min_apply.
+
+    " BUTTON_IDS.forEach: only the two Default buttons, never the Attention ones
+    DATA temp1 TYPE string_table.
+    DATA temp2 LIKE LINE OF temp1.
+    DATA temp3 TYPE string_table.
+    DATA temp4 LIKE LINE OF temp3.
+    CLEAR temp1.
+    INSERT `DefaultIconButton` INTO TABLE temp1.
+    INSERT `setBadgeMinValue` INTO TABLE temp1.
+    temp2 = |{ min_accepted }|.
+    INSERT temp2 INTO TABLE temp1.
+    client->follow_up_action( val   = client->cs_event-control_by_id
+                              t_arg = temp1 ).
+    CLEAR temp3.
+    INSERT `DefaultTextButton` INTO TABLE temp3.
+    INSERT `setBadgeMinValue` INTO TABLE temp3.
+    temp4 = |{ min_accepted }|.
+    INSERT temp4 INTO TABLE temp3.
+    client->follow_up_action( val   = client->cs_event-control_by_id
+                              t_arg = temp3 ).
+
+  ENDMETHOD.
+
+
+  METHOD badge_max_apply.
+
+    DATA temp5 TYPE string_table.
+    DATA temp6 LIKE LINE OF temp5.
+    DATA temp7 TYPE string_table.
+    DATA temp8 LIKE LINE OF temp7.
+    CLEAR temp5.
+    INSERT `DefaultIconButton` INTO TABLE temp5.
+    INSERT `setBadgeMaxValue` INTO TABLE temp5.
+    temp6 = |{ max_accepted }|.
+    INSERT temp6 INTO TABLE temp5.
+    client->follow_up_action( val   = client->cs_event-control_by_id
+                              t_arg = temp5 ).
+    CLEAR temp7.
+    INSERT `DefaultTextButton` INTO TABLE temp7.
+    INSERT `setBadgeMaxValue` INTO TABLE temp7.
+    temp8 = |{ max_accepted }|.
+    INSERT temp8 INTO TABLE temp7.
+    client->follow_up_action( val   = client->cs_event-control_by_id
+                              t_arg = temp7 ).
+
+  ENDMETHOD.
+
+
   METHOD on_event.
-          DATA temp5 TYPE string_table.
-          DATA temp6 LIKE LINE OF temp5.
-          DATA temp7 TYPE string_table.
-          DATA temp8 LIKE LINE OF temp7.
 
     CASE client->get_event( ).
 
@@ -309,30 +361,16 @@ CLASS /z2ui5/cl_smpc_app_249 IMPLEMENTATION.
         " field to the last accepted value (business logic server-side)
         IF badgemin >= 1 AND badgemin <= max_accepted.
           min_accepted = badgemin.
-          CLEAR temp5.
-          INSERT `BadgedButton` INTO TABLE temp5.
-          INSERT `setBadgeMinValue` INTO TABLE temp5.
-          temp6 = |{ badgemin }|.
-          INSERT temp6 INTO TABLE temp5.
-          client->follow_up_action( val   = client->cs_event-control_by_id
-                                    t_arg = temp5 ).
+          badge_min_apply( ).
         ELSE.
           badgemin = min_accepted.
         ENDIF.
 
       WHEN `MAX_CHANGE`.
-        " maxChangeHandler: accept min <= max <= 9999, else reset (the
-        " original calls setBadgeMaxValue once before validating - a quirk
-        " not copied; the accepted path is identical)
+        " maxChangeHandler: accept min <= max <= 9999, else reset
         IF badgemax <= 9999 AND badgemax >= min_accepted.
           max_accepted = badgemax.
-          CLEAR temp7.
-          INSERT `BadgedButton` INTO TABLE temp7.
-          INSERT `setBadgeMaxValue` INTO TABLE temp7.
-          temp8 = |{ badgemax }|.
-          INSERT temp8 INTO TABLE temp7.
-          client->follow_up_action( val   = client->cs_event-control_by_id
-                                    t_arg = temp7 ).
+          badge_max_apply( ).
         ELSE.
           badgemax = max_accepted.
         ENDIF.
@@ -345,17 +383,12 @@ CLASS /z2ui5/cl_smpc_app_249 IMPLEMENTATION.
   METHOD model_init.
 
     " onInit's model seed 1:1
-    badgemin       = 1.
-    badgemax       = 9999.
-    badgecurrent   = 1.
-    buttontext     = `Button with Badge`.
-    buttonicon     = `sap-icon://cart`.
-    buttontype     = `Default`.
-    badgestyle     = `Default`.
-    buttonwithicon = abap_true.
-    buttonwithtext = abap_true.
-    min_accepted   = 1.
-    max_accepted   = 9999.
+    badgemin     = 1.
+    badgemax     = 9999.
+    badgecurrent = 1.
+    buttontype   = `Default`.
+    min_accepted = 1.
+    max_accepted = 9999.
 
   ENDMETHOD.
 

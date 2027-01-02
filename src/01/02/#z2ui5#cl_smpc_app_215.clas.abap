@@ -1,6 +1,6 @@
 " @keywords fixflex fix flex sap.ui.layout fixflexminflexsize objectheader objectattribute objectstatus objectmarker table overflowtoolbar title
 " @summary Shows a FixFlex control where the minFlexSize is set to 400px.
-" @origin sap.ui.layout.sample.FixFlexMinFlexSize - https://sdk.openui5.org/entity/sap.ui.layout.FixFlex/sample/sap.ui.layout.sample.FixFlexMinFlexSize (status: checked - verified in a running system)
+" @origin sap.ui.layout.sample.FixFlexMinFlexSize - https://sdk.openui5.org/entity/sap.ui.layout.FixFlex/sample/sap.ui.layout.sample.FixFlexMinFlexSize (evidence: live 2026-11-15 - part of a collective run; code changed since)
 CLASS /z2ui5/cl_smpc_app_215 DEFINITION PUBLIC.
 
   PUBLIC SECTION.

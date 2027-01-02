@@ -1,6 +1,6 @@
 " @keywords draftindicator draft indicator sap.m sap.m.label verticallayout button
 " @summary The Draft Indicator shows that eighter currently a draft is saving or that it is already saved. It does not block the current UI screen so other operations could be triggered in parallel.
-" @origin sap.m.sample.DraftIndicator - https://sdk.openui5.org/entity/sap.m.DraftIndicator/sample/sap.m.sample.DraftIndicator (status: checked - verified in a running system)
+" @origin sap.m.sample.DraftIndicator - https://sdk.openui5.org/entity/sap.m.DraftIndicator/sample/sap.m.sample.DraftIndicator (evidence: live 2026-07-20 - run in a system; code changed since)
 CLASS /z2ui5/cl_smpc_app_021 DEFINITION PUBLIC.
 
   PUBLIC SECTION.

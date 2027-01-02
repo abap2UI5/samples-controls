@@ -1,6 +1,6 @@
 " @keywords objectpagesubsection object sub section sap.uxap objectpagesubsectionhiddentitle objectpagelayout objectpageheader objectpagesection simpleform label text
 " @summary Example of a subsection with showTitle property set to false.
-" @origin sap.uxap.sample.ObjectPageSubSectionHiddenTitle - https://sdk.openui5.org/entity/sap.uxap.ObjectPageSubSection/sample/sap.uxap.sample.ObjectPageSubSectionHiddenTitle (status: checked - verified in a running system)
+" @origin sap.uxap.sample.ObjectPageSubSectionHiddenTitle - https://sdk.openui5.org/entity/sap.uxap.ObjectPageSubSection/sample/sap.uxap.sample.ObjectPageSubSectionHiddenTitle (evidence: live 2026-11-15 - part of a collective run)
 CLASS /z2ui5/cl_smpc_app_245 DEFINITION PUBLIC.
 
   PUBLIC SECTION.

@@ -1,6 +1,6 @@
 " @keywords colorpicker color picker sap.ui.unified vbox button responsivepopover
 " @summary Basic example of Color Picker. Note that you have to set the Color Picker mode to HSL to take advantage of the responsiveness of the control on a mobile device.
-" @origin sap.ui.unified.sample.ColorPicker - https://sdk.openui5.org/entity/sap.ui.unified.ColorPicker/sample/sap.ui.unified.sample.ColorPicker (status: checked - verified in a running system)
+" @origin sap.ui.unified.sample.ColorPicker - https://sdk.openui5.org/entity/sap.ui.unified.ColorPicker/sample/sap.ui.unified.sample.ColorPicker (evidence: live 2026-11-15 - part of a collective run)
 CLASS /z2ui5/cl_smpc_app_309 DEFINITION PUBLIC.
 
   PUBLIC SECTION.

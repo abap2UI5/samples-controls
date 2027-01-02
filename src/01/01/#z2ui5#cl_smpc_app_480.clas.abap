@@ -1,6 +1,6 @@
 " @keywords list sap.m listunread standardlistitem
 " @summary With the Unread Indicator you can highlight new items making it easier for the user to discover them.
-" @origin sap.m.sample.ListUnread - https://sdk.openui5.org/entity/sap.m.List/sample/sap.m.sample.ListUnread (status: checked - verified in a running system)
+" @origin sap.m.sample.ListUnread - https://sdk.openui5.org/entity/sap.m.List/sample/sap.m.sample.ListUnread (evidence: live 2026-11-15 - part of a collective run)
 CLASS /z2ui5/cl_smpc_app_480 DEFINITION PUBLIC.
 
   PUBLIC SECTION.

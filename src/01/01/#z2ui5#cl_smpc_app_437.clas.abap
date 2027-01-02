@@ -1,6 +1,6 @@
 " @keywords tree sap.m treeselection overflowtoolbar title toolbarspacer select item standardtreeitem
 " @summary This example shows different selection modes of Tree.
-" @origin sap.m.sample.TreeSelection - https://sdk.openui5.org/entity/sap.m.Tree/sample/sap.m.sample.TreeSelection (status: checked - verified in a running system)
+" @origin sap.m.sample.TreeSelection - https://sdk.openui5.org/entity/sap.m.Tree/sample/sap.m.sample.TreeSelection (evidence: live 2026-11-15 - part of a collective run)
 CLASS /z2ui5/cl_smpc_app_437 DEFINITION PUBLIC.
 
   PUBLIC SECTION.

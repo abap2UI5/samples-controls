@@ -1,6 +1,6 @@
 " @keywords image sap.m imageerrorwithillustration verticallayout grid vbox button flexitemdata illustratedmessage
 " @summary Handle errors using the sap.m.IllustratedMessage with the error event.
-" @origin sap.m.sample.ImageErrorWithIllustration - https://sdk.openui5.org/entity/sap.m.Image/sample/sap.m.sample.ImageErrorWithIllustration (status: checked - verified in a running system)
+" @origin sap.m.sample.ImageErrorWithIllustration - https://sdk.openui5.org/entity/sap.m.Image/sample/sap.m.sample.ImageErrorWithIllustration (evidence: live 2026-08-02 - run in a system; code changed since)
 CLASS /z2ui5/cl_smpc_app_279 DEFINITION PUBLIC.
 
   PUBLIC SECTION.

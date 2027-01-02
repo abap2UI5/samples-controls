@@ -1,6 +1,6 @@
 " @keywords avatar sap.m avataractivestate popover list standardlistitem messagestrip
 " @summary This sample demonstrates toggling of Avatar Active state, when a User menu is opened/closed.
-" @origin sap.m.sample.AvatarActiveState - https://sdk.openui5.org/entity/sap.m.Avatar/sample/sap.m.sample.AvatarActiveState (status: checked - verified in a running system)
+" @origin sap.m.sample.AvatarActiveState - https://sdk.openui5.org/entity/sap.m.Avatar/sample/sap.m.sample.AvatarActiveState (evidence: live 2026-11-15 - part of a collective run)
 CLASS /z2ui5/cl_smpc_app_625 DEFINITION PUBLIC.
 
   PUBLIC SECTION.

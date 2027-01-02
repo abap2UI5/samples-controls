@@ -1,6 +1,6 @@
 " @keywords quickview quick sap.m quickviewnavorigin button quickviewpage avatar quickviewgroup quickviewgroupelement
 " @summary QuickView using navOrigin parameter when navigating.
-" @origin sap.m.sample.QuickViewNavOrigin - https://sdk.openui5.org/entity/sap.m.QuickView/sample/sap.m.sample.QuickViewNavOrigin (status: checked - verified in a running system)
+" @origin sap.m.sample.QuickViewNavOrigin - https://sdk.openui5.org/entity/sap.m.QuickView/sample/sap.m.sample.QuickViewNavOrigin (evidence: live 2026-11-15 - part of a collective run)
 CLASS /z2ui5/cl_smpc_app_532 DEFINITION PUBLIC.
 
   PUBLIC SECTION.

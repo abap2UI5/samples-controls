@@ -1,6 +1,6 @@
 " @keywords table sap.m tableverticalalignment overflowtoolbar title column text columnlistitem objectidentifier input objectnumber
 " @summary This is a good example of how to vertically align different elements within a Table's ColumnListItem row template.
-" @origin sap.m.sample.TableVerticalAlignment - https://sdk.openui5.org/entity/sap.m.Table/sample/sap.m.sample.TableVerticalAlignment (status: checked - verified in a running system)
+" @origin sap.m.sample.TableVerticalAlignment - https://sdk.openui5.org/entity/sap.m.Table/sample/sap.m.sample.TableVerticalAlignment (evidence: live 2026-11-15 - part of a collective run)
 CLASS /z2ui5/cl_smpc_app_576 DEFINITION PUBLIC.
 
   PUBLIC SECTION.

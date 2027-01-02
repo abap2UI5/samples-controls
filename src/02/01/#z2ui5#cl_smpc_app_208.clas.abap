@@ -1,6 +1,6 @@
 " @keywords standardlistitem standard list item sap.m standardlistiteminfo
 " @summary This list item offers a standardized user interface for list content with title and info.
-" @origin sap.m.sample.StandardListItemInfo - https://sdk.openui5.org/entity/sap.m.StandardListItem/sample/sap.m.sample.StandardListItemInfo (status: checked - verified in a running system)
+" @origin sap.m.sample.StandardListItemInfo - https://sdk.openui5.org/entity/sap.m.StandardListItem/sample/sap.m.sample.StandardListItemInfo (evidence: live 2026-11-15 - part of a collective run; code changed since)
 CLASS /z2ui5/cl_smpc_app_208 DEFINITION PUBLIC.
 
   PUBLIC SECTION.
@@ -11,6 +11,7 @@ CLASS /z2ui5/cl_smpc_app_208 DEFINITION PUBLIC.
         name      TYPE string,
         status    TYPE string,
         infostate TYPE string,
+        infoicon  TYPE string,
       END OF ty_s_product.
     DATA t_products TYPE STANDARD TABLE OF ty_s_product WITH DEFAULT KEY.
 
@@ -56,8 +57,9 @@ CLASS /z2ui5/cl_smpc_app_208 IMPLEMENTATION.
                 )->tag( `StandardListItem`
                     )->a( n = `title`     v = `{NAME}`
                     )->a( n = `info`      v = `{STATUS}`
-                    " infoState is derived from Status in ABAP (thin frontend) - see the sidecar
-                    )->a( n = `infoState` v = `{INFOSTATE}` ).
+                    " infoState and infoIcon are derived from Status in ABAP (thin frontend) - see the sidecar
+                    )->a( n = `infoState` v = `{INFOSTATE}`
+                    )->a( n = `infoIcon`  v = `{INFOICON}` ).
 
     client->view_display( view->stringify( ) ).
 
@@ -73,6 +75,7 @@ CLASS /z2ui5/cl_smpc_app_208 IMPLEMENTATION.
     DATA temp3 LIKE LINE OF t_products.
     DATA product LIKE REF TO temp3.
       DATA temp4 TYPE /z2ui5/cl_smpc_app_208=>ty_s_product-infostate.
+      DATA temp5 TYPE /z2ui5/cl_smpc_app_208=>ty_s_product-infoicon.
     CLEAR temp1.
     temp2-name = `Notebook Basic 15`.
     temp2-status = `Available`.
@@ -445,9 +448,9 @@ CLASS /z2ui5/cl_smpc_app_208 IMPLEMENTATION.
     INSERT temp2 INTO TABLE temp1.
     t_products = temp1.
 
-    " the original's '.formatter.status' maps Status -> a ValueState in the
-    " frontend; abap2UI5 is a thin frontend, so the info state is derived here
-    " in the backend and bound directly (infoState="{INFOSTATE}")
+    " the original's '.formatter.status' and '.formatter.statusIcon' map Status to
+    " a ValueState and an icon in the frontend; abap2UI5 is a thin frontend, so
+    " both are derived here in the backend and bound directly
     LOOP AT t_products REFERENCE INTO product.
       CASE product->status.
         WHEN `Available`.
@@ -460,6 +463,15 @@ CLASS /z2ui5/cl_smpc_app_208 IMPLEMENTATION.
           temp4 = `None`.
       ENDCASE.
       product->infostate = temp4.
+      CASE product->status.
+        WHEN `Available`.
+          temp5 = `sap-icon://accept`.
+        WHEN `Out of Stock`.
+          temp5 = `sap-icon://alert`.
+        WHEN `Discontinued`.
+          temp5 = `sap-icon://decline`.
+      ENDCASE.
+      product->infoicon  = temp5.
     ENDLOOP.
 
   ENDMETHOD.

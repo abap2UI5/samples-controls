@@ -1,6 +1,6 @@
 " @keywords viewsettingsdialog settings dialog sap.m sort group filter viewsettingsitem viewsettingsfilteritem verticallayout button
 " @summary The View Settings Dialog is a standard UI pattern for specifying sorting, grouping and filtering.
-" @origin sap.m.sample.ViewSettingsDialog - https://sdk.openui5.org/entity/sap.m.ViewSettingsDialog/sample/sap.m.sample.ViewSettingsDialog (status: reviewed - read against the original, not run)
+" @origin sap.m.sample.ViewSettingsDialog - https://sdk.openui5.org/entity/sap.m.ViewSettingsDialog/sample/sap.m.sample.ViewSettingsDialog (evidence: live 2026-11-15 - part of a collective run)
 CLASS /z2ui5/cl_smpc_app_098 DEFINITION PUBLIC.
 
   PUBLIC SECTION.

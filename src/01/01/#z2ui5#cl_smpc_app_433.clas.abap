@@ -1,6 +1,6 @@
 " @keywords containerpadding container padding sap.ui.core containerpaddingandmargin messagestrip scrollcontainer horizontallayout image flexitemdata
 " @summary By combining the margin and padding concepts you can flexibly design your application layout without having to write any custom CSS.
-" @origin sap.m.sample.ContainerPaddingAndMargin - https://sdk.openui5.org/entity/sap.ui.core.ContainerPadding/sample/sap.m.sample.ContainerPaddingAndMargin (status: checked - verified in a running system)
+" @origin sap.m.sample.ContainerPaddingAndMargin - https://sdk.openui5.org/entity/sap.ui.core.ContainerPadding/sample/sap.m.sample.ContainerPaddingAndMargin (evidence: live 2026-11-15 - part of a collective run)
 CLASS /z2ui5/cl_smpc_app_433 DEFINITION PUBLIC.
 
   PUBLIC SECTION.

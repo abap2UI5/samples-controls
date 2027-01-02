@@ -1,6 +1,6 @@
 " @keywords form sap.ui.layout.form form354widedual bar button vbox title responsivegridlayout formcontainer formelement text input
 " @summary Form with two groups with long labels and fields in a fullscreen app.
-" @origin sap.ui.layout.sample.Form354wideDual - https://sdk.openui5.org/entity/sap.ui.layout.form.Form/sample/sap.ui.layout.sample.Form354wideDual (status: checked - verified in a running system)
+" @origin sap.ui.layout.sample.Form354wideDual - https://sdk.openui5.org/entity/sap.ui.layout.form.Form/sample/sap.ui.layout.sample.Form354wideDual (evidence: live 2026-11-15 - part of a collective run)
 CLASS /z2ui5/cl_smpc_app_314 DEFINITION PUBLIC.
 
   PUBLIC SECTION.

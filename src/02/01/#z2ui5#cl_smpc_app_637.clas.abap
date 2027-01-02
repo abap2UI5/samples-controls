@@ -1,6 +1,6 @@
 " @keywords illustratedmessage illustrated message sap.m illustratedmessageinpagewithuri simpleform label columnelementdata switch text select item
 " @summary The available illustrations are from the default illustration set with the use of the 'src' property.
-" @origin sap.m.sample.IllustratedMessageInPageWithURI - https://sdk.openui5.org/entity/sap.m.IllustratedMessage/sample/sap.m.sample.IllustratedMessageInPageWithURI (status: checked - verified in a running system)
+" @origin sap.m.sample.IllustratedMessageInPageWithURI - https://sdk.openui5.org/entity/sap.m.IllustratedMessage/sample/sap.m.sample.IllustratedMessageInPageWithURI (evidence: live 2026-11-15 - part of a collective run)
 CLASS /z2ui5/cl_smpc_app_637 DEFINITION PUBLIC.
 
   PUBLIC SECTION.

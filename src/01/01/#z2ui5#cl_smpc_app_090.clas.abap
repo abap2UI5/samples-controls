@@ -1,6 +1,6 @@
 " @keywords searchfield search field sap.m inside dialog verticallayout button toolbar text
 " @summary Use a Search Field inside a Dialog.
-" @origin sap.m.sample.DialogSearch - https://sdk.openui5.org/entity/sap.m.SearchField/sample/sap.m.sample.DialogSearch (status: checked - verified in a running system)
+" @origin sap.m.sample.DialogSearch - https://sdk.openui5.org/entity/sap.m.SearchField/sample/sap.m.sample.DialogSearch (evidence: live 2026-11-15 - part of a collective run)
 CLASS /z2ui5/cl_smpc_app_090 DEFINITION PUBLIC.
 
   PUBLIC SECTION.

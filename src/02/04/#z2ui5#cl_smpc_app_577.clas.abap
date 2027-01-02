@@ -1,6 +1,6 @@
 " @keywords flexiblecolumnlayout flexible column layout sap.f flexiblecolumnlayoutcolumnresize objectpagelayout objectpagedynamicheadertitle title objectpagesection objectpagesubsection button
 " @summary FlexibleColumnLayout where the app programmatically scrolls to some item within the newly navigated column, once the column is fully resized
-" @origin sap.f.sample.FlexibleColumnLayoutColumnResize - https://sdk.openui5.org/entity/sap.f.FlexibleColumnLayout/sample/sap.f.sample.FlexibleColumnLayoutColumnResize (status: checked - verified in a running system)
+" @origin sap.f.sample.FlexibleColumnLayoutColumnResize - https://sdk.openui5.org/entity/sap.f.FlexibleColumnLayout/sample/sap.f.sample.FlexibleColumnLayoutColumnResize (evidence: live 2026-11-15 - part of a collective run; code changed since)
 CLASS /z2ui5/cl_smpc_app_577 DEFINITION PUBLIC.
 
   PUBLIC SECTION.
@@ -30,7 +30,7 @@ CLASS /z2ui5/cl_smpc_app_577 DEFINITION PUBLIC.
     METHODS section_select.
     METHODS on_event.
     METHODS hash_apply IMPORTING hash TYPE string.
-    METHODS hash_push IMPORTING check_replace TYPE abap_bool OPTIONAL.
+    METHODS hash_push.
     METHODS model_init.
 
   PRIVATE SECTION.
@@ -62,9 +62,8 @@ CLASS /z2ui5/cl_smpc_app_577 IMPLEMENTATION.
     " state simply re-derives it
     DATA hash TYPE /z2ui5/if_client=>ty_s_get-s_config-hash.
     DATA view TYPE REF TO /z2ui5/cl_ui5_view_builder.
-    DATA temp1 TYPE string_table.
     DATA fcl TYPE REF TO /z2ui5/cl_ui5_view_builder.
-    DATA temp3 TYPE string_table.
+    DATA temp1 TYPE string_table.
     hash = client->get( )-s_config-hash.
     IF hash IS NOT INITIAL AND hash <> `#`.
       hash_apply( hash ).
@@ -72,9 +71,6 @@ CLASS /z2ui5/cl_smpc_app_577 IMPLEMENTATION.
 
     view = /z2ui5/cl_ui5_view_builder=>factory( ).
 
-    CLEAR temp1.
-    INSERT `${$parameters>/isNavigationArrow}` INTO TABLE temp1.
-    INSERT `${$parameters>/layout}` INTO TABLE temp1.
     fcl = view->ele( n = `View` ns = `mvc`
         )->a( n = `height`     v = `100%`
         )->a( n = `xmlns`      v = `sap.m`
@@ -92,10 +88,6 @@ CLASS /z2ui5/cl_smpc_app_577 IMPLEMENTATION.
             " List.controller attaches columnResize on the FCL: once the begin
             " column is back to full width the indexed section is re-selected
             )->a( n = `columnResize`                 v = client->_event( val = `COLUMN_RESIZE` arg = `${$parameters>/beginColumn}` )
-            " the original wires stateChange to onStateChanged: only a layout
-            " change by a NAVIGATION ARROW replace-navTo's the URL - the flag
-            " and the new layout travel with the event, the backend guards on it
-            )->a( n = `stateChange`                  v = client->_event( val = `STATE_CHANGED` t_arg = temp1 )
             )->a( n = `layout`                       v = client->_bind( layout ) ).
 
     " List.view.xml - the ObjectPage whose sections come from the model.
@@ -187,7 +179,7 @@ CLASS /z2ui5/cl_smpc_app_577 IMPLEMENTATION.
                                 )->a( n = `title` v = `Location`
                                 )->a( n = `text`  v = `Warehouse A`
                             )->tag( `ObjectAttribute`
-                                )->a( n = `title` v = `Halway`
+                                )->a( n = `title` v = `Hallway`
                                 )->a( n = `text`  v = `23L`
                             )->tag( `ObjectAttribute`
                                 )->a( n = `title` v = `Rack`
@@ -221,10 +213,10 @@ CLASS /z2ui5/cl_smpc_app_577 IMPLEMENTATION.
     " the manifest patterns spell it, and a hash change the app did not
     " write (browser Back/Forward, a manual edit) round-trips as
     " HASH_CHANGED. Re-asserted per render - it dies with an app switch
-    CLEAR temp3.
-    INSERT `HASH_CHANGED` INTO TABLE temp3.
+    CLEAR temp1.
+    INSERT `HASH_CHANGED` INTO TABLE temp1.
     client->follow_up_action( val   = client->cs_event-hash_attach_changed
-                              t_arg = temp3 ).
+                              t_arg = temp1 ).
 
     " _onListMatched on the first rendering: a deep link '#/3' selects the
     " indexed section. A rebuilt ObjectPage is back on its first section while
@@ -243,15 +235,15 @@ CLASS /z2ui5/cl_smpc_app_577 IMPLEMENTATION.
     " sections are runtime clones, addressed positionally as an aggregation
     " item - <id>/<aggregation>/<index>, resolved on the client where the ids
     " are known
-    DATA temp5 TYPE string_table.
-    DATA temp1 LIKE LINE OF temp5.
-    CLEAR temp5.
-    INSERT `ObjectPageLayout` INTO TABLE temp5.
-    INSERT `setSelectedSection` INTO TABLE temp5.
+    DATA temp3 TYPE string_table.
+    DATA temp1 LIKE LINE OF temp3.
+    CLEAR temp3.
+    INSERT `ObjectPageLayout` INTO TABLE temp3.
+    INSERT `setSelectedSection` INTO TABLE temp3.
     temp1 = |ObjectPageLayout/sections/{ section_ix }|.
-    INSERT temp1 INTO TABLE temp5.
+    INSERT temp1 INTO TABLE temp3.
     client->follow_up_action( val   = client->cs_event-control_by_id
-                              t_arg = temp5 ).
+                              t_arg = temp3 ).
 
   ENDMETHOD.
 
@@ -296,16 +288,6 @@ CLASS /z2ui5/cl_smpc_app_577 IMPLEMENTATION.
           section_select( ).
         ENDIF.
 
-      WHEN `STATE_CHANGED`.
-        " onStateChanged: the layout is a two-way binding, so the model
-        " already carries the value this event reports - but when a
-        " NAVIGATION ARROW changed it, the original replace-navTo's the
-        " URL: same route, new layout, no new history entry
-        IF client->get_event_arg( ) = abap_true.
-          layout = client->get_event_arg( 2 ).
-          hash_push( abap_true ).
-        ENDIF.
-
       WHEN `HASH_CHANGED`.
         " browser Back/Forward (or a manual edit) moved the app-owned hash -
         " the router's routeMatched: derive route, section index and layout
@@ -326,13 +308,13 @@ CLASS /z2ui5/cl_smpc_app_577 IMPLEMENTATION.
     " INDEX), 'detail/{layout}'
     DATA path LIKE hash.
     DATA t_seg TYPE STANDARD TABLE OF string WITH DEFAULT KEY.
+    DATA temp5 TYPE string.
+    DATA temp6 TYPE string.
+    DATA seg1 LIKE temp5.
     DATA temp7 TYPE string.
     DATA temp8 TYPE string.
-    DATA seg1 LIKE temp7.
-    DATA temp9 TYPE string.
-    DATA temp10 TYPE string.
-    DATA seg2 LIKE temp9.
-        DATA temp11 TYPE string.
+    DATA seg2 LIKE temp7.
+        DATA temp9 TYPE string.
     path = hash.
     IF path CS `#`.
       path = substring_after( val = path sub = `#` ).
@@ -341,18 +323,18 @@ CLASS /z2ui5/cl_smpc_app_577 IMPLEMENTATION.
     SPLIT path AT `/` INTO TABLE t_seg.
     DELETE t_seg WHERE table_line IS INITIAL.
 
+    CLEAR temp5.
+    READ TABLE t_seg INTO temp6 INDEX 1.
+    IF sy-subrc = 0.
+      temp5 = temp6.
+    ENDIF.
+    seg1 = temp5.
     CLEAR temp7.
-    READ TABLE t_seg INTO temp8 INDEX 1.
+    READ TABLE t_seg INTO temp8 INDEX 2.
     IF sy-subrc = 0.
       temp7 = temp8.
     ENDIF.
-    seg1 = temp7.
-    CLEAR temp9.
-    READ TABLE t_seg INTO temp10 INDEX 2.
-    IF sy-subrc = 0.
-      temp9 = temp10.
-    ENDIF.
-    seg2 = temp9.
+    seg2 = temp7.
 
     CASE seg1.
       WHEN ``.
@@ -363,11 +345,11 @@ CLASS /z2ui5/cl_smpc_app_577 IMPLEMENTATION.
       WHEN `detail`.
         route  = `detail`.
         IF seg2 IS NOT INITIAL.
-          temp11 = seg2.
+          temp9 = seg2.
         ELSE.
-          temp11 = `MidColumnFullScreen`.
+          temp9 = `MidColumnFullScreen`.
         ENDIF.
-        layout = temp11.
+        layout = temp9.
 
       WHEN OTHERS.
         " the single-segment ':section:' list route, e.g. '#/3'
@@ -402,13 +384,7 @@ CLASS /z2ui5/cl_smpc_app_577 IMPLEMENTATION.
         ENDIF.
     ENDCASE.
 
-    " a NAVIGATION ARROW rewrites the URL in place (the original's
-    " replace-navTo) - everything else is a real, pushed history entry
-    IF check_replace = abap_true.
-      client->hash_replace( hash ).
-    ELSE.
-      client->hash_set( hash ).
-    ENDIF.
+    client->hash_set( hash ).
 
   ENDMETHOD.
 
@@ -416,46 +392,46 @@ CLASS /z2ui5/cl_smpc_app_577 IMPLEMENTATION.
   METHOD model_init.
 
     " webapp/data/sections.json - the twelve sections
-    DATA temp12 TYPE /z2ui5/cl_smpc_app_577=>ty_t_section.
-    DATA temp13 LIKE LINE OF temp12.
-    CLEAR temp12.
-    temp13-tablename = `Navigate to section 0`.
-    temp13-sectionname = `Section 0`.
-    INSERT temp13 INTO TABLE temp12.
-    temp13-tablename = `Navigate to section 1`.
-    temp13-sectionname = `Section 1`.
-    INSERT temp13 INTO TABLE temp12.
-    temp13-tablename = `Navigate to section 2`.
-    temp13-sectionname = `Section 2`.
-    INSERT temp13 INTO TABLE temp12.
-    temp13-tablename = `Navigate to section 3`.
-    temp13-sectionname = `Section 3`.
-    INSERT temp13 INTO TABLE temp12.
-    temp13-tablename = `Navigate to section 4`.
-    temp13-sectionname = `Section 4`.
-    INSERT temp13 INTO TABLE temp12.
-    temp13-tablename = `Navigate to section 5`.
-    temp13-sectionname = `Section 5`.
-    INSERT temp13 INTO TABLE temp12.
-    temp13-tablename = `Navigate to section 6`.
-    temp13-sectionname = `Section 6`.
-    INSERT temp13 INTO TABLE temp12.
-    temp13-tablename = `Navigate to section 7`.
-    temp13-sectionname = `Section 7`.
-    INSERT temp13 INTO TABLE temp12.
-    temp13-tablename = `Navigate to section 8`.
-    temp13-sectionname = `Section 8`.
-    INSERT temp13 INTO TABLE temp12.
-    temp13-tablename = `Navigate to section 9`.
-    temp13-sectionname = `Section 9`.
-    INSERT temp13 INTO TABLE temp12.
-    temp13-tablename = `Navigate to section 10`.
-    temp13-sectionname = `Section 10`.
-    INSERT temp13 INTO TABLE temp12.
-    temp13-tablename = `Navigate to section 11`.
-    temp13-sectionname = `Section 11`.
-    INSERT temp13 INTO TABLE temp12.
-    t_sections = temp12.
+    DATA temp10 TYPE /z2ui5/cl_smpc_app_577=>ty_t_section.
+    DATA temp11 LIKE LINE OF temp10.
+    CLEAR temp10.
+    temp11-tablename = `Navigate to section 0`.
+    temp11-sectionname = `Section 0`.
+    INSERT temp11 INTO TABLE temp10.
+    temp11-tablename = `Navigate to section 1`.
+    temp11-sectionname = `Section 1`.
+    INSERT temp11 INTO TABLE temp10.
+    temp11-tablename = `Navigate to section 2`.
+    temp11-sectionname = `Section 2`.
+    INSERT temp11 INTO TABLE temp10.
+    temp11-tablename = `Navigate to section 3`.
+    temp11-sectionname = `Section 3`.
+    INSERT temp11 INTO TABLE temp10.
+    temp11-tablename = `Navigate to section 4`.
+    temp11-sectionname = `Section 4`.
+    INSERT temp11 INTO TABLE temp10.
+    temp11-tablename = `Navigate to section 5`.
+    temp11-sectionname = `Section 5`.
+    INSERT temp11 INTO TABLE temp10.
+    temp11-tablename = `Navigate to section 6`.
+    temp11-sectionname = `Section 6`.
+    INSERT temp11 INTO TABLE temp10.
+    temp11-tablename = `Navigate to section 7`.
+    temp11-sectionname = `Section 7`.
+    INSERT temp11 INTO TABLE temp10.
+    temp11-tablename = `Navigate to section 8`.
+    temp11-sectionname = `Section 8`.
+    INSERT temp11 INTO TABLE temp10.
+    temp11-tablename = `Navigate to section 9`.
+    temp11-sectionname = `Section 9`.
+    INSERT temp11 INTO TABLE temp10.
+    temp11-tablename = `Navigate to section 10`.
+    temp11-sectionname = `Section 10`.
+    INSERT temp11 INTO TABLE temp10.
+    temp11-tablename = `Navigate to section 11`.
+    temp11-sectionname = `Section 11`.
+    INSERT temp11 INTO TABLE temp10.
+    t_sections = temp10.
 
   ENDMETHOD.
 

@@ -1,6 +1,6 @@
 " @keywords blocklayout block layout sap.ui.layout blocklayoutcustombackgroundpercell html blocklayoutcell text vbox label input textarea
 " @summary Block Layout in which all cells use different background color set and different shade.
-" @origin sap.ui.layout.sample.BlockLayoutCustomBackgroundPerCell - https://sdk.openui5.org/entity/sap.ui.layout.BlockLayout/sample/sap.ui.layout.sample.BlockLayoutCustomBackgroundPerCell (status: checked - verified in a running system)
+" @origin sap.ui.layout.sample.BlockLayoutCustomBackgroundPerCell - https://sdk.openui5.org/entity/sap.ui.layout.BlockLayout/sample/sap.ui.layout.sample.BlockLayoutCustomBackgroundPerCell (evidence: live 2026-11-15 - part of a collective run)
 CLASS /z2ui5/cl_smpc_app_343 DEFINITION PUBLIC.
 
   PUBLIC SECTION.

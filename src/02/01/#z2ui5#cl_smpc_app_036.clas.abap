@@ -1,6 +1,6 @@
 " @keywords messagebox message box sap.m shows set initial focus verticallayout text button
 " @summary Shows how to set initial focus to MessageBox button.
-" @origin sap.m.sample.MessageBoxInitialFocus - https://sdk.openui5.org/entity/sap.m.MessageBox/sample/sap.m.sample.MessageBoxInitialFocus (status: checked - verified in a running system)
+" @origin sap.m.sample.MessageBoxInitialFocus - https://sdk.openui5.org/entity/sap.m.MessageBox/sample/sap.m.sample.MessageBoxInitialFocus (evidence: live 2026-11-15 - part of a collective run)
 CLASS /z2ui5/cl_smpc_app_036 DEFINITION PUBLIC.
 
   PUBLIC SECTION.

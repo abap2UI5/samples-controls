@@ -1,6 +1,6 @@
 " @keywords table sap.ui.table menus menu menuitem overflowtoolbar title toolbarspacer togglebutton column label text
 " @summary Example which focuses the handling of the table related Menus
-" @origin sap.ui.table.sample.Menus - https://sdk.openui5.org/entity/sap.ui.table.Table/sample/sap.ui.table.sample.Menus (status: checked - verified in a running system)
+" @origin sap.ui.table.sample.Menus - https://sdk.openui5.org/entity/sap.ui.table.Table/sample/sap.ui.table.sample.Menus (evidence: live 2026-11-15 - part of a collective run)
 CLASS /z2ui5/cl_smpc_app_355 DEFINITION PUBLIC.
 
   PUBLIC SECTION.

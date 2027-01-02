@@ -1,6 +1,6 @@
 " @keywords flexbox flex box sap.m flexboxcols html verticallayout text flexitemdata
 " @summary You can create balanced areas with Flex Box, such as these columns with equal height regardless of content.
-" @origin sap.m.sample.FlexBoxCols - https://sdk.openui5.org/entity/sap.m.FlexBox/sample/sap.m.sample.FlexBoxCols (status: checked - verified in a running system)
+" @origin sap.m.sample.FlexBoxCols - https://sdk.openui5.org/entity/sap.m.FlexBox/sample/sap.m.sample.FlexBoxCols (evidence: live 2026-11-15 - part of a collective run)
 CLASS /z2ui5/cl_smpc_app_426 DEFINITION PUBLIC.
 
   PUBLIC SECTION.

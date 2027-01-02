@@ -1,6 +1,6 @@
 " @keywords select sap.m select2columns title hbox label slider switch text listitem
 " @summary Use the select dropdown list with two columns layout if you need to display additional information to your options, like e.g. currencies to countries or abbreviations to systems.
-" @origin sap.m.sample.Select2Columns - https://sdk.openui5.org/entity/sap.m.Select/sample/sap.m.sample.Select2Columns (status: checked - verified in a running system)
+" @origin sap.m.sample.Select2Columns - https://sdk.openui5.org/entity/sap.m.Select/sample/sap.m.sample.Select2Columns (evidence: live 2026-11-15 - part of a collective run)
 CLASS /z2ui5/cl_smpc_app_608 DEFINITION PUBLIC.
 
   PUBLIC SECTION.

@@ -1,6 +1,6 @@
 " @keywords gridcontainer grid container sap.f scrollcontainer togglebutton panel hbox label switch text gridcontainersettings
 " @summary This sample represents the general usage of GridContainer.
-" @origin sap.f.sample.GridContainer - https://sdk.openui5.org/entity/sap.f.GridContainer/sample/sap.f.sample.GridContainer (status: checked - verified in a running system)
+" @origin sap.f.sample.GridContainer - https://sdk.openui5.org/entity/sap.f.GridContainer/sample/sap.f.sample.GridContainer (evidence: live 2026-11-15 - part of a collective run)
 CLASS /z2ui5/cl_smpc_app_168 DEFINITION PUBLIC.
 
   PUBLIC SECTION.

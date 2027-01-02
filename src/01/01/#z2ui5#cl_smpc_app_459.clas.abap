@@ -1,6 +1,6 @@
 " @keywords multicombobox multi combo box sap.m multicomboboxdefaultfiltering verticallayout label item
 " @summary The default filtering is 'starts with per term', which filters by the beginning of every word in every column.
-" @origin sap.m.sample.MultiComboBoxDefaultFiltering - https://sdk.openui5.org/entity/sap.m.MultiComboBox/sample/sap.m.sample.MultiComboBoxDefaultFiltering (status: checked - verified in a running system)
+" @origin sap.m.sample.MultiComboBoxDefaultFiltering - https://sdk.openui5.org/entity/sap.m.MultiComboBox/sample/sap.m.sample.MultiComboBoxDefaultFiltering (evidence: live 2026-11-15 - part of a collective run)
 CLASS /z2ui5/cl_smpc_app_459 DEFINITION PUBLIC.
 
   PUBLIC SECTION.

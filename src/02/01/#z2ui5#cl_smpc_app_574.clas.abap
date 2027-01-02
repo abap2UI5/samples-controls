@@ -1,6 +1,6 @@
 " @keywords table sap.m tablemultiselectmode overflowtoolbar title toolbarspacer searchfield label switch combobox item button
 " @summary This example demonstrates the different multi-selection modes if the table is configured with MultiToggle mode and the sap.m.table.Title control.
-" @origin sap.m.sample.TableMultiSelectMode - https://sdk.openui5.org/entity/sap.m.Table/sample/sap.m.sample.TableMultiSelectMode (status: checked - verified in a running system)
+" @origin sap.m.sample.TableMultiSelectMode - https://sdk.openui5.org/entity/sap.m.Table/sample/sap.m.sample.TableMultiSelectMode (evidence: live 2026-11-15 - part of a collective run; code changed since)
 CLASS /z2ui5/cl_smpc_app_574 DEFINITION PUBLIC.
 
   PUBLIC SECTION.
@@ -33,8 +33,10 @@ CLASS /z2ui5/cl_smpc_app_574 DEFINITION PUBLIC.
     DATA client      TYPE REF TO /z2ui5/if_client.
     DATA t_products  TYPE ty_t_product.
     DATA new_counter TYPE i.
+    DATA query       TYPE string.
 
     METHODS view_display.
+    METHODS rows_filter.
     METHODS counts_refresh.
     METHODS on_event.
     METHODS model_init.
@@ -83,8 +85,8 @@ CLASS /z2ui5/cl_smpc_app_574 IMPLEMENTATION.
             " onItemActionPress deletes the row the action was fired on; the event
             " ships the list item, so its ProductId travels with it
             )->a( n = `itemActionPress`    v = client->_event( val = `ITEM_ACTION` arg = `${$parameters>/listItem}.getBindingContext().getProperty('PRODUCTID')` )
-            " onSelectionChange of the ComboBox calls setMultiSelectionMode - see
-            " the sidecar; the real property is multiSelectMode and it is bindable
+            " onSelectionChange of the ComboBox calls setMultiSelectMode with the
+            " selected key; the property is bindable, so both share one field
             )->a( n = `multiSelectMode`    v = client->_bind( select_mode )
 
             )->ele( `headerToolbar`
@@ -197,48 +199,75 @@ CLASS /z2ui5/cl_smpc_app_574 IMPLEMENTATION.
   ENDMETHOD.
 
 
+  METHOD rows_filter.
+
+    FIELD-SYMBOLS <product> TYPE ty_s_product.
+
+    " the filter set on the original's items binding: it stays in force until
+    " the next search, and the table remembers which rows were selected
+    DATA row LIKE LINE OF t_rows.
+    DATA temp1 TYPE /z2ui5/cl_smpc_app_574=>ty_t_product.
+    DATA product LIKE LINE OF t_products.
+    LOOP AT t_rows INTO row.
+      UNASSIGN <product>.
+      READ TABLE t_products WITH KEY productid = row-productid ASSIGNING <product>.
+      IF <product> IS ASSIGNED.
+        <product>-selected = row-selected.
+      ENDIF.
+    ENDLOOP.
+
+    CLEAR temp1.
+    t_rows = temp1.
+    LOOP AT t_products INTO product.
+      IF query IS INITIAL OR to_upper( product-name ) CS query
+          OR to_upper( product-suppliername ) CS query OR to_upper( product-productid ) CS query.
+        INSERT product INTO TABLE t_rows.
+      ENDIF.
+    ENDLOOP.
+    counts_refresh( ).
+
+  ENDMETHOD.
+
+
   METHOD counts_refresh.
 
     " _updateTotalCount / _updateSelectedCount read the binding and the selection;
     " the backend holds both, so it counts them here
-    DATA temp1 TYPE i.
     DATA temp2 TYPE i.
+    DATA temp3 TYPE i.
     DATA n TYPE i.
     DATA row LIKE LINE OF t_rows.
-      DATA temp3 TYPE i.
+      DATA temp1 TYPE i.
     IF show_total = abap_true.
-      temp1 = lines( t_rows ).
+      temp2 = lines( t_rows ).
     ELSE.
-      temp1 = -1.
+      temp2 = -1.
     ENDIF.
-    totalcount = temp1.
+    totalcount = temp2.
     n = 0.
     LOOP AT t_rows INTO row.
       IF row-selected = abap_true.
-        temp3 = n + 1.
+        temp1 = n + 1.
       ELSE.
-        temp3 = n.
+        temp1 = n.
       ENDIF.
-      n = temp3.
+      n = temp1.
     ENDLOOP.
-    temp2 = n.
-    selectedcount = temp2.
+    temp3 = n.
+    selectedcount = temp3.
 
   ENDMETHOD.
 
 
   METHOD on_event.
-        DATA query TYPE string.
-          DATA temp3 TYPE /z2ui5/cl_smpc_app_574=>ty_t_product.
-          DATA product LIKE LINE OF t_products.
         DATA del_id TYPE string.
         DATA temp4 LIKE LINE OF t_rows.
         DATA row LIKE REF TO temp4.
         DATA temp5 TYPE string_table.
         DATA suppliers LIKE temp5.
         DATA temp7 TYPE ty_s_product.
-        FIELD-SYMBOLS <temp4> LIKE LINE OF suppliers.
-        DATA temp6 LIKE sy-tabix.
+        FIELD-SYMBOLS <temp2> LIKE LINE OF suppliers.
+        DATA temp3 LIKE sy-tabix.
         DATA new_row LIKE temp7.
 
     CASE client->get_event( ).
@@ -252,19 +281,7 @@ CLASS /z2ui5/cl_smpc_app_574 IMPLEMENTATION.
       WHEN `SEARCH`.
         " onSearch filters Name, SupplierName and ProductId with an OR filter
         query = to_upper( client->get_event_arg( ) ).
-        IF query IS INITIAL.
-          t_rows = t_products.
-        ELSE.
-          CLEAR temp3.
-          t_rows = temp3.
-          LOOP AT t_products INTO product.
-            IF to_upper( product-name ) CS query
-                OR to_upper( product-suppliername ) CS query OR to_upper( product-productid ) CS query.
-              INSERT product INTO TABLE t_rows.
-            ENDIF.
-          ENDLOOP.
-        ENDIF.
-        counts_refresh( ).
+        rows_filter( ).
 
       WHEN `ITEM_ACTION`.
         " onItemActionPress deletes the row, clears the selection and toasts
@@ -289,21 +306,20 @@ CLASS /z2ui5/cl_smpc_app_574 IMPLEMENTATION.
         CLEAR temp7.
         temp7-productid = |PRD-{ new_counter }|.
         temp7-name = |Product { new_counter }|.
-        temp6 = sy-tabix.
-        READ TABLE suppliers INDEX ( new_counter - 1 ) MOD 3 + 1 ASSIGNING <temp4>.
-        sy-tabix = temp6.
+        temp3 = sy-tabix.
+        READ TABLE suppliers INDEX ( new_counter - 1 ) MOD 3 + 1 ASSIGNING <temp2>.
+        sy-tabix = temp3.
         IF sy-subrc <> 0.
           ASSERT 1 = 0.
         ENDIF.
-        temp7-suppliername = <temp4>.
+        temp7-suppliername = <temp2>.
         temp7-width = |{ 10 + new_counter MOD 50 }|.
         temp7-depth = |{ 10 + new_counter MOD 50 }|.
         temp7-height = |{ 10 + new_counter MOD 50 }|.
         temp7-dimunit = `cm`.
         new_row = temp7.
         INSERT new_row INTO TABLE t_products.
-        INSERT new_row INTO TABLE t_rows.
-        counts_refresh( ).
+        rows_filter( ).
         client->message_toast_display( |New product added: { new_row-name }| ).
 
     ENDCASE.

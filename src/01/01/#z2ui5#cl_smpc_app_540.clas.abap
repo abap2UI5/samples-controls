@@ -1,6 +1,6 @@
 " @keywords planningcalendar planning calendar sap.m planningcalendarminmax vbox title planningcalendarrow calendarappointment
 " @summary PlanningCalendar with min. date 2000-01-01 and max. date 2050-12-31
-" @origin sap.m.sample.PlanningCalendarMinMax - https://sdk.openui5.org/entity/sap.m.PlanningCalendar/sample/sap.m.sample.PlanningCalendarMinMax (status: checked - verified in a running system)
+" @origin sap.m.sample.PlanningCalendarMinMax - https://sdk.openui5.org/entity/sap.m.PlanningCalendar/sample/sap.m.sample.PlanningCalendarMinMax (evidence: live 2026-11-15 - part of a collective run; code changed since)
 CLASS /z2ui5/cl_smpc_app_540 DEFINITION PUBLIC.
 
   PUBLIC SECTION.

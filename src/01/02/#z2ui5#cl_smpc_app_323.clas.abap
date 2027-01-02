@@ -1,6 +1,6 @@
 " @keywords form sap.ui.layout.form form_column_threegroups346 bar button vbox title columnlayout formcontainer formelement text link
 " @summary Form with three groups in a fullscreen app (with 3 columns in M, 4 columns in L, and 6 columns in XL size).
-" @origin sap.ui.layout.sample.Form_Column_threeGroups346 - https://sdk.openui5.org/entity/sap.ui.layout.form.Form/sample/sap.ui.layout.sample.Form_Column_threeGroups346 (status: checked - verified in a running system)
+" @origin sap.ui.layout.sample.Form_Column_threeGroups346 - https://sdk.openui5.org/entity/sap.ui.layout.form.Form/sample/sap.ui.layout.sample.Form_Column_threeGroups346 (evidence: live 2026-11-15 - part of a collective run)
 CLASS /z2ui5/cl_smpc_app_323 DEFINITION PUBLIC.
 
   PUBLIC SECTION.

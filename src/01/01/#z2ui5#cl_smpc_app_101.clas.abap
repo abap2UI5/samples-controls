@@ -1,6 +1,6 @@
 " @keywords wizard sap.m multi-step product creation navcontainer wizardstep messagestrip text hbox segmentedbutton segmentedbuttonitem
 " @summary The Wizard is useful for breaking down complex tasks into smaller steps.
-" @origin sap.m.sample.Wizard - https://sdk.openui5.org/entity/sap.m.Wizard/sample/sap.m.sample.Wizard (status: reviewed - read against the original, not run)
+" @origin sap.m.sample.Wizard - https://sdk.openui5.org/entity/sap.m.Wizard/sample/sap.m.sample.Wizard (evidence: live 2026-11-15 - part of a collective run; code changed since)
 CLASS /z2ui5/cl_smpc_app_101 DEFINITION PUBLIC.
 
   PUBLIC SECTION.
@@ -357,27 +357,52 @@ CLASS /z2ui5/cl_smpc_app_101 IMPLEMENTATION.
 
                     )->ele( `content`
                         )->ele( n = `SimpleForm` ns = `form`
-                            )->a( n = `title`    v = `1. Product Type`
                             )->a( n = `editable` v = `false`
                             )->a( n = `layout`   v = `ResponsiveGridLayout`
 
+                            )->ele( n = `toolbar` ns = `form`
+                                )->ele( `Toolbar`
+                                    )->a( n = `id` v = `TB1`
+
+                                    )->tag( `Title`
+                                        )->a( n = `id`   v = `ProductTypeTitle`
+                                        )->a( n = `text` v = `1. Product Type`
+                                    )->tag( `ToolbarSpacer`
+                                    )->tag( `Link`
+                                        )->a( n = `press`          v = client->_event( `EDIT_STEP_1` )
+                                        )->a( n = `text`           v = `Edit`
+                                        )->a( n = `ariaLabelledBy` v = `ProductTypeTitle`
+
+                                )->end(
+                            )->end(
                             )->ele( n = `content` ns = `form`
                                 )->tag( `Label`
                                     )->a( n = `text` v = `Type`
                                 )->tag( `Text`
                                     )->a( n = `id`   v = `ProductTypeChosen`
                                     )->a( n = `text` v = client->_bind( producttype )
-                                )->tag( `Link`
-                                    )->a( n = `press` v = client->_event( `EDIT_STEP_1` )
-                                    )->a( n = `text`  v = `Edit`
 
                             )->end(
                         )->end(
                         )->ele( n = `SimpleForm` ns = `form`
-                            )->a( n = `title`    v = `2. Product Information`
                             )->a( n = `editable` v = `false`
                             )->a( n = `layout`   v = `ResponsiveGridLayout`
 
+                            )->ele( n = `toolbar` ns = `form`
+                                )->ele( `Toolbar`
+                                    )->a( n = `id` v = `TB2`
+
+                                    )->tag( `Title`
+                                        )->a( n = `id`   v = `ProductInformationTitle`
+                                        )->a( n = `text` v = `2. Product Information`
+                                    )->tag( `ToolbarSpacer`
+                                    )->tag( `Link`
+                                        )->a( n = `press`          v = client->_event( `EDIT_STEP_2` )
+                                        )->a( n = `text`           v = `Edit`
+                                        )->a( n = `ariaLabelledBy` v = `ProductInformationTitle`
+
+                                )->end(
+                            )->end(
                             )->ele( n = `content` ns = `form`
                                 )->tag( `Label`
                                     )->a( n = `text` v = `Name`
@@ -399,17 +424,28 @@ CLASS /z2ui5/cl_smpc_app_101 IMPLEMENTATION.
                                 )->tag( `Text`
                                     )->a( n = `id`   v = `ProductDescriptionChosen`
                                     )->a( n = `text` v = client->_bind( productdescription )
-                                )->tag( `Link`
-                                    )->a( n = `press` v = client->_event( `EDIT_STEP_2` )
-                                    )->a( n = `text`  v = `Edit`
 
                             )->end(
                         )->end(
                         )->ele( n = `SimpleForm` ns = `form`
-                            )->a( n = `title`    v = `3. Optional Information`
                             )->a( n = `editable` v = `false`
                             )->a( n = `layout`   v = `ResponsiveGridLayout`
 
+                            )->ele( n = `toolbar` ns = `form`
+                                )->ele( `Toolbar`
+                                    )->a( n = `id` v = `TB3`
+
+                                    )->tag( `Title`
+                                        )->a( n = `id`   v = `OptionalInformationTitle`
+                                        )->a( n = `text` v = `3. Optional Information`
+                                    )->tag( `ToolbarSpacer`
+                                    )->tag( `Link`
+                                        )->a( n = `press`          v = client->_event( `EDIT_STEP_3` )
+                                        )->a( n = `text`           v = `Edit`
+                                        )->a( n = `ariaLabelledBy` v = `OptionalInformationTitle`
+
+                                )->end(
+                            )->end(
                             )->ele( n = `content` ns = `form`
                                 )->tag( `Label`
                                     )->a( n = `text` v = `Some text`
@@ -439,17 +475,27 @@ CLASS /z2ui5/cl_smpc_app_101 IMPLEMENTATION.
                                         )->a( n = `text`  v = client->_bind( measurement )
 
                                 )->end(
-                                )->tag( `Link`
-                                    )->a( n = `press` v = client->_event( `EDIT_STEP_3` )
-                                    )->a( n = `text`  v = `Edit`
-
                             )->end(
                         )->end(
                         )->ele( n = `SimpleForm` ns = `form`
-                            )->a( n = `title`    v = `4. Pricing`
                             )->a( n = `editable` v = `false`
                             )->a( n = `layout`   v = `ResponsiveGridLayout`
 
+                            )->ele( n = `toolbar` ns = `form`
+                                )->ele( `Toolbar`
+                                    )->a( n = `id` v = `TB4`
+
+                                    )->tag( `Title`
+                                        )->a( n = `id`   v = `PricingTitle`
+                                        )->a( n = `text` v = `4. Pricing`
+                                    )->tag( `ToolbarSpacer`
+                                    )->tag( `Link`
+                                        )->a( n = `press`          v = client->_event( `EDIT_STEP_4` )
+                                        )->a( n = `text`           v = `Edit`
+                                        )->a( n = `ariaLabelledBy` v = `PricingTitle`
+
+                                )->end(
+                            )->end(
                             )->ele( n = `content` ns = `form`
                                 )->tag( `Label`
                                     )->a( n = `text` v = `Price`
@@ -466,9 +512,6 @@ CLASS /z2ui5/cl_smpc_app_101 IMPLEMENTATION.
                                 )->tag( `Text`
                                     )->a( n = `id`   v = `ProductVATChosen`
                                     )->a( n = `text` v = client->_bind( productvat )
-                                )->tag( `Link`
-                                    )->a( n = `press` v = client->_event( `EDIT_STEP_4` )
-                                    )->a( n = `text`  v = `Edit`
 
                             )->end(
                         )->end(

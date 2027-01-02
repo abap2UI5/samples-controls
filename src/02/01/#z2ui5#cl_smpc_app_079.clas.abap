@@ -1,6 +1,6 @@
 " @keywords title sap.m embedded link list toolbar toolbarspacer button standardlistitem
 " @summary This sample shows how to add a link to a title.
-" @origin sap.m.sample.TitleLink - https://sdk.openui5.org/entity/sap.m.Title/sample/sap.m.sample.TitleLink (status: checked - verified in a running system)
+" @origin sap.m.sample.TitleLink - https://sdk.openui5.org/entity/sap.m.Title/sample/sap.m.sample.TitleLink (evidence: live 2026-11-15 - part of a collective run)
 CLASS /z2ui5/cl_smpc_app_079 DEFINITION PUBLIC.
 
   PUBLIC SECTION.

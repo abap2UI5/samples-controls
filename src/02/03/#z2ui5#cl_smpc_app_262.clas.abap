@@ -1,6 +1,6 @@
 " @keywords objectpagelayout object layout sap.uxap objectpageresponsiveavatar objectpagedynamicheadertitle breadcrumbs link hbox title objectmarker flexbox
 " @summary ObjectPage sample demonstrating the breakpointChange event to adjust Avatar sizes responsively based on screen size (phone: M, tablet: L, desktop/desktop_XL: XL).
-" @origin sap.uxap.sample.ObjectPageResponsiveAvatar - https://sdk.openui5.org/entity/sap.uxap.ObjectPageLayout/sample/sap.uxap.sample.ObjectPageResponsiveAvatar (status: checked - verified in a running system)
+" @origin sap.uxap.sample.ObjectPageResponsiveAvatar - https://sdk.openui5.org/entity/sap.uxap.ObjectPageLayout/sample/sap.uxap.sample.ObjectPageResponsiveAvatar (evidence: live 2026-11-15 - part of a collective run)
 CLASS /z2ui5/cl_smpc_app_262 DEFINITION PUBLIC.
 
   PUBLIC SECTION.

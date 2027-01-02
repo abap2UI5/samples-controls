@@ -1,6 +1,6 @@
 " @keywords avatargroup avatar group sap.f slider verticallayout label avatargroupitem popover card hbox vbox
 " @summary This sample demonstrates the different group types and item sizes of the AvatarGroup control.
-" @origin sap.f.sample.AvatarGroup - https://sdk.openui5.org/entity/sap.f.AvatarGroup/sample/sap.f.sample.AvatarGroup (status: checked - verified in a running system)
+" @origin sap.f.sample.AvatarGroup - https://sdk.openui5.org/entity/sap.f.AvatarGroup/sample/sap.f.sample.AvatarGroup (evidence: live 2026-11-15 - part of a collective run; code changed since)
 CLASS /z2ui5/cl_smpc_app_662 DEFINITION PUBLIC.
 
   PUBLIC SECTION.
@@ -464,123 +464,123 @@ CLASS /z2ui5/cl_smpc_app_662 IMPLEMENTATION.
     totalcount = 15.
     CLEAR temp12.
     CLEAR temp13.
-    temp13-mobile = `+89181818181`.
-    temp13-phone = `+2828282828`.
-    temp13-email = `blabla@blabla`.
     temp13-initials = `JD`.
     temp13-name = `John Doe`.
     temp13-jobposition = `Marketing Manager`.
+    temp13-mobile = `+1 408 555 0101`.
+    temp13-phone = `+1 408 555 0190`.
+    temp13-email = `john.doe@company.example`.
     INSERT temp13 INTO TABLE temp12.
     CLEAR temp13.
-    temp13-mobile = `+89181818181`.
-    temp13-phone = `+2828282828`.
-    temp13-email = `blabla@blabla`.
     temp13-initials = `SP`.
     temp13-name = `Sarah Parker`.
     temp13-jobposition = `Visual Designer`.
+    temp13-mobile = `+1 408 555 0102`.
+    temp13-phone = `+1 408 555 0191`.
+    temp13-email = `sarah.parker@company.example`.
     INSERT temp13 INTO TABLE temp12.
     CLEAR temp13.
-    temp13-mobile = `+89181818181`.
-    temp13-phone = `+2828282828`.
-    temp13-email = `blabla@blabla`.
     temp13-initials = `JG`.
     temp13-name = `Jason Goldwell`.
     temp13-jobposition = `Software Developer`.
+    temp13-mobile = `+1 408 555 0103`.
+    temp13-phone = `+1 408 555 0192`.
+    temp13-email = `jason.goldwell@company.example`.
     INSERT temp13 INTO TABLE temp12.
     CLEAR temp13.
-    temp13-mobile = `+89181818181`.
-    temp13-phone = `+2828282828`.
-    temp13-email = `blabla@blabla`.
     temp13-name = `Christian Bow`.
     temp13-jobposition = `Marketing Manager`.
+    temp13-mobile = `+1 408 555 0104`.
+    temp13-phone = `+1 408 555 0193`.
+    temp13-email = `christian.bow@company.example`.
     INSERT temp13 INTO TABLE temp12.
     CLEAR temp13.
-    temp13-mobile = `+89181818181`.
-    temp13-phone = `+2828282828`.
-    temp13-email = `blabla@blabla`.
     temp13-src = `https://sdk.openui5.org/test-resources/sap/f/images/Woman_avatar_01.png`.
     temp13-name = `Jessica Parker`.
     temp13-jobposition = `Visual Designer`.
+    temp13-mobile = `+1 408 555 0105`.
+    temp13-phone = `+1 408 555 0194`.
+    temp13-email = `jessica.parker@company.example`.
     INSERT temp13 INTO TABLE temp12.
     CLEAR temp13.
-    temp13-mobile = `+89181818181`.
-    temp13-phone = `+2828282828`.
-    temp13-email = `blabla@blabla`.
     temp13-initials = `JB`.
     temp13-name = `Jonathan Bale`.
     temp13-jobposition = `Software Developer`.
+    temp13-mobile = `+1 408 555 0106`.
+    temp13-phone = `+1 408 555 0195`.
+    temp13-email = `jonathan.bale@company.example`.
     INSERT temp13 INTO TABLE temp12.
     CLEAR temp13.
-    temp13-mobile = `+89181818181`.
-    temp13-phone = `+2828282828`.
-    temp13-email = `blabla@blabla`.
     temp13-initials = `GS`.
     temp13-name = `Gordon Smith`.
     temp13-jobposition = `Marketing Manager`.
+    temp13-mobile = `+1 408 555 0107`.
+    temp13-phone = `+1 408 555 0196`.
+    temp13-email = `gordon.smith@company.example`.
     INSERT temp13 INTO TABLE temp12.
     CLEAR temp13.
-    temp13-mobile = `+89181818181`.
-    temp13-phone = `+2828282828`.
-    temp13-email = `blabla@blabla`.
     temp13-fallbackicon = `sap-icon://person-placeholder`.
     temp13-name = `Simon Jason`.
     temp13-jobposition = `Visual Designer`.
+    temp13-mobile = `+1 408 555 0108`.
+    temp13-phone = `+1 408 555 0197`.
+    temp13-email = `simon.jason@company.example`.
     INSERT temp13 INTO TABLE temp12.
     CLEAR temp13.
-    temp13-mobile = `+89181818181`.
-    temp13-phone = `+2828282828`.
-    temp13-email = `blabla@blabla`.
     temp13-initials = `JS`.
     temp13-name = `Jason Swan`.
     temp13-jobposition = `Software Developer`.
+    temp13-mobile = `+1 408 555 0109`.
+    temp13-phone = `+1 408 555 0198`.
+    temp13-email = `jason.swan@company.example`.
     INSERT temp13 INTO TABLE temp12.
     CLEAR temp13.
-    temp13-mobile = `+89181818181`.
-    temp13-phone = `+2828282828`.
-    temp13-email = `blabla@blabla`.
     temp13-initials = `JC`.
     temp13-name = `John Carter`.
     temp13-jobposition = `Marketing Manager`.
+    temp13-mobile = `+1 408 555 0110`.
+    temp13-phone = `+1 408 555 0199`.
+    temp13-email = `john.carter@company.example`.
     INSERT temp13 INTO TABLE temp12.
     CLEAR temp13.
-    temp13-mobile = `+89181818181`.
-    temp13-phone = `+2828282828`.
-    temp13-email = `blabla@blabla`.
     temp13-src = `https://sdk.openui5.org/test-resources/sap/f/images/Woman_avatar_02.png`.
     temp13-name = `Whitney Parker`.
     temp13-jobposition = `Visual Designer`.
+    temp13-mobile = `+1 408 555 0111`.
+    temp13-phone = `+1 408 555 0200`.
+    temp13-email = `whitney.parker@company.example`.
     INSERT temp13 INTO TABLE temp12.
     CLEAR temp13.
-    temp13-mobile = `+89181818181`.
-    temp13-phone = `+2828282828`.
-    temp13-email = `blabla@blabla`.
     temp13-fallbackicon = `sap-icon://person-placeholder`.
-    temp13-name = `Jason Goldwell`.
+    temp13-name = `Robert Field`.
     temp13-jobposition = `Software Developer`.
+    temp13-mobile = `+1 408 555 0112`.
+    temp13-phone = `+1 408 555 0201`.
+    temp13-email = `robert.field@company.example`.
     INSERT temp13 INTO TABLE temp12.
     CLEAR temp13.
-    temp13-mobile = `+89181818181`.
-    temp13-phone = `+2828282828`.
-    temp13-email = `blabla@blabla`.
     temp13-initials = `CD`.
     temp13-name = `Chris Doe`.
     temp13-jobposition = `Marketing Manager`.
+    temp13-mobile = `+1 408 555 0113`.
+    temp13-phone = `+1 408 555 0202`.
+    temp13-email = `chris.doe@company.example`.
     INSERT temp13 INTO TABLE temp12.
     CLEAR temp13.
-    temp13-mobile = `+89181818181`.
-    temp13-phone = `+2828282828`.
-    temp13-email = `blabla@blabla`.
     temp13-initials = `SS`.
     temp13-name = `Sarah Smith`.
     temp13-jobposition = `Visual Designer`.
+    temp13-mobile = `+1 408 555 0114`.
+    temp13-phone = `+1 408 555 0203`.
+    temp13-email = `sarah.smith@company.example`.
     INSERT temp13 INTO TABLE temp12.
     CLEAR temp13.
-    temp13-mobile = `+89181818181`.
-    temp13-phone = `+2828282828`.
-    temp13-email = `blabla@blabla`.
     temp13-initials = `DC`.
     temp13-name = `David Copper`.
     temp13-jobposition = `Software Developer`.
+    temp13-mobile = `+1 408 555 0115`.
+    temp13-phone = `+1 408 555 0204`.
+    temp13-email = `david.copper@company.example`.
     INSERT temp13 INTO TABLE temp12.
     t_content = temp12.
 

@@ -1,6 +1,6 @@
 " @keywords time sap.ui.model.type typetimeastime simpleform label timepicker text
 " @summary This sample explains the formatting options of the Time type.
-" @origin sap.ui.core.sample.TypeTimeAsTime - https://sdk.openui5.org/entity/sap.ui.model.type.Time/sample/sap.ui.core.sample.TypeTimeAsTime (status: checked - verified in a running system)
+" @origin sap.ui.core.sample.TypeTimeAsTime - https://sdk.openui5.org/entity/sap.ui.model.type.Time/sample/sap.ui.core.sample.TypeTimeAsTime (evidence: live 2026-11-15 - part of a collective run)
 CLASS /z2ui5/cl_smpc_app_182 DEFINITION PUBLIC.
 
   PUBLIC SECTION.

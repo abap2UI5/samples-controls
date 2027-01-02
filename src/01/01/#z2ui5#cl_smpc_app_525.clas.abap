@@ -1,6 +1,6 @@
 " @keywords list sap.m listgrowingupwards standardlistitem
 " @summary The Upwards Growing
-" @origin sap.m.sample.ListGrowingUpwards - https://sdk.openui5.org/entity/sap.m.List/sample/sap.m.sample.ListGrowingUpwards (status: checked - verified in a running system)
+" @origin sap.m.sample.ListGrowingUpwards - https://sdk.openui5.org/entity/sap.m.List/sample/sap.m.sample.ListGrowingUpwards (evidence: live 2026-11-15 - part of a collective run)
 CLASS /z2ui5/cl_smpc_app_525 DEFINITION PUBLIC.
 
   PUBLIC SECTION.

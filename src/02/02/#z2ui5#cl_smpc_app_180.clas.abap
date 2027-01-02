@@ -1,6 +1,6 @@
 " @keywords filesize file size sap.ui.model.type typefilesize simpleform label input text
 " @summary This sample explains the formatting options of the FileSize type.
-" @origin sap.ui.core.sample.TypeFileSize - https://sdk.openui5.org/entity/sap.ui.model.type.FileSize/sample/sap.ui.core.sample.TypeFileSize (status: checked - verified in a running system)
+" @origin sap.ui.core.sample.TypeFileSize - https://sdk.openui5.org/entity/sap.ui.model.type.FileSize/sample/sap.ui.core.sample.TypeFileSize (evidence: live 2026-11-15 - part of a collective run)
 CLASS /z2ui5/cl_smpc_app_180 DEFINITION PUBLIC.
 
   PUBLIC SECTION.

@@ -1,6 +1,6 @@
 " @keywords selectlist select list sap.m selectlistwithicons listitem
 " @summary A SelectList with icons.
-" @origin sap.m.sample.SelectListWithIcons - https://sdk.openui5.org/entity/sap.m.SelectList/sample/sap.m.sample.SelectListWithIcons (status: checked - verified in a running system)
+" @origin sap.m.sample.SelectListWithIcons - https://sdk.openui5.org/entity/sap.m.SelectList/sample/sap.m.sample.SelectListWithIcons (evidence: live 2026-11-15 - part of a collective run)
 CLASS /z2ui5/cl_smpc_app_211 DEFINITION PUBLIC.
 
   PUBLIC SECTION.

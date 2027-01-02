@@ -1,6 +1,6 @@
 " @keywords icontabbar icon tab bar sap.m icontabbarinlinemode icontabfilter text
 " @summary In this example, the Icon Tab Bar tabs display the text and the count in one line.
-" @origin sap.m.sample.IconTabBarInlineMode - https://sdk.openui5.org/entity/sap.m.IconTabBar/sample/sap.m.sample.IconTabBarInlineMode (status: checked - verified in a running system)
+" @origin sap.m.sample.IconTabBarInlineMode - https://sdk.openui5.org/entity/sap.m.IconTabBar/sample/sap.m.sample.IconTabBarInlineMode (evidence: live 2026-11-15 - part of a collective run)
 CLASS /z2ui5/cl_smpc_app_379 DEFINITION PUBLIC.
 
   PUBLIC SECTION.

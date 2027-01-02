@@ -1,6 +1,6 @@
 " @keywords tableselectdialog table select dialog sap.m tableselectdialoggrowing verticallayout button customdata column text columnlistitem
 " @summary Table Select Dialog can be created with property growing set to true or false.
-" @origin sap.m.sample.TableSelectDialogGrowing - https://sdk.openui5.org/entity/sap.m.TableSelectDialog/sample/sap.m.sample.TableSelectDialogGrowing (status: checked - verified in a running system)
+" @origin sap.m.sample.TableSelectDialogGrowing - https://sdk.openui5.org/entity/sap.m.TableSelectDialog/sample/sap.m.sample.TableSelectDialogGrowing (evidence: live 2026-11-15 - part of a collective run; code changed since)
 CLASS /z2ui5/cl_smpc_app_454 DEFINITION PUBLIC.
 
   PUBLIC SECTION.

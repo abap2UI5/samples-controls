@@ -1,17 +1,16 @@
 " @keywords messagestrip message strip sap.m strips formatted text verticallayout link
 " @summary A sample MessageStrip that shows status messages with additional formatting.
-" @origin sap.m.sample.MessageStripWithEnableFormattedText - https://sdk.openui5.org/entity/sap.m.MessageStrip/sample/sap.m.sample.MessageStripWithEnableFormattedText (status: checked - verified in a running system)
+" @origin sap.m.sample.MessageStripWithEnableFormattedText - https://sdk.openui5.org/entity/sap.m.MessageStrip/sample/sap.m.sample.MessageStripWithEnableFormattedText (evidence: live 2026-11-15 - part of a collective run; code changed since)
 CLASS /z2ui5/cl_smpc_app_062 DEFINITION PUBLIC.
 
   PUBLIC SECTION.
     INTERFACES /z2ui5/if_app.
 
-    DATA default_text       TYPE string.
-    DATA error_text         TYPE string.
-    DATA warning_text       TYPE string.
-    DATA success_text       TYPE string.
-    DATA inlineiconsunicode TYPE string.
-    DATA inlineiconshelper  TYPE string.
+    DATA default_text      TYPE string.
+    DATA error_text        TYPE string.
+    DATA warning_text      TYPE string.
+    DATA success_text      TYPE string.
+    DATA inlineiconshelper TYPE string.
 
   PROTECTED SECTION.
     DATA client TYPE REF TO /z2ui5/if_client.
@@ -107,14 +106,14 @@ CLASS /z2ui5/cl_smpc_app_062 IMPLEMENTATION.
                 )->end(
 
                 )->tag( `MessageStrip`
-                    )->a( n = `text`                v = client->_bind( inlineiconsunicode )
+                    " the controller-built inline-icon string is stored with icon placeholders and expanded by Formatter.expandInlineIcons (see sidecar)
+                    )->a( n = `text`                v = |\{ path: '{ client->_bind_path( inlineiconshelper ) }', formatter: 'Formatter.expandInlineIcons' \}|
                     )->a( n = `type`                v = `Warning`
                     )->a( n = `enableFormattedText` v = `true`
                     )->a( n = `showIcon`            v = `true`
                     )->a( n = `showCloseButton`     v = `true`
                     )->a( n = `class`               v = `sapUiMediumMarginBottom`
                 )->tag( `MessageStrip`
-                    " the controller-built inline-icon string is stored with icon placeholders and expanded by Formatter.expandInlineIcons (see sidecar)
                     )->a( n = `text`                v = |\{ path: '{ client->_bind_path( inlineiconshelper ) }', formatter: 'Formatter.expandInlineIcons' \}|
                     )->a( n = `type`                v = `Success`
                     )->a( n = `enableFormattedText` v = `true`
@@ -137,10 +136,6 @@ CLASS /z2ui5/cl_smpc_app_062 IMPLEMENTATION.
     warning_text = `<strong>Warning</strong> with default icon and close button:`.
 
     success_text = `<strong>Success</strong> with default icon and close button:`.
-
-    inlineiconsunicode = `System status: <span class='sapMMsgStripInlineIcon'>&#xe1b4;</span> critical error detected ` &&
-                           `<span class='sapMMsgStripInlineIcon'>&#xe049;</span> in module ` &&
-                           `<span class='sapMMsgStripInlineIcon'>&#xe126;</span> configuration.`.
 
     inlineiconshelper = `<strong>Deployment successful!</strong> %%icon:sap-icon://message-success%% All services ` &&
                           `%%icon:sap-icon://sys-enter-2%% are running. <em>Check status</em> ` &&

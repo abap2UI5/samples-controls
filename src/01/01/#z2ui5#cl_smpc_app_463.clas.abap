@@ -1,6 +1,6 @@
 " @keywords combobox combo box sap.m comboboxdefaultfiltering vbox label listitem
 " @summary The default filtering is 'starts with per term', which filters by the beginning of every word in every column. Autocomplete (type-ahead) works only for the first column, the leading value.
-" @origin sap.m.sample.ComboBoxDefaultFiltering - https://sdk.openui5.org/entity/sap.m.ComboBox/sample/sap.m.sample.ComboBoxDefaultFiltering (status: checked - verified in a running system)
+" @origin sap.m.sample.ComboBoxDefaultFiltering - https://sdk.openui5.org/entity/sap.m.ComboBox/sample/sap.m.sample.ComboBoxDefaultFiltering (evidence: live 2026-11-15 - part of a collective run)
 CLASS /z2ui5/cl_smpc_app_463 DEFINITION PUBLIC.
 
   PUBLIC SECTION.

@@ -1,6 +1,6 @@
 " @keywords fileuploader file uploader sap.ui.unified basic html verticallayout button
 " @summary Basic File Uploader Example
-" @origin sap.ui.unified.sample.FileUploaderBasic - https://sdk.openui5.org/entity/sap.ui.unified.FileUploader/sample/sap.ui.unified.sample.FileUploaderBasic (status: checked - verified in a running system)
+" @origin sap.ui.unified.sample.FileUploaderBasic - https://sdk.openui5.org/entity/sap.ui.unified.FileUploader/sample/sap.ui.unified.sample.FileUploaderBasic (evidence: live 2026-11-15 - part of a collective run; code changed since)
 CLASS /z2ui5/cl_smpc_app_126 DEFINITION PUBLIC.
 
   PUBLIC SECTION.
@@ -32,6 +32,7 @@ CLASS /z2ui5/cl_smpc_app_126 IMPLEMENTATION.
     DATA view TYPE REF TO /z2ui5/cl_ui5_view_builder.
     DATA temp1 TYPE string_table.
     DATA temp2 TYPE string_table.
+    DATA temp3 TYPE string_table.
     view = /z2ui5/cl_ui5_view_builder=>factory( ).
 
     CLEAR temp1.
@@ -41,6 +42,9 @@ CLASS /z2ui5/cl_smpc_app_126 IMPLEMENTATION.
     CLEAR temp2.
     INSERT `fileUploader` INTO TABLE temp2.
     INSERT `upload` INTO TABLE temp2.
+    CLEAR temp3.
+    INSERT `fileUploader` INTO TABLE temp3.
+    INSERT `clear` INTO TABLE temp3.
     view->ele( n = `View` ns = `mvc`
         )->a( n = `xmlns:l`    v = `sap.ui.layout`
         )->a( n = `xmlns:u`    v = `sap.ui.unified`
@@ -58,6 +62,7 @@ CLASS /z2ui5/cl_smpc_app_126 IMPLEMENTATION.
             )->a( n = `content` v = `<style>.viewPadding\{padding:1rem\}` &&
                                     `.sap-phone .viewPadding\{padding:0rem\}</style>`
         )->ele( n = `VerticalLayout` ns = `l`
+            )->a( n = `width` v = `300px`
 
             )->tag( n = `FileUploader` ns = `u`
                 )->a( n = `id`             v = `fileUploader`
@@ -67,12 +72,14 @@ CLASS /z2ui5/cl_smpc_app_126 IMPLEMENTATION.
                 )->a( n = `uploadComplete` v = client->follow_up_action( val = client->cs_event-control_global t_arg = temp1 )
             )->tag( `Button`
                 )->a( n = `text`  v = `Upload File`
-                " handleUploadPress calls oFileUploader.upload( ), which is what makes
-                " the uploadComplete toast above reachable at all - upload is an
-                " ordinary public control method and is not on the frontend denylist.
-                " Only the checkFileReadable( ) guard and its error toast stay dropped
+                " handleUploadPress: upload( ), then clear( ) - both public methods of
+                " the control, run in the browser without a round-trip. Only the
+                " checkFileReadable( ) guard in front of them and its error toast are
+                " not reproduced, see sidecar
                 )->a( n = `press` v = client->follow_up_action( val   = client->cs_event-control_by_id
-                                                                t_arg = temp2 ) ).
+                                                                t_arg = temp2 ) && `; ` &&
+                                      client->follow_up_action( val   = client->cs_event-control_by_id
+                                                                t_arg = temp3 ) ).
 
     client->view_display( view->stringify( ) ).
 

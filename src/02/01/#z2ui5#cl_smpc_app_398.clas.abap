@@ -1,6 +1,6 @@
 " @keywords carousel sap.m title image
 " @summary A sample of a Carousel that contains images.
-" @origin sap.m.sample.Carousel - https://sdk.openui5.org/entity/sap.m.Carousel/sample/sap.m.sample.Carousel (status: checked - verified in a running system)
+" @origin sap.m.sample.Carousel - https://sdk.openui5.org/entity/sap.m.Carousel/sample/sap.m.sample.Carousel (evidence: live 2026-11-15 - part of a collective run)
 CLASS /z2ui5/cl_smpc_app_398 DEFINITION PUBLIC.
 
   PUBLIC SECTION.

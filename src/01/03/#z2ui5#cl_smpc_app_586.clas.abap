@@ -1,6 +1,6 @@
 " @keywords objectpagelayout object layout sap.uxap anchorbar objectpagedynamicheadertitle title objectpagesection objectpagesubsection simpleform label text
 " @summary AnchorBar has a different behavior based on the device
-" @origin sap.uxap.sample.AnchorBar - https://sdk.openui5.org/entity/sap.uxap.ObjectPageLayout/sample/sap.uxap.sample.AnchorBar (status: checked - verified in a running system)
+" @origin sap.uxap.sample.AnchorBar - https://sdk.openui5.org/entity/sap.uxap.ObjectPageLayout/sample/sap.uxap.sample.AnchorBar (evidence: live 2026-11-15 - part of a collective run)
 CLASS /z2ui5/cl_smpc_app_586 DEFINITION PUBLIC.
 
   PUBLIC SECTION.

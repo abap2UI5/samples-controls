@@ -1,6 +1,6 @@
 " @keywords icontabbar icon tab bar sap.m icontabbarbackgrounddesign panel label radiobuttongroup radiobutton icontabfilter icontabseparator
 " @summary In this example the backgroundDesign and headerBackgroundDesign properties are demonstrated.
-" @origin sap.m.sample.IconTabBarBackgroundDesign - https://sdk.openui5.org/entity/sap.m.IconTabBar/sample/sap.m.sample.IconTabBarBackgroundDesign (status: checked - verified in a running system)
+" @origin sap.m.sample.IconTabBarBackgroundDesign - https://sdk.openui5.org/entity/sap.m.IconTabBar/sample/sap.m.sample.IconTabBarBackgroundDesign (evidence: live 2026-11-15 - part of a collective run; code changed since)
 CLASS /z2ui5/cl_smpc_app_617 DEFINITION PUBLIC.
 
   PUBLIC SECTION.

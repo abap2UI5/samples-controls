@@ -1,6 +1,6 @@
 " @keywords multiinput multi input sap.m multiinputmodelupdate verticallayout label item multiinputext list standardlistitem
 " @summary This sample illustrates how the model bound to the MultiInput can be updated upon token creation or deletion.
-" @origin sap.m.sample.MultiInputModelUpdate - https://sdk.openui5.org/entity/sap.m.MultiInput/sample/sap.m.sample.MultiInputModelUpdate (status: checked - verified in a running system)
+" @origin sap.m.sample.MultiInputModelUpdate - https://sdk.openui5.org/entity/sap.m.MultiInput/sample/sap.m.sample.MultiInputModelUpdate (evidence: live 2026-11-15 - part of a collective run; code changed since)
 CLASS /z2ui5/cl_smpc_app_512 DEFINITION PUBLIC.
 
   PUBLIC SECTION.

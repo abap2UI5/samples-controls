@@ -1,6 +1,6 @@
 " @keywords messagepopover message popover sap.m async handling overflowtoolbar button messageitem link toolbarspacer
 " @summary The message handling concept sample shows how you can use callback functions for resolving a promise after a link or descriptions have been asynchronously validated.
-" @origin sap.m.sample.MessagePopoverAsyncMessageHandling - https://sdk.openui5.org/entity/sap.m.MessagePopover/sample/sap.m.sample.MessagePopoverAsyncMessageHandling (status: checked - verified in a running system)
+" @origin sap.m.sample.MessagePopoverAsyncMessageHandling - https://sdk.openui5.org/entity/sap.m.MessagePopover/sample/sap.m.sample.MessagePopoverAsyncMessageHandling (evidence: live 2026-11-15 - part of a collective run)
 CLASS /z2ui5/cl_smpc_app_067 DEFINITION PUBLIC.
 
   PUBLIC SECTION.

@@ -1,6 +1,6 @@
 " @keywords objectheader object header sap.m objectheadertitleactive objectattribute responsivepopover text
 " @summary The Object Header's title can be active to trigger further actions like showing additional information in a Popover.
-" @origin sap.m.sample.ObjectHeaderTitleActive - https://sdk.openui5.org/entity/sap.m.ObjectHeader/sample/sap.m.sample.ObjectHeaderTitleActive (status: checked - verified in a running system)
+" @origin sap.m.sample.ObjectHeaderTitleActive - https://sdk.openui5.org/entity/sap.m.ObjectHeader/sample/sap.m.sample.ObjectHeaderTitleActive (evidence: live 2026-11-15 - part of a collective run)
 CLASS /z2ui5/cl_smpc_app_486 DEFINITION PUBLIC.
 
   PUBLIC SECTION.

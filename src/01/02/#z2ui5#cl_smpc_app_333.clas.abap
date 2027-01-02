@@ -1,6 +1,6 @@
 " @keywords simpleform simple form sap.ui.layout.form simpleform_column_onegroup bar button vbox label text input columnelementdata
 " @summary Form with one single group in a fullscreen app using the ColumnLayout control with default settings as layout.
-" @origin sap.ui.layout.sample.SimpleForm_Column_oneGroup - https://sdk.openui5.org/entity/sap.ui.layout.form.SimpleForm/sample/sap.ui.layout.sample.SimpleForm_Column_oneGroup (status: checked - verified in a running system)
+" @origin sap.ui.layout.sample.SimpleForm_Column_oneGroup - https://sdk.openui5.org/entity/sap.ui.layout.form.SimpleForm/sample/sap.ui.layout.sample.SimpleForm_Column_oneGroup (evidence: live 2026-11-15 - part of a collective run)
 CLASS /z2ui5/cl_smpc_app_333 DEFINITION PUBLIC.
 
   PUBLIC SECTION.

@@ -1,6 +1,6 @@
 " @keywords objectpageheader object header sap.uxap kpiobjectpageheader objectpagelayout objectpageheaderactionbutton verticallayout label objectnumber objectattribute objectpagesection
 " @summary This is an example of an ObjectPageHeader containing mainly KPIs.
-" @origin sap.uxap.sample.KPIObjectPageHeader - https://sdk.openui5.org/entity/sap.uxap.ObjectPageHeader/sample/sap.uxap.sample.KPIObjectPageHeader (status: checked - verified in a running system)
+" @origin sap.uxap.sample.KPIObjectPageHeader - https://sdk.openui5.org/entity/sap.uxap.ObjectPageHeader/sample/sap.uxap.sample.KPIObjectPageHeader (evidence: live 2026-11-15 - part of a collective run; code changed since)
 CLASS /z2ui5/cl_smpc_app_217 DEFINITION PUBLIC.
 
   PUBLIC SECTION.
@@ -53,8 +53,8 @@ CLASS /z2ui5/cl_smpc_app_217 IMPLEMENTATION.
             )->ele( `headerTitle`
                 )->ele( `ObjectPageHeader`
                     )->a( n = `id`             v = `headerForTest`
-                    )->a( n = `objectTitle`    v = `Generic T-Shirt Fa, SIZE AS, Colour blau`
-                    )->a( n = `objectSubtitle` v = `AAUFSA000100003002`
+                    )->a( n = `objectTitle`    v = `Generic T-Shirt, Size M, Blue`
+                    )->a( n = `objectSubtitle` v = `Material AAUFSA000100003002`
 
                     )->ele( `actions`
                         )->tag( `ObjectPageHeaderActionButton`

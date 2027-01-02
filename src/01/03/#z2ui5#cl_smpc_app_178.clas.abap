@@ -1,6 +1,6 @@
 " @keywords objectpagesubsection object sub section sap.uxap objectpagesubsectionwithactions objectpagelayout objectpageheader objectpagesection html button
 " @summary Example of a subsection displaying action buttons.
-" @origin sap.uxap.sample.ObjectPageSubSectionWithActions - https://sdk.openui5.org/entity/sap.uxap.ObjectPageSubSection/sample/sap.uxap.sample.ObjectPageSubSectionWithActions (status: checked - verified in a running system)
+" @origin sap.uxap.sample.ObjectPageSubSectionWithActions - https://sdk.openui5.org/entity/sap.uxap.ObjectPageSubSection/sample/sap.uxap.sample.ObjectPageSubSectionWithActions (evidence: live 2026-11-15 - part of a collective run)
 CLASS /z2ui5/cl_smpc_app_178 DEFINITION PUBLIC.
 
   PUBLIC SECTION.

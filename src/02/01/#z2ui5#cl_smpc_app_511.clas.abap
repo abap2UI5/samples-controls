@@ -1,6 +1,6 @@
 " @keywords select sap.m selectchangeevents listitem
 " @summary Demonstrates the use of 'change' and 'liveChange' events.
-" @origin sap.m.sample.SelectChangeEvents - https://sdk.openui5.org/entity/sap.m.Select/sample/sap.m.sample.SelectChangeEvents (status: checked - verified in a running system)
+" @origin sap.m.sample.SelectChangeEvents - https://sdk.openui5.org/entity/sap.m.Select/sample/sap.m.sample.SelectChangeEvents (evidence: live 2026-11-15 - part of a collective run)
 CLASS /z2ui5/cl_smpc_app_511 DEFINITION PUBLIC.
 
   PUBLIC SECTION.

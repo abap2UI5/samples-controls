@@ -1,6 +1,6 @@
 " @keywords quickview quick sap.m popover entity pages vbox button quickviewpage avatar quickviewgroup quickviewgroupelement
 " @summary QuickView basic samples.
-" @origin sap.m.sample.QuickView - https://sdk.openui5.org/entity/sap.m.QuickView/sample/sap.m.sample.QuickView (status: reviewed - read against the original, not run)
+" @origin sap.m.sample.QuickView - https://sdk.openui5.org/entity/sap.m.QuickView/sample/sap.m.sample.QuickView (evidence: live 2026-11-15 - part of a collective run; code changed since)
 CLASS /z2ui5/cl_smpc_app_100 DEFINITION PUBLIC.
 
   PUBLIC SECTION.

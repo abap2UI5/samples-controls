@@ -1,6 +1,6 @@
 " @keywords currency sap.ui.unified amounts table column text columnlistitem objectidentifier objectnumber
 " @summary Display Currencies in Table
-" @origin sap.ui.unified.sample.CurrencyInTable - https://sdk.openui5.org/entity/sap.ui.unified.Currency/sample/sap.ui.unified.sample.CurrencyInTable (status: checked - verified in a running system)
+" @origin sap.ui.unified.sample.CurrencyInTable - https://sdk.openui5.org/entity/sap.ui.unified.Currency/sample/sap.ui.unified.sample.CurrencyInTable (evidence: live 2026-07-27 - run in a system; code changed since)
 CLASS /z2ui5/cl_smpc_app_171 DEFINITION PUBLIC.
 
   PUBLIC SECTION.

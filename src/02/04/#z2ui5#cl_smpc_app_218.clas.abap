@@ -1,6 +1,6 @@
 " @keywords shellbar shell bar sap.f shellbarwithsearch menu menuitem avatar searchmanager suggestionitem
 " @summary Shell Bar example with configured search functionality.
-" @origin sap.f.sample.ShellBarWithSearch - https://sdk.openui5.org/entity/sap.f.ShellBar/sample/sap.f.sample.ShellBarWithSearch (status: checked - verified in a running system)
+" @origin sap.f.sample.ShellBarWithSearch - https://sdk.openui5.org/entity/sap.f.ShellBar/sample/sap.f.sample.ShellBarWithSearch (evidence: live 2026-11-15 - part of a collective run; code changed since)
 CLASS /z2ui5/cl_smpc_app_218 DEFINITION PUBLIC.
 
   PUBLIC SECTION.

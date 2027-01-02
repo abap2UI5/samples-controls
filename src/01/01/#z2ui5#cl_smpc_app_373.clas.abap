@@ -1,6 +1,6 @@
 " @keywords select sap.m selectvaluestate hbox label item
 " @summary Visualizes the validation state of the control, for example, Error, Warning and Success.
-" @origin sap.m.sample.SelectValueState - https://sdk.openui5.org/entity/sap.m.Select/sample/sap.m.sample.SelectValueState (status: checked - verified in a running system)
+" @origin sap.m.sample.SelectValueState - https://sdk.openui5.org/entity/sap.m.Select/sample/sap.m.sample.SelectValueState (evidence: live 2026-11-15 - part of a collective run)
 CLASS /z2ui5/cl_smpc_app_373 DEFINITION PUBLIC.
 
   PUBLIC SECTION.

@@ -1,6 +1,6 @@
 " @keywords carousel sap.m carouselwithmorepages simpleform label input switch title carousellayout scrollcontainer card header
 " @summary The customLayout aggregation determines how many pages are displayed in Carousel's visible area.
-" @origin sap.m.sample.CarouselWithMorePages - https://sdk.openui5.org/entity/sap.m.Carousel/sample/sap.m.sample.CarouselWithMorePages (status: checked - verified in a running system)
+" @origin sap.m.sample.CarouselWithMorePages - https://sdk.openui5.org/entity/sap.m.Carousel/sample/sap.m.sample.CarouselWithMorePages (evidence: live 2026-11-15 - part of a collective run; code changed since)
 CLASS /z2ui5/cl_smpc_app_252 DEFINITION PUBLIC.
 
   PUBLIC SECTION.

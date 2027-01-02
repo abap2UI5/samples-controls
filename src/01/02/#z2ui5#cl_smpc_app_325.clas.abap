@@ -1,6 +1,6 @@
 " @keywords simpleform simple form sap.ui.layout.form simpleform354 bar button vbox label text input griddata
 " @summary Form with one single group in a fullscreen app with a label field ratio of 3:5:4 in all sizes besides size S (12:12:0).
-" @origin sap.ui.layout.sample.SimpleForm354 - https://sdk.openui5.org/entity/sap.ui.layout.form.SimpleForm/sample/sap.ui.layout.sample.SimpleForm354 (status: checked - verified in a running system)
+" @origin sap.ui.layout.sample.SimpleForm354 - https://sdk.openui5.org/entity/sap.ui.layout.form.SimpleForm/sample/sap.ui.layout.sample.SimpleForm354 (evidence: live 2026-11-15 - part of a collective run)
 CLASS /z2ui5/cl_smpc_app_325 DEFINITION PUBLIC.
 
   PUBLIC SECTION.

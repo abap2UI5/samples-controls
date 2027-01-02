@@ -1,6 +1,6 @@
 " @keywords manage products app title icontabbar icontabfilter icontabseparator table toolbar toolbarspacer searchfield column
 " @summary Created with the 'Worklist App' tutorial. - the UI5 demo app "Manage Products", rebuilt as one self-contained abap2UI5 class.
-" @origin demo app Manage Products (sap.m/tutorial/worklist) - https://sdk.openui5.org/demoapps (status: checked - verified in a running system)
+" @origin demo app Manage Products (sap.m/tutorial/worklist) - https://sdk.openui5.org/demoapps (evidence: live 2026-11-15 - part of a collective run; code changed since)
 "! <p class="shorttext">demo app - Manage Products</p>
 "!
 "! The UI5 demo app Manage Products (the "Worklist App" tutorial, step 07) -

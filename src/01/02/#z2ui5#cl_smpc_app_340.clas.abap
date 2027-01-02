@@ -1,6 +1,6 @@
 " @keywords splitter sap.ui.layout splitter4 app button splitterlayoutdata
 " @summary Simple splitter example with three content areas
-" @origin sap.ui.layout.sample.Splitter4 - https://sdk.openui5.org/entity/sap.ui.layout.Splitter/sample/sap.ui.layout.sample.Splitter4 (status: checked - verified in a running system)
+" @origin sap.ui.layout.sample.Splitter4 - https://sdk.openui5.org/entity/sap.ui.layout.Splitter/sample/sap.ui.layout.sample.Splitter4 (evidence: live 2026-11-15 - part of a collective run)
 CLASS /z2ui5/cl_smpc_app_340 DEFINITION PUBLIC.
 
   PUBLIC SECTION.
@@ -70,8 +70,6 @@ CLASS /z2ui5/cl_smpc_app_340 IMPLEMENTATION.
                     )->ele( `layoutData`
                         )->tag( n = `SplitterLayoutData` ns = `l`
                             )->a( n = `size`    v = `30%`
-                            " the original writes minSize="200px", but the property is
-                            " typed int - the numeric value it means is used (declared)
                             )->a( n = `minSize` v = `200` ).
 
     client->view_display( view->stringify( ) ).

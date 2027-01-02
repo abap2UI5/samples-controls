@@ -1,6 +1,6 @@
 " @keywords calendar sap.ui.unified single day html verticallayout daterange button horizontallayout label text
 " @summary Calendar where the user can select a single day
-" @origin sap.ui.unified.sample.CalendarSingleDaySelection - https://sdk.openui5.org/entity/sap.ui.unified.Calendar/sample/sap.ui.unified.sample.CalendarSingleDaySelection (status: checked - verified in a running system)
+" @origin sap.ui.unified.sample.CalendarSingleDaySelection - https://sdk.openui5.org/entity/sap.ui.unified.Calendar/sample/sap.ui.unified.sample.CalendarSingleDaySelection (evidence: live 2026-11-15 - part of a collective run)
 CLASS /z2ui5/cl_smpc_app_139 DEFINITION PUBLIC.
 
   PUBLIC SECTION.

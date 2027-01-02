@@ -1,6 +1,6 @@
 " @keywords dialog sap.m dialogwithmessagepopover button simpleform title label input columnelementdata select item toolbar
 " @summary Dialog with custom footer and support for message popover.
-" @origin sap.m.sample.DialogWithMessagePopover - https://sdk.openui5.org/entity/sap.m.Dialog/sample/sap.m.sample.DialogWithMessagePopover (status: checked - verified in a running system)
+" @origin sap.m.sample.DialogWithMessagePopover - https://sdk.openui5.org/entity/sap.m.Dialog/sample/sap.m.sample.DialogWithMessagePopover (evidence: live 2026-11-15 - part of a collective run)
 CLASS /z2ui5/cl_smpc_app_562 DEFINITION PUBLIC.
 
   PUBLIC SECTION.

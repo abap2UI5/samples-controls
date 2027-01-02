@@ -1,6 +1,6 @@
 " @keywords table sap.ui.table sorting overflowtoolbar title toolbarspacer button column label text link
 " @summary Example showing the different kinds of sorting capabilities
-" @origin sap.ui.table.sample.Sorting - https://sdk.openui5.org/entity/sap.ui.table.Table/sample/sap.ui.table.sample.Sorting (status: checked - verified in a running system)
+" @origin sap.ui.table.sample.Sorting - https://sdk.openui5.org/entity/sap.ui.table.Table/sample/sap.ui.table.sample.Sorting (evidence: live 2026-11-15 - part of a collective run; code changed since)
 CLASS /z2ui5/cl_smpc_app_362 DEFINITION PUBLIC.
 
   PUBLIC SECTION.
@@ -15,8 +15,7 @@ CLASS /z2ui5/cl_smpc_app_362 DEFINITION PUBLIC.
         deliverydatestr TYPE string,
         deliverydate    TYPE string,
       END OF ty_s_product.
-    TYPES temp1_3359add38e TYPE STANDARD TABLE OF ty_s_product WITH DEFAULT KEY.
-DATA t_products TYPE temp1_3359add38e.
+    DATA t_products TYPE STANDARD TABLE OF ty_s_product WITH DEFAULT KEY.
 
     " one field per sortable Column's sortOrder - the original drives them
     " imperatively (oTable.sort( column, order ) / setSortOrder), here the
@@ -41,8 +40,7 @@ DATA t_products TYPE temp1_3359add38e.
         field      TYPE string,
         descending TYPE abap_bool,
       END OF ty_s_sortkey.
-    TYPES temp2_3359add38e TYPE STANDARD TABLE OF ty_s_sortkey WITH DEFAULT KEY.
-DATA t_sortkeys TYPE temp2_3359add38e.
+    DATA t_sortkeys TYPE STANDARD TABLE OF ty_s_sortkey WITH DEFAULT KEY.
 
     METHODS view_display.
     METHODS on_event.
@@ -253,17 +251,15 @@ CLASS /z2ui5/cl_smpc_app_362 IMPLEMENTATION.
   METHOD on_event.
         DATA property TYPE string.
         DATA sort_order TYPE string.
-        DATA ascending TYPE abap_bool.
-        DATA temp1 TYPE xsdboolean.
-        DATA temp4 TYPE /z2ui5/cl_smpc_app_362=>ty_s_sortkey.
-        DATA temp2 TYPE xsdboolean.
+          DATA temp4 TYPE /z2ui5/cl_smpc_app_362=>ty_s_sortkey.
+          DATA temp1 TYPE xsdboolean.
         DATA temp5 LIKE t_sortkeys.
         DATA temp6 LIKE LINE OF temp5.
         DATA temp7 TYPE ty_s_sortkey.
         DATA s_cat LIKE temp7.
         FIELD-SYMBOLS <s_sortkey> TYPE /z2ui5/cl_smpc_app_362=>ty_s_sortkey.
         DATA temp8 TYPE string.
-        DATA temp3 TYPE xsdboolean.
+        DATA temp2 TYPE xsdboolean.
 
     CASE client->get_event( ).
 
@@ -276,58 +272,34 @@ CLASS /z2ui5/cl_smpc_app_362 IMPLEMENTATION.
         " the original's custom Sorter.fnCompare)
         property   = client->get_event_arg( ).
         sort_order = client->get_event_arg( 2 ).
-        temp1 = boolc( sort_order <> `Descending` ).
-        ascending  = temp1.
-        sort_clear( ).
+        IF sort_order = `None`.
+          " the menu's entry pressed a second time: the column leaves the sorted
+          " list and the rows go back to the mock's own order
+          DELETE t_sortkeys WHERE field = property.
+          model_init( ).
+        ELSE.
+          " the pressed column becomes the one active sort key, so a following
+          " "Sort Categories in addition to current sorting" has it to add to
+          sort_clear( ).
+          CLEAR temp4.
+          temp4-field = property.
+          temp1 = boolc( sort_order = `Descending` ).
+          temp4-descending = temp1.
+          INSERT temp4 INTO TABLE t_sortkeys.
+        ENDIF.
 
         CASE property.
           WHEN `NAME`.
             sort_name = sort_order.
-            IF ascending = abap_true.
-              SORT t_products BY name ASCENDING.
-            ELSE.
-              SORT t_products BY name DESCENDING.
-            ENDIF.
-
           WHEN `CATEGORY`.
             sort_category = sort_order.
-            IF ascending = abap_true.
-              SORT t_products BY category ASCENDING.
-            ELSE.
-              SORT t_products BY category DESCENDING.
-            ENDIF.
-
           WHEN `QUANTITY`.
             sort_quantity = sort_order.
-            IF ascending = abap_true.
-              SORT t_products BY quantity ASCENDING.
-            ELSE.
-              SORT t_products BY quantity DESCENDING.
-            ENDIF.
-
           WHEN `DELIVERYDATESTR`.
             sort_deliverydate = sort_order.
-            IF ascending = abap_true.
-              SORT t_products BY deliverydate ASCENDING.
-            ELSE.
-              SORT t_products BY deliverydate DESCENDING.
-            ENDIF.
         ENDCASE.
 
-        " Column._sort ends in oTable.pushSortedColumn( this ), so the column
-        " just sorted becomes the active sort key. sort_clear( ) above emptied
-        " the list and nothing put the pressed column back until 2026-08-24,
-        " which left t_sortkeys empty on this path - so a following
-        " "Sort Categories in addition to current sorting" had nothing to add
-        " to and ordered by Category ALONE, while sort_name still showed
-        " Ascending. Exactly the header-lies-about-the-rows defect the
-        " SORT_CATEGORIES branch below was fixed for on 2026-08-21, still live
-        " on the menu path.
-        CLEAR temp4.
-        temp4-field = property.
-        temp2 = boolc( ascending = abap_false ).
-        temp4-descending = temp2.
-        INSERT temp4 INTO TABLE t_sortkeys.
+        sort_apply( ).
 
       WHEN `SORT_CATEGORIES_AND_NAME`.
         " sortCategoriesAndName: Category ascending, then Name ascending
@@ -366,8 +338,8 @@ CLASS /z2ui5/cl_smpc_app_362 IMPLEMENTATION.
           temp8 = `Ascending`.
         ENDIF.
         sort_category       = temp8.
-        temp3 = boolc( category_descending = abap_false ).
-        category_descending = temp3.
+        temp2 = boolc( category_descending = abap_false ).
+        category_descending = temp2.
         sort_apply( ).
 
       WHEN `CLEAR_SORTINGS`.
@@ -424,6 +396,19 @@ CLASS /z2ui5/cl_smpc_app_362 IMPLEMENTATION.
             SORT t_products STABLE BY category AS TEXT DESCENDING.
           ELSE.
             SORT t_products STABLE BY category AS TEXT ASCENDING.
+          ENDIF.
+        WHEN `QUANTITY`.
+          IF s_key-descending = abap_true.
+            SORT t_products STABLE BY quantity DESCENDING.
+          ELSE.
+            SORT t_products STABLE BY quantity ASCENDING.
+          ENDIF.
+        WHEN `DELIVERYDATESTR`.
+          " the timestamp: the displayed dd/MM/yyyy string orders by day first
+          IF s_key-descending = abap_true.
+            SORT t_products STABLE BY deliverydate DESCENDING.
+          ELSE.
+            SORT t_products STABLE BY deliverydate ASCENDING.
           ENDIF.
         WHEN OTHERS.
           IF s_key-descending = abap_true.

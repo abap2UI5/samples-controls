@@ -1,6 +1,6 @@
 " @keywords multicombobox multi combo box sap.m multicomboboxselectall verticallayout item
 " @summary MultiComboBox with enabled Select All feature inside suggestions.
-" @origin sap.m.sample.MultiComboBoxSelectAll - https://sdk.openui5.org/entity/sap.m.MultiComboBox/sample/sap.m.sample.MultiComboBoxSelectAll (status: checked - verified in a running system)
+" @origin sap.m.sample.MultiComboBoxSelectAll - https://sdk.openui5.org/entity/sap.m.MultiComboBox/sample/sap.m.sample.MultiComboBoxSelectAll (evidence: live 2026-08-02 - run in a system; code changed since)
 CLASS /z2ui5/cl_smpc_app_281 DEFINITION PUBLIC.
 
   PUBLIC SECTION.

@@ -1,6 +1,6 @@
 " @keywords multiinput multi input sap.m provides functionality add verticallayout label item token multiinputext
 " @summary MultiInput provides functionality to add / remove / enter tokens.
-" @origin sap.m.sample.MultiInput - https://sdk.openui5.org/entity/sap.m.MultiInput/sample/sap.m.sample.MultiInput (status: checked - verified in a running system)
+" @origin sap.m.sample.MultiInput - https://sdk.openui5.org/entity/sap.m.MultiInput/sample/sap.m.sample.MultiInput (evidence: live 2026-07-20 - run in a system; code changed since)
 CLASS /z2ui5/cl_smpc_app_040 DEFINITION PUBLIC.
 
   PUBLIC SECTION.

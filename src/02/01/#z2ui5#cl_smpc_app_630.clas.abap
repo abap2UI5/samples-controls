@@ -1,6 +1,6 @@
 " @keywords illustratedmessage illustrated message sap.m illustratedmessageinappcustom simpleform label select item text button
 " @summary Shows how to import a Custom Illustration from an npm package into a UI5 application for usage with IllustratedMessage.
-" @origin sap.m.sample.IllustratedMessageInAppCustom - https://sdk.openui5.org/entity/sap.m.IllustratedMessage/sample/sap.m.sample.IllustratedMessageInAppCustom (status: checked - verified in a running system)
+" @origin sap.m.sample.IllustratedMessageInAppCustom - https://sdk.openui5.org/entity/sap.m.IllustratedMessage/sample/sap.m.sample.IllustratedMessageInAppCustom (evidence: live 2026-11-15 - part of a collective run)
 CLASS /z2ui5/cl_smpc_app_630 DEFINITION PUBLIC.
 
   PUBLIC SECTION.

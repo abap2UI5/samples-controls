@@ -1,6 +1,6 @@
 " @keywords dynamicsidecontent dynamic side content sap.ui.layout dynamicsidecontentproduct html vbox title image text toolbar
 " @summary Product page with comments example.
-" @origin sap.ui.layout.sample.DynamicSideContentProduct - https://sdk.openui5.org/entity/sap.ui.layout.DynamicSideContent/sample/sap.ui.layout.sample.DynamicSideContentProduct (status: checked - verified in a running system)
+" @origin sap.ui.layout.sample.DynamicSideContentProduct - https://sdk.openui5.org/entity/sap.ui.layout.DynamicSideContent/sample/sap.ui.layout.sample.DynamicSideContentProduct (evidence: live 2026-11-15 - part of a collective run; code changed since)
 CLASS /z2ui5/cl_smpc_app_269 DEFINITION PUBLIC.
 
   PUBLIC SECTION.
@@ -189,13 +189,19 @@ CLASS /z2ui5/cl_smpc_app_269 IMPLEMENTATION.
                         )->a( n = `text`    v = `Toggle`
                         )->a( n = `type`    v = `Accept`
                         )->a( n = `id`      v = `toggleButton`
-                        )->a( n = `enabled` v = client->_bind( toggle_enabled )
+                        " onAfterRendering seeds the state from getCurrentBreakpoint( ) too, and
+                        " breakpointChanged never fires for the first layout. The container is
+                        " never wider than the window, so a window <= 720 (the control's own
+                        " S_M_BREAKPOINT) is breakpoint S; a container the Slider shrank is
+                        " reported by the event (app 344)
+                        )->a( n = `enabled` v = |\{= ${ client->_bind( toggle_enabled ) } \|\| $\{device>/resize/width\} <= 720 \}|
                         )->a( n = `press`   v = client->follow_up_action( val   = client->cs_event-control_by_id
                                                                           t_arg = temp1 )
                     )->tag( `Button`
                         )->a( n = `text`    v = `Open Side Content`
                         )->a( n = `id`      v = `showSideContentButton`
-                        )->a( n = `visible` v = client->_bind( show_side_btn )
+                        " never on breakpoint S - before the first event BREAKPOINT is empty
+                        )->a( n = `visible` v = |\{= ${ client->_bind( show_side_btn ) } && $\{device>/resize/width\} > 720 \}|
                         )->a( n = `press`   v = client->_event( `SIDE_CONTENT_SHOW` )
                     )->tag( `Slider`
                         )->a( n = `id`         v = `DSCWidthSlider`
