@@ -1,5 +1,0 @@
-<mvc:View
-		xmlns:mvc="sap.ui.core.mvc"
-		xmlns:html="sap.html">
-	<html:div style="height:4em; background-color: #A9EAFF ; padding: 1rem">Arbitrary block content...</html:div>
-</mvc:View>
