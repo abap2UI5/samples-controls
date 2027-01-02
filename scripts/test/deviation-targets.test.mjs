@@ -2,7 +2,7 @@
 // listing it in `target`, exactly, and a target nothing asks for is stale.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { cover, apiKeys, viewKeys, TARGET_RE } from '../lib/deviation-targets.mjs';
+import { cover, apiKeys, apiKeyLists, viewKeys, TARGET_RE } from '../lib/deviation-targets.mjs';
 
 const meta = (...deviations) => ({ deviations });
 
@@ -43,6 +43,13 @@ test('apiKeys: the finding types that carry their name elsewhere', () => {
   assert.deepEqual(apiKeys({ type: 'enum-value-too-new', control: 'sap.m.GenericTile', member: 'frameType', value: 'OneByHalf' }),
     ['sap.m.GenericTile.frameType=OneByHalf', 'sap.m.GenericTile.frameType', 'sap.m.GenericTile']);
   assert.deepEqual(apiKeys({ type: 'control-too-new', control: 'sap.m.Avatar' }), ['sap.m.Avatar']);
+});
+
+test('apiKeyLists: a finding that names several event parameters asks for each of them', () => {
+  const one = { type: 'event-parameter-too-new', control: 'sap.tnt.NavigationListItem', member: 'ctrlKey' };
+  assert.deepEqual(apiKeyLists(one), [apiKeys(one)]);
+  assert.deepEqual(apiKeyLists({ ...one, params: [{ name: 'ctrlKey' }, { name: 'altKey' }] }).map((k) => k[0]),
+    ['sap.tnt.NavigationListItem.ctrlKey', 'sap.tnt.NavigationListItem.altKey']);
 });
 
 test('viewKeys: an attribute difference is covered by its control, a control by itself only', () => {

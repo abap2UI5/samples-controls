@@ -18,7 +18,7 @@
   "deviations": [
     {
       "type": "NOTE",
-      "what": "onInit raises the model size limit to 100000 (\"the default limit of the model is set to 100. We want to show all the entries.\"). Without it the bound suggestionItems and suggestionRows stop at 100 of the 123 products, and with the declared descending SupplierName sorter the rows cut are whole supplier groups - so the grouping this sample exists to show would render 9 of its 12 groups."
+      "what": "onInit raises the model size limit to 100000 (\"the default limit of the model is set to 100. We want to show all the entries.\"). Without it the bound suggestionItems and suggestionRows stop at 100 of the 123 products, and with the declared SupplierName sorter the rows cut are whole supplier groups - so the grouping this sample exists to show would render 9 of its 12 groups."
     }
   ]
 }

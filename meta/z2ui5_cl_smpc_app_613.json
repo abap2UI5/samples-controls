@@ -19,7 +19,7 @@
   "deviations": [
     {
       "type": "NOTE",
-      "what": "the grouping is the sample: both MultiInputs bind their suggestions with sorter { path: 'SupplierName', group: true, ascending: false }, which the port carries over verbatim as sorter { path: 'SUPPLIERNAME', group: true, ascending: false } on the backend table, so UI5 builds the descending supplier group headers on the client exactly as before."
+      "what": "the grouping is the sample: both MultiInputs bind their suggestions with sorter { path: 'SupplierName', group: true, ascending: false }, which the port carries over verbatim as sorter { path: 'SUPPLIERNAME', group: true, ascending: false } on the backend table, so UI5 builds the supplier group headers on the client exactly as before - in ascending order, in the original too: sap.ui.model.Sorter reads descending, never ascending."
     },
     {
       "type": "NOTE",

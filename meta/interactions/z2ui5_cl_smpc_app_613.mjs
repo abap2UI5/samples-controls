@@ -51,7 +51,7 @@ export default async (page, expect) => {
   await waitForUi5(page, () => {
     const ext = ui5All().find((c) => c.getMetadata().getName() === 'z2ui5.cc.MultiInputExt');
     const t = ui5All().find((c) => c.getId().endsWith('productMIWithTable'));
-    // the FIRST row under the descending SupplierName grouping, whichever it
+    // the FIRST row under the SupplierName grouping, whichever it
     // is - read from the row itself so the assertion does not restate the sort
     const row = t.getSuggestionRows().find((r) => r.getMetadata().getName() === 'sap.m.ColumnListItem');
     const cells = row.getCells();

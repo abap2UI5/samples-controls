@@ -34,15 +34,16 @@ import { checkFiles } from '@abap2ui5/linter';
 import { severityOf } from '@abap2ui5/linter/findings';
 import { badgeEndpoint, runStats } from '@abap2ui5/linter/report';
 import { cmpVersion, MIN_UI5 } from './lib-universe.mjs';
-import { cover, apiKeys, suggest } from './lib/deviation-targets.mjs';
+import { cover, apiKeyLists, suggest } from './lib/deviation-targets.mjs';
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const META = path.join(ROOT, 'meta');
 const STRICT = process.argv.includes('--strict');
 /* The linter's own Downstream job (abap2UI5/linter, downstream.yml) runs this
  * script with its UNRELEASED main substituted for the pinned linter, and says
- * so with VIEW_GATES_LINTER=next. Two things differ in that mode, and only
- * there: the ratchet reads NEXT_LINTER_BUDGET for the types it lists, and a
+ * so with VIEW_GATES_LINTER=next. Three things differ in that mode, and only
+ * there: the ratchet reads NEXT_LINTER_BUDGET for the types it lists, a port
+ * is excused from the findings NEXT_LINTER_ACCEPTS lists for it, and a
  * property_gate skip that no longer fires is a note, not a failure - the
  * pinned linter still needs it, and removing it is the job of the bump that
  * moves the pin. This repository's own CI never sets the variable, so the
@@ -374,6 +375,32 @@ const NEXT_LINTER_BUDGET = {
   // the bump that pins that release.
   'enum-binding-no-fallback': 21,
   'namespaced-row-binding': 2,
+  // measured 2027-01-02 (abap2UI5/linter#286): app 283, whose original writes
+  // demandPopin without the minScreenWidth that would enable it
+  'setting-without-enabling-property': 1,
+};
+
+/* The same for findings that would FAIL: what the next release reports and a
+ * port keeps 1:1 from its original. A sidecar cannot say it yet - the pinned
+ * linter does not report it, so the target or the property_gate type would be
+ * stale there. Class -> finding types, read under VIEW_GATES_LINTER=next
+ * only. The bump that moves the pin moves each entry into the sidecar: an
+ * enum value as `api:` targets of the POST_171 that already describes it,
+ * everything else as `property_gate` with its reason. */
+const NEXT_LINTER_ACCEPTS = {
+  // the IndicationColor values 06 to 20 (1.75 / 1.120), which the release
+  // before did not resolve; both sidecars describe them
+  z2ui5_cl_smpc_app_042: ['enum-value-too-new'],
+  z2ui5_cl_smpc_app_132: ['enum-value-too-new'],
+  // class="sapUiTinyMarginStart" in TokenizerBasic - UI5 has ...Begin
+  z2ui5_cl_smpc_app_085: ['misspelt-spacing-class'],
+  // sorter: { path: 'Name' } over Filters, whose entries carry `type` only
+  z2ui5_cl_smpc_app_106: ['unknown-sorter-or-filter-path'],
+  z2ui5_cl_smpc_app_107: ['unknown-sorter-or-filter-path'],
+  // sorter: { ..., ascending: false } - UI5 reads `descending`, so the
+  // suggestions of the original are sorted ascending too
+  z2ui5_cl_smpc_app_507: ['ignored-binding-option'],
+  z2ui5_cl_smpc_app_613: ['ignored-binding-option'],
 };
 const budgetOf = (type) => (NEXT_LINTER && type in NEXT_LINTER_BUDGET
   ? NEXT_LINTER_BUDGET[type]
@@ -464,13 +491,17 @@ for (const r of results) {
   const gateSkip = meta.property_gate?.skip === true ? meta.property_gate : null;
   const skipUsed = new Set();
   const targets = cover(meta, 'api');
+  const nextAccepts = (NEXT_LINTER && NEXT_LINTER_ACCEPTS[cls]) || [];
+  const nextUsed = new Set();
   for (const f of r.findings) {
     if (ADVISORY_TYPES.has(f.type)) { advisory.push(f); continue; }
     if (VERSION_TYPES.has(f.type)) {
-      if (targets.covers(apiKeys(f))) continue;
+      const open = apiKeyLists(f).filter((keys) => !targets.covers(keys));
+      if (!open.length) continue;
       // say what would declare it - the finding's own message only says what is wrong
-      f.message += ` — keep it with a POST_171 (or drop it with a DROPPED_171) carrying ${suggest('api', apiKeys(f))}`;
+      f.message += ` — keep it with a POST_171 (or drop it with a DROPPED_171) carrying ${open.map((keys) => suggest('api', keys)).join(', ')}`;
     }
+    if (nextAccepts.includes(f.type)) { nextUsed.add(f.type); continue; }
     if (gateSkip && gateSkip.types.includes(f.type)) { skipUsed.add(f.type); continue; }
     if (severityOf(f) === 'hint') { advisory.push(f); continue; }
     violations.push(f);
@@ -528,6 +559,9 @@ for (const r of results) {
       type: 'stale-target',
       message: `a deviation declares "${t}" but no version finding fires for it — remove the target (and the deviation, if that was all it declared)`,
     });
+  }
+  for (const t of nextAccepts) {
+    if (!nextUsed.has(t)) lines.push(`note: NEXT_LINTER_ACCEPTS lists "${t}" for ${cls}, which the unreleased linter does not report - remove it (scripts/view-gates.mjs)`);
   }
   if (gateSkip) {
     for (const t of gateSkip.types) {
