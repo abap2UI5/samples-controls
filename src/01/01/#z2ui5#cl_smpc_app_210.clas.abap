@@ -1,6 +1,6 @@
 " @keywords table sap.m tablealternaterowcolors overflowtoolbar title column text columnlistitem objectidentifier
 " @summary Table with alternating light and dark background colors. Note: The effect of this feature is only visible in some themes (e.g. SAP Belize or SAP Quartz).
-" @origin sap.m.sample.TableAlternateRowColors - https://sdk.openui5.org/entity/sap.m.Table/sample/sap.m.sample.TableAlternateRowColors (status: reviewed - read against the original, not run)
+" @origin sap.m.sample.TableAlternateRowColors - https://sdk.openui5.org/entity/sap.m.Table/sample/sap.m.sample.TableAlternateRowColors (evidence: live 2026-11-15 - part of a collective run)
 CLASS /z2ui5/cl_smpc_app_210 DEFINITION PUBLIC.
 
   PUBLIC SECTION.

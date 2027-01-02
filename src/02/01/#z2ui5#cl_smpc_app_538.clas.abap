@@ -1,6 +1,6 @@
 " @keywords planningcalendar planning calendar sap.m planningcalendarmulti vbox title planningcalendarrow calendarappointment
 " @summary PlanningCalendar with multiple row selection. No interval headers are displayed. On click on an interval a new appointment is created.
-" @origin sap.m.sample.PlanningCalendarMulti - https://sdk.openui5.org/entity/sap.m.PlanningCalendar/sample/sap.m.sample.PlanningCalendarMulti (status: checked - verified in a running system)
+" @origin sap.m.sample.PlanningCalendarMulti - https://sdk.openui5.org/entity/sap.m.PlanningCalendar/sample/sap.m.sample.PlanningCalendarMulti (evidence: live 2026-11-15 - part of a collective run; code changed since)
 CLASS /z2ui5/cl_smpc_app_538 DEFINITION PUBLIC.
 
   PUBLIC SECTION.

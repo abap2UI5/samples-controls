@@ -1,6 +1,6 @@
 " @keywords bar sap.m toolbarvsbar button toolbar toolbarspacer title messagestrip label toolbarlayoutdata overflowtoolbar
 " @summary Toolbar handles overflow by shrinking items. OverflowToolbar provides an overflow menu. Bar is able to perfectly center a text if nothing overflows.
-" @origin sap.m.sample.ToolbarVsBar - https://sdk.openui5.org/entity/sap.m.Bar/sample/sap.m.sample.ToolbarVsBar (status: checked - verified in a running system)
+" @origin sap.m.sample.ToolbarVsBar - https://sdk.openui5.org/entity/sap.m.Bar/sample/sap.m.sample.ToolbarVsBar (evidence: live 2026-11-15 - part of a collective run)
 CLASS /z2ui5/cl_smpc_app_189 DEFINITION PUBLIC.
 
   PUBLIC SECTION.

@@ -1,6 +1,6 @@
 " @keywords text sap.m textemptyindicator panel simpleform label switch
 " @summary The Text control has a property allowing an empty text indicator to be displayed.
-" @origin sap.m.sample.TextEmptyIndicator - https://sdk.openui5.org/entity/sap.m.Text/sample/sap.m.sample.TextEmptyIndicator (status: checked - verified in a running system)
+" @origin sap.m.sample.TextEmptyIndicator - https://sdk.openui5.org/entity/sap.m.Text/sample/sap.m.sample.TextEmptyIndicator (evidence: live 2026-11-15 - part of a collective run)
 CLASS /z2ui5/cl_smpc_app_439 DEFINITION PUBLIC.
 
   PUBLIC SECTION.

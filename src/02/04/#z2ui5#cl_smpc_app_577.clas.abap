@@ -1,6 +1,6 @@
 " @keywords flexiblecolumnlayout flexible column layout sap.f flexiblecolumnlayoutcolumnresize objectpagelayout objectpagedynamicheadertitle title objectpagesection objectpagesubsection button
 " @summary FlexibleColumnLayout where the app programmatically scrolls to some item within the newly navigated column, once the column is fully resized
-" @origin sap.f.sample.FlexibleColumnLayoutColumnResize - https://sdk.openui5.org/entity/sap.f.FlexibleColumnLayout/sample/sap.f.sample.FlexibleColumnLayoutColumnResize (status: checked - verified in a running system)
+" @origin sap.f.sample.FlexibleColumnLayoutColumnResize - https://sdk.openui5.org/entity/sap.f.FlexibleColumnLayout/sample/sap.f.sample.FlexibleColumnLayoutColumnResize (evidence: live 2026-11-15 - part of a collective run; code changed since)
 CLASS /z2ui5/cl_smpc_app_577 DEFINITION PUBLIC.
 
   PUBLIC SECTION.
@@ -30,7 +30,7 @@ CLASS /z2ui5/cl_smpc_app_577 DEFINITION PUBLIC.
     METHODS section_select.
     METHODS on_event.
     METHODS hash_apply IMPORTING hash TYPE string.
-    METHODS hash_push IMPORTING check_replace TYPE abap_bool OPTIONAL.
+    METHODS hash_push.
     METHODS model_init.
 
   PRIVATE SECTION.
@@ -84,10 +84,6 @@ CLASS /z2ui5/cl_smpc_app_577 IMPLEMENTATION.
             " List.controller attaches columnResize on the FCL: once the begin
             " column is back to full width the indexed section is re-selected
             )->a( n = `columnResize`                 v = client->_event( val = `COLUMN_RESIZE` arg = `${$parameters>/beginColumn}` )
-            " the original wires stateChange to onStateChanged: only a layout
-            " change by a NAVIGATION ARROW replace-navTo's the URL - the flag
-            " and the new layout travel with the event, the backend guards on it
-            )->a( n = `stateChange`                  v = client->_event( val = `STATE_CHANGED` t_arg = VALUE #( ( `${$parameters>/isNavigationArrow}` ) ( `${$parameters>/layout}` ) ) )
             )->a( n = `layout`                       v = client->_bind( layout ) ).
 
     " List.view.xml - the ObjectPage whose sections come from the model.
@@ -179,7 +175,7 @@ CLASS /z2ui5/cl_smpc_app_577 IMPLEMENTATION.
                                 )->a( n = `title` v = `Location`
                                 )->a( n = `text`  v = `Warehouse A`
                             )->tag( `ObjectAttribute`
-                                )->a( n = `title` v = `Halway`
+                                )->a( n = `title` v = `Hallway`
                                 )->a( n = `text`  v = `23L`
                             )->tag( `ObjectAttribute`
                                 )->a( n = `title` v = `Rack`
@@ -280,16 +276,6 @@ CLASS /z2ui5/cl_smpc_app_577 IMPLEMENTATION.
           section_select( ).
         ENDIF.
 
-      WHEN `STATE_CHANGED`.
-        " onStateChanged: the layout is a two-way binding, so the model
-        " already carries the value this event reports - but when a
-        " NAVIGATION ARROW changed it, the original replace-navTo's the
-        " URL: same route, new layout, no new history entry
-        IF client->get_event_arg( ) = abap_true.
-          layout = client->get_event_arg( 2 ).
-          hash_push( abap_true ).
-        ENDIF.
-
       WHEN `HASH_CHANGED`.
         " browser Back/Forward (or a manual edit) moved the app-owned hash -
         " the router's routeMatched: derive route, section index and layout
@@ -362,13 +348,7 @@ CLASS /z2ui5/cl_smpc_app_577 IMPLEMENTATION.
         ENDIF.
     ENDCASE.
 
-    " a NAVIGATION ARROW rewrites the URL in place (the original's
-    " replace-navTo) - everything else is a real, pushed history entry
-    IF check_replace = abap_true.
-      client->hash_replace( hash ).
-    ELSE.
-      client->hash_set( hash ).
-    ENDIF.
+    client->hash_set( hash ).
 
   ENDMETHOD.
 

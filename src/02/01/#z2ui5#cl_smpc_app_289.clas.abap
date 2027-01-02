@@ -1,6 +1,6 @@
 " @keywords messagestrip message strip sap.m dynamicmessagestripgenerator verticallayout button
 " @summary Generates MessageStrips with random properties.
-" @origin sap.m.sample.DynamicMessageStripGenerator - https://sdk.openui5.org/entity/sap.m.MessageStrip/sample/sap.m.sample.DynamicMessageStripGenerator (status: checked - verified in a running system)
+" @origin sap.m.sample.DynamicMessageStripGenerator - https://sdk.openui5.org/entity/sap.m.MessageStrip/sample/sap.m.sample.DynamicMessageStripGenerator (evidence: live 2026-11-15 - part of a collective run)
 CLASS /z2ui5/cl_smpc_app_289 DEFINITION PUBLIC.
 
   PUBLIC SECTION.

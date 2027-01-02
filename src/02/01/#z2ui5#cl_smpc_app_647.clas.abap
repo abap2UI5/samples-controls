@@ -1,6 +1,6 @@
 " @keywords engine sap.m.p13n p13n.enginegridlist vbox toolbar title toolbarseparator toolbarspacer button gridlist customlistitem flexitemdata
 " @summary GridList using the personalization Engine
-" @origin sap.m.sample.p13n.EngineGridList - https://sdk.openui5.org/entity/sap.m.p13n.Engine/sample/sap.m.sample.p13n.EngineGridList (status: checked - verified in a running system)
+" @origin sap.m.sample.p13n.EngineGridList - https://sdk.openui5.org/entity/sap.m.p13n.Engine/sample/sap.m.sample.p13n.EngineGridList (evidence: live 2026-11-15 - part of a collective run)
 CLASS /z2ui5/cl_smpc_app_647 DEFINITION PUBLIC.
 
   PUBLIC SECTION.

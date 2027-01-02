@@ -1,6 +1,6 @@
 " @keywords multicombobox multi combo box sap.m multicomboboxmaxpickerheight verticallayout label item
 " @summary Limit the picker popup height using maxPickerHeight property
-" @origin sap.m.sample.MultiComboBoxMaxPickerHeight - https://sdk.openui5.org/entity/sap.m.MultiComboBox/sample/sap.m.sample.MultiComboBoxMaxPickerHeight (status: checked - verified in a running system)
+" @origin sap.m.sample.MultiComboBoxMaxPickerHeight - https://sdk.openui5.org/entity/sap.m.MultiComboBox/sample/sap.m.sample.MultiComboBoxMaxPickerHeight (evidence: live 2026-11-15 - part of a collective run)
 CLASS /z2ui5/cl_smpc_app_495 DEFINITION PUBLIC.
 
   PUBLIC SECTION.

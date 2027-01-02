@@ -1,6 +1,6 @@
 " @keywords calendar sap.ui.unified calendarmultiplemonth verticallayout daterange horizontallayout button label text
 " @summary Calendar with more than one month
-" @origin sap.ui.unified.sample.CalendarMultipleMonth - https://sdk.openui5.org/entity/sap.ui.unified.Calendar/sample/sap.ui.unified.sample.CalendarMultipleMonth (status: checked - verified in a running system)
+" @origin sap.ui.unified.sample.CalendarMultipleMonth - https://sdk.openui5.org/entity/sap.ui.unified.Calendar/sample/sap.ui.unified.sample.CalendarMultipleMonth (evidence: live 2026-11-15 - part of a collective run)
 CLASS /z2ui5/cl_smpc_app_304 DEFINITION PUBLIC.
 
   PUBLIC SECTION.

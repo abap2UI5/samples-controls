@@ -1,6 +1,6 @@
 " @keywords flexiblecolumnlayout flexible column layout sap.f shellbarwithflexiblecolumnlayout shellbar menu menuitem avatar dynamicpage dynamicpagetitle
 " @summary Example of Shell Bar in combination with Flexible Column Layout.
-" @origin sap.f.sample.ShellBarWithFlexibleColumnLayout - https://sdk.openui5.org/entity/sap.f.FlexibleColumnLayout/sample/sap.f.sample.ShellBarWithFlexibleColumnLayout (status: checked - verified in a running system)
+" @origin sap.f.sample.ShellBarWithFlexibleColumnLayout - https://sdk.openui5.org/entity/sap.f.FlexibleColumnLayout/sample/sap.f.sample.ShellBarWithFlexibleColumnLayout (evidence: live 2026-11-15 - part of a collective run; code changed since)
 CLASS /z2ui5/cl_smpc_app_584 DEFINITION PUBLIC.
 
   PUBLIC SECTION.
@@ -58,6 +58,8 @@ CLASS /z2ui5/cl_smpc_app_584 DEFINITION PUBLIC.
     METHODS detail_bind IMPORTING productid TYPE string.
     METHODS on_event.
     METHODS hash_apply IMPORTING hash TYPE string.
+    METHODS end_page_show.
+    METHODS rows_sort.
     METHODS hash_push IMPORTING check_replace TYPE abap_bool OPTIONAL.
     METHODS model_init.
 
@@ -73,6 +75,7 @@ CLASS /z2ui5/cl_smpc_app_584 IMPLEMENTATION.
     IF client->check_on_init( ).
       model_init( ).
       t_rows = t_products.
+      rows_sort( ).
       total_count = lines( t_products ).
       view_display( ).
     ELSEIF client->check_on_navigated( ).
@@ -295,7 +298,7 @@ CLASS /z2ui5/cl_smpc_app_584 IMPLEMENTATION.
                 )->a( n = `type`    v = `Transparent`
                 )->a( n = `icon`    v = `sap-icon://full-screen`
                 )->a( n = `tooltip` v = `Enter Full Screen Mode`
-                )->a( n = `visible` v = |\{= ${ client->_bind( layout ) } !== 'MidColumnFullScreen' \}|
+                )->a( n = `visible` v = |\{= ${ client->_bind( layout ) }.indexOf('TwoColumns') === 0 \|\| ${ client->_bind( layout ) }.indexOf('EndHidden') > 0 \}|
                 )->a( n = `press`   v = client->_event( `MID_FULL_SCREEN` )
             )->tag( `OverflowToolbarButton`
                 )->a( n = `id`      v = `exitFullScreenBtn`
@@ -308,7 +311,7 @@ CLASS /z2ui5/cl_smpc_app_584 IMPLEMENTATION.
                 )->a( n = `type`    v = `Transparent`
                 )->a( n = `icon`    v = `sap-icon://decline`
                 )->a( n = `tooltip` v = `Close middle column`
-                )->a( n = `visible` v = |\{= ${ client->_bind( layout ) } !== 'OneColumn' \}|
+                )->a( n = `visible` v = |\{= ${ client->_bind( layout ) }.indexOf('TwoColumns') === 0 \|\| ${ client->_bind( layout ) }.indexOf('EndHidden') > 0 \|\| ${ client->_bind( layout ) } === 'MidColumnFullScreen' \}|
                 )->a( n = `press`   v = client->_event( `MID_CLOSE` )
 
         )->end(
@@ -457,6 +460,7 @@ CLASS /z2ui5/cl_smpc_app_584 IMPLEMENTATION.
     DATA(end_column) = fcl->ele( n = `endColumnPages` ns = `f` ).
 
     end_column->ele( n = `DynamicPage` ns = `f`
+        )->a( n = `id`                       v = `supplierPage`
         )->a( n = `toggleHeaderOnTitleClick` v = `false`
 
         )->ele( n = `title` ns = `f`
@@ -499,13 +503,14 @@ CLASS /z2ui5/cl_smpc_app_584 IMPLEMENTATION.
         )->end(
         )->ele( n = `content` ns = `f`
             )->tag( `Link`
-                )->a( n = `text`  v = `Navigate to next page…`
+                )->a( n = `text`  v = `Navigate to next page...`
                 )->a( n = `press` v = client->_event( `ABOUT` )
 
         )->end(
     )->end( ).
 
     end_column->ele( n = `DynamicPage` ns = `f`
+        )->a( n = `id`                       v = `aboutPage`
         )->a( n = `toggleHeaderOnTitleClick` v = `false`
 
         )->ele( n = `title` ns = `f`
@@ -532,6 +537,11 @@ CLASS /z2ui5/cl_smpc_app_584 IMPLEMENTATION.
     " HASH_CHANGED. Re-asserted per render - it dies with an app switch
     client->follow_up_action( val   = client->cs_event-hash_attach_changed
                               t_arg = VALUE #( ( `HASH_CHANGED` ) ) ).
+
+    " a rebuilt end column is back on its first page
+    IF route = `page2`.
+      end_page_show( ).
+    ENDIF.
 
   ENDMETHOD.
 
@@ -571,7 +581,7 @@ CLASS /z2ui5/cl_smpc_app_584 IMPLEMENTATION.
           product_ix = line_index( t_products[ productid = client->get_event_arg( ) ] ) - 1.
         ENDIF.
         route  = `detail`.
-        layout = `TwoColumnsMidExpanded`.
+        layout = SWITCH #( layout WHEN `TwoColumnsBeginExpanded` THEN layout ELSE `TwoColumnsMidExpanded` ).
         hash_push( ).
 
       WHEN `SUPPLIER_ITEM`.
@@ -581,8 +591,12 @@ CLASS /z2ui5/cl_smpc_app_584 IMPLEMENTATION.
           supplier_ix = line_index( t_suppliers[ text = dd_text ] ) - 1.
         ENDIF.
         route  = `detailDetail`.
-        layout = `ThreeColumnsMidExpanded`.
+        layout = SWITCH #( layout
+          WHEN `ThreeColumnsEndExpanded` THEN layout
+          WHEN `MidColumnFullScreen`     THEN `EndColumnFullScreen`
+          ELSE `ThreeColumnsMidExpanded` ).
         hash_push( ).
+        end_page_show( ).
 
       WHEN `ABOUT`.
         " handleAboutPress: navTo('page2') - the about page, full screen in
@@ -590,6 +604,7 @@ CLASS /z2ui5/cl_smpc_app_584 IMPLEMENTATION.
         route  = `page2`.
         layout = `EndColumnFullScreen`.
         hash_push( ).
+        end_page_show( ).
 
       WHEN `MID_FULL_SCREEN`.
         " handleFullScreen: navTo('detail') with the helper's fullScreen layout
@@ -639,6 +654,7 @@ CLASS /z2ui5/cl_smpc_app_584 IMPLEMENTATION.
         " the hash this request carries. The instance itself is untouched,
         " so search text and sort order survive like in the original
         hash_apply( client->get( )-s_config-hash ).
+        end_page_show( ).
 
       WHEN `SEARCH`.
         " onSearch filters the table's items on Name
@@ -653,15 +669,12 @@ CLASS /z2ui5/cl_smpc_app_584 IMPLEMENTATION.
             ENDIF.
           ENDLOOP.
         ENDIF.
+        rows_sort( ).
 
       WHEN `SORT`.
         " onSort flips the Name sorter; a thin frontend sorts the data it sends
         descending = xsdbool( descending = abap_false ).
-        IF descending = abap_true.
-          SORT t_rows BY name DESCENDING.
-        ELSE.
-          SORT t_rows BY name ASCENDING.
-        ENDIF.
+        rows_sort( ).
 
       WHEN `ADD`.
         " onAdd: MessageBox.show( 'This functionality is not ready yet.' )
@@ -669,6 +682,35 @@ CLASS /z2ui5/cl_smpc_app_584 IMPLEMENTATION.
                                      type  = `information`
                                      title = `Aw, Snap!` ).
 
+    ENDCASE.
+
+  ENDMETHOD.
+
+
+  METHOD rows_sort.
+
+    " the sorter on the items binding: Name ascending from the start, flipped
+    " by onSort and kept across a search
+    IF descending = abap_true.
+      SORT t_rows BY name DESCENDING.
+    ELSE.
+      SORT t_rows BY name ASCENDING.
+    ENDIF.
+
+  ENDMETHOD.
+
+
+  METHOD end_page_show.
+
+    " the routes detailDetail and page2 both target the end column: the router
+    " moves its NavContainer to the supplier page or to the about page
+    CASE route.
+      WHEN `page2`.
+        client->follow_up_action( val   = client->cs_event-control_by_id
+                                  t_arg = VALUE #( ( `fcl` ) ( `to` ) ( `aboutPage` ) ) ).
+      WHEN `detailDetail`.
+        client->follow_up_action( val   = client->cs_event-control_by_id
+                                  t_arg = VALUE #( ( `fcl` ) ( `to` ) ( `supplierPage` ) ) ).
     ENDCASE.
 
   ENDMETHOD.

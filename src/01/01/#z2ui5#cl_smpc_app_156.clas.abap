@@ -1,6 +1,6 @@
 " @keywords numericcontent numeric content sap.m colors generictile tilecontent
 " @summary Shows NumericContent including numbers, units of measurement, and status arrows indicating a trend. The numbers can be colored according to their meaning.
-" @origin sap.m.sample.NumericContentDifColors - https://sdk.openui5.org/entity/sap.m.NumericContent/sample/sap.m.sample.NumericContentDifColors (status: checked - verified in a running system)
+" @origin sap.m.sample.NumericContentDifColors - https://sdk.openui5.org/entity/sap.m.NumericContent/sample/sap.m.sample.NumericContentDifColors (evidence: live 2026-11-15 - part of a collective run)
 CLASS /z2ui5/cl_smpc_app_156 DEFINITION PUBLIC.
 
   PUBLIC SECTION.

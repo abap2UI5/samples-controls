@@ -1,6 +1,6 @@
 " @keywords pdfviewer sap.m pdf viewer opening popup dialog carousel image
 " @summary A PDF viewer opening as a popup dialog.
-" @origin sap.m.sample.PDFViewerPopup - https://sdk.openui5.org/entity/sap.m.PDFViewer/sample/sap.m.sample.PDFViewerPopup (status: checked - verified in a running system)
+" @origin sap.m.sample.PDFViewerPopup - https://sdk.openui5.org/entity/sap.m.PDFViewer/sample/sap.m.sample.PDFViewerPopup (evidence: live 2026-07-20 - run in a system; code changed since)
 CLASS /z2ui5/cl_smpc_app_044 DEFINITION PUBLIC.
 
   PUBLIC SECTION.
@@ -51,6 +51,7 @@ CLASS /z2ui5/cl_smpc_app_044 IMPLEMENTATION.
                 )->a( n = `source`          v = client->_bind( pdf_source )
                 )->a( n = `title`           v = `My Custom Title`
                 )->a( n = `isTrustedSource` v = `true`
+                )->a( n = `error`           v = client->_event( val = `PDF_VIEWER_ERROR` arg = `${$parameters>/errorType}` )
 
         )->end(
 
@@ -77,13 +78,22 @@ CLASS /z2ui5/cl_smpc_app_044 IMPLEMENTATION.
 
   METHOD on_event.
 
-    IF client->get_event( ) = `SHOW_PDF`.
-      " original onPress setSource + open(): update the bound source, then the whitelisted open runs after render (t_arg positional: id, method; the view defaults to cs_view-main)
-      pdf_source = c_base_url && client->get_event_arg( ).
-      client->follow_up_action( val   = /z2ui5/if_client=>cs_event-control_by_id
-                                t_arg = VALUE #( ( `pdfViewer` )
-                                                 ( `open` ) ) ).
-    ENDIF.
+    CASE client->get_event( ).
+
+      WHEN `SHOW_PDF`.
+        " original onPress setSource + open(): update the bound source, then the whitelisted open runs after render (t_arg positional: id, method; the view defaults to cs_view-main)
+        pdf_source = c_base_url && client->get_event_arg( ).
+        client->follow_up_action( val   = /z2ui5/if_client=>cs_event-control_by_id
+                                  t_arg = VALUE #( ( `pdfViewer` )
+                                                   ( `open` ) ) ).
+
+      WHEN `PDF_VIEWER_ERROR`.
+        " the handler onInit attaches with attachError
+        IF client->get_event_arg( ) = `PLUGIN_NOT_ENABLED`.
+          client->message_toast_display( `Your browser does not support PDF preview. To download the file, choose Download.` ).
+        ENDIF.
+
+    ENDCASE.
 
   ENDMETHOD.
 

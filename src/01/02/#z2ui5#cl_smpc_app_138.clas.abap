@@ -1,6 +1,6 @@
 " @keywords dynamicsidecontent dynamic side content sap.ui.layout html title text toolbar button slider
 " @summary Attaches side content area which is next to the main content of the page on larger screens taking different ratios between the two on different screen sizes and on phone size screens the side content area falls down under the main content area.
-" @origin sap.ui.layout.sample.DynamicSideContent - https://sdk.openui5.org/entity/sap.ui.layout.DynamicSideContent/sample/sap.ui.layout.sample.DynamicSideContent (status: checked - verified in a running system)
+" @origin sap.ui.layout.sample.DynamicSideContent - https://sdk.openui5.org/entity/sap.ui.layout.DynamicSideContent/sample/sap.ui.layout.sample.DynamicSideContent (evidence: live 2026-11-15 - part of a collective run; code changed since)
 CLASS /z2ui5/cl_smpc_app_138 DEFINITION PUBLIC.
 
   PUBLIC SECTION.
@@ -107,7 +107,12 @@ CLASS /z2ui5/cl_smpc_app_138 IMPLEMENTATION.
                                   val   = client->cs_event-control_by_id
                                   t_arg = VALUE #( ( `DynamicSideContent` ) ( `toggle` ) ) )
                         )->a( n = `id`      v = `toggleButton`
-                        )->a( n = `enabled` v = client->_bind( toggle_enabled )
+                        " onAfterRendering seeds the state from getCurrentBreakpoint( ) too, and
+                        " breakpointChanged never fires for the first layout. The container is
+                        " never wider than the window, so a window <= 720 (the control's own
+                        " S_M_BREAKPOINT) is breakpoint S; a container the Slider shrank is
+                        " reported by the event (app 344)
+                        )->a( n = `enabled` v = |\{= ${ client->_bind( toggle_enabled ) } \|\| $\{device>/resize/width\} <= 720 \}|
                     )->tag( `Slider`
                         )->a( n = `id`         v = `DSCWidthSlider`
                         )->a( n = `value`      v = `100`

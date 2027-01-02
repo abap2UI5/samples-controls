@@ -1,6 +1,6 @@
 " @keywords table sap.ui.table columnresizing overflowtoolbar title column label text link segmentedbutton segmentedbuttonitem
 " @summary Example for column resizing
-" @origin sap.ui.table.sample.ColumnResizing - https://sdk.openui5.org/entity/sap.ui.table.Table/sample/sap.ui.table.sample.ColumnResizing (status: checked - verified in a running system)
+" @origin sap.ui.table.sample.ColumnResizing - https://sdk.openui5.org/entity/sap.ui.table.Table/sample/sap.ui.table.sample.ColumnResizing (evidence: live 2026-11-15 - part of a collective run)
 CLASS /z2ui5/cl_smpc_app_247 DEFINITION PUBLIC.
 
   PUBLIC SECTION.

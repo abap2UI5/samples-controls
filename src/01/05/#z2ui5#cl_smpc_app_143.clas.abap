@@ -1,6 +1,6 @@
 " @keywords infolabel info label sap.tnt dynamicpage dynamicpagetitle title button dynamicpageheader flexbox panel horizontallayout
 " @summary InfoLabel used as subheader in DynamicPage
-" @origin sap.tnt.sample.InfoLabelInDynamicPage - https://sdk.openui5.org/entity/sap.tnt.InfoLabel/sample/sap.tnt.sample.InfoLabelInDynamicPage (status: checked - verified in a running system)
+" @origin sap.tnt.sample.InfoLabelInDynamicPage - https://sdk.openui5.org/entity/sap.tnt.InfoLabel/sample/sap.tnt.sample.InfoLabelInDynamicPage (evidence: live 2026-11-15 - part of a collective run)
 CLASS /z2ui5/cl_smpc_app_143 DEFINITION PUBLIC.
 
   PUBLIC SECTION.

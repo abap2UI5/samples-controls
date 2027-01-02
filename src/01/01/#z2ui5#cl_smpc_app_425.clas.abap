@@ -1,6 +1,6 @@
 " @keywords overflowtoolbar overflow toolbar sap.m toolbarenabled invisibletext checkbox button toolbarspacer input radiobutton
 " @summary The Enabled property can be used to enable or disable all the controls inside the OverflowToolbar/Toolbar.
-" @origin sap.m.sample.ToolbarEnabled - https://sdk.openui5.org/entity/sap.m.OverflowToolbar/sample/sap.m.sample.ToolbarEnabled (status: checked - verified in a running system)
+" @origin sap.m.sample.ToolbarEnabled - https://sdk.openui5.org/entity/sap.m.OverflowToolbar/sample/sap.m.sample.ToolbarEnabled (evidence: live 2026-11-15 - part of a collective run)
 CLASS /z2ui5/cl_smpc_app_425 DEFINITION PUBLIC.
 
   PUBLIC SECTION.

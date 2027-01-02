@@ -1,6 +1,6 @@
 " @keywords toolpage tool sap.tnt toolheader button overflowtoolbarlayoutdata toolbarspacer toolheaderutilityseparator sidenavigation navigationlist navigationlistitem navcontainer
 " @summary A tool page layout with vertical navigation
-" @origin sap.tnt.sample.ToolPage - https://sdk.openui5.org/entity/sap.tnt.ToolPage/sample/sap.tnt.sample.ToolPage (status: checked - verified in a running system)
+" @origin sap.tnt.sample.ToolPage - https://sdk.openui5.org/entity/sap.tnt.ToolPage/sample/sap.tnt.sample.ToolPage (evidence: live 2026-11-15 - part of a collective run)
 CLASS /z2ui5/cl_smpc_app_167 DEFINITION PUBLIC.
 
   PUBLIC SECTION.

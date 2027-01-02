@@ -1,6 +1,6 @@
 " @keywords messageview message sap.m messageviewinsidepopover button popover bar title messageitem link
 " @summary A sample with Message View inside a Popover.
-" @origin sap.m.sample.MessageViewInsidePopover - https://sdk.openui5.org/entity/sap.m.MessageView/sample/sap.m.sample.MessageViewInsidePopover (status: checked - verified in a running system)
+" @origin sap.m.sample.MessageViewInsidePopover - https://sdk.openui5.org/entity/sap.m.MessageView/sample/sap.m.sample.MessageViewInsidePopover (evidence: live 2026-11-15 - part of a collective run)
 CLASS /z2ui5/cl_smpc_app_563 DEFINITION PUBLIC.
 
   PUBLIC SECTION.

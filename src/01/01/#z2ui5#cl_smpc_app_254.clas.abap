@@ -1,6 +1,6 @@
 " @keywords daterangeselection date range selection sap.m daterangeselectionvaluestate flexbox vbox label
 " @summary This example shows different DateRangeSelection value states.
-" @origin sap.m.sample.DateRangeSelectionValueState - https://sdk.openui5.org/entity/sap.m.DateRangeSelection/sample/sap.m.sample.DateRangeSelectionValueState (status: checked - verified in a running system)
+" @origin sap.m.sample.DateRangeSelectionValueState - https://sdk.openui5.org/entity/sap.m.DateRangeSelection/sample/sap.m.sample.DateRangeSelectionValueState (evidence: live 2026-11-15 - part of a collective run)
 CLASS /z2ui5/cl_smpc_app_254 DEFINITION PUBLIC.
 
   PUBLIC SECTION.

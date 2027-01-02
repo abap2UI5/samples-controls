@@ -1,6 +1,6 @@
 " @keywords grid sap.ui.layout griddata verticallayout html messagestrip title slider formattedtext
 " @summary Take advantage of sap.ui.layout.GridData to control the appearance of individual Grid children.
-" @origin sap.ui.layout.sample.GridData - https://sdk.openui5.org/entity/sap.ui.layout.Grid/sample/sap.ui.layout.sample.GridData (status: checked - verified in a running system)
+" @origin sap.ui.layout.sample.GridData - https://sdk.openui5.org/entity/sap.ui.layout.Grid/sample/sap.ui.layout.sample.GridData (evidence: live 2026-11-15 - part of a collective run)
 CLASS /z2ui5/cl_smpc_app_169 DEFINITION PUBLIC.
 
   PUBLIC SECTION.

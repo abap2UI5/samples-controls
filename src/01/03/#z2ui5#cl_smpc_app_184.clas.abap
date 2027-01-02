@@ -1,6 +1,6 @@
 " @keywords objectpagesection object section sap.uxap objectpagelayout objectpageheader objectattribute objectpagesubsection html
 " @summary This example explains the rules for the rendering of sections
-" @origin sap.uxap.sample.ObjectPageSection - https://sdk.openui5.org/entity/sap.uxap.ObjectPageSection/sample/sap.uxap.sample.ObjectPageSection (status: checked - verified in a running system)
+" @origin sap.uxap.sample.ObjectPageSection - https://sdk.openui5.org/entity/sap.uxap.ObjectPageSection/sample/sap.uxap.sample.ObjectPageSection (evidence: live 2026-11-15 - part of a collective run)
 CLASS /z2ui5/cl_smpc_app_184 DEFINITION PUBLIC.
 
   PUBLIC SECTION.

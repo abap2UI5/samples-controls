@@ -1,6 +1,6 @@
 " @keywords objectpagelayout object layout sap.uxap objectpagestate objectpagedynamicheadertitle title flexbox avatar text button overflowtoolbarbutton
 " @summary This example shows how the page can be accessed directly to a specific vertical position, with "See More" enabled
-" @origin sap.uxap.sample.ObjectPageState - https://sdk.openui5.org/entity/sap.uxap.ObjectPageLayout/sample/sap.uxap.sample.ObjectPageState (status: checked - verified in a running system)
+" @origin sap.uxap.sample.ObjectPageState - https://sdk.openui5.org/entity/sap.uxap.ObjectPageLayout/sample/sap.uxap.sample.ObjectPageState (evidence: live 2026-11-15 - part of a collective run)
 CLASS /z2ui5/cl_smpc_app_595 DEFINITION PUBLIC.
 
   PUBLIC SECTION.

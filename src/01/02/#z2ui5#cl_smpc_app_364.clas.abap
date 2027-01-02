@@ -1,6 +1,6 @@
 " @keywords treetable tree table sap.ui.table treetable.basicodatatreebinding column label text
 " @summary Illustrates how to bind to data from an OData model without using $metadata annotations or navigation properties. Instead, treeAnnotationProperties is filled for the TreeBinding.
-" @origin sap.ui.table.sample.TreeTable.BasicODataTreeBinding - https://sdk.openui5.org/entity/sap.ui.table.TreeTable/sample/sap.ui.table.sample.TreeTable.BasicODataTreeBinding (status: checked - verified in a running system)
+" @origin sap.ui.table.sample.TreeTable.BasicODataTreeBinding - https://sdk.openui5.org/entity/sap.ui.table.TreeTable/sample/sap.ui.table.sample.TreeTable.BasicODataTreeBinding (evidence: live 2026-11-15 - part of a collective run)
 CLASS /z2ui5/cl_smpc_app_364 DEFINITION PUBLIC.
 
   PUBLIC SECTION.

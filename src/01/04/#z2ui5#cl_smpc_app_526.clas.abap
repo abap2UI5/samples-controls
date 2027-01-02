@@ -1,6 +1,6 @@
 " @keywords gridcontainer grid container sap.f gridcontainerdraganddrop scrollcontainer draginfo griddropinfo gridcontainersettings gridcontaineritemlayoutdata imagecontent header
 " @summary This sample represents GridContainer with enabled Drag and Drop functionality.
-" @origin sap.f.sample.GridContainerDragAndDrop - https://sdk.openui5.org/entity/sap.f.GridContainer/sample/sap.f.sample.GridContainerDragAndDrop (status: checked - verified in a running system)
+" @origin sap.f.sample.GridContainerDragAndDrop - https://sdk.openui5.org/entity/sap.f.GridContainer/sample/sap.f.sample.GridContainerDragAndDrop (evidence: live 2026-11-15 - part of a collective run)
 CLASS /z2ui5/cl_smpc_app_526 DEFINITION PUBLIC.
 
   PUBLIC SECTION.

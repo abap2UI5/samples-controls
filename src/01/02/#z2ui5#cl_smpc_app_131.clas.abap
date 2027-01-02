@@ -1,6 +1,6 @@
 " @keywords parameters sap.ui.core.theming theme info verticallayout messagestrip link
 " @summary Sample provides a link to the Theme Parameter Toolbox. There you can easily search, preview, and filter semantic theme parameters.
-" @origin sap.ui.core.sample.BasicThemeParameters - https://sdk.openui5.org/entity/sap.ui.core.theming.Parameters/sample/sap.ui.core.sample.BasicThemeParameters (status: checked - verified in a running system)
+" @origin sap.ui.core.sample.BasicThemeParameters - https://sdk.openui5.org/entity/sap.ui.core.theming.Parameters/sample/sap.ui.core.sample.BasicThemeParameters (evidence: live 2026-11-15 - part of a collective run)
 CLASS /z2ui5/cl_smpc_app_131 DEFINITION PUBLIC.
 
   PUBLIC SECTION.

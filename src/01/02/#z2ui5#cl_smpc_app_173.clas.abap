@@ -1,6 +1,6 @@
 " @keywords verticallayout vertical layout sap.ui.layout image
 " @summary The Vertical Layout control is a simple way to align multiple controls vertically. If you want more sophisticated layout options, consider Grid or Flex Box based layouts.
-" @origin sap.ui.layout.sample.VerticalLayout - https://sdk.openui5.org/entity/sap.ui.layout.VerticalLayout/sample/sap.ui.layout.sample.VerticalLayout (status: checked - verified in a running system)
+" @origin sap.ui.layout.sample.VerticalLayout - https://sdk.openui5.org/entity/sap.ui.layout.VerticalLayout/sample/sap.ui.layout.sample.VerticalLayout (evidence: live 2026-11-15 - part of a collective run)
 CLASS /z2ui5/cl_smpc_app_173 DEFINITION PUBLIC.
 
   PUBLIC SECTION.

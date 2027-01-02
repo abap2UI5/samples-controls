@@ -1,6 +1,6 @@
 " @keywords planningcalendar planning calendar sap.m planningcalendarwithlegend dynamicsidecontent vbox label select item togglebutton planningcalendarrow
 " @summary PlanningCalendar inside the main part of a sap.ui.layout.DynamicSideContent and a sap.m.PlanningCalendarLegend inside the side part. The legend includes calendar and appointments sections. For each sap.m.PlanningCalendarRow in the sap.m.
-" @origin sap.m.sample.PlanningCalendarWithLegend - https://sdk.openui5.org/entity/sap.m.PlanningCalendar/sample/sap.m.sample.PlanningCalendarWithLegend (status: checked - verified in a running system)
+" @origin sap.m.sample.PlanningCalendarWithLegend - https://sdk.openui5.org/entity/sap.m.PlanningCalendar/sample/sap.m.sample.PlanningCalendarWithLegend (evidence: live 2026-11-15 - part of a collective run)
 CLASS /z2ui5/cl_smpc_app_541 DEFINITION PUBLIC.
 
   PUBLIC SECTION.

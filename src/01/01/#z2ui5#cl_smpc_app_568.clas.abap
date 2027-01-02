@@ -1,6 +1,6 @@
 " @keywords table sap.m tablecontextualwidthstatic messagestrip overflowtoolbar button column label columnlistitem
 " @summary This example shows the container-based pop-in behavior. The container has static width.
-" @origin sap.m.sample.TableContextualWidthStatic - https://sdk.openui5.org/entity/sap.m.Table/sample/sap.m.sample.TableContextualWidthStatic (status: checked - verified in a running system)
+" @origin sap.m.sample.TableContextualWidthStatic - https://sdk.openui5.org/entity/sap.m.Table/sample/sap.m.sample.TableContextualWidthStatic (evidence: live 2026-11-15 - part of a collective run)
 CLASS /z2ui5/cl_smpc_app_568 DEFINITION PUBLIC.
 
   PUBLIC SECTION.

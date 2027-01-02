@@ -1,6 +1,6 @@
 " @keywords messagebox message box sap.m messageboxinfo verticallayout button
 " @summary MessageBox with the option to display detailed information.
-" @origin sap.m.sample.MessageBoxInfo - https://sdk.openui5.org/entity/sap.m.MessageBox/sample/sap.m.sample.MessageBoxInfo (status: checked - verified in a running system)
+" @origin sap.m.sample.MessageBoxInfo - https://sdk.openui5.org/entity/sap.m.MessageBox/sample/sap.m.sample.MessageBoxInfo (evidence: live 2026-11-15 - part of a collective run; code changed since)
 CLASS /z2ui5/cl_smpc_app_447 DEFINITION PUBLIC.
 
   PUBLIC SECTION.

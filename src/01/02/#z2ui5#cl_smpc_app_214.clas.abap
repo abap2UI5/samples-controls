@@ -1,6 +1,6 @@
 " @keywords blocklayout block layout sap.ui.layout blocklayoutdefault simpleform label slider segmentedbutton segmentedbuttonitem verticallayout blocklayoutrow
 " @summary The BlockLayout is intended to be used with rows and cells. The cells have predefined width, the rows have predefined rendering modes - scrollable/vertical/horizontal.
-" @origin sap.ui.layout.sample.BlockLayoutDefault - https://sdk.openui5.org/entity/sap.ui.layout.BlockLayout/sample/sap.ui.layout.sample.BlockLayoutDefault (status: checked - verified in a running system)
+" @origin sap.ui.layout.sample.BlockLayoutDefault - https://sdk.openui5.org/entity/sap.ui.layout.BlockLayout/sample/sap.ui.layout.sample.BlockLayoutDefault (evidence: live 2026-11-15 - part of a collective run)
 CLASS /z2ui5/cl_smpc_app_214 DEFINITION PUBLIC.
 
   PUBLIC SECTION.

@@ -1,6 +1,6 @@
 " @keywords herobanner hero banner sap.f herobannerheaderblockandactionsplacement vbox button card header title
 " @summary Demonstrates actionsPlacement and headerBlockPlacement properties for controlling the position of the header and actions.
-" @origin sap.f.sample.HeroBannerHeaderBlockAndActionsPlacement - https://sdk.openui5.org/entity/sap.f.HeroBanner/sample/sap.f.sample.HeroBannerHeaderBlockAndActionsPlacement (status: checked - verified in a running system)
+" @origin sap.f.sample.HeroBannerHeaderBlockAndActionsPlacement - https://sdk.openui5.org/entity/sap.f.HeroBanner/sample/sap.f.sample.HeroBannerHeaderBlockAndActionsPlacement (evidence: live 2026-11-15 - part of a collective run)
 CLASS /z2ui5/cl_smpc_app_669 DEFINITION PUBLIC.
 
   PUBLIC SECTION.

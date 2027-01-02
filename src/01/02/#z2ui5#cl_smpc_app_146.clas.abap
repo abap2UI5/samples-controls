@@ -1,6 +1,6 @@
 " @keywords hyphenation sap.ui.core.hyphenation api html simpleform label slider panel
 " @summary This sample demonstrates usage of the Hyphenation API
-" @origin sap.ui.core.sample.HyphenationAPI - https://sdk.openui5.org/entity/sap.ui.core.hyphenation.Hyphenation/sample/sap.ui.core.sample.HyphenationAPI (status: checked - verified in a running system)
+" @origin sap.ui.core.sample.HyphenationAPI - https://sdk.openui5.org/entity/sap.ui.core.hyphenation.Hyphenation/sample/sap.ui.core.sample.HyphenationAPI (evidence: live 2026-11-15 - part of a collective run)
 CLASS /z2ui5/cl_smpc_app_146 DEFINITION PUBLIC.
 
   PUBLIC SECTION.

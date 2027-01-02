@@ -1,6 +1,6 @@
 " @keywords carousel sap.m user browse title verticallayout image text scrollcontainer list standardlistitem
 " @summary With the Carousel a user can browse through multi-page content by swiping left or right.
-" @origin sap.m.sample.CarouselWithControls - https://sdk.openui5.org/entity/sap.m.Carousel/sample/sap.m.sample.CarouselWithControls (status: checked - verified in a running system)
+" @origin sap.m.sample.CarouselWithControls - https://sdk.openui5.org/entity/sap.m.Carousel/sample/sap.m.sample.CarouselWithControls (evidence: live 2026-07-15 - run in a system; code changed since)
 CLASS /z2ui5/cl_smpc_app_006 DEFINITION PUBLIC.
 
   PUBLIC SECTION.
