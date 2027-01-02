@@ -1,6 +1,6 @@
 " @keywords selectlist select list sap.m items sorter item
 " @summary A SelectList allows the user to select one item from a list of choices.
-" @origin sap.m.sample.SelectList - https://sdk.openui5.org/entity/sap.m.SelectList/sample/sap.m.sample.SelectList (status: checked - verified in a running system)
+" @origin sap.m.sample.SelectList - https://sdk.openui5.org/entity/sap.m.SelectList/sample/sap.m.sample.SelectList (evidence: live 2026-11-15 - part of a collective run)
 CLASS /z2ui5/cl_smpc_app_075 DEFINITION PUBLIC.
 
   PUBLIC SECTION.

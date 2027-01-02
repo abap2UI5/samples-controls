@@ -1,6 +1,6 @@
 " @keywords icontabbar icon tab bar sap.m icontabbarmulti icontabfilter text
 " @summary In this example, the Icon Tab Bar tabs display icons only.
-" @origin sap.m.sample.IconTabBarMulti - https://sdk.openui5.org/entity/sap.m.IconTabBar/sample/sap.m.sample.IconTabBarMulti (status: checked - verified in a running system)
+" @origin sap.m.sample.IconTabBarMulti - https://sdk.openui5.org/entity/sap.m.IconTabBar/sample/sap.m.sample.IconTabBarMulti (evidence: live 2026-11-15 - part of a collective run)
 CLASS /z2ui5/cl_smpc_app_380 DEFINITION PUBLIC.
 
   PUBLIC SECTION.

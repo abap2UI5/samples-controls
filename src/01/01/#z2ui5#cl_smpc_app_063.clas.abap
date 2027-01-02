@@ -1,6 +1,6 @@
 " @keywords newscontent news content sap.m tile tilecontent
 " @summary This control is used to display the news content text and subheader in a tile.
-" @origin sap.m.sample.NewsContent - https://sdk.openui5.org/entity/sap.m.NewsContent/sample/sap.m.sample.NewsContent (status: checked - verified in a running system)
+" @origin sap.m.sample.NewsContent - https://sdk.openui5.org/entity/sap.m.NewsContent/sample/sap.m.sample.NewsContent (evidence: live 2026-11-15 - part of a collective run)
 CLASS /z2ui5/cl_smpc_app_063 DEFINITION PUBLIC.
 
   PUBLIC SECTION.

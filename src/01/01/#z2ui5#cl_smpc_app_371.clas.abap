@@ -1,6 +1,6 @@
 " @keywords textarea text area sap.m textareavaluestates verticallayout
 " @summary This sample illustrates the different value states of the sap.m.TextArea control.
-" @origin sap.m.sample.TextAreaValueStates - https://sdk.openui5.org/entity/sap.m.TextArea/sample/sap.m.sample.TextAreaValueStates (status: checked - verified in a running system)
+" @origin sap.m.sample.TextAreaValueStates - https://sdk.openui5.org/entity/sap.m.TextArea/sample/sap.m.sample.TextAreaValueStates (evidence: live 2026-11-15 - part of a collective run)
 CLASS /z2ui5/cl_smpc_app_371 DEFINITION PUBLIC.
 
   PUBLIC SECTION.

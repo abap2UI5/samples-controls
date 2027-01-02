@@ -1,6 +1,6 @@
 " @keywords shellbar shell bar sap.f application header menu menuitem avatar
 " @summary Shell Bar example showing the control title as part of a mega menu, configurable by the app developer.
-" @origin sap.f.sample.ShellBar - https://sdk.openui5.org/entity/sap.f.ShellBar/sample/sap.f.sample.ShellBar (status: checked - verified in a running system)
+" @origin sap.f.sample.ShellBar - https://sdk.openui5.org/entity/sap.f.ShellBar/sample/sap.f.sample.ShellBar (evidence: live 2026-11-15 - part of a collective run)
 CLASS /z2ui5/cl_smpc_app_110 DEFINITION PUBLIC.
 
   PUBLIC SECTION.

@@ -1,6 +1,6 @@
 " @keywords button sap.m buttons types icons press events toolbar toolbarspacer title hbox flexitemdata
 " @summary Buttons trigger user actions and come in a variety of shapes and colors. Placing a button on a page header or footer changes its appearance.
-" @origin sap.m.sample.Button - https://sdk.openui5.org/entity/sap.m.Button/sample/sap.m.sample.Button (status: checked - verified in a running system)
+" @origin sap.m.sample.Button - https://sdk.openui5.org/entity/sap.m.Button/sample/sap.m.sample.Button (evidence: live 2026-07-15 - run in a system; code changed since)
 CLASS /z2ui5/cl_smpc_app_005 DEFINITION PUBLIC.
 
   PUBLIC SECTION.

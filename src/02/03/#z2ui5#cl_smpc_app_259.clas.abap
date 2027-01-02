@@ -1,6 +1,6 @@
 " @keywords objectpagedynamicheadertitle object dynamic header title sap.uxap objectpageprogressratingindicators objectpagelayout hbox vbox avatar label
 " @summary ObjectPage sample with header content arranged using containers, called facets, ProgressIndicator and RatingIndicator.
-" @origin sap.uxap.sample.ObjectPageProgressRatingIndicators - https://sdk.openui5.org/entity/sap.uxap.ObjectPageDynamicHeaderTitle/sample/sap.uxap.sample.ObjectPageProgressRatingIndicators (status: checked - verified in a running system)
+" @origin sap.uxap.sample.ObjectPageProgressRatingIndicators - https://sdk.openui5.org/entity/sap.uxap.ObjectPageDynamicHeaderTitle/sample/sap.uxap.sample.ObjectPageProgressRatingIndicators (evidence: live 2026-11-15 - part of a collective run)
 CLASS /z2ui5/cl_smpc_app_259 DEFINITION PUBLIC.
 
   PUBLIC SECTION.

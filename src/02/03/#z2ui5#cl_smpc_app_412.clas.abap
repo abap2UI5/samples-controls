@@ -1,6 +1,6 @@
 " @keywords headerfacetpattern header facet pattern sap.uxap objectpagewithlinksandobjectstatus objectpagelayout objectpagedynamicheadertitle title hbox vbox avatar
 " @summary ObjectPage sample with header content arranged using containers, called facets, Links, RatingIndicator and ObjectStatus.
-" @origin sap.uxap.sample.ObjectPageWithLinksAndObjectStatus - https://sdk.openui5.org/entity/sap.uxap.HeaderFacetPattern/sample/sap.uxap.sample.ObjectPageWithLinksAndObjectStatus (status: checked - verified in a running system)
+" @origin sap.uxap.sample.ObjectPageWithLinksAndObjectStatus - https://sdk.openui5.org/entity/sap.uxap.HeaderFacetPattern/sample/sap.uxap.sample.ObjectPageWithLinksAndObjectStatus (evidence: live 2026-11-15 - part of a collective run)
 CLASS /z2ui5/cl_smpc_app_412 DEFINITION PUBLIC.
 
   PUBLIC SECTION.
@@ -255,7 +255,7 @@ CLASS /z2ui5/cl_smpc_app_412 IMPLEMENTATION.
                                 )->a( n = `text`  v = `Created By:`
                                 )->a( n = `class` v = `sapUiSmallMarginEnd`
                             " handleTitleSelectorPress: the QuickView popover opens anchored
-                            " at the pressed link, transported via $event.oSource.sId
+                            " at the pressed link, transported via $event.getSource().getId()
                             )->tag( n = `Link` ns = `m`
                                 )->a( n = `text`  v = `Julie Armstrong`
                                 )->a( n = `press` v = client->_event( val = `TITLE_SELECTOR` arg = `$event.getSource().getId()` )
@@ -875,8 +875,6 @@ CLASS /z2ui5/cl_smpc_app_412 IMPLEMENTATION.
 
     DATA(popup) = /z2ui5/cl_ui5_view_builder=>factory( ).
 
-    " the fragment's navigate='.onNavigate' is dropped - the sample's
-    " controller defines no onNavigate handler, the wire is dead upstream
     popup->ele( n = `FragmentDefinition` ns = `core`
         )->a( n = `xmlns`      v = `sap.m`
         )->a( n = `xmlns:core` v = `sap.ui.core`

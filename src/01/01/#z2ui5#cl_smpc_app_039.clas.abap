@@ -1,6 +1,6 @@
 " @keywords multicombobox multi combo box sap.m items could verticallayout item
 " @summary Items in the MultiComboBox could be grouped by a property
-" @origin sap.m.sample.MultiComboBoxGrouping - https://sdk.openui5.org/entity/sap.m.MultiComboBox/sample/sap.m.sample.MultiComboBoxGrouping (status: checked - verified in a running system)
+" @origin sap.m.sample.MultiComboBoxGrouping - https://sdk.openui5.org/entity/sap.m.MultiComboBox/sample/sap.m.sample.MultiComboBoxGrouping (evidence: live 2026-07-20 - run in a system; code changed since)
 CLASS /z2ui5/cl_smpc_app_039 DEFINITION PUBLIC.
 
   PUBLIC SECTION.

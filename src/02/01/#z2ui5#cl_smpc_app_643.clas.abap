@@ -1,6 +1,6 @@
 " @keywords expandabletext expandable text sap.m table column columnlistitem
 " @summary The ExpandableText control can be used to display a larger texts inside a table, list or form.
-" @origin sap.m.sample.ExpandableText - https://sdk.openui5.org/entity/sap.m.ExpandableText/sample/sap.m.sample.ExpandableText (status: checked - verified in a running system)
+" @origin sap.m.sample.ExpandableText - https://sdk.openui5.org/entity/sap.m.ExpandableText/sample/sap.m.sample.ExpandableText (evidence: live 2026-11-15 - part of a collective run)
 CLASS /z2ui5/cl_smpc_app_643 DEFINITION PUBLIC.
 
   PUBLIC SECTION.

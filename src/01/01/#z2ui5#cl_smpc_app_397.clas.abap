@@ -1,6 +1,6 @@
 " @keywords panel sap.m overflowtoolbar title horizontallayout image text toolbarspacer button
 " @summary Panels are helpful to group custom content. They can be decorated with header and info toolbars.
-" @origin sap.m.sample.Panel - https://sdk.openui5.org/entity/sap.m.Panel/sample/sap.m.sample.Panel (status: checked - verified in a running system)
+" @origin sap.m.sample.Panel - https://sdk.openui5.org/entity/sap.m.Panel/sample/sap.m.sample.Panel (evidence: live 2026-11-15 - part of a collective run)
 CLASS /z2ui5/cl_smpc_app_397 DEFINITION PUBLIC.
 
   PUBLIC SECTION.

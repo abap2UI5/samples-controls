@@ -1,6 +1,6 @@
 " @keywords responsivepopover responsive popover sap.m verticallayout button image overflowtoolbar toolbarspacer
 " @summary The Responsive Popover is an abstraction of Popover and Dialog. On the phone a Dialog will be shown. On tablet and desktop a Popover is shown.
-" @origin sap.m.sample.ResponsivePopover - https://sdk.openui5.org/entity/sap.m.ResponsivePopover/sample/sap.m.sample.ResponsivePopover (status: reviewed - read against the original, not run)
+" @origin sap.m.sample.ResponsivePopover - https://sdk.openui5.org/entity/sap.m.ResponsivePopover/sample/sap.m.sample.ResponsivePopover (evidence: live 2026-11-15 - part of a collective run)
 CLASS /z2ui5/cl_smpc_app_243 DEFINITION PUBLIC.
 
   PUBLIC SECTION.

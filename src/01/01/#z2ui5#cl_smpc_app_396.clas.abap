@@ -1,6 +1,6 @@
 " @keywords overflowtoolbar overflow toolbar sap.m toolbaralignment invisibletext messagestrip button toolbarspacer checkbox radiobutton input
 " @summary OverflowToolbar and Toolbar are often used for left/right alignment. This is easily achieved with ToolbarSpacer.
-" @origin sap.m.sample.ToolbarAlignment - https://sdk.openui5.org/entity/sap.m.OverflowToolbar/sample/sap.m.sample.ToolbarAlignment (status: checked - verified in a running system)
+" @origin sap.m.sample.ToolbarAlignment - https://sdk.openui5.org/entity/sap.m.OverflowToolbar/sample/sap.m.sample.ToolbarAlignment (evidence: live 2026-11-15 - part of a collective run)
 CLASS /z2ui5/cl_smpc_app_396 DEFINITION PUBLIC.
 
   PUBLIC SECTION.

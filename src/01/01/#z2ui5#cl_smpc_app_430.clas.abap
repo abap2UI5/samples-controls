@@ -1,6 +1,6 @@
 " @keywords standardmargins standard margins sap.ui.core standardmarginssinglesided panel text
 " @summary Clear the space to the left, right, top or bottom of your control.
-" @origin sap.m.sample.StandardMarginsSingleSided - https://sdk.openui5.org/entity/sap.ui.core.StandardMargins/sample/sap.m.sample.StandardMarginsSingleSided (status: checked - verified in a running system)
+" @origin sap.m.sample.StandardMarginsSingleSided - https://sdk.openui5.org/entity/sap.ui.core.StandardMargins/sample/sap.m.sample.StandardMarginsSingleSided (evidence: live 2026-11-15 - part of a collective run)
 CLASS /z2ui5/cl_smpc_app_430 DEFINITION PUBLIC.
 
   PUBLIC SECTION.

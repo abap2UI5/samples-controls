@@ -1,6 +1,6 @@
 " @keywords illustratedmessage illustrated message sap.m illustratedmessageevr responsivesplitter panecontainer splitpane splitterlayoutdata button vbox
 " @summary Demonstrates the IllustratedMessage's 'enableVerticalResponsiveness' property.
-" @origin sap.m.sample.IllustratedMessageEVR - https://sdk.openui5.org/entity/sap.m.IllustratedMessage/sample/sap.m.sample.IllustratedMessageEVR (status: checked - verified in a running system)
+" @origin sap.m.sample.IllustratedMessageEVR - https://sdk.openui5.org/entity/sap.m.IllustratedMessage/sample/sap.m.sample.IllustratedMessageEVR (evidence: live 2026-11-15 - part of a collective run)
 CLASS /z2ui5/cl_smpc_app_629 DEFINITION PUBLIC.
 
   PUBLIC SECTION.

@@ -1,6 +1,6 @@
 " @keywords timepickersliders time picker sliders sap.m pick vbox button text dialog
 " @summary TimePickerSliders used in a Dialog.
-" @origin sap.m.sample.TimePickerSliders - https://sdk.openui5.org/entity/sap.m.TimePickerSliders/sample/sap.m.sample.TimePickerSliders (status: checked - verified in a running system)
+" @origin sap.m.sample.TimePickerSliders - https://sdk.openui5.org/entity/sap.m.TimePickerSliders/sample/sap.m.sample.TimePickerSliders (evidence: live 2026-11-15 - part of a collective run)
 CLASS /z2ui5/cl_smpc_app_095 DEFINITION PUBLIC.
 
   PUBLIC SECTION.

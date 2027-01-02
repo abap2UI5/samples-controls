@@ -1,6 +1,6 @@
 " @keywords icontabbar icon tab bar sap.m icontabbarfiori2 icontabfilter text
 " @summary In this example, the Icon Tab Bar tabs display text and corresponding count.
-" @origin sap.m.sample.IconTabBarFiori2 - https://sdk.openui5.org/entity/sap.m.IconTabBar/sample/sap.m.sample.IconTabBarFiori2 (status: checked - verified in a running system)
+" @origin sap.m.sample.IconTabBarFiori2 - https://sdk.openui5.org/entity/sap.m.IconTabBar/sample/sap.m.sample.IconTabBarFiori2 (evidence: live 2026-11-15 - part of a collective run)
 CLASS /z2ui5/cl_smpc_app_378 DEFINITION PUBLIC.
 
   PUBLIC SECTION.

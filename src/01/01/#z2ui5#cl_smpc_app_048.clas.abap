@@ -1,6 +1,6 @@
 " @keywords select sap.m dropdown selects item binding toolbar toolbarspacer hbox vbox label switch
 " @summary Illustrates the usage of a Select in header, footer and content of a page. Note the different display options.
-" @origin sap.m.sample.Select - https://sdk.openui5.org/entity/sap.m.Select/sample/sap.m.sample.Select (status: checked - verified in a running system)
+" @origin sap.m.sample.Select - https://sdk.openui5.org/entity/sap.m.Select/sample/sap.m.sample.Select (evidence: live 2026-11-15 - part of a collective run)
 CLASS /z2ui5/cl_smpc_app_048 DEFINITION PUBLIC.
 
   PUBLIC SECTION.

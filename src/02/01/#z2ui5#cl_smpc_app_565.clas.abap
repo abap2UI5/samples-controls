@@ -1,6 +1,6 @@
 " @keywords popover sap.m popovernavcon verticallayout button navcontainer list standardlistitem objectheader objectattribute text
 " @summary You can nest NavContainers in Popovers (and Dialogs) to navigate to further details in place.
-" @origin sap.m.sample.PopoverNavCon - https://sdk.openui5.org/entity/sap.m.Popover/sample/sap.m.sample.PopoverNavCon (status: checked - verified in a running system)
+" @origin sap.m.sample.PopoverNavCon - https://sdk.openui5.org/entity/sap.m.Popover/sample/sap.m.sample.PopoverNavCon (evidence: live 2026-11-15 - part of a collective run; code changed since)
 CLASS /z2ui5/cl_smpc_app_565 DEFINITION PUBLIC.
 
   PUBLIC SECTION.

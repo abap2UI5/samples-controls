@@ -1,6 +1,6 @@
 " @keywords input sap.m inputsuggestionsdynamic verticallayout label item
 " @summary With the Input control's suggest event, you can handle the suggestionItems yourself dynamically.
-" @origin sap.m.sample.InputSuggestionsDynamic - https://sdk.openui5.org/entity/sap.m.Input/sample/sap.m.sample.InputSuggestionsDynamic (status: checked - verified in a running system)
+" @origin sap.m.sample.InputSuggestionsDynamic - https://sdk.openui5.org/entity/sap.m.Input/sample/sap.m.sample.InputSuggestionsDynamic (evidence: live 2026-11-15 - part of a collective run)
 CLASS /z2ui5/cl_smpc_app_473 DEFINITION PUBLIC.
 
   PUBLIC SECTION.

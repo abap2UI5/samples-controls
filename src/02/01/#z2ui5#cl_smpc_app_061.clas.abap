@@ -1,6 +1,6 @@
 " @keywords menubutton menu button sap.m buttons regular split mode overflowtoolbar toolbarspacer label menuitem
 " @summary This control is used to open a menu in both desktop and mobile.
-" @origin sap.m.sample.MenuButton - https://sdk.openui5.org/entity/sap.m.MenuButton/sample/sap.m.sample.MenuButton (status: checked - verified in a running system)
+" @origin sap.m.sample.MenuButton - https://sdk.openui5.org/entity/sap.m.MenuButton/sample/sap.m.sample.MenuButton (evidence: live 2026-07-22 - run in a system; code changed since)
 CLASS /z2ui5/cl_smpc_app_061 DEFINITION PUBLIC.
 
   PUBLIC SECTION.

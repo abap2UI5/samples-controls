@@ -1,6 +1,6 @@
-" @keywords notificationlistgroup notification list group sap.m notificationlistgrouplazyloading vbox notificationlist flexitemdata button notificationlistitem
+" @keywords notificationlistgroup notification list group sap.m notificationlistgrouplazyloading vbox messagestrip notificationlist flexitemdata button notificationlistitem
 " @summary Notification List Group with lazy loading of the notifications.
-" @origin sap.m.sample.NotificationListGroupLazyLoading - https://sdk.openui5.org/entity/sap.m.NotificationListGroup/sample/sap.m.sample.NotificationListGroupLazyLoading (status: checked - verified in a running system)
+" @origin sap.m.sample.NotificationListGroupLazyLoading - https://sdk.openui5.org/entity/sap.m.NotificationListGroup/sample/sap.m.sample.NotificationListGroupLazyLoading (evidence: live 2026-11-15 - part of a collective run; code changed since)
 CLASS /z2ui5/cl_smpc_app_520 DEFINITION PUBLIC.
 
   PUBLIC SECTION.
@@ -56,7 +56,18 @@ CLASS /z2ui5/cl_smpc_app_520 IMPLEMENTATION.
         )->ele( `VBox`
             )->a( n = `class` v = `sapUiSmallMargin`
 
+            )->tag( `MessageStrip`
+                )->a( n = `enableFormattedText` v = `true`
+                )->a( n = `text`                v = `Deprecated as of version 1.153. Use the UI5 Web Components' notifications instead, which are UXC-compliant and can be integrated using ui5-tooling-modules. ` &&
+                                                    `See <a href="https://ui5.sap.com/#/topic/1c80793df5bb424091954697fc0b2828" target="_blank">Using Web Components</a> and the ` &&
+                                                    `<a href="https://github.com/SAP-samples/uxc-integration" target="_blank">UXC integration sample</a>.`
+                )->a( n = `type`                v = `Warning`
+                )->a( n = `showIcon`            v = `true`
+                )->a( n = `class`               v = `sapUiSmallMarginBottom`
+
             )->ele( `NotificationList`
+                " id added: oList.removeItem( oGroup ) needs a target for the wire
+                )->a( n = `id`    v = `notificationList`
                 )->a( n = `class` v = `sapContrast sapContrastPlus` ).
 
     list->ele( `layoutData`
@@ -82,7 +93,17 @@ CLASS /z2ui5/cl_smpc_app_520 IMPLEMENTATION.
           " (e2e-caught 2026-08-22, the app 421 idiom).
           )->a( n = `onCollapse`                    v = client->_event( val   = `TOGGLE_COLLAPSE`
                                                                         t_arg = VALUE #( ( |{ group }| ) ( `${$parameters>/collapsed} ? 'collapsed' : 'expanded'` ) ) )
-          )->a( n = `close`                         v = client->_event( val = `GROUP_CLOSE` arg = |{ group }| )
+          " the group shares onItemClose: it leaves the list and the toast shows the
+          " control's own string form - two client actions on one event, chained with ';'
+          )->a( n = `close`                         v = client->follow_up_action( val   = client->cs_event-control_by_id
+                                                                                  t_arg = VALUE #( ( `notificationList` )
+                                                                                                   ( `removeItem` )
+                                                                                                   ( `$event.getSource().getId()` ) ) ) && `; ` &&
+                                                        client->follow_up_action( val   = client->cs_event-control_global
+                                                                                  t_arg = VALUE #( ( `MESSAGE_TOAST` )
+                                                                                                   ( `show` )
+                                                                                                   ( `Item Closed: {0}` )
+                                                                                                   ( `$event.getSource().toString()` ) ) )
           )->a( n = `showEmptyGroup`                v = `true`
           )->a( n = `enableCollapseButtonWhenEmpty` v = `true`
           )->a( n = `items`                         v = items
@@ -111,7 +132,7 @@ CLASS /z2ui5/cl_smpc_app_520 IMPLEMENTATION.
               )->a( n = `datetime`        v = `{DATETIME}`
               )->a( n = `priority`        v = `{= ${PRIORITY} || 'None' }`
               )->a( n = `close`           v = client->_event( val   = `ITEM_CLOSE`
-                                                              t_arg = VALUE #( ( |{ group }| ) ( `${ID}` ) ) )
+                                                              t_arg = VALUE #( ( |{ group }| ) ( `${ID}` ) ( `$event.getSource().toString()` ) ) )
 
       )->end( ).
     ENDDO.
@@ -144,14 +165,8 @@ CLASS /z2ui5/cl_smpc_app_520 IMPLEMENTATION.
         ELSE.
           DELETE t_group2 WHERE id = del_id.
         ENDIF.
-        client->message_toast_display( `Item Closed` ).
-
-      WHEN `GROUP_CLOSE`.
-        IF group = 1.
-          t_group1 = VALUE #( ).
-        ELSE.
-          t_group2 = VALUE #( ).
-        ENDIF.
+        " the original concatenates the control itself, not its title
+        client->message_toast_display( |Item Closed: { client->get_event_arg( 3 ) }| ).
 
     ENDCASE.
 

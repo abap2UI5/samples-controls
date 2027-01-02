@@ -1,6 +1,6 @@
 " @keywords objectpagesubsection object sub section sap.uxap objectpagesubsectionsized objectpagelayout objectpageheader togglebutton
 " @summary This example shows how the size of the blocks and be either specified or automatic
-" @origin sap.uxap.sample.ObjectPageSubSectionSized - https://sdk.openui5.org/entity/sap.uxap.ObjectPageSubSection/sample/sap.uxap.sample.ObjectPageSubSectionSized (status: checked - verified in a running system)
+" @origin sap.uxap.sample.ObjectPageSubSectionSized - https://sdk.openui5.org/entity/sap.uxap.ObjectPageSubSection/sample/sap.uxap.sample.ObjectPageSubSectionSized (evidence: live 2026-11-15 - part of a collective run)
 CLASS /z2ui5/cl_smpc_app_599 DEFINITION PUBLIC.
 
   PUBLIC SECTION.

@@ -1,6 +1,6 @@
 " @keywords standardlistitem standard list item sap.m
 " @summary This list item offers a standardized user interface for list content with only title.
-" @origin sap.m.sample.StandardListItem - https://sdk.openui5.org/entity/sap.m.StandardListItem/sample/sap.m.sample.StandardListItem (status: reviewed - read against the original, not run)
+" @origin sap.m.sample.StandardListItem - https://sdk.openui5.org/entity/sap.m.StandardListItem/sample/sap.m.sample.StandardListItem (evidence: live 2026-11-15 - part of a collective run)
 CLASS /z2ui5/cl_smpc_app_212 DEFINITION PUBLIC.
 
   PUBLIC SECTION.

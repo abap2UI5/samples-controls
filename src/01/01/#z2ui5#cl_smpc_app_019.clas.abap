@@ -1,6 +1,6 @@
 " @keywords dialog sap.m confirm reject submit order dialogs verticallayout button text label textarea
 " @summary Creating a dialog with confirm and reject options that replaces the confirmDialog functionality.
-" @origin sap.m.sample.DialogConfirm - https://sdk.openui5.org/entity/sap.m.Dialog/sample/sap.m.sample.DialogConfirm (status: checked - verified in a running system)
+" @origin sap.m.sample.DialogConfirm - https://sdk.openui5.org/entity/sap.m.Dialog/sample/sap.m.sample.DialogConfirm (evidence: live 2026-07-20 - run in a system; code changed since)
 CLASS /z2ui5/cl_smpc_app_019 DEFINITION PUBLIC.
 
   PUBLIC SECTION.

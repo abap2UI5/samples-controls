@@ -1,6 +1,6 @@
 " @keywords messageview message sap.m showing connect messageitem
 " @summary A sample showing how you can connect the MessageView with MessageManager.
-" @origin sap.m.sample.MessageViewMessageManager - https://sdk.openui5.org/entity/sap.m.MessageView/sample/sap.m.sample.MessageViewMessageManager (status: checked - verified in a running system)
+" @origin sap.m.sample.MessageViewMessageManager - https://sdk.openui5.org/entity/sap.m.MessageView/sample/sap.m.sample.MessageViewMessageManager (evidence: live 2026-11-15 - part of a collective run)
 CLASS /z2ui5/cl_smpc_app_038 DEFINITION PUBLIC.
 
   PUBLIC SECTION.

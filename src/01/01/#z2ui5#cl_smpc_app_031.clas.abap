@@ -1,6 +1,6 @@
 " @keywords image sap.m visualizes state html verticallayout grid vbox flexitemdata text hbox
 " @summary Visualizes the state of the control when the mode property is set to ImageMode.Background.
-" @origin sap.m.sample.ImageModeBackground - https://sdk.openui5.org/entity/sap.m.Image/sample/sap.m.sample.ImageModeBackground (status: checked - verified in a running system)
+" @origin sap.m.sample.ImageModeBackground - https://sdk.openui5.org/entity/sap.m.Image/sample/sap.m.sample.ImageModeBackground (evidence: live 2026-07-20 - run in a system; code changed since)
 CLASS /z2ui5/cl_smpc_app_031 DEFINITION PUBLIC.
 
   PUBLIC SECTION.

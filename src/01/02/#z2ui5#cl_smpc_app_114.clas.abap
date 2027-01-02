@@ -1,6 +1,6 @@
 " @keywords codeeditor code editor sap.ui.codeeditor ace
 " @summary Display or edit source code with syntax highlighting for various source types.
-" @origin sap.ui.codeeditor.sample.CodeEditor - https://sdk.openui5.org/entity/sap.ui.codeeditor.CodeEditor/sample/sap.ui.codeeditor.sample.CodeEditor (status: checked - verified in a running system)
+" @origin sap.ui.codeeditor.sample.CodeEditor - https://sdk.openui5.org/entity/sap.ui.codeeditor.CodeEditor/sample/sap.ui.codeeditor.sample.CodeEditor (evidence: live 2026-11-15 - part of a collective run)
 CLASS /z2ui5/cl_smpc_app_114 DEFINITION PUBLIC.
 
   PUBLIC SECTION.

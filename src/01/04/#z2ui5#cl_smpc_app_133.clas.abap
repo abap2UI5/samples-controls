@@ -1,6 +1,6 @@
 " @keywords gridlist grid list sap.f selection modes html hbox segmentedbutton segmentedbuttonitem gridbasiclayout gridlistitem
 " @summary This is a sample for GridList with different modes of selection.
-" @origin sap.f.sample.GridListModes - https://sdk.openui5.org/entity/sap.f.GridList/sample/sap.f.sample.GridListModes (status: checked - verified in a running system)
+" @origin sap.f.sample.GridListModes - https://sdk.openui5.org/entity/sap.f.GridList/sample/sap.f.sample.GridListModes (evidence: live 2026-11-15 - part of a collective run)
 CLASS /z2ui5/cl_smpc_app_133 DEFINITION PUBLIC.
 
   PUBLIC SECTION.

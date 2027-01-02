@@ -1,6 +1,6 @@
 " @keywords icontabbar icon tab bar sap.m icontabfilter icontabseparator table overflowtoolbar label column text
 " @summary In this example, the Icon Tab Bar is used to apply filters on a table and display the count of the items for each view.
-" @origin sap.m.sample.IconTabBar - https://sdk.openui5.org/entity/sap.m.IconTabBar/sample/sap.m.sample.IconTabBar (status: checked - verified in a running system)
+" @origin sap.m.sample.IconTabBar - https://sdk.openui5.org/entity/sap.m.IconTabBar/sample/sap.m.sample.IconTabBar (evidence: live 2026-11-15 - part of a collective run; code changed since)
 CLASS /z2ui5/cl_smpc_app_377 DEFINITION PUBLIC.
 
   PUBLIC SECTION.

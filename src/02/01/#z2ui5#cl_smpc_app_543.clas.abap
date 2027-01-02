@@ -1,6 +1,6 @@
 " @keywords planningcalendar planning calendar sap.m planningcalendarappointmentsizes vbox hbox label select item planningcalendarrow calendarappointment
 " @summary PlanningCalendar showing normal, half-sized and large appointments.
-" @origin sap.m.sample.PlanningCalendarAppointmentSizes - https://sdk.openui5.org/entity/sap.m.PlanningCalendar/sample/sap.m.sample.PlanningCalendarAppointmentSizes (status: checked - verified in a running system)
+" @origin sap.m.sample.PlanningCalendarAppointmentSizes - https://sdk.openui5.org/entity/sap.m.PlanningCalendar/sample/sap.m.sample.PlanningCalendarAppointmentSizes (evidence: live 2026-11-15 - part of a collective run; code changed since)
 CLASS /z2ui5/cl_smpc_app_543 DEFINITION PUBLIC.
 
   PUBLIC SECTION.

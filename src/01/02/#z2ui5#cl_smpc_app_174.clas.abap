@@ -1,6 +1,6 @@
 " @keywords table sap.ui.table rowhighlights overflowtoolbar title toolbarspacer label select item togglebutton rowsettings column
 " @summary Shows how row highlights and alternating row colors can be used.
-" @origin sap.ui.table.sample.RowHighlights - https://sdk.openui5.org/entity/sap.ui.table.Table/sample/sap.ui.table.sample.RowHighlights (status: checked - verified in a running system)
+" @origin sap.ui.table.sample.RowHighlights - https://sdk.openui5.org/entity/sap.ui.table.Table/sample/sap.ui.table.sample.RowHighlights (evidence: live 2026-11-15 - part of a collective run)
 CLASS /z2ui5/cl_smpc_app_174 DEFINITION PUBLIC.
 
   PUBLIC SECTION.

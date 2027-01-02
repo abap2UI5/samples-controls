@@ -1,6 +1,6 @@
 " @keywords tabcontainer tab container sap.m editable employee tabs tabcontaineritem label input
 " @summary The sap.m.TabContainer allows for working with multiple tabs.
-" @origin sap.m.sample.TabContainer - https://sdk.openui5.org/entity/sap.m.TabContainer/sample/sap.m.sample.TabContainer (status: checked - verified in a running system)
+" @origin sap.m.sample.TabContainer - https://sdk.openui5.org/entity/sap.m.TabContainer/sample/sap.m.sample.TabContainer (evidence: live 2026-11-15 - part of a collective run; code changed since)
 CLASS /z2ui5/cl_smpc_app_093 DEFINITION PUBLIC.
 
   PUBLIC SECTION.

@@ -1,6 +1,6 @@
 " @keywords icontabheader icon tab header sap.m inline mode icontabfilter
 " @summary Icon Tab Header used standalone, outside of Icon Tab Bar.
-" @origin sap.m.sample.IconTabHeader - https://sdk.openui5.org/entity/sap.m.IconTabHeader/sample/sap.m.sample.IconTabHeader (status: checked - verified in a running system)
+" @origin sap.m.sample.IconTabHeader - https://sdk.openui5.org/entity/sap.m.IconTabHeader/sample/sap.m.sample.IconTabHeader (evidence: live 2026-11-15 - part of a collective run)
 CLASS /z2ui5/cl_smpc_app_055 DEFINITION PUBLIC.
 
   PUBLIC SECTION.

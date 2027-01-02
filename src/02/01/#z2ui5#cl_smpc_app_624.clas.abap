@@ -1,6 +1,6 @@
 " @keywords avatar sap.m scrollcontainer text grid vbox
 " @summary This sample demonstrates different combinations of types, shapes, and sizes of the Avatar.
-" @origin sap.m.sample.Avatar - https://sdk.openui5.org/entity/sap.m.Avatar/sample/sap.m.sample.Avatar (status: checked - verified in a running system)
+" @origin sap.m.sample.Avatar - https://sdk.openui5.org/entity/sap.m.Avatar/sample/sap.m.sample.Avatar (evidence: live 2026-11-15 - part of a collective run)
 CLASS /z2ui5/cl_smpc_app_624 DEFINITION PUBLIC.
 
   PUBLIC SECTION.

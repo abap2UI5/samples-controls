@@ -1,6 +1,6 @@
 " @keywords multicombobox multi combo box sap.m multicomboboxwrapping verticallayout label item
 " @summary Suggestions wrap automatically when longer then the dropdown width
-" @origin sap.m.sample.MultiComboBoxWrapping - https://sdk.openui5.org/entity/sap.m.MultiComboBox/sample/sap.m.sample.MultiComboBoxWrapping (status: checked - verified in a running system)
+" @origin sap.m.sample.MultiComboBoxWrapping - https://sdk.openui5.org/entity/sap.m.MultiComboBox/sample/sap.m.sample.MultiComboBoxWrapping (evidence: live 2026-11-15 - part of a collective run)
 CLASS /z2ui5/cl_smpc_app_385 DEFINITION PUBLIC.
 
   PUBLIC SECTION.

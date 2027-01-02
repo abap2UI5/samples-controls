@@ -1,6 +1,6 @@
 " @keywords dynamicsidecontent dynamic side content sap.ui.layout dynamicsidecontentequalsplit html vbox title image text toolbar
 " @summary The side content and the main content take 50%/50% of the container on all screen sizes except on phone screens where there is a button implemented to toggle between each other.
-" @origin sap.ui.layout.sample.DynamicSideContentEqualSplit - https://sdk.openui5.org/entity/sap.ui.layout.DynamicSideContent/sample/sap.ui.layout.sample.DynamicSideContentEqualSplit (status: checked - verified in a running system)
+" @origin sap.ui.layout.sample.DynamicSideContentEqualSplit - https://sdk.openui5.org/entity/sap.ui.layout.DynamicSideContent/sample/sap.ui.layout.sample.DynamicSideContentEqualSplit (evidence: live 2026-11-15; code changed since)
 CLASS /z2ui5/cl_smpc_app_267 DEFINITION PUBLIC.
 
   PUBLIC SECTION.
@@ -179,7 +179,12 @@ CLASS /z2ui5/cl_smpc_app_267 IMPLEMENTATION.
                         )->a( n = `text`    v = `Toggle`
                         )->a( n = `type`    v = `Accept`
                         )->a( n = `id`      v = `equalSplitToggleButton`
-                        )->a( n = `enabled` v = client->_bind( toggle_enabled )
+                        " onAfterRendering seeds the state from getCurrentBreakpoint( ) too, and
+                        " breakpointChanged never fires for the first layout. The container is
+                        " never wider than the window, so a window <= 720 (the control's own
+                        " S_M_BREAKPOINT) is breakpoint S; a container the Slider shrank is
+                        " reported by the event (app 344)
+                        )->a( n = `enabled` v = |\{= ${ client->_bind( toggle_enabled ) } \|\| $\{device>/resize/width\} <= 720 \}|
                         )->a( n = `press`   v = client->follow_up_action( val   = client->cs_event-control_by_id
                                                                           t_arg = VALUE #( ( `DynamicSideContent` ) ( `toggle` ) ) )
                     )->tag( `Slider`

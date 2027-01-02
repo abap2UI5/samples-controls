@@ -1,6 +1,6 @@
 " @keywords icontabbar icon tab bar sap.m icontabbarinlineicons icontabfilter text
 " @summary This sample illustrates tab icons for inline mode.
-" @origin sap.m.sample.IconTabBarInlineIcons - https://sdk.openui5.org/entity/sap.m.IconTabBar/sample/sap.m.sample.IconTabBarInlineIcons (status: checked - verified in a running system)
+" @origin sap.m.sample.IconTabBarInlineIcons - https://sdk.openui5.org/entity/sap.m.IconTabBar/sample/sap.m.sample.IconTabBarInlineIcons (evidence: live 2026-11-15 - part of a collective run)
 CLASS /z2ui5/cl_smpc_app_467 DEFINITION PUBLIC.
 
   PUBLIC SECTION.

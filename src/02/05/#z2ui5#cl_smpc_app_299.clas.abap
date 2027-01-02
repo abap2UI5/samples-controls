@@ -1,6 +1,6 @@
 " @keywords sidenavigation side navigation sap.tnt sidenavigationactions vbox button navigationlist navigationlistitem dialog label input
 " @summary SideNavigation with a quick create action button.
-" @origin sap.tnt.sample.SideNavigationActions - https://sdk.openui5.org/entity/sap.tnt.SideNavigation/sample/sap.tnt.sample.SideNavigationActions (status: checked - verified in a running system)
+" @origin sap.tnt.sample.SideNavigationActions - https://sdk.openui5.org/entity/sap.tnt.SideNavigation/sample/sap.tnt.sample.SideNavigationActions (evidence: live 2026-11-15 - part of a collective run)
 CLASS /z2ui5/cl_smpc_app_299 DEFINITION PUBLIC.
 
   PUBLIC SECTION.

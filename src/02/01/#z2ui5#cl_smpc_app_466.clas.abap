@@ -1,6 +1,6 @@
 " @keywords icontabbar icon tab bar sap.m icontabbarstartandendoverflow icontabfilter text
 " @summary This sample illustrates the start and end overflow mode of the Icon Tab Bar.
-" @origin sap.m.sample.IconTabBarStartAndEndOverflow - https://sdk.openui5.org/entity/sap.m.IconTabBar/sample/sap.m.sample.IconTabBarStartAndEndOverflow (status: checked - verified in a running system)
+" @origin sap.m.sample.IconTabBarStartAndEndOverflow - https://sdk.openui5.org/entity/sap.m.IconTabBar/sample/sap.m.sample.IconTabBarStartAndEndOverflow (evidence: live 2026-11-15 - part of a collective run)
 CLASS /z2ui5/cl_smpc_app_466 DEFINITION PUBLIC.
 
   PUBLIC SECTION.

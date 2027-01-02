@@ -1,6 +1,6 @@
 " @keywords colorpickerpopover color picker popover sap.ui.unified table column text columnlistitem label input
 " @summary Example of ColorPicker in a popover using the thin wrapper control sap.ui.unified.ColorPickerPopover.
-" @origin sap.ui.unified.sample.ColorPickerPopover - https://sdk.openui5.org/entity/sap.ui.unified.ColorPickerPopover/sample/sap.ui.unified.sample.ColorPickerPopover (status: checked - verified in a running system)
+" @origin sap.ui.unified.sample.ColorPickerPopover - https://sdk.openui5.org/entity/sap.ui.unified.ColorPickerPopover/sample/sap.ui.unified.sample.ColorPickerPopover (evidence: live 2026-11-15 - part of a collective run)
 CLASS /z2ui5/cl_smpc_app_268 DEFINITION PUBLIC.
 
   PUBLIC SECTION.

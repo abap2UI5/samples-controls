@@ -1,6 +1,6 @@
 " @keywords pulltorefresh pull refresh sap.m list standardlistitem
 " @summary With the Pull to Refresh you can trigger an update operation by swiping the current page down on touch devices. On other devices the Pull To Refresh is visible all the time and the user clicks it like a button.
-" @origin sap.m.sample.PullToRefresh - https://sdk.openui5.org/entity/sap.m.PullToRefresh/sample/sap.m.sample.PullToRefresh (status: checked - verified in a running system)
+" @origin sap.m.sample.PullToRefresh - https://sdk.openui5.org/entity/sap.m.PullToRefresh/sample/sap.m.sample.PullToRefresh (evidence: live 2026-11-15 - part of a collective run)
 CLASS /z2ui5/cl_smpc_app_081 DEFINITION PUBLIC.
 
   PUBLIC SECTION.
