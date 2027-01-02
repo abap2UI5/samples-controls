@@ -1,28 +1,26 @@
 {
-	"_version": "2.0.0",
 	"sap.app": {
 		"id": "sap.uxap.sample.ObjectPageSubSectionWithActions",
 		"applicationVersion": {
 			"version": "1.0.0"
 		},
-		"type": "application",
-		"title": "Application 'ObjectPageSubSectionWithActions'"
-	},
-	"sap.ui": {
-		"technology": "UI5",
-		"deviceTypes": {
-			"desktop": true,
-			"tablet": true,
-			"phone": true
-		}
+		"title": "Subsection with Action buttons sample",
+		"description": "A side-by-side comparison of subsections with and without an actions aggregation; buttons placed in the actions aggregation appear in the subsection header title bar, while subsections without actions show no action area.",
+		"tags": {
+			"keywords": ["sap.uxap.ObjectPageSubSection", "actions", "subsection-header", "action-buttons"]
+		},
+		"complexity": "basic"
 	},
 	"sap.ui5": {
-		"rootView": "sap.uxap.sample.ObjectPageSubSectionWithActions.view.ObjectPageSubSectionWithActions",
+		"rootView": {
+			"viewName": "sap.uxap.sample.ObjectPageSubSectionWithActions.view.ObjectPageSubSectionWithActions",
+			"type": "XML",
+			"async": true
+		},
 		"resourceRoots": {
 			"sap.uxap.sample.SharedBlocks": "../SharedBlocks"
 		},
 		"dependencies": {
-			"minUI5Version": "2.0.0",
 			"libs": {
 				"sap.m": {},
 				"sap.ui.core": {},

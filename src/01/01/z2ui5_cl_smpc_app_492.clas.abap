@@ -1,6 +1,6 @@
 " @keywords list sap.m listgrouping overflowtoolbar title toolbarspacer togglebutton menu menuitem
 " @summary Grouping your items makes it easier for the user to browse and find the desired content. This example also shows the context menu for the items in the List control.
-" @origin sap.m.sample.ListGrouping - https://sdk.openui5.org/entity/sap.m.List/sample/sap.m.sample.ListGrouping (status: checked - verified in a running system)
+" @origin sap.m.sample.ListGrouping - https://sdk.openui5.org/entity/sap.m.List/sample/sap.m.sample.ListGrouping (evidence: live 2026-11-15 - part of a collective run)
 CLASS z2ui5_cl_smpc_app_492 DEFINITION PUBLIC.
 
   PUBLIC SECTION.

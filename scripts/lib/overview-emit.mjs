@@ -103,6 +103,7 @@ const rows = apps.map((a) => {
   };
   extras.push(`score = ${a.score}`);
   extras.push(`score_tip = ${text(a.score_tip)}`);
+  if (a.src_ref) extras.push(`src_ref = \`${a.src_ref}\``);
   if (a.since) extras.push(`since = \`${a.since}\``);
   if (a.since_post171) extras.push('since_post171 = abap_true');
   if (a.ui5_only) extras.push('ui5_only = abap_true');
@@ -223,7 +224,7 @@ const plainColumn = (label, attrs = []) => {
 const columnsBlock = [
   sortableColumn('Module', 'MODULE'),
   sortableColumn('Control', 'CTRL_NAME'),
-  sortableColumn('Since', 'SINCE'),
+  sortableColumn('Since', 'SINCE_SORT'),
   sortableColumn('Sample', 'NAME'),
   sortableColumn('abap2UI5', 'CLASS'),
   sortableColumn('Rating', 'SCORE'),
@@ -358,6 +359,7 @@ CLASS ${CLASS} DEFINITION PUBLIC.
         has_notes     TYPE abap_bool,
         has_p171      TYPE abap_bool,
         since         TYPE string,
+        since_sort    TYPE string,
         since_post171 TYPE abap_bool,
         ui5_only      TYPE abap_bool,
         is_post171    TYPE abap_bool,
@@ -408,6 +410,7 @@ CLASS ${CLASS} DEFINITION PUBLIC.
         name          TYPE string,
         class         TYPE string,
         path          TYPE string,
+        src_ref       TYPE string,
         api_url       TYPE string,
         js_url        TYPE string,
         ui5_url       TYPE string,
@@ -420,6 +423,7 @@ CLASS ${CLASS} DEFINITION PUBLIC.
         post171       TYPE string,
         has_p171      TYPE abap_bool,
         since         TYPE string,
+        since_sort    TYPE string,
         since_post171 TYPE abap_bool,
         ui5_only      TYPE abap_bool,
         is_post171    TYPE abap_bool,
@@ -801,6 +805,7 @@ CLASS ${CLASS} IMPLEMENTATION.
                       has_notes     = <app>-has_notes
                       has_p171      = <app>-has_p171
                       since         = <app>-since
+                      since_sort    = <app>-since_sort
                       since_post171 = <app>-since_post171
                       ui5_only      = <app>-ui5_only
                       is_post171    = <app>-is_post171
@@ -868,7 +873,8 @@ CLASS ${CLASS} IMPLEMENTATION.
                         )->tag( \`Button\`
                             )->a( n = \`text\`    t = |Demo apps ({ lines( t_demo ) })|
                             )->a( n = \`icon\`    v = \`sap-icon://product\`
-                            )->a( n = \`tooltip\` v = \`The UI5 demo apps - whole applications, one class each\`
+                            )->a( n = \`tooltip\` v = \`The UI5 demo apps - whole applications, one class each\`${demos.length ? '' : `
+                            )->a( n = \`visible\` v = \`false\``}
                             )->a( n = \`press\`   v = client->_event( \`DEMO_APPS\` )
                         )->tag( \`Label\`
                             )->a( n = \`text\` v = \`Shell\`
@@ -881,9 +887,11 @@ CLASS ${CLASS} IMPLEMENTATION.
                 )->end(
 
                 )->ele( \`Table\`
-                    )->a( n = \`id\`     v = \`${ID_TABLE}\`
-                    )->a( n = \`sticky\` v = \`ColumnHeaders\`
-                    )->a( n = \`items\`  v = client->_bind( t_app )
+                    )->a( n = \`id\`         v = \`${ID_TABLE}\`
+                    )->a( n = \`sticky\`     v = \`ColumnHeaders\`
+                    " a hidden row is hidden from the search result as well
+                    )->a( n = \`noDataText\` v = \`No sample shown - the Hide checkboxes above may be hiding a match\`
+                    )->a( n = \`items\`      v = client->_bind( t_app )
 
                     )->ele( \`columns\`
 ${columnsBlock}
@@ -1055,6 +1063,12 @@ ${demoColumnsBlock}
                              sub = \`.\`
                              with = \`/\`
                              occ = 0 ).
+    " a group-nested sample is named <Group>.<Child> and lives in
+    " sample/<Group>/<Child> - the dotted name 404s as a folder
+    DATA(samplepath) = replace( val = app-name
+                                sub = \`.\`
+                                with = \`/\`
+                                occ = 0 ).
 
     " display only the bare control, without its namespace (sap.f.GridList -> GridList)
     DATA(dot) = find( val = app-control sub = \`.\` occ = -1 ).
@@ -1070,8 +1084,12 @@ ${demoColumnsBlock}
     " class link is repository-local and always correct
     IF app-ui5_only = abap_false.
       app-api_url = |https://sdk.openui5.org/api/{ app-control }|.
-      app-js_url  = |https://github.com/SAP/openui5/tree/master/src/{ app-module }| &&
-                    |/test/{ libpath }/demokit/sample/{ app-name }|.
+      " the sample source opens at the commit the archived original was taken
+      " from (ui5/archive-lock.json) - master shows what the sample has become
+      " since, which is not what this port was rebuilt from
+      app-js_url  = |https://github.com/SAP/openui5/tree/| &&
+                    COND string( WHEN app-src_ref IS INITIAL THEN \`master\` ELSE app-src_ref ) &&
+                    |/src/{ app-module }/test/{ libpath }/demokit/sample/{ samplepath }|.
       app-ui5_url = |https://sdk.openui5.org/resources/sap/ui/documentation/sdk/index.html| &&
                     |?sap-ui-xx-sample-id={ app-module }.sample.{ app-name }| &&
                     |&sap-ui-xx-sample-lib={ app-module }|.
@@ -1090,12 +1108,24 @@ ${demoColumnsBlock}
         THEN |<span style="text-decoration:line-through">{ app-ctrl_name }</span>|
         ELSE app-ctrl_name ).
 
+    " the client-side sorter compares text, where 1.9 comes after 1.87 - so the
+    " Since column sorts on a copy with every part padded to four digits
+    " (1.9.2 -> 0001.0009.0002.); an unknown release stays blank and sorts lowest
+    CLEAR app-since_sort.
+    SPLIT app-since AT \`.\` INTO TABLE DATA(t_part).
+    LOOP AT t_part INTO DATA(part).
+      app-since_sort = |{ app-since_sort }{ part WIDTH = 4 ALIGN = RIGHT PAD = '0' }.|.
+    ENDLOOP.
+
     " one blob per row, bound as the FILTER column that the table search's
     " client-side Contains filter (binding_call) matches against. Only the
-    " VISIBLE text columns feed it - Module, Control (bare name), Since,
-    " Sample, abap2UI5 (class) - so a query like "Date" no longer
-    " matches hidden text buried in the notes/checked/post-1.71 fields
-    app-filter = app-module && \` \` && app-ctrl_name && \` \` &&
+    " VISIBLE text columns feed it - Module, Control, Since, Sample, abap2UI5
+    " (class) - so a query like "Date" no longer matches hidden text buried in
+    " the notes/checked/post-1.71 fields. The full control name leads, because
+    " sap.m.Title is how everything outside this table writes a control, and
+    " module and bare name are two columns here
+    app-filter = app-control && \` \` &&
+                 app-module && \` \` && app-ctrl_name && \` \` &&
                  app-since  && \` \` && app-name      && \` \` &&
                  app-class.
 
@@ -1318,10 +1348,11 @@ ${demoStatement}
       ELSE.
         " a repository that is not on this system is a normal, active entry -
         " the press says what is missing and where to get it (install_display),
-        " instead of dropping the user on GitHub without a word
+        " instead of dropping the user on GitHub without a word. The anchor is
+        " the icon's id below - the name WITHOUT the installation's prefix
         hint  = |{ tooltip } - not installed on this system|.
         press = client->_event( val   = \`${EV_INSTALL}\`
-                                t_arg = VALUE #( ( app )
+                                t_arg = VALUE #( ( class )
                                                  ( href )
                                                  ( name ) ) ).
       ENDIF.
@@ -1332,8 +1363,9 @@ ${demoStatement}
     " coloured sap.m.ButtonType values (Critical, Neutral, ...) are 1.73+ - and
     " the colour is what separates the active entries from the ONE inactive
     " one, the overview you are already in. Everything else is active, whether
-    " its repository is on this system or not. The class name doubles as the
-    " icon id, so install_display( ) can anchor its popover to the icon pressed
+    " its repository is on this system or not. The class name (without
+    " the prefix) doubles as the icon id, so install_display( ) can anchor its
+    " popover to the icon pressed.
     " the wider begin margin is what sets a new group of the row apart - a
     " margin rather than a separator control, see render_header( )
     DATA(css_class) = COND string( WHEN group_start = abap_true

@@ -130,8 +130,11 @@ verdicts below turned out to be harness effects.
   exited 0 having checked nothing. The nightly never saw it because it always
   passes `--shard i/4`; the flagless callers carried it alone. The list is
   rebuilt only under `--shard` now, and the lesson outlives the fix: a run you
-  are about to trust should print the port count you expect, and a `--only` run
-  that reports `0 port(s)` is a harness bug, not a filter that missed.
+  are about to trust should print the port count you expect, and a `--only`
+  entry that names no app exits 2 and is named, so a run that reports
+  `0 app(s)` is a harness bug, not a filter that missed. The fatal error
+  overlay is read after the boot and again after the interaction, so a module
+  does not look for it itself.
 - **A PRIVATE instance attribute 500s every roundtrip — and the framework
   ships the shim for it, which this build now applies.** The app's state is
   persisted with `CALL TRANSFORMATION id`, and the transpiled runtime's

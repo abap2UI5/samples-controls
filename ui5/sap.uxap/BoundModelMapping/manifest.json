@@ -1,25 +1,23 @@
 {
-	"_version": "2.0.0",
 	"sap.app": {
 		"id": "sap.uxap.sample.BoundModelMapping",
 		"applicationVersion": {
 			"version": "1.0.0"
 		},
-		"type": "application",
-		"title": "Application 'BoundModelMapping'"
-	},
-	"sap.ui": {
-		"technology": "UI5",
-		"deviceTypes": {
-			"desktop": true,
-			"tablet": true,
-			"phone": true
-		}
+		"title": "Bound Model Mapping",
+		"description": "A BlockBase block using ModelMapping where externalPath is bound to a JSONModel property (not hardcoded), demonstrating dynamic model path binding so the same block can display different data based on binding context.",
+		"tags": {
+			"keywords": ["sap.uxap.ModelMapping", "sap.uxap.BlockBase", "data-binding", "dynamic-path", "external-path"]
+		},
+		"complexity": "intermediate"
 	},
 	"sap.ui5": {
-		"rootView": "sap.uxap.sample.BoundModelMapping.view.BoundModelMapping",
+		"rootView": {
+			"viewName": "sap.uxap.sample.BoundModelMapping.view.BoundModelMapping",
+			"type": "XML",
+			"async": true
+		},
 		"dependencies": {
-			"minUI5Version": "2.0.0",
 			"libs": {
 				"sap.m": {},
 				"sap.ui.core": {},

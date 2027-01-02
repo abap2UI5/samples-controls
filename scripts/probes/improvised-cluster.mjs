@@ -41,6 +41,7 @@
  */
 import fs from 'fs';
 import path from 'path';
+import { statusOf } from '../lib/evidence.mjs';
 
 const META = 'meta';
 
@@ -343,7 +344,7 @@ for (const f of fs.readdirSync(META).sort()) {
       port,
       sample: m.sample,
       entity: m.entity,
-      status: m.status,
+      status: statusOf(m),
       what,
       family: fam?.key ?? null,
       verdict: fam?.verdict ?? null,

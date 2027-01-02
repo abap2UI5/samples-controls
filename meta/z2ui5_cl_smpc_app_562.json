@@ -9,16 +9,28 @@
     "event_t_arg": true,
     "note": "app-authored messages ride the z2ui5.cc.MessageManager companion (items table), the popover is toggled/opened through control_by_id"
   },
-  "status": "checked",
-  "checked": {"date": "2026-11-15", "note": "verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note"},
+  "evidence": {
+    "live": {
+      "date": "2026-11-15",
+      "scope": "collective",
+      "code": "c68f0a7a1cc6"
+    }
+  },
   "deviations": [
     {
       "type": "POST_171",
+      "since": "1.110",
+      "target": [
+        "api:sap-icon://information",
+        "api:sap.m.Button.ariaHasPopup",
+        "api:sap.m.Dialog.footer",
+        "api:sap.m.MessagePopover.groupItems"
+      ],
       "what": "four post-1.71 members are kept for the 1:1 port: Button.ariaHasPopup (since UI5 1.84) on the page button, the message-popover button and the Reject button; MessagePopover.groupItems (since UI5 1.73); the Dialog footer aggregation (sap.m.Dialog.footer, since UI5 1.110) which is exactly how MPDialog.fragment.xml puts its Toolbar under the dialog; and the sap-icon://information glyph (in the icon font since UI5 1.80), the default branch of the ported buttonIconFormatter."
     },
     {
       "type": "NOTE",
-      "what": "the fragment MPDialog.fragment.xml is built in popup_dialog_display and shown with client->popup_display( ), the original's loadFragment( ) + oDialog.open( ) on the page button's press; _closeDialog becomes client->popup_destroy( ). onOpenPopoverDialog's MessageToast.show('Press \"Save\" to trigger validation.') is ported as client->message_toast_display( ) in the same handler, and Messaging.registerObject( formContainer ) has no counterpart - abap2UI5 registers handleValidation on every view slot already."
+      "what": "the fragment MPDialog.fragment.xml is built in popup_dialog_display and shown with client->popup_display( ), the original's loadFragment( ) + oDialog.open( ) on the page button's press; _closeDialog becomes cs_event-popup_close, in the browser. onOpenPopoverDialog's MessageToast.show('Press \"Save\" to trigger validation.') is ported as client->message_toast_display( ) in the same handler, and Messaging.registerObject( formContainer ) has no counterpart - abap2UI5 registers handleValidation on every view slot already."
     },
     {
       "type": "NOTE",
@@ -34,6 +46,10 @@
     },
     {
       "type": "NOTE",
+      "target": [
+        "view:Input.value",
+        "view:MessageManager"
+      ],
       "what": "onChange/handleRequiredField/checkInputConstraints are replaced by the framework: the typed value bindings with constraints (NAME sap.ui.model.type.String required, ZIPCODE Integer, EMAIL String with the search regex, WEEKLYHOURS Integer maximum 40) collect and clear their validation messages AUTOMATICALLY into the message> model with no app code. Save ports _generateInvalidUserInput in effect: since abap2UI5 auto-collects validation messages only from USER input and not from programmatically-set model values, Save injects the four demo issues on the SAME rows the original targets (formContainer.getItems()[4/5/6] = John Miller Name empty, Stefan Bosch ZIP 'AAA', Maria Fontes email malformed, plus the employment row's weekly hours 400) AND authors the matching four messages (3 Errors + 1 Warning) with their /T_FORMS/4|5|6 and /T_EMPLOYMENT/0 targets, then opens the MessagePopover via follow_up_action( control_by_id openBy ) anchored to messagePopoverBtn - the original's setTimeout( oMP.openBy(oButton), 100 ). The app-authored messages ride the z2ui5.cc.MessageManager companion control (items bound to /T_MESSAGES) - an added control the original does not have (control extra z2ui5:MessageManager), which is how abap2UI5 feeds the message> model with messages the application itself raises."
     },
     {
@@ -46,6 +62,9 @@
     },
     {
       "type": "NOTE",
+      "target": [
+        "view:MessageItem"
+      ],
       "what": "MessageItem grouping (groupItems=true) is RESTORED: the original derives groupName in its controller (getGroupName reads the form titles around the target control). That is a domain classification, so it is computed in the ABAP backend and carried on the Message code field (sap.ui.core.message.Message has no groupName slot), bound groupName=\"{message>code}\" - Name and ZIP land in 'Personal, Information', Email in 'Personal, Contact' and Standard Weekly Hours in 'Personal, Rating' (the employment form puts it in its Rating group)."
     },
     {
@@ -54,6 +73,9 @@
     },
     {
       "type": "IMPROVISED",
+      "target": [
+        "view:MessagePopover"
+      ],
       "what": "the original re-renders the footer button from an attachChange handler on the MessagePopover's items binding (navigateBack + setType/setIcon/setText). abap2UI5 has no binding-change hook, so the button's three properties are recomputed on the SAVE round-trip that authors the messages - the only moment they change in this sample. The popover's own navigateBack is not called, and the reason is NOT the one this note used to give: \"MessagePopover.navigateBack has no whitelisted frontend-action counterpart\" is false - CONTROL_METHODS carries navigateBack: [] and apps 099/284/294/421/563 call it through control_by_id. It is not called because it would have nothing to do: abap2UI5 rebuilds the popup fragment on the round trip, so the MessagePopover is opened FRESH and a fresh popover already starts on its list page - the same reasoning apps 563/564 write down for their own handleDialogPress/handlePopoverPress."
     },
     {

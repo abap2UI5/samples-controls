@@ -1,6 +1,6 @@
 " @keywords codeeditor code editor sap.ui.codeeditor icontabheader icontabfilter
 " @summary Example how to use CodeEditor with IconTabHeader to create a tab-based experience.
-" @origin sap.ui.codeeditor.sample.CodeEditorIconTabHeader - https://sdk.openui5.org/entity/sap.ui.codeeditor.CodeEditor/sample/sap.ui.codeeditor.sample.CodeEditorIconTabHeader (status: checked - verified in a running system)
+" @origin sap.ui.codeeditor.sample.CodeEditorIconTabHeader - https://sdk.openui5.org/entity/sap.ui.codeeditor.CodeEditor/sample/sap.ui.codeeditor.sample.CodeEditorIconTabHeader (evidence: live 2026-11-15 - part of a collective run)
 CLASS z2ui5_cl_smpc_app_150 DEFINITION PUBLIC.
 
   PUBLIC SECTION.

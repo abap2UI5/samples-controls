@@ -4,10 +4,28 @@
   "entity": "sap.f.GridList",
   "file": "src/01/04/z2ui5_cl_smpc_app_111.clas.abap",
   "batch": "b01",
-  "audit": { "frontend_action": false, "event_t_arg": false },
-  "status": "checked",
-  "checked": {"date": "2026-11-15", "note": "verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note"},
+  "audit": {
+    "frontend_action": false,
+    "event_t_arg": false
+  },
+  "evidence": {
+    "read": {
+      "date": "2026-08-13",
+      "code": "184e6c4e8273"
+    },
+    "live": {
+      "date": "2026-11-15",
+      "scope": "collective",
+      "code": "d005589f6063"
+    }
+  },
   "deviations": [
-    { "type": "NOTE", "what": "The Slider drives the panel width via a roundtrip-free expression binding ({= ${slider} + '%' }) over the two-way slider value, instead of the original onSliderMoved setWidth handler; Slider.liveChange is therefore not wired (the width tracks the slider client-side). The full 27-row item set is inlined." }
+    {
+      "type": "NOTE",
+      "target": [
+        "view:Slider.liveChange"
+      ],
+      "what": "The Slider drives the panel width via a roundtrip-free expression binding ({= ${slider} + '%' }) over the two-way slider value, instead of the original onSliderMoved setWidth handler; Slider.liveChange is therefore not wired (the width tracks the slider client-side). The full 27-row item set is inlined."
+    }
   ]
 }

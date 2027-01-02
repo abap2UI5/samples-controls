@@ -1,6 +1,6 @@
 " @keywords splitter sap.ui.layout layout data app button splitterlayoutdata
 " @summary Simple splitter example with two content areas
-" @origin sap.ui.layout.sample.Splitter2 - https://sdk.openui5.org/entity/sap.ui.layout.Splitter/sample/sap.ui.layout.sample.Splitter2 (status: checked - verified in a running system)
+" @origin sap.ui.layout.sample.Splitter2 - https://sdk.openui5.org/entity/sap.ui.layout.Splitter/sample/sap.ui.layout.sample.Splitter2 (evidence: live 2026-11-15 - part of a collective run)
 CLASS z2ui5_cl_smpc_app_125 DEFINITION PUBLIC.
 
   PUBLIC SECTION.

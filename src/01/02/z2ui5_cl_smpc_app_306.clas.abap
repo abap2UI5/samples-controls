@@ -1,6 +1,6 @@
 " @keywords calendar sap.ui.unified calendarsingleintervalselection html verticallayout horizontallayout label text
 " @summary Calendar where the user can select an interval or entire week (either by selecting its week number or by using SHIFT + Space).
-" @origin sap.ui.unified.sample.CalendarSingleIntervalSelection - https://sdk.openui5.org/entity/sap.ui.unified.Calendar/sample/sap.ui.unified.sample.CalendarSingleIntervalSelection (status: checked - verified in a running system)
+" @origin sap.ui.unified.sample.CalendarSingleIntervalSelection - https://sdk.openui5.org/entity/sap.ui.unified.Calendar/sample/sap.ui.unified.sample.CalendarSingleIntervalSelection (evidence: live 2026-11-15; code changed since)
 CLASS z2ui5_cl_smpc_app_306 DEFINITION PUBLIC.
 
   PUBLIC SECTION.

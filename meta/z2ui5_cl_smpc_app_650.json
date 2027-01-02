@@ -9,19 +9,38 @@
     "event_t_arg": true,
     "note": "follow_up_action( control_by_id setP13nData ) seeds the three panels and control_by_id open opens the popup; the close toast is a view-wired control_global MESSAGE_TOAST; the panels' getP13nData( ) travels as an array event arg the frontend sends as JSON"
   },
-  "status": "checked",
-  "checked": {"date": "2026-11-15", "note": "verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note"},
+  "evidence": {
+    "live": {
+      "date": "2026-11-15",
+      "scope": "collective",
+      "code": "99bbf9f11773"
+    }
+  },
   "deviations": [
     {
       "type": "POST_171",
+      "since": "1.97",
+      "target": [
+        "api:sap.m.p13n.Popup"
+      ],
       "what": "the sap.m.p13n.Popup control (since UI5 1.97) is newer than 1.71 and is the whole point of this sample - kept 1:1, the app needs a UI5 release >= 1.97."
     },
     {
       "type": "POST_171",
+      "since": "1.97",
+      "target": [
+        "api:sap.m.p13n.Popup.panels",
+        "api:sap.m.p13n.Popup.title",
+        "api:sap.m.p13n.SelectionPanel",
+        "api:sap.m.p13n.SortPanel"
+      ],
       "what": "the SelectionPanel and SortPanel controls of sap.m.p13n (since UI5 1.96) and their members title, enableCount, showHeader and change are newer than 1.71 - kept 1:1 as the popup's panels."
     },
     {
       "type": "IMPROVISED",
+      "target": [
+        "view:Popup.reset"
+      ],
       "what": "Popup.reset is a function-typed property: the original's controller callback (reset -> _setInitialData + parseP13nState) is resolved by the XML template processor against the controller, and no abap2UI5 wire can supply a function, so the attribute is dropped and the popup shows no Reset button (warningText is kept 1:1 but has no visible effect without the callback). Capability gap - a curated frontend module exporting a reset callback that fires a named backend event would close it."
     },
     {

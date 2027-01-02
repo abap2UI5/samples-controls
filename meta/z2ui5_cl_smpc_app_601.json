@@ -9,8 +9,13 @@
     "event_t_arg": true,
     "note": "expand / collapse / expandToLevel are round-trip-free control_by_id actions; the port raises no backend event at all"
   },
-  "status": "checked",
-  "checked": {"date": "2026-11-15", "note": "verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note"},
+  "evidence": {
+    "live": {
+      "date": "2026-11-15",
+      "scope": "collective",
+      "code": "52f1a0647da7"
+    }
+  },
   "deviations": [
     {
       "type": "NOTE",
@@ -22,10 +27,16 @@
     },
     {
       "type": "NOTE",
+      "target": [
+        "view:MultiComboBox.selectionFinish"
+      ],
       "what": "onSelectionFinish maps the MultiComboBox's selected keys onto oTree.setSticky(). sticky IS a bindable property and selectedKeys is bindable too, so the two share ONE bound string table (app 508 precedent): picking a key writes the table, the table is the tree's sticky value, and no round trip or setter call is needed. The selectionFinish wire is therefore absent - the binding does what the handler did."
     },
     {
       "type": "NOTE",
+      "target": [
+        "view:ToggleButton.press"
+      ],
       "what": "onToggleInfoToolbar does oTree.getInfoToolbar().setVisible(!oEvent.getParameter('pressed')). Both halves are bindable: the ToggleButton's pressed state is bound two-way to one flag and the info toolbar's visible is an expression over the same flag ({= !${...} }), so the toolbar hides the moment the button is pressed, in the browser. The press wire is therefore absent, and the toolbar starts visible with the button unpressed, exactly as upstream."
     },
     {

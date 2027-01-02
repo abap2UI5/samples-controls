@@ -8,14 +8,21 @@
     "frontend_action": false,
     "event_t_arg": false
   },
-  "status": "checked",
-  "checked": {
-    "date": "2026-07-20",
-    "note": "verified in a running system - human live check 2026-07-20 following the interaction checklist (all listed checks passed); incl. the phone-emulation device> check. **e2e-verified 2026-09-12** (interaction module meta/interactions/z2ui5_cl_smpc_app_046.mjs: the ScrollContainer renders as a vertical scroller and the Image width resolves the device> expression to 100em)"
+  "evidence": {
+    "live": {
+      "date": "2026-07-20",
+      "scope": "port",
+      "code": "6d9592e67e44",
+      "note": "verified in a running system - human live check 2026-07-20 following the interaction checklist (all listed checks passed); incl. the phone-emulation device> check. **e2e-verified 2026-09-12** (interaction module meta/interactions/z2ui5_cl_smpc_app_046.mjs: the ScrollContainer renders as a vertical scroller and the Image width resolves the device> expression to 100em)"
+    }
   },
   "deviations": [
     {
       "type": "NOTE",
+      "target": [
+        "view:Image.src",
+        "view:Image.width"
+      ],
       "what": "the Image src binds {img>/products/pic1} in the original, a JSON image model not available server-side; a static demo image URL is used instead."
     },
     {

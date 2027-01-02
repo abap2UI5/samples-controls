@@ -1,25 +1,23 @@
 {
-	"_version": "2.0.0",
 	"sap.app": {
 		"id": "sap.m.sample.NavContainer",
 		"applicationVersion": {
 			"version": "1.0.0"
 		},
-		"type": "application",
-		"title": "Application 'NavContainer'"
-	},
-	"sap.ui": {
-		"technology": "UI5",
-		"deviceTypes": {
-			"desktop": true,
-			"tablet": true,
-			"phone": true
-		}
+		"title": "Nav Container",
+		"description": "Four-page sap.m.NavContainer with forward/back navigation using CustomData key/value pairs for page identification. Shows the navigationFinished event and a Select for switching transition animations (slide, baseSlide, fade, flip, show) at runtime.",
+		"tags": {
+			"keywords": ["sap.m.NavContainer", "navigation", "custom-data", "navigation-finished", "transition-animation", "multi-page"]
+		},
+		"complexity": "intermediate"
 	},
 	"sap.ui5": {
-		"rootView": "sap.m.sample.NavContainer.view.NavContainer",
+		"rootView": {
+			"viewName": "sap.m.sample.NavContainer.view.NavContainer",
+			"type": "XML",
+			"async": true
+		},
 		"dependencies": {
-			"minUI5Version": "2.0.0",
 			"libs": {
 				"sap.m": {},
 				"sap.ui.core": {},

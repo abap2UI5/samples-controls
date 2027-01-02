@@ -1,6 +1,6 @@
 " @keywords title sap.m titlewrapping simpleform label switch slider panel messagestrip
 " @summary This sample shows the different behaviors of a title.
-" @origin sap.m.sample.TitleWrapping - https://sdk.openui5.org/entity/sap.m.Title/sample/sap.m.sample.TitleWrapping (status: checked - verified in a running system)
+" @origin sap.m.sample.TitleWrapping - https://sdk.openui5.org/entity/sap.m.Title/sample/sap.m.sample.TitleWrapping (evidence: live 2026-11-15 - part of a collective run)
 CLASS z2ui5_cl_smpc_app_418 DEFINITION PUBLIC.
 
   PUBLIC SECTION.

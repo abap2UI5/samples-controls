@@ -9,15 +9,29 @@
     "event_t_arg": true,
     "note": "the selected appointment's binding path and the picked date's local parts travel with the events"
   },
-  "status": "checked",
-  "checked": {"date": "2026-11-15", "note": "verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note"},
+  "evidence": {
+    "live": {
+      "date": "2026-11-15",
+      "scope": "collective",
+      "code": "6f0ada6ee102"
+    }
+  },
   "deviations": [
     {
       "type": "POST_171",
+      "since": "1.150",
+      "target": [
+        "api:sap.ui.unified.CalendarAppointment.ariaHasPopup",
+        "view:CalendarAppointment.ariaHasPopup"
+      ],
       "what": "sap.ui.unified.CalendarAppointment.ariaHasPopup is @since 1.150.0 - newer than the 1.71 floor but written by the sample on every appointment, so it is kept and the port is filed under src/02. App 549 carries the same property for the same reason."
     },
     {
       "type": "NOTE",
+      "target": [
+        "view:CalendarAppointment.endDate",
+        "view:CalendarAppointment.startDate"
+      ],
       "what": "the calendar date properties (the SinglePlanningCalendar startDate and every CalendarAppointment startDate and endDate) are typed \"object\" and demand a real JS Date. The model keeps ISO strings and Formatter.DateCreateObject converts them at the point of use, which is why those binding values read differently from the sample's plain {startDate} / {endDate} - same field, one formatter (app 549/553 idiom)."
     },
     {
@@ -58,7 +72,7 @@
     },
     {
       "type": "NOTE",
-      "what": "The details popover is opened on the POPOVER slot, so it is closed with popover_destroy( ) and addressed with cs_view-popover. popup_destroy( )/cs_view-popup target a different slot that this app never opens, so the close and the in-popover navigation were silent no-ops."
+      "what": "The details popover is opened on the POPOVER slot and closed with popover_destroy( ); the edit dialog uses the separate POPUP slot, its Cancel button cs_event-popup_close and its OK handler popup_destroy( )."
     },
     {
       "type": "NOTE",

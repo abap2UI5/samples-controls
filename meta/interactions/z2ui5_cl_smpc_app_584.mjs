@@ -41,4 +41,23 @@ export default async (page, expect) => {
     const fcl = ui5All().find((c) => c.getMetadata().getName() === 'sap.f.FlexibleColumnLayout');
     return fcl && fcl.getLayout() === 'ThreeColumnsMidExpanded';
   }, 'pressing a supplier never opened the end column');
+  // the link moves the end column on to the about page, full screen
+  await page.waitForTimeout(1500);
+  await page.evaluate(() => {
+    const reg = Object.values(sap.ui.require('sap/ui/core/Element').registry.all());
+    reg.find((c) => c.getMetadata().getName() === 'sap.m.Link' && c.getText() === 'Navigate to next page...').firePress();
+  });
+  await waitForUi5(page, () => {
+    const fcl = ui5All().find((c) => c.getMetadata().getName() === 'sap.f.FlexibleColumnLayout');
+    const shown = fcl && fcl.getCurrentEndColumnPage();
+    return shown && fcl.getLayout() === 'EndColumnFullScreen' && shown.getId().endsWith('aboutPage');
+  }, 'the link never showed the about page in the end column');
+  // one step back in the history is the supplier route again
+  await page.waitForTimeout(1500);
+  await page.evaluate(() => window.history.go(-1));
+  await waitForUi5(page, () => {
+    const fcl = ui5All().find((c) => c.getMetadata().getName() === 'sap.f.FlexibleColumnLayout');
+    const shown = fcl && fcl.getCurrentEndColumnPage();
+    return shown && fcl.getLayout() === 'ThreeColumnsMidExpanded' && shown.getId().endsWith('supplierPage');
+  }, 'history back never returned to the supplier page');
 };

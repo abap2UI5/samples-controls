@@ -88,6 +88,7 @@
  * Run:  node scripts/pattern-lint.mjs [--fix] [--rule <id>[,<id>]]
  */
 
+import './lib/blocking-stdio.mjs';
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';

@@ -8,11 +8,24 @@
     "frontend_action": false,
     "event_t_arg": false
   },
-  "status": "checked",
-  "checked": {"date": "2026-11-15", "note": "verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note"},
+  "evidence": {
+    "read": {
+      "date": "2026-08-13",
+      "code": "f8847d4d2b1c"
+    },
+    "live": {
+      "date": "2026-11-15",
+      "scope": "collective",
+      "code": "e1f50c0f8d9f"
+    }
+  },
   "deviations": [
     {
       "type": "NOTE",
+      "target": [
+        "view:Slider.liveChange",
+        "view:Switch.change"
+      ],
       "what": "the four controller handlers (onDisplayOnlyChange/onWrappingChange/onHyphenationChange/onWidthChange) are replaced by a roundtrip-free binding model, so the Switch `change` and Slider `liveChange` event attributes are dropped: the three Switches bind their `state` two-way to display_only/wrapping/hyphenation, the two result Labels bind `displayOnly` and `wrapping` to the same variables, and `wrappingType` (added on the two Labels, not present in the sample view) plus both container `width` values derive live via `{= }` expression bindings (wrappingType = hyphenation ? 'Hyphenated' : 'Normal'; width = slider_value + '%'). Same technique as app 007."
     }
   ]

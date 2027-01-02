@@ -8,15 +8,38 @@
     "frontend_action": true,
     "event_t_arg": true
   },
-  "status": "checked",
-  "checked": {"date": "2026-11-15", "note": "verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note"},
+  "evidence": {
+    "live": {
+      "date": "2026-11-15",
+      "scope": "collective",
+      "code": "2020dd880a3c"
+    }
+  },
   "deviations": [
     {
       "type": "POST_171",
+      "since": "1.124",
+      "target": [
+        "api:sap.m.plugins.UploadSetwithTable",
+        "api:sap.m.upload.UploadItemConfiguration",
+        "view:UploadSetwithTable"
+      ],
       "what": "the sap.m.plugins.UploadSetwithTable control (since UI5 1.124) is newer than 1.71 and is the whole point of this sample - kept 1:1 in the sap.ui.table.TreeTable's dependents as plugins:UploadSetwithTable (the original's dotted m:plugins.UploadSetwithTable) with its own id uploadPlugin and the UploadItemConfiguration as its default rowConfiguration aggregation; the app needs a UI5 release >= 1.124. Every member it carries (uploadUrl, multiple, uploadEnabled, the actions association, beforeUploadStarts, itemRenamed) is as new as the plugin."
     },
     {
       "type": "POST_171",
+      "since": "1.139",
+      "target": [
+        "api:sap.m.upload.ActionsPlaceholder",
+        "api:sap.m.upload.UploadItemConfiguration.fileNamePath",
+        "api:sap.m.upload.UploadItemConfiguration.fileSizePath",
+        "api:sap.m.upload.UploadItemConfiguration.isDirectoryPath",
+        "api:sap.m.upload.UploadItemConfiguration.isTrustedSourcePath",
+        "api:sap.m.upload.UploadItemConfiguration.mediaTypePath",
+        "api:sap.m.upload.UploadItemConfiguration.previewablePath",
+        "api:sap.m.upload.UploadItemConfiguration.urlPath",
+        "view:UploadItemConfiguration"
+      ],
       "what": "the plugin's companion controls are kept 1:1 and are post-1.71 too: sap.m.upload.ActionsPlaceholder (@since 1.120, with placeholderFor - the toolbar slot the plugin renders its upload button into) and sap.m.upload.UploadItemConfiguration (@since 1.124; fileNamePath, mediaTypePath, urlPath, previewablePath and fileSizePath @1.124, isTrustedSourcePath @1.125 and isDirectoryPath @1.139 - the app needs UI5 >= 1.139), written upload:UploadItemConfiguration for the original's dotted m:upload.UploadItemConfiguration."
     },
     {
@@ -29,10 +52,17 @@
     },
     {
       "type": "IMPROVISED",
+      "target": [
+        "view:Dialog.id",
+        "view:Label.id"
+      ],
       "what": "Upload: the sample starts a sinon fake XHR server (model/mockserver.js, started with the open folder's path) in beforeUploadStarts, which answers the POST to ./uploadFiles with 201 and files the new document into the open folder in front of its first file. There is no such endpoint behind an abap2UI5 app, so the port plays the mock server's part in the backend: beforeUploadStarts is a backend wire with check_prevent_default (the plugin's own veto - no XHR is sent) that transports the item's file name, media type and size, and the backend inserts the document into the open folder behind its folders (uploadedBy Current User, uploadState Complete, trustedSource) and shows 'Upload completed successfully.' at once rather than after the controller's two-second setTimeout in uploadCompleted. Lost with it: the uploaded file's blob: object URL (an uploaded row has an empty url, so it cannot be previewed or downloaded), the random uid documentId (upload-<n>), and the browser-locale uploadedDate (new Date().toLocaleDateString()) - the port writes the server date in the ISO form the mock's own dates use (the same for a folder created with Add Folder). uploadCompleted and onActivated are not wired (no upload completes, and the plugin is addressed by its own id uploadPlugin); URLListValidator.add('blob') is dropped. Several files picked at once fire beforeUploadStarts back to back and abap2UI5 runs one round-trip at a time: check_queue_last keeps the last one, so only the first and the last of them are added."
     },
     {
       "type": "NOTE",
+      "target": [
+        "view:TreeTable.toggleOpenState"
+      ],
       "what": "TreeTable.toggleOpenState='.onToggleOpenState' is not wired: the controller's handler is empty (its comment says no action is needed), and a backend wire with nothing to do would only cost a round-trip per expand and collapse."
     },
     {
@@ -41,6 +71,9 @@
     },
     {
       "type": "IMPROVISED",
+      "target": [
+        "view:Input"
+      ],
       "what": "onRenameItem decides per selected row: a folder goes to renameFolderWithDialog, a sap.m.Dialog the controller builds in JS (title Rename Folder, an Input with the current name at width 100%, OK emphasized and Cancel) - the port builds that Dialog as its popup, so its Dialog, Input and the two Button controls are controls the original's views do not contain; OK renames the folder when the trimmed name is new and toasts 'Folder renamed successfully'. A file goes to the plugin's renameItem( context ), which only the browser can hand over, so the Rename button's press carries TWO handlers separated by ';' (UI5's EventHandlerResolver splits them): the backend RENAME event and a view-wired control_by_id renameItem on uploadPlugin whose argument is the first selected context of the rows binding - or null when that row is a folder, which renameItem ignores. onDocumentRenamedSuccess writes the new name into the node in the backend and toasts 'File renamed successfully' (duration 2000)."
     },
     {
@@ -49,6 +82,20 @@
     },
     {
       "type": "NOTE",
+      "target": [
+        "view:#addDocumentBtn",
+        "view:#addViaUrlDialog",
+        "view:#nameInput",
+        "view:#nameInputLabel",
+        "view:#urlInput",
+        "view:#urlInputLabel",
+        "view:Dialog.contentHeight",
+        "view:Dialog.contentWidth",
+        "view:FragmentDefinition.class",
+        "view:FragmentDefinition.templateShareable",
+        "view:Label",
+        "view:SimpleForm"
+      ],
       "what": "The sample ships view/fragment/AddViaUrl.fragment.xml (a Dialog addViaUrlDialog with contentWidth and contentHeight under a core:FragmentDefinition carrying templateShareable and class, holding a form:SimpleForm addViaUrlSimpleform with two Label controls urlInputLabel and nameInputLabel - both required - two Input controls urlInput and nameInput, and the Button controls addDocumentBtn and Cancel), but nothing in this variant loads it: its view has no Add menu and its controller no openAddOrEditDialog. The port does not build the dead fragment, so structural_diff, which unions every archived fragment with the view, counts its controls, attributes and ids as missing."
     }
   ]

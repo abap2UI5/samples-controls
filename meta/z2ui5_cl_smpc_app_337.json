@@ -8,8 +8,17 @@
     "frontend_action": false,
     "event_t_arg": false
   },
-  "status": "checked",
-  "checked": {"date": "2026-11-15", "note": "verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note"},
+  "evidence": {
+    "read": {
+      "date": "2026-08-21",
+      "code": "af0ddff13ef2"
+    },
+    "live": {
+      "date": "2026-11-15",
+      "scope": "collective",
+      "code": "01da7e4ea495"
+    }
+  },
   "deviations": [
     {
       "type": "NOTE",
@@ -25,11 +34,14 @@
     },
     {
       "type": "NOTE",
+      "target": [
+        "view:Button.enabled"
+      ],
       "what": "the Edit button (Button.enabled) starts enabled=\"true\" instead of the original's enabled=\"false\" plus attachRequestCompleted: the ABAP model is seeded synchronously in model_init, so the state the original reaches after the mock request completes is the state the port starts in."
     },
     {
       "type": "NOTE",
-      "what": "not yet run in a system: the Edit/Save/Cancel round-trips (form swap through the bound visible flags and the Cancel restore). **e2e-verified 2026-08-16** for the POSITIVE half only - that run's module asserted merely that Save/the Inputs/the restored Text appear, which a port whose negated flag was dead (both forms rendered at once) also passes. The module was widened 2026-08-24 to assert what must be GONE in each phase; that half awaits the next nightly (nightly e2e interaction, meta/interactions/z2ui5_cl_smpc_app_337.mjs)."
+      "what": "The Edit/Save/Cancel round-trips (form swap through the bound visible flags, Cancel restores the record) are driven by the interaction module, both what appears and what must be gone."
     }
   ]
 }

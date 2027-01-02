@@ -47,11 +47,17 @@ jobs:
     # sample's manifest lists against what is on disk (app 145 was re-read
     # against an archive missing its controller's only dependency)
     - run: node scripts/check-archive.mjs
+    # the archive against its lock (offline): every unit locked, no archived
+    # file edited since - the comparison with OpenUI5 itself is generate-result's
+    - run: node scripts/check-upstream-drift.mjs
     - run: node scripts/generate-overview.mjs
     - run: node scripts/generate-coverage.mjs
     - run: node scripts/generate-status.mjs
     - run: node scripts/generate-samples-md.mjs
     - run: node scripts/generate-catalogue.mjs
+    # the clean check below proves only that the file matches its generator -
+    # this one, that the repositories reading it still find the keys they read
+    - run: node scripts/check-catalogue-contract.mjs
     # catalogue-derived.json - what the linter knows about each port, published
     # for the playground's catalogue page to build its index from. Seven
     # seconds over 636 ports; the install above is already paid for.

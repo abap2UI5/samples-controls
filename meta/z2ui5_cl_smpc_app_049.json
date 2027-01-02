@@ -9,8 +9,17 @@
     "event_t_arg": true,
     "note": "each StepInput change toasts `Value changed to '{0}'` roundtrip-free via control_global MESSAGE_TOAST.show ({0} filled by ${$parameters>/value}); the single quotes rely on get_t_arg's ' -> \\' escaping (abap2UI5 branch); the app is now init-only"
   },
-  "status": "checked",
-  "checked": {"date": "2026-11-15", "note": "verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note"},
+  "evidence": {
+    "read": {
+      "date": "2026-08-13",
+      "code": "9f2cc2eda1f2"
+    },
+    "live": {
+      "date": "2026-11-15",
+      "scope": "collective",
+      "code": "3a59f2e3c87a"
+    }
+  },
   "deviations": [
     {
       "type": "NOTE",

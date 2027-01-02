@@ -8,8 +8,17 @@
     "frontend_action": false,
     "event_t_arg": false
   },
-  "status": "checked",
-  "checked": {"date": "2026-11-15", "note": "verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note"},
+  "evidence": {
+    "read": {
+      "date": "2026-08-13",
+      "code": "92b323a39d10"
+    },
+    "live": {
+      "date": "2026-11-15",
+      "scope": "collective",
+      "code": "338374a51d85"
+    }
+  },
   "deviations": [
     {
       "type": "NOTE",

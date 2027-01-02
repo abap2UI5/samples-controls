@@ -8,11 +8,20 @@
     "frontend_action": true,
     "event_t_arg": true
   },
-  "status": "checked",
-  "checked": {"date": "2026-11-15", "note": "verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note"},
+  "evidence": {
+    "live": {
+      "date": "2026-11-15",
+      "scope": "collective",
+      "code": "595b4b05a2e9"
+    }
+  },
   "deviations": [
     {
       "type": "NOTE",
+      "target": [
+        "view:PullToRefresh.visible",
+        "view:SearchField.showRefreshButton"
+      ],
       "what": "The sample builds its own named device model with isNoTouch/isTouch from Device.support.touch. abap2UI5 serves the raw sap.ui.Device under device>, so SearchField.showRefreshButton binds {= !${device>/support/touch} } and PullToRefresh.visible binds {= ${device>/support/touch} } - the same two flags, read from the same Device facts."
     },
     {

@@ -23,7 +23,7 @@
  *      AGENTS rule is sdk.openui5.org, never SAPUI5.
  *
  * Escape hatches (same conventions as the other gates): a deviation whose
- * `what` names the asset's basename verbatim declares it; a sidecar
+ * `target` lists `asset:<basename>` declares it; a sidecar
  * "data_fidelity": { "skip": true, "reason": "…" } skips the port.
  *
  * STAGE 2 (2026-07-26) — value-level table fidelity. Every ABAP
@@ -31,18 +31,25 @@
  * field names, or both keys of a two-key array; >= 2 rows) is compared
  * against that array:
  *
- *   - equal row counts  -> row-by-row, field-by-field STRING comparison
+ *   - equal row counts  -> row-by-row, field-by-field comparison
  *     (positional; a field the mock row omits is skipped — the port seeds
- *     the UI5 default there by rule);
- *   - fewer rows        -> per-field SET membership: every seeded string
- *     value must exist among that field's mock values (subsets can be
- *     legitimate — the original may bind /Coll/0..n — but INVENTED values
- *     are the 142-class bug this catches);
+ *     the UI5 default there by rule). A value the mock has and the port's row
+ *     leaves out or empty is a difference as long as another row of the block
+ *     seeds the field — a field no row seeds is one the view does not need;
+ *   - fewer rows        -> every seeded row must be ONE row of the mock, and
+ *     the block a contiguous run of it (subsets can be legitimate — the
+ *     original may bind /Coll/0..n — but INVENTED values and wrong
+ *     neighbours are the 142-class bug this catches);
  *   - more rows         -> per-field membership in the field's values
  *     anywhere in the sample's mock documents (see "Longer blocks" below);
- *   - numbers stay uncompared (formatting freedom: 6.99 vs `6.99`), and a
- *     value is cleared by a deviation whose `what` names it (or the field),
- *     same convention as the asset checks.
+ *   - numbers compare as numbers (6.9 vs `6.90` is formatting), and a
+ *     difference is cleared by a deviation whose `target` lists
+ *     `data:<field>`, or `data:<array>` for missing rows.
+ *
+ * `t = VALUE #( BASE t … )` continues the table of the statement before it, so
+ * a mock seeded in several statements is ONE block. A block is split only to
+ * keep a statement readable, never to shorten the data: one that ends up with
+ * fewer rows than its mock has lost one.
  *
  * Matching (since 2026-10-08): arrays are collected at ANY depth of a mock
  * (a tree's child rows are their own `items = VALUE #( … )` block in the
@@ -66,8 +73,8 @@
  *
  * Longer blocks (same day): a block with MORE rows than its best array -
  * a flattened tree (566, 167, 600) or a keyed object turned into rows (532's
- * EmployeeData) - was checked by neither branch. Each seeded string value
- * must now exist under that field ANYWHERE in the sample's mock documents.
+ * EmployeeData) - was checked by neither branch. Each seeded value must
+ * now exist under that field ANYWHERE in the sample's mock documents.
  *
  * Residual value-level review beyond tables (scalar folds): --report prints,
  * per port, the mock string values that never appear in the ABAP source, as
@@ -76,10 +83,13 @@
  * Run:  node scripts/data-fidelity.mjs [--report]     (exit 1 on any error)
  */
 
+import './lib/blocking-stdio.mjs';
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import { walkFiles } from './lib/src-tree.mjs';
+import { cover, suggest } from './lib/deviation-targets.mjs';
+import { codeOf } from './lib/evidence.mjs';
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const META = path.join(ROOT, 'meta');
@@ -138,33 +148,68 @@ function assetTokens(text) {
 
 // normalize a field/key name for matching: SupplierName == suppliername == supplier_name
 const normName = (s) => s.toLowerCase().replace(/_/g, '');
-// join `a` && `b` continuations and unescape doubled backticks
-function abapString(raw) {
-  const parts = [...raw.matchAll(/`((?:[^`]|``)*)`/g)].map((m) => m[1].replace(/``/g, '`'));
-  return parts.join('');
-}
 
-// protect backtick string literals so paren scanning/masking never touches
-// text INSIDE a literal ("(mono)" in a description is data, not nesting):
-// returns { text, lits } with each literal replaced by \x00<n>\x00
+/* The source without its comments. A comment is prose: an unpaired backtick in
+ * one (`" guards this with \`if (x`) inverted every literal after it and so
+ * switched the table check off for the rest of the class, and parentheses in
+ * one counted as a table row. */
+const withoutComments = (abap) => abap.split('\n')
+  .map((l) => (l.startsWith('*') ? '' : codeOf(l))).join('\n');
+
+// protect string literals so paren scanning/masking never touches text INSIDE
+// a literal ("(mono)" in a description is data, not nesting): returns
+// { text, lits } with each literal replaced by \x00<n>\x00
 function protectLiterals(src) {
   const lits = [];
-  const text = src.replace(/`(?:[^`]|``)*`/g, (lit) => {
+  const text = src.replace(/`(?:[^`]|``)*`|'(?:[^'\n]|'')*'/g, (lit) => {
     lits.push(lit);
     return `\x00${lits.length - 1}\x00`;
   });
   return { text, lits };
 }
-const restoreLiterals = (s, lits) => s.replace(/\x00(\d+)\x00/g, (_, n) => lits[+n]);
 
-// every VALUE #( … ) block in the source parsed into rows of {field: value}
-// (string values only; rows = the block's depth-1 `( … )` groups; nested
-// parens inside a row — nested tables/structures — are masked out). All
-// scanning happens on the literal-protected text.
+/* A cell the gate cannot read - an expression, a constant, a nested table.
+ * It is PRESENT, which is all the missing-value check needs to know. */
+const OPAQUE = { opaque: true };
+const ASSIGN_RE = /(\w+)\s*=\s*((?:\x00\d+\x00(?:\s*&&\s*\x00\d+\x00)*(?!\s*&&))|-?\d+\b|abap_true\b|abap_false\b)?/g;
+
+// `field = value` pairs of one row: a backtick literal is a string, a quoted
+// or bare number and abap_true/abap_false stay what they are
+function parseCells(rowText, lits) {
+  // mask nested paren groups (nested VALUE/structs) - literals are safe
+  let masked = rowText;
+  let prev;
+  do { prev = masked; masked = masked.replace(/\([^()]*\)/g, ' '); } while (masked !== prev);
+  const row = {};
+  for (const [, field, raw] of masked.matchAll(ASSIGN_RE)) {
+    let v = OPAQUE;
+    if (raw === 'abap_true' || raw === 'abap_false') v = raw === 'abap_true';
+    else if (raw && raw[0] !== '\x00') v = Number(raw);
+    else if (raw) {
+      const parts = [...raw.matchAll(/\x00(\d+)\x00/g)].map((m) => lits[+m[1]]);
+      const text = parts.map((l) => l.slice(1, -1).replaceAll(l[0] + l[0], l[0])).join('');
+      // a quoted literal is how a packed or a character field is seeded alike
+      v = parts.every((l) => l[0] === '`') ? text : { quoted: text };
+    }
+    row[normName(field)] = v;
+  }
+  return row;
+}
+
+/* Every VALUE #( … ) block in the source parsed into rows of {field: cell}
+ * (rows = the block's depth-1 `( … )` groups). All scanning happens on the
+ * comment-free, literal-protected text.
+ *
+ * `t = VALUE #( BASE t … )` continues the table an earlier statement began: a
+ * long mock is seeded in several statements (the 123 products in two to four),
+ * and read one by one each of them is a SUBSET of the mock, where a wrong
+ * neighbour's value and a deleted row both pass. So the rows are appended to
+ * the block they extend, and the whole table is compared. */
 function parseValueBlocks(abap) {
-  const { text, lits } = protectLiterals(abap);
+  const { text, lits } = protectLiterals(withoutComments(abap));
   const blocks = [];
-  for (const m of text.matchAll(/VALUE\s+#?\s*\(/g)) {
+  const openByTarget = new Map();
+  for (const m of text.matchAll(/(?:\b(\w+)\)?\s*=\s*)?\bVALUE\s+(?:#|\w+)?\s*\(/g)) {
     const open = m.index + m[0].length - 1;
     // region of this VALUE( … ) on the protected text
     let depth = 0;
@@ -175,28 +220,50 @@ function parseValueBlocks(abap) {
     }
     const body = text.slice(open + 1, end);
     const rows = [];
+    // `VALUE #( unit = `KG` ( … ) ( … ) )`: an assignment between the rows
+    // holds for every row after it
+    const shared = {};
     let d = 0;
     let start = -1;
+    let gap = 0;
     for (let i = 0; i < body.length; i++) {
-      if (body[i] === '(') { if (d === 0) start = i; d++; }
-      else if (body[i] === ')') { d--; if (d === 0 && start >= 0) rows.push(body.slice(start + 1, i)); }
-    }
-    if (rows.length < 2) continue;
-    const parsed = [];
-    for (const rowText of rows) {
-      // mask nested paren groups (nested VALUE/structs) — literals are safe
-      let masked = rowText;
-      let prev;
-      do { prev = masked; masked = masked.replace(/\([^()]*\)/g, ' '); } while (masked !== prev);
-      const row = {};
-      for (const p of masked.matchAll(/(\w+)\s*=\s*(\x00\d+\x00(?:\s*&&\s*\x00\d+\x00)*)/g)) {
-        row[normName(p[1])] = abapString(restoreLiterals(p[2], lits));
+      if (body[i] === '(') {
+        if (d === 0) { Object.assign(shared, parseCells(body.slice(gap, i), lits)); start = i; }
+        d++;
+      } else if (body[i] === ')') {
+        d--;
+        if (d === 0 && start >= 0) { rows.push({ ...shared, ...parseCells(body.slice(start + 1, i), lits) }); gap = i + 1; }
       }
-      parsed.push(row);
     }
-    if (parsed.some((r) => Object.keys(r).length)) blocks.push(parsed);
+    const target = m[1]?.toLowerCase();
+    const base = body.match(/^\s*BASE\s+(\w+)\s/i)?.[1].toLowerCase();
+    if (target && base === target && openByTarget.has(target)) {
+      const first = openByTarget.get(target);
+      first.push(...rows);
+      first.split = true;
+      continue;
+    }
+    if (target) openByTarget.set(target, rows);
+    blocks.push(rows);
   }
-  return blocks;
+  return blocks.filter((b) => b.length >= 2 && b.some((r) => Object.values(r).some((v) => typeof v === 'string')));
+}
+
+/* One cell against the mock's value: null when they agree or cannot be
+ * compared, else how the port's side reads in the message. Equal modulo the
+ * sanctioned host-absolutization (`test-resources/…` seeded as
+ * `https://sdk.openui5.org/test-resources/…`). Numbers compare as numbers, so
+ * `6.90`, '6.9' and 6.9 are one value. A cell the row leaves out is its ABAP
+ * initial value, which is verbatim only for `""`, 0 and false. */
+function cellDiff(av, mv) {
+  if (av === OPAQUE || !['string', 'number', 'boolean'].includes(typeof mv)) return null;
+  const text = av?.quoted ?? av;
+  if (text === undefined || text === '') return mv ? 'nothing' : null;
+  if (typeof text === 'boolean' || typeof mv === 'boolean') return String(text) === String(mv) ? null : String(text);
+  if (typeof text === 'number' || typeof mv === 'number') {
+    return String(text).trim() !== '' && String(mv).trim() !== '' && Number(text) === Number(mv) ? null : JSON.stringify(text);
+  }
+  return text === mv || normalize(text) === normalize(mv) ? null : JSON.stringify(text);
 }
 
 // arrays of flat objects anywhere in a JSON doc, labelled by their path
@@ -259,34 +326,43 @@ for (const mf of fs.readdirSync(META).sort()) {
   // archived binary assets count by file name too
   for (const f of corpusFiles) corpusBasenames.add(path.basename(f));
 
-  const declared = (meta.deviations || []).map((d) => d.what || '').join('\n');
+  // an asset the archive does not hold is declared by `asset:<file name>`
+  // (scripts/lib/deviation-targets.mjs) - until 2027-01 by the file name
+  // occurring anywhere in a deviation's prose, which also switched off the
+  // path check for 95 assets whose deviation merely mentioned them
+  const targets = cover(meta, 'asset');
 
   // --- check every asset literal in the port -------------------------------
   portsChecked++;
   const seen = new Set();
+  const badHostSeen = new Set();
   for (const tok of assetTokens(abap)) {
     if (!checkable(tok)) continue;
+    // before the `seen` test, whose key has no host: the same path on the right
+    // host earlier in the class used to hide this one
+    for (const h of BAD_HOSTS) {
+      if (!tok.includes(h) || badHostSeen.has(tok)) continue;
+      badHostSeen.add(tok);
+      err(`${meta.class}: asset on a non-OpenUI5 host (${h}) — use https://sdk.openui5.org: \`${tok}\``);
+    }
     const base = basenameOf(tok);
     const key = normalize(tok);
     if (seen.has(key)) continue;
     seen.add(key);
-
-    for (const h of BAD_HOSTS) {
-      if (tok.includes(h)) err(`${meta.class}: asset on a non-OpenUI5 host (${h}) — use https://sdk.openui5.org: \`${tok}\``);
-    }
-    if (declared.includes(base)) continue; // declared deviation covers it
     if (!corpusBasenames.has(base)) {
-      err(`${meta.class}: asset \`${base}\` appears nowhere in the sample's archived files/mocks (ui5/${lib}/${name}/) — wrong-neighbour copy? Fix the value or declare it in a deviation naming \`${base}\``);
+      if (targets.covers([base])) continue; // declared deviation covers it
+      err(`${meta.class}: asset \`${base}\` appears nowhere in the sample's archived files/mocks (ui5/${lib}/${name}/) — wrong-neighbour copy? Fix the value or declare it in a deviation: ${suggest('asset', [base])}`);
       continue;
     }
     if (tok.includes('/')) {
       const ok = [...corpusTokens].some((c) =>
         c === key || c.endsWith(`/${key}`) || key.endsWith(`/${c}`));
-      if (!ok) {
-        err(`${meta.class}: asset path \`${tok}\` does not match any occurrence of \`${base}\` in the sample's archived files/mocks — path/folder differs`);
+      if (!ok && !targets.covers([base])) {
+        err(`${meta.class}: asset path \`${tok}\` does not match any occurrence of \`${base}\` in the sample's archived files/mocks — path/folder differs (or declare it: ${suggest('asset', [base])})`);
       }
     }
   }
+  for (const t of targets.stale()) err(`${meta.class}: a deviation declares "${t}" but the port has no such asset that needs declaring — remove the target`);
 
   // --- stage 2: VALUE-block tables vs mock arrays ---------------------------
   const corpusDocs = [];
@@ -328,7 +404,7 @@ for (const mf of fs.readdirSync(META).sort()) {
       arrays.push(a);
     }
   }
-  // every string value under every key, at any depth of any of the port's
+  // every string and number under every key, at any depth of any of the port's
   // mock documents - built on first use (only a longer-than-its-array block
   // needs it)
   let poolCache = null;
@@ -339,10 +415,10 @@ for (const mf of fs.readdirSync(META).sort()) {
       if (depth > 32 || !v || typeof v !== 'object') return;
       if (Array.isArray(v)) { v.forEach((x) => walk(x, depth + 1)); return; }
       for (const [k, x] of Object.entries(v)) {
-        if (typeof x === 'string') {
+        if (typeof x === 'string' || typeof x === 'number') {
           const f = normName(k);
           if (!poolCache.has(f)) poolCache.set(f, new Set());
-          poolCache.get(f).add(normalize(x));
+          poolCache.get(f).add(x);
         } else walk(x, depth + 1);
       }
     };
@@ -350,31 +426,17 @@ for (const mf of fs.readdirSync(META).sort()) {
     return poolCache;
   };
   const blocks = parseValueBlocks(abap);
-  const declaredLc = declared.toLowerCase();
-  /* A VALUE is specific enough to match loosely — "Notebook Basic 15" occurs in
-   * a deviation only because somebody meant it. A bare FIELD NAME is not:
-   * `text`, `name`, `title`, `icon` are ordinary English, so any deviation
-   * containing one of them excused every mismatch in that field, across every
-   * row. App 269 truncated feed.json row 1's Text from 1273 characters to 212
-   * and data-fidelity reported 0 errors, because an unrelated deviation said
-   * "the Slider and the width hint Text keep their original visibility rules".
-   * (Same shape as the version-finding escape in view-gates, fixed the same
-   * day.) So a field name counts as declared only in a form that IDENTIFIES it
-   * as a field: backticked, or written as the ABAP component in upper case. */
-  /* A value counts only as a WHOLE WORD (since 2026-10-08, the same rule
-   * structural-diff applies to names): not flanked by a letter, digit or
-   * underscore. A substring match let a short value hide inside any prose —
-   * `G` in "Gram", `1` in "1.71", `EUR` in "EURO" — and excused 5 mismatches
-   * across apps 531 and 407 that no deviation actually named. */
-  const wholeWord = (c) => new RegExp(`(?<![\\p{L}\\p{N}_])${String(c).toLowerCase()
-    .replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![\\p{L}\\p{N}_])`, 'u');
-  const isDeclaredValue = (...cands) => cands.some((c) => c && wholeWord(c).test(declaredLc));
-  const isDeclaredField = (f) => !!f && (declaredLc.includes('`' + String(f).toLowerCase() + '`')
-    || new RegExp(`\\b${String(f).toUpperCase()}\\b`).test(declared));
-  const isDeclared = (...cands) => {
-    const f = cands[cands.length - 1];
-    return isDeclaredValue(...cands.slice(0, -1)) || isDeclaredField(f);
-  };
+  /* A seeded value that differs from the mock is declared by `data:<field>`
+   * (the field as the error prints it) - the port's deviation says that this
+   * field is not verbatim and why. Until 2027-01 the rule searched the
+   * deviation prose for the value or the field name, and was narrowed twice:
+   * `text`, `name`, `title` are ordinary English, so any deviation containing
+   * one excused every mismatch in that field (app 269 truncated a 1273
+   * character text to 212 unnoticed), and a short value hid inside any word
+   * (`G` in "Gram", `1` in "1.71"). Missing rows are declared by
+   * the array's name instead. */
+  const dataTargets = cover(meta, 'data');
+  const isDeclared = (field) => dataTargets.covers([field]);
   // each ABAP table block is compared against its ONE best-matching mock
   // array — never against every array that shares field names (a sample may
   // carry its own modified products.json NEXT TO the shared mock, app 010).
@@ -383,8 +445,9 @@ for (const mf of fs.readdirSync(META).sort()) {
   // same-shaped siblings such as the child arrays of a tree — then exact
   // row-count match, then source order (sample-local docs come before the
   // shared mocks in `arrays`).
+  const pairs = [];
   for (const block of blocks) {
-    const fields = new Set(block.flatMap((r) => Object.keys(r)));
+    const fields = new Set(block.flatMap((r) => Object.keys(r).filter((f) => typeof r[f] === 'string')));
     /* A port-SEEDED default is not data from the mock: a field whose every
      * non-empty value in the block is ONE UI5 enum member or boolean (407's
      * ariaHasPopup `None` and design `Default` on every row) says nothing
@@ -404,7 +467,6 @@ for (const mf of fs.readdirSync(META).sort()) {
     }
     const seededDefault = (f, arr) => constantOf.has(f) && !arr.values.get(f)?.has(normalize(constantOf.get(f)));
     let bestArr = null;
-    let bestOverlap = null;
     let bestScore = -1;
     arrays.forEach((arr, idx) => {
       const keySet = new Set(arr.rows.flatMap((r) => Object.keys(r)).map(normName));
@@ -418,28 +480,27 @@ for (const mf of fs.readdirSync(META).sort()) {
       }
       if (overlap.length < 3 && !(overlap.length === 2 && keySet.size === 2 && hitFields.size === 2)) return;
       const score = hitFields.size * 1e12 + overlap.length * 1e9 + hits * 1e4 + (block.length === arr.rows.length ? 1000 : 0) + (arrays.length - idx);
-      if (score > bestScore) { bestScore = score; bestArr = arr; bestOverlap = overlap; }
+      if (score > bestScore) { bestScore = score; bestArr = arr; }
     });
-    if (!bestArr) continue;
-    const arr = bestArr;
-    const overlap = bestOverlap;
+    if (bestArr) pairs.push({ block, arr: bestArr, seededDefault });
+  }
+  for (const { block, arr, seededDefault } of pairs) {
     const keyByNorm = new Map();
     for (const r of arr.rows) for (const k of Object.keys(r)) if (!keyByNorm.has(normName(k))) keyByNorm.set(normName(k), k);
 
-    // values compare equal modulo the sanctioned host-absolutization
-    // (mock `test-resources/…` seeded as `https://sdk.openui5.org/test-resources/…`)
-    const sameValue = (a, b) => a === b || normalize(a) === normalize(b);
+    // every field the port seeds, not only the string fields the matching counted
+    const seeded = new Set(block.flatMap((r) => Object.keys(r)));
+    const compared = [...keyByNorm.keys()].filter((f) => seeded.has(f) && !seededDefault(f, arr));
+    const diffsOf = (row, mockRow) => compared
+      .map((f) => ({ f, mv: mockRow[keyByNorm.get(f)], diff: cellDiff(row[f], mockRow[keyByNorm.get(f)]) }))
+      .filter((d) => d.diff !== null);
 
     if (block.length === arr.rows.length) {
-      // full inline — positional row/field string comparison
+      // full inline - row by row, in the mock's order
       block.forEach((row, i) => {
-        for (const f of overlap) {
-          const mv = arr.rows[i]?.[keyByNorm.get(f)];
-          const av = row[f];
-          if (typeof mv !== 'string' || av === undefined || av === '') continue;
-          if (!sameValue(av, mv) && !isDeclared(av, mv, f)) {
-            err(`${meta.class}: table row ${i + 1} field \`${f}\` = ${JSON.stringify(av)} but the mock ${arr.name} row has ${JSON.stringify(mv)} — data must stay verbatim (declare the field/value in a deviation if intentional)`);
-          }
+        for (const { f, mv, diff } of diffsOf(row, arr.rows[i])) {
+          if (isDeclared(f)) continue;
+          err(`${meta.class}: table row ${i + 1} field \`${f}\` = ${diff} but the mock ${arr.name} row has ${JSON.stringify(mv)} — data must stay verbatim (if intentional, declare the field in a deviation: ${suggest('data', [f])})`);
         }
       });
     } else if (block.length > arr.rows.length) {
@@ -447,39 +508,54 @@ for (const mf of fs.readdirSync(META).sort()) {
       // concatenates sibling arrays into one table (566's supplier/category/
       // product rows, 167's root items with their children) or turns a
       // keyed object into rows (532's EmployeeData, four records keyed by
-      // name). No single array is the original, so every seeded string
-      // value must exist in that field ANYWHERE in the sample's mock
-      // documents - an invented value still fails, a value lifted from
-      // another level or another record of the same mock does not
+      // name). No single array is the original, so every seeded value must
+      // exist in that field ANYWHERE in the sample's mock documents - an
+      // invented value still fails, a value lifted from another level or
+      // another record of the same mock does not
       const pool = fieldPool();
       block.forEach((row, i) => {
-        for (const f of overlap) {
-          const av = row[f];
-          const set = pool.get(f);
-          if (av === undefined || av === '' || !set || set.size === 0) continue;
-          if (!set.has(normalize(av)) && !isDeclared(av, f)) {
-            err(`${meta.class}: table row ${i + 1} field \`${f}\` = ${JSON.stringify(av)} appears nowhere in the sample's mocks (block of ${block.length} rows, longer than its best match ${arr.name}) — invented/wrong-neighbour data (declare it in a deviation if intentional)`);
+        for (const f of compared) {
+          const av = row[f]?.quoted ?? row[f];
+          const known = pool.get(f);
+          if (av === undefined || av === '' || av === 0 || !known) continue;
+          if (![...known].some((v) => cellDiff(row[f], v) === null) && !isDeclared(f)) {
+            err(`${meta.class}: table row ${i + 1} field \`${f}\` = ${JSON.stringify(av)} appears nowhere in the sample's mocks (block of ${block.length} rows, longer than its best match ${arr.name}) — invented/wrong-neighbour data (if intentional, declare the field in a deviation: ${suggest('data', [f])})`);
           }
         }
       });
-    } else if (block.length < arr.rows.length) {
-      // subset inline (may be legitimate — the original may bind /Coll/0..n):
-      // every seeded string value must at least EXIST among that field's mock
-      // values, so invented / wrong-neighbour values (the 142 class) still fail
-      const valuesByField = new Map(overlap.map((f) => [f,
-        new Set(arr.rows.map((r) => r[keyByNorm.get(f)]).filter((v) => typeof v === 'string').map((v) => normalize(v)))]));
+    } else {
+      // fewer rows - legitimate when the original shows only the first n
+      // (setSizeLimit, maxItems, slice) or when a flat array is nested into
+      // sibling child tables. Each row must still BE one of the mock's rows:
+      // a value that exists elsewhere in its column is a wrong neighbour
+      let verbatim = true;
       block.forEach((row, i) => {
-        for (const f of overlap) {
-          const av = row[f];
-          const set = valuesByField.get(f);
-          if (av === undefined || av === '' || !set || set.size === 0) continue;
-          if (!set.has(normalize(av)) && !isDeclared(av, f)) {
-            err(`${meta.class}: table row ${i + 1} field \`${f}\` = ${JSON.stringify(av)} appears nowhere in the mock ${arr.name}'s ${keyByNorm.get(f)} values — invented/wrong-neighbour data (declare it in a deviation if intentional)`);
-          }
+        let best = null;
+        for (const r of arr.rows) {
+          const diffs = diffsOf(row, r);
+          if (!best || diffs.length < best.length) best = diffs;
+          if (!best.length) return;
+        }
+        verbatim = false;
+        for (const { f, mv, diff } of best) {
+          if (isDeclared(f)) continue;
+          err(`${meta.class}: table row ${i + 1} field \`${f}\` = ${diff} but the closest row of the mock ${arr.name} has ${JSON.stringify(mv)} — invented/wrong-neighbour data (if intentional, declare the field in a deviation: ${suggest('data', [f])})`);
         }
       });
+      // and a table seeded in several statements is meant to be the whole mock,
+      // one seeded in a single statement a contiguous run of it. What this
+      // cannot see is a row cut off at the END of a single statement: that is
+      // what a size limit looks like, too
+      const label = arr.name.split('/').pop();
+      const siblings = pairs.filter((p) => p.arr === arr).length > 1;
+      const isRun = () => arr.rows.some((_, s) => s + block.length <= arr.rows.length
+        && block.every((row, i) => !diffsOf(row, arr.rows[s + i]).length));
+      if (block.split ? !isDeclared(label) : verbatim && !siblings && !isRun() && !isDeclared(label)) {
+        err(`${meta.class}: a table seeds ${block.length} of the ${arr.rows.length} rows of the mock ${arr.name}${block.split ? '' : ' and they are not a contiguous run of it'} — a row is missing (if intentional, declare it in a deviation: ${suggest('data', [label])})`);
+      }
     }
   }
+  for (const t of dataTargets.stale()) err(`${meta.class}: a deviation declares "${t}" but no seeded value in that field differs from the mock — remove the target`);
 
   // --- optional value-coverage report (informational) ----------------------
   if (REPORT) {

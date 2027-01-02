@@ -1,6 +1,6 @@
 " @keywords standardlistitem standard list item sap.m standardlistiteminfo
 " @summary This list item offers a standardized user interface for list content with title and info.
-" @origin sap.m.sample.StandardListItemInfo - https://sdk.openui5.org/entity/sap.m.StandardListItem/sample/sap.m.sample.StandardListItemInfo (status: checked - verified in a running system)
+" @origin sap.m.sample.StandardListItemInfo - https://sdk.openui5.org/entity/sap.m.StandardListItem/sample/sap.m.sample.StandardListItemInfo (evidence: live 2026-11-15 - part of a collective run; code changed since)
 CLASS z2ui5_cl_smpc_app_208 DEFINITION PUBLIC.
 
   PUBLIC SECTION.
@@ -11,6 +11,7 @@ CLASS z2ui5_cl_smpc_app_208 DEFINITION PUBLIC.
         name      TYPE string,
         status    TYPE string,
         infostate TYPE string,
+        infoicon  TYPE string,
       END OF ty_s_product.
     DATA t_products TYPE STANDARD TABLE OF ty_s_product WITH EMPTY KEY.
 
@@ -55,8 +56,9 @@ CLASS z2ui5_cl_smpc_app_208 IMPLEMENTATION.
                 )->tag( `StandardListItem`
                     )->a( n = `title`     v = `{NAME}`
                     )->a( n = `info`      v = `{STATUS}`
-                    " infoState is derived from Status in ABAP (thin frontend) - see the sidecar
-                    )->a( n = `infoState` v = `{INFOSTATE}` ).
+                    " infoState and infoIcon are derived from Status in ABAP (thin frontend) - see the sidecar
+                    )->a( n = `infoState` v = `{INFOSTATE}`
+                    )->a( n = `infoIcon`  v = `{INFOICON}` ).
 
     client->view_display( view->stringify( ) ).
 
@@ -193,15 +195,19 @@ CLASS z2ui5_cl_smpc_app_208 IMPLEMENTATION.
       ( name = `Flyer`                                              status = `Out of Stock` )
     ).
 
-    " the original's '.formatter.status' maps Status -> a ValueState in the
-    " frontend; abap2UI5 is a thin frontend, so the info state is derived here
-    " in the backend and bound directly (infoState="{INFOSTATE}")
+    " the original's '.formatter.status' and '.formatter.statusIcon' map Status to
+    " a ValueState and an icon in the frontend; abap2UI5 is a thin frontend, so
+    " both are derived here in the backend and bound directly
     LOOP AT t_products REFERENCE INTO DATA(product).
       product->infostate = SWITCH #( product->status
         WHEN `Available`    THEN `Success`
         WHEN `Out of Stock` THEN `Warning`
         WHEN `Discontinued` THEN `Error`
         ELSE `None` ).
+      product->infoicon  = SWITCH #( product->status
+        WHEN `Available`    THEN `sap-icon://accept`
+        WHEN `Out of Stock` THEN `sap-icon://alert`
+        WHEN `Discontinued` THEN `sap-icon://decline` ).
     ENDLOOP.
 
   ENDMETHOD.

@@ -8,11 +8,20 @@
     "frontend_action": false,
     "event_t_arg": true
   },
-  "status": "checked",
-  "checked": {"date": "2026-11-15", "note": "verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note"},
+  "evidence": {
+    "live": {
+      "date": "2026-11-15",
+      "scope": "collective",
+      "code": "ed15d24e4ef4"
+    }
+  },
   "deviations": [
     {
       "type": "NOTE",
+      "target": [
+        "view:CalendarAppointment.endDate",
+        "view:CalendarAppointment.startDate"
+      ],
       "what": "The calendar date properties (the PlanningCalendar startDate and every CalendarAppointment startDate and endDate) are typed \"object\" and demand a real JS Date. The model keeps ISO strings and Formatter.DateCreateObject from the curated module converts them at the point of use, the same idiom app 108 uses (needs UI5 >= 1.74)."
     },
     {
@@ -29,6 +38,9 @@
     },
     {
       "type": "IMPROVISED",
+      "target": [
+        "view:PlanningCalendarRow.appointmentDragEnter"
+      ],
       "what": "handleAppointmentDragEnter calls oEvent.preventDefault() to VETO a drag that would overlap, while the pointer is still moving. A veto has to be decided synchronously on the client and a backend round-trip cannot answer in time, so the appointmentDragEnter wire is dropped (structural-diff reports it as attr missing). The overlap rule itself survives on the resize path, which is not synchronous."
     },
     {

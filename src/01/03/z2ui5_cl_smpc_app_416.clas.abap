@@ -1,6 +1,6 @@
 " @keywords objectpageheader object header sap.uxap childobjectpage objectpagelayout objectpageheaderactionbutton breadcrumbs link verticallayout objectstatus text
 " @summary This is an example of an ObjectPage Child page.
-" @origin sap.uxap.sample.ChildObjectPage - https://sdk.openui5.org/entity/sap.uxap.ObjectPageHeader/sample/sap.uxap.sample.ChildObjectPage (status: checked - verified in a running system)
+" @origin sap.uxap.sample.ChildObjectPage - https://sdk.openui5.org/entity/sap.uxap.ObjectPageHeader/sample/sap.uxap.sample.ChildObjectPage (evidence: live 2026-11-15 - part of a collective run; code changed since)
 CLASS z2ui5_cl_smpc_app_416 DEFINITION PUBLIC.
 
   PUBLIC SECTION.
@@ -314,11 +314,12 @@ CLASS z2ui5_cl_smpc_app_416 IMPLEMENTATION.
   METHOD model_init.
 
     " the controller's named 'buttons' JSONModel, folded onto the one default
-    " model root; formatted_text is the constant result of the controller's
-    " .onFormat formatter, computed here per the thin-frontend rule
+    " model root; formatted_text is the result of the controller's .onFormat
+    " formatter (the bound text in upper case), computed here per the
+    " thin-frontend rule
     text = `working binding`.
     icon = `sap-icon://chain-link`.
-    formatted_text = `formatted link`.
+    formatted_text = to_upper( text ).
 
   ENDMETHOD.
 

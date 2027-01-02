@@ -8,8 +8,17 @@
     "frontend_action": true,
     "event_t_arg": true
   },
-  "status": "checked",
-  "checked": {"date": "2026-11-15", "note": "verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note"},
+  "evidence": {
+    "read": {
+      "date": "2027-01-02",
+      "code": "674c51b6fd8e"
+    },
+    "live": {
+      "date": "2026-11-15",
+      "scope": "collective",
+      "code": "b89009689649"
+    }
+  },
   "deviations": [
     {
       "type": "NOTE",
@@ -21,19 +30,23 @@
     },
     {
       "type": "NOTE",
-      "what": "onItemClose removes the item and toasts; onGetItemsCount toasts the group's item count - both are round-trips over the bound tables. Accept All and Reject All toast constant texts and are composed on the client. The group's own close empties its table, which is the closest equivalent of removing the group from a static list."
+      "what": "onGetItemsCount toasts the group's item count and the close of a lazily added item deletes its row and toasts - both are round-trips over the bound tables. Accept All and Reject All toast constant texts and are composed on the client. A group shares onItemClose: its close removes the group from the NotificationList and toasts, a ';'-separated pair of client actions on one event. removeItem needs a target for the wire, so the list carries an `id` the original does not have. Both close toasts show the control's own string form (`Element sap.m...#<id>`), because the original concatenates the control and not its title; it travels as $event.getSource().toString()."
     },
     {
       "type": "POST_171",
+      "since": "1.90",
+      "target": [
+        "api:sap.m.NotificationList"
+      ],
       "what": "The sap.m.NotificationList container is @since 1.90 - newer than the 1.71 floor. The sample's two groups live in it, so it is kept and the port is filed under src/02."
     },
     {
       "type": "NOTE",
-      "what": "The lazy fill on expand, the per-item close, the count toast and the group close are unverified in a running system. **e2e-verified 2026-08-25** (nightly e2e interaction, meta/interactions/z2ui5_cl_smpc_app_520.mjs)."
+      "what": "The lazy fill on expand is driven by meta/interactions/z2ui5_cl_smpc_app_520.mjs; the per-item close, the group close and the count toast are not covered by an interaction."
     },
     {
       "type": "NOTE",
-      "what": "_addItemsToGroup creates every NotificationListItem with unread: true. unread is inherited from sap.m.ListItemBase with defaultValue false, so the row template sets it explicitly - without it every notification rendered read (no unread indicator, non-bold title) where the original renders all three unread. Also: the group's own close reuses onItemClose upstream, so closing a group toasts there too; the port's GROUP_CLOSE empties the table without the toast."
+      "what": "_addItemsToGroup creates every NotificationListItem with unread: true. unread is inherited from sap.m.ListItemBase with defaultValue false, so the row template sets it explicitly - without it every notification rendered read (no unread indicator, non-bold title) where the original renders all three unread."
     }
   ]
 }

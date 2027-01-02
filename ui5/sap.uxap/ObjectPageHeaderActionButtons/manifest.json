@@ -1,33 +1,30 @@
 {
-	"_version": "2.0.0",
 	"sap.app": {
 		"id": "sap.uxap.sample.ObjectPageHeaderActionButtons",
 		"applicationVersion": {
 			"version": "1.0.0"
 		},
-		"type": "application",
-		"title": "Application 'ObjectPageHeaderActionButtons'"
-	},
-	"sap.ui": {
-		"technology": "UI5",
-		"deviceTypes": {
-			"desktop": true,
-			"tablet": true,
-			"phone": true
-		}
+		"title": "ObjectPageDynamicHeaderTitle: action buttons",
+		"description": "An ObjectPageLayout with ObjectPageDynamicHeaderTitle demonstrating the actions (Edit, Delete, Copy, Add, Share) and navigationActions (slim-arrow-up/down) aggregations using ObjectPageHeaderActionButton with various type values (Emphasized, Transparent) and hideText/hideIcon settings.",
+		"tags": {
+			"keywords": ["sap.uxap.ObjectPageDynamicHeaderTitle", "sap.uxap.ObjectPageHeaderActionButton", "actions", "navigation-actions", "hide-text", "hide-icon"]
+		},
+		"complexity": "intermediate"
 	},
 	"sap.ui5": {
-		"rootView": "sap.uxap.sample.ObjectPageHeaderActionButtons.view.ObjectPageHeaderActionButtons",
+		"rootView": {
+			"viewName": "sap.uxap.sample.ObjectPageHeaderActionButtons.view.ObjectPageHeaderActionButtons",
+			"type": "XML",
+			"async": true
+		},
 		"dependencies": {
-			"minUI5Version": "2.0.0",
 			"libs": {
 				"sap.m": {},
 				"sap.ui.core": {},
 				"sap.ui.layout": {},
 				"sap.uxap": {}
 			}
-		},
-		"resourceRoots": {
+		},"resourceRoots": {
 			"sap.uxap.sample.AnchorBar": "../AnchorBar"
 		},
 		"config": {

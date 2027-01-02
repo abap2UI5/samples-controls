@@ -14,6 +14,10 @@
  *   --batch <bNN>   stamp an explicit batch into the meta sidecar
  *   --new-batch     open the next batch number for the library
  *   --dry-run       print what would be created, write nothing
+ *   --force         scaffold an out-of-scope sample (maintainer decision)
+ *
+ * Through npm the flags need the separator, or npm keeps them for itself:
+ *   npm run scaffold -- <sample> --dry-run
  *
  * Leaves the view as a TODO placeholder: structural_diff will (correctly) fail
  * until you rebuild ui5/<lib>/<Name>/*.view.xml 1:1 in view_display. When the
@@ -21,12 +25,14 @@
  * inline that data.
  */
 
+import './lib/blocking-stdio.mjs';
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import { libFolder, catFolder, CAT_CTEXT, LIB_CTEXT } from './lib-packages.mjs';
 import { isSkippedDir } from './lib/src-tree.mjs';
 import { clipAtWord } from './lib/clip.mjs';
+import { lockUnit } from './lib/archive-lock.mjs';
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const META = path.join(ROOT, 'meta');
@@ -44,11 +50,28 @@ for (let i = 0; i < argv.length; i++) {
   else if (a === '--force') flags.force = true;
   else positional.push(a);
 }
-const input = positional[0];
-if (!input) {
-  console.error('usage: node scripts/scaffold.mjs <sample> [--batch bNN | --new-batch] [--dry-run] [--force]');
-  process.exit(2);
+// An argument that is silently dropped here WRITES a port somebody only
+// wanted to preview, so nothing unread gets past this point.
+{
+  const refuse = (m) => {
+    if (m) console.error(`scaffold: ${m}`);
+    console.error('usage: node scripts/scaffold.mjs <sample> [--batch bNN | --new-batch] [--dry-run] [--force]');
+    process.exit(2);
+  };
+  // `npm run scaffold X --dry-run` hands the flag to npm, which passes it on
+  // only as an environment variable. Nested processes inherit those, so they
+  // count only when this script IS the npm script.
+  const swallowed = process.env.npm_lifecycle_event === 'scaffold'
+    ? ['dry-run', 'new-batch', 'batch', 'force'].filter((f) => process.env[`npm_config_${f.replace('-', '_')}`] && !argv.includes(`--${f}`))
+    : [];
+  if (swallowed.length) refuse(`npm swallowed ${swallowed.map((f) => `--${f}`).join(' ')} - write \`npm run scaffold -- <sample> --${swallowed[0]}\``);
+  const unknown = positional.filter((a) => a.startsWith('-'));
+  if (unknown.length) refuse(`unknown argument ${unknown.join(' ')}`);
+  if (positional.length > 1) refuse(`one sample at a time, got ${positional.join(' ')}`);
+  if (argv.includes('--batch') && (!flags.batch || flags.batch.startsWith('-'))) refuse('--batch needs a batch id (bNN)');
+  if (!positional.length) refuse();
 }
+const input = positional[0];
 
 // ---------- resolve the sample -> { lib, name, entity } ----------
 const universe = JSON.parse(fs.readFileSync(path.join(UI5, 'universe.json'), 'utf8'));
@@ -89,6 +112,20 @@ if (!resolved.entity || resolved.entity.includes('.sample.')) {
   if (override) resolved.entity = override;
 }
 const { lib, name, entity } = resolved;
+
+// ---------- already ported? ----------
+// A second port would also overwrite the archived original the first one was
+// rebuilt from and re-lock it at today's upstream, which no gate can tell
+// from a deliberate refresh. Not even --force: that is a scope decision.
+for (const f of fs.readdirSync(META).filter((n) => n.endsWith('.json'))) {
+  let m;
+  try { m = JSON.parse(fs.readFileSync(path.join(META, f), 'utf8')); } catch { continue; }
+  if (m?.sample !== `${lib}.sample.${name}`) continue;
+  console.error(`refusing to scaffold ${m.sample}: already ported as ${m.class} (${m.file}).`);
+  console.error(`To hold that port to today's original: node scripts/check-upstream-drift.mjs --openui5 <checkout> --refresh ${lib}/${name}`);
+  process.exit(1);
+}
+
 // set by the scope pre-check: the control is newer than 1.71 — in scope, but
 // the port starts with a POST_171 deviation naming it, which files it in src/02
 let post171Since = null;
@@ -103,12 +140,13 @@ let post171Since = null;
 // --force scaffolds regardless, for exactly that kind of decision.
 {
   const sampleId = `${lib}.sample.${name}`;
+  // A hold-out sample (ui5/holdout.json) is scaffolded like any other - what
+  // keeps it out of the prompt references and the training pairs is
+  // `"holdout": true` in its sidecar, written below. (This refused until
+  // 2027-01: the set was kept unported, and a probe needed --force.)
   const holdout = JSON.parse(fs.readFileSync(path.join(UI5, 'holdout.json'), 'utf8')).samples || [];
-  if (holdout.includes(sampleId) && !flags.force) {
-    console.error(`refusing to scaffold ${sampleId}: HOLD-OUT sample (ui5/holdout.json) — never part of regular batch planning, it measures the generator (TRAINING.md).`);
-    console.error('Use --force only for a deliberate hold-out regeneration run.');
-    process.exit(1);
-  }
+  flags.holdout = holdout.includes(sampleId);
+  if (flags.holdout) console.error(`note: ${sampleId} is a hold-out sample - its sidecar gets "holdout": true (never a prompt reference, never a training pair).`);
 
   const sinceLeq171 = (since) => {
     if (!since) return true;
@@ -171,7 +209,7 @@ let post171Since = null;
 // Declare a POST_171 deviation later and validate-meta names the folder to
 // move it to.
 const startDeviations = post171Since
-  ? [{ type: 'POST_171', what: `the ${entity} control (since UI5 ${post171Since}) is newer than 1.71 and is the whole point of this sample - kept 1:1, the app needs a UI5 release >= ${post171Since}.` }]
+  ? [{ type: 'POST_171', since: post171Since.replace(/^(\d+\.\d+)\.0$/, '$1'), target: [`api:${entity}`], what: `the ${entity} control (since UI5 ${post171Since}) is newer than 1.71 and is the whole point of this sample - kept 1:1, the app needs a UI5 release >= ${post171Since}.` }]
   : [];
 const libNr = libFolder(lib);
 if (!libNr) {
@@ -297,7 +335,6 @@ CLASS ${cls} IMPLEMENTATION.
   METHOD model_init.
 
     " TODO seed the default model (see the sample's controller / JSON mock)
-    RETURN.
 
   ENDMETHOD.
 
@@ -334,8 +371,8 @@ const meta = {
   file: relFile,
   batch,
   audit: { frontend_action: false, event_t_arg: false },
-  status: 'generated',
-  checked: null,
+  evidence: {},
+  ...(flags.holdout ? { holdout: true } : {}),
   deviations: startDeviations,
 };
 
@@ -352,14 +389,23 @@ function collect(dir, base = dir, out = []) {
 const templateFiles = collect(templateDir);
 const ui5Dest = path.join(UI5, lib, name);
 
-// ---------- detect a JSON mock the controller loads (hint for #6) ----------
-let mockHint = null;
-const controllerFile = templateFiles.find((f) => /Controller\.controller\.js$/.test(f));
-if (controllerFile) {
-  const ctrl = fs.readFileSync(path.join(templateDir, controllerFile), 'utf8');
-  const mockMatch = ctrl.match(/toUrl\(\s*["']([^"']*\.json)["']/) || ctrl.match(/["']([\w./-]*mock[\w./-]*\.json)["']/i);
-  if (mockMatch) mockHint = mockMatch[1];
+// ---------- detect the JSON files the controllers load ----------
+// every controller: they are named C., Page., List.controller.js as often as
+// anything else
+const mocks = new Set();
+for (const f of templateFiles.filter((n) => /\.controller\.js$/.test(n))) {
+  const ctrl = fs.readFileSync(path.join(templateDir, f), 'utf8');
+  for (const re of [/toUrl\(\s*["']([^"']*\.json)["']/g, /["']([\w./-]*mock[\w./-]*\.json)["']/gi]) {
+    for (const m of ctrl.matchAll(re)) mocks.add(m[1]);
+  }
 }
+/** Where a loaded JSON file is in this repository, as far as that is known. */
+const mockPath = (ref) => {
+  const base = path.posix.basename(ref);
+  if (fs.existsSync(path.join(UI5, 'mock', base))) return `ui5/mock/${base}`;
+  const own = templateFiles.map((f) => f.split(path.sep).join('/')).find((f) => path.posix.basename(f) === base);
+  return own ? `ui5/${lib}/${name}/${own}` : `<path-to>/${base}`;
+};
 
 // ---------- guard against clobbering ----------
 const targetAbap = path.join(ROOT, relFile);
@@ -395,11 +441,19 @@ for (const rel of templateFiles) {
   fs.mkdirSync(path.dirname(dst), { recursive: true });
   fs.copyFileSync(path.join(templateDir, rel), dst);
 }
+// the archive is dated the moment it is taken: the OpenUI5 commit these files
+// came from, and a digest of them (ui5/archive-lock.json, which
+// check-upstream-drift gates). templateDir is <checkout>/src/<lib>/test/…
+{
+  const checkout = templateDir.slice(0, templateDir.lastIndexOf(`${path.sep}src${path.sep}${lib}${path.sep}`));
+  const entry = lockUnit(ROOT, `${lib}/${name}`, checkout);
+  console.log(`  archive locked at OpenUI5 ${entry.commit ? entry.commit.slice(0, 8) : `(no commit - ${entry.reason})`}`);
+}
 
 console.log(`\nnext steps:`);
 console.log(`  1. rebuild the view in ${relFile} (view_display) to match ui5/${lib}/${name}/`);
 console.log(`  2. seed model_init; then run the fast gates`);
-if (mockHint) {
-  console.log(`  data: this sample loads ${mockHint} — inline it with:`);
-  console.log(`        node scripts/json-to-abap.mjs <path-to>/${path.basename(mockHint)} --path <ArrayKey> --var <field>`);
+for (const ref of mocks) {
+  console.log(`  data: this sample loads ${ref} — inline it with:`);
+  console.log(`        node scripts/json-to-abap.mjs ${mockPath(ref)} --path <ArrayKey> --var <field>`);
 }

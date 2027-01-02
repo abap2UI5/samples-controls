@@ -1,6 +1,6 @@
 " @keywords objectheader object header sap.m objectheaderresponsivev objectattribute objectmarker objectstatus
 " @summary This is a responsive Object Header without a number and with a Title, 3 Statuses/Attributes.
-" @origin sap.m.sample.ObjectHeaderResponsiveV - https://sdk.openui5.org/entity/sap.m.ObjectHeader/sample/sap.m.sample.ObjectHeaderResponsiveV (status: checked - verified in a running system)
+" @origin sap.m.sample.ObjectHeaderResponsiveV - https://sdk.openui5.org/entity/sap.m.ObjectHeader/sample/sap.m.sample.ObjectHeaderResponsiveV (evidence: live 2026-11-15 - part of a collective run)
 CLASS z2ui5_cl_smpc_app_209 DEFINITION PUBLIC.
 
   PUBLIC SECTION.

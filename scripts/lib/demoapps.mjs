@@ -48,7 +48,7 @@ export function loadDemoApps(root) {
 /**
  * Everything known about the demo app a class rebuilds: the upstream record
  * (name, description, category, source folder) merged with this repository's
- * own entry (the app key, the verification status). `null` when the class is
+ * own entry (the app key, its evidence - same shape as a sidecar's). `null` when the class is
  * not mapped — which is a problem for the caller to report, never a skip: an
  * unmapped class in src/04 means somebody added an app and did not say which.
  */
@@ -56,5 +56,5 @@ export function demoAppOf(root, cls) {
   const { apps, ports } = loadDemoApps(root);
   const entry = ports[cls];
   if (!entry || !apps[entry.app]) return null;
-  return { key: entry.app, status: entry.status || '', ...apps[entry.app] };
+  return { key: entry.app, evidence: entry.evidence || {}, ...apps[entry.app] };
 }

@@ -123,6 +123,7 @@
  * Run:  node scripts/check-pins.mjs               (offline, exit 1)
  */
 
+import './lib/blocking-stdio.mjs';
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
@@ -159,7 +160,7 @@ if (!fs.existsSync(pinFile)) {
   }
 }
 
-// --- 2. the abaplint configs: no branch key on the abap2UI5 dependency -------
+// --- 2. the abaplint configs: exactly one branch key on the abap2UI5 dependency, with the value that config wants -------
 // The configs are JSONC (comments), and the whole point is catching DUPLICATE
 // keys — which JSON.parse silently collapses — so this works on the raw text:
 // strip comments, split the dependencies array into balanced {...} entries,
@@ -356,7 +357,9 @@ function sidecarProse(file) {
   (doc.deviations ?? []).forEach((d, i) => {
     if (typeof d?.what === 'string') out.push({ label: `${at} deviations[${i}].what`, text: d.what });
   });
-  for (const [key, holder] of [['audit', doc.audit], ['checked', doc.checked]]) {
+  // the notes: audit.note, and the note a live check or a read carries
+  // (`evidence.<kind>.note` - `checked.note` until 2027-01)
+  for (const [key, holder] of [['audit', doc.audit], ...Object.entries(doc.evidence ?? {}).map(([k, v]) => [`evidence.${k}`, v])]) {
     if (typeof holder?.note === 'string') out.push({ label: `${at} ${key}.note`, text: holder.note });
   }
   for (const key of ['render_smoke', 'structural_diff', 'data_fidelity', 'property_gate']) {

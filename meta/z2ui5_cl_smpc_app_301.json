@@ -8,15 +8,30 @@
     "frontend_action": true,
     "event_t_arg": true
   },
-  "status": "checked",
-  "checked": {"date": "2026-11-15", "note": "verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note"},
+  "evidence": {
+    "read": {
+      "date": "2026-08-21",
+      "code": "4f371b85261a"
+    },
+    "live": {
+      "date": "2026-11-15",
+      "scope": "collective",
+      "code": "6d3509fd47f0"
+    }
+  },
   "deviations": [
     {
       "type": "NOTE",
+      "target": [
+        "view:Button"
+      ],
       "what": "onToggleSideNav does Fragment.load('Popover.fragment.xml') + openBy(the ShellBar menu button). The port rebuilds the fragment 1:1 in popover_sidenav_display and shows it with client->popover_display( xml, by_id ), anchoring on the menu button id transported as ${$parameters>/button}.getId() in the TOGGLE_SIDE_NAV t_arg. The original's toggle branch (close when already open) is not reproduced: the backend cannot know whether the popover is still open (the user can dismiss it by clicking outside), so every menuButtonPressed re-opens it."
     },
     {
       "type": "NOTE",
+      "target": [
+        "view:Text"
+      ],
       "what": "onItemSelect sets the target page's Text imperatively (oText.setText('Fired event to load page ' + key.replace('page',''))) and calls oNavCon.to(page). The port two-way binds the Text controls instead - the home page keeps its own field (home_text, seeded with the original lorem-ipsum literal) and the twelve page1..page12 Texts share one field (page_text), which is observationally identical because the NavContainer shows exactly one page and every page is reached through its own select. Navigation itself is the 1:1 frontend action follow_up_action( control_by_id, 'pageContainer', 'to', <page id> ). The added text bindings are extra attributes on the originally empty <Text/> elements."
     },
     {
@@ -25,18 +40,37 @@
     },
     {
       "type": "POST_171",
+      "since": "1.73",
+      "target": [
+        "api:sap.m.Avatar"
+      ],
       "what": "sap.m.Avatar (control @since 1.73) is kept 1:1 in the ShellBar's f:profile aggregation (initials 'SN'). Newer than UI5 1.71 (app 152 precedent, control-level declaration)."
     },
     {
       "type": "POST_171",
+      "since": "1.121",
+      "target": [
+        "api:sap.tnt.NavigationListGroup"
+      ],
       "what": "sap.tnt.NavigationListGroup (control @since 1.121) is used 1:1 for the 'Business Areas for selected user role' group. Newer than UI5 1.71."
     },
     {
       "type": "POST_171",
+      "since": "1.116",
+      "target": [
+        "api:sap.tnt.NavigationListItem.selectable"
+      ],
       "what": "NavigationListItem.selectable (@since 1.116) is kept 1:1 (selectable=false on Manufacturing management, Employee Services, Create, App Finder and Legal)."
     },
     {
       "type": "POST_171",
+      "since": "1.134",
+      "target": [
+        "api:sap.tnt.NavigationListItem.ariaHasPopup",
+        "api:sap.tnt.NavigationListItem.design",
+        "api:sap.tnt.SideNavigation.design",
+        "view:Dialog"
+      ],
       "what": "NavigationListItem.design=\"Action\" and NavigationListItem.ariaHasPopup=\"Dialog\" (both @since 1.133) are kept 1:1 on the Create item; SideNavigation.design=\"Plain\" (@since 1.134) is kept 1:1 on the popover's side navigation. (The 1.132 recorded here until 2026-08-23 understated the floor by two minors: both the property and the sap.tnt.SideNavigationDesign enum carry @since 1.134.)"
     },
     {
@@ -49,14 +83,26 @@
     },
     {
       "type": "POST_171",
+      "since": "1.120",
+      "target": [
+        "api:sap.tnt.SideNavigation.width"
+      ],
       "what": "sap.tnt.SideNavigation.width @since 1.120 is kept 1:1 from the original view. Declared by policy 2026-08-21 (scripts/probes/post171-blindspot-probe.mjs) - the app needs a UI5 release >= 1.120 for the width to apply."
     },
     {
       "type": "POST_171",
+      "since": "1.121",
+      "target": [
+        "api:sap.tnt.NavigationListGroup.expanded"
+      ],
       "what": "sap.tnt.NavigationListItem.expanded is kept 1:1 from the original view. The property PREDATES 1.71, but it now lives on sap.tnt.NavigationListItemBase and its JSDoc there carries @since 1.121, which is the version any scanner reads - the relocated-member residual limit AGENTS section 5 names. Declared by policy 2026-08-21 (scripts/probes/post171-blindspot-probe.mjs); no gate can raise it."
     },
     {
       "type": "POST_171",
+      "since": "1.133",
+      "target": [
+        "api:sap.tnt.NavigationListItem.press"
+      ],
       "what": "sap.tnt.NavigationListItem's press EVENT is @since 1.133 and is wired 1:1 from the original. It is not declared on NavigationListItem at all any more - it lives on the new base class NavigationListItemBase, which is the relocated-member shape no gate can see (the blind-spot probe has no row for it either). The sidecar declared design and ariaHasPopup on the same item and stopped there; the event that makes the item do anything was undeclared until 2026-08-23. The port already lives under src/02/05 for the other declarations."
     },
     {

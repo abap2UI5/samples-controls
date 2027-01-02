@@ -9,11 +9,21 @@
     "event_t_arg": false,
     "note": "no frontend action; the one round trip only recomputes the ratio strings"
   },
-  "status": "checked",
-  "checked": {"date": "2026-11-15", "note": "verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note"},
+  "evidence": {
+    "live": {
+      "date": "2026-11-15",
+      "scope": "collective",
+      "code": "63c1665a745a"
+    }
+  },
   "deviations": [
     {
       "type": "POST_171",
+      "since": "1.140",
+      "target": [
+        "api:sap.m.Select.columnRatio",
+        "api:sap.m.Select.twoColumnSeparator"
+      ],
       "what": "two post-1.71 properties are kept for the 1:1 port, and they are what the sample is FOR: sap.m.Select.columnRatio (@since 1.86) and twoColumnSeparator (@since 1.140). The app needs a UI5 release >= 1.140 for both halves of the sample to work; wrapItemsText and showSecondaryValues are older."
     },
     {
@@ -22,6 +32,10 @@
     },
     {
       "type": "NOTE",
+      "target": [
+        "view:Select.change",
+        "view:Switch.change"
+      ],
       "what": "setCorrectData is the one that cannot be folded: it composes three strings from BOTH slider values - columnRatio '<a>:<b>', the same text for text1 and the rounded percentages for text2 - and an expression binding that computes Math.round over two fields twice would run past the 255-character abapGit line limit. The two Sliders are therefore bound two-way and their change (which is what the sample wires, not liveChange) recomputes the three fields in ABAP, rounding the first percentage and taking the second as 100 minus it, exactly as the original does."
     },
     {

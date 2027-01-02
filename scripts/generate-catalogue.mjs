@@ -24,12 +24,14 @@
  *   node scripts/generate-catalogue.mjs          write catalogue.json
  *   node scripts/generate-catalogue.mjs --check  fail if it is stale (CI)
  */
+import './lib/blocking-stdio.mjs';
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import { readDescript } from './lib/descript.mjs';
 import { walkFiles } from './lib/src-tree.mjs';
 import { isDemoApp, demoAppOf } from './lib/demoapps.mjs';
+import { statusOf } from './lib/evidence.mjs';
 import { libraryOf, descriptLibrary } from './lib/ui5-libs.mjs';
 import { loadUniverseSnapshot } from './lib-universe.mjs';
 import { sampleNames } from './lib/sample-names.mjs';
@@ -82,7 +84,10 @@ for (const file of walkFiles(path.join(ROOT, 'src'), '.clas.abap')) {
     title: (meta?.sample && nameOf(meta.sample)) || demo?.name || descript,
     summary: (source.match(/^" @summary (.+?)\r?$/m) || [, ''])[1].trim(),
     keywords: (source.match(/^" @keywords (.+?)\r?$/m) || [, ''])[1].trim(),
-    status: meta?.status || (collection ? 'collection' : '') || (demo ? 'demoapp' : ''),
+    /* DERIVED from the sidecar's evidence (scripts/lib/evidence.mjs) - the
+     * entry shape is a contract shared with two other catalogues, so the
+     * three words stay; the evidence itself is in meta/<class>.json */
+    status: (meta ? statusOf(meta) : '') || (collection ? 'collection' : '') || (demo ? 'demoapp' : ''),
     deviations: [...new Set((meta?.deviations || []).map((d) => d.type))].sort(),
   });
 }
@@ -110,11 +115,11 @@ const top = {
     'src/04': 'UI5 demo apps — a whole demo kit application per class, not a control sample; no sidecar',
   },
   statuses: {
-    checked: 'a human watched this port run in a real system',
+    checked: 'run in a real system - this port on its own, or as part of a collective run (meta/<class>.json: evidence.live.scope)',
     reviewed: 'read against its original, not yet run',
     generated: 'machine-written, not yet reviewed',
     collection: 'src/03 — outside the port machinery',
-    demoapp: 'src/04 — a whole demo app rebuilt as one class; its verification rung is in ui5/demoapps.json',
+    demoapp: 'src/04 — a whole demo app rebuilt as one class; its evidence is in ui5/demoapps.json',
   },
   deviationTypes: {
     POST_171: 'keeps something newer than UI5 1.71, for fidelity — the port needs a matching runtime',

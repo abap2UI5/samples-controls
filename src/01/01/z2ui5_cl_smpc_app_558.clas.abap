@@ -1,6 +1,6 @@
 " @keywords tabcontainer tab container sap.m tabcontainermhc navcontainer overflowtoolbar toolbarspacer overflowtoolbarbutton column text columnlistitem
 " @summary Allows detail view / edit in sap.m.TabContainer after selecting items from table.
-" @origin sap.m.sample.TabContainerMHC - https://sdk.openui5.org/entity/sap.m.TabContainer/sample/sap.m.sample.TabContainerMHC (status: checked - verified in a running system)
+" @origin sap.m.sample.TabContainerMHC - https://sdk.openui5.org/entity/sap.m.TabContainer/sample/sap.m.sample.TabContainerMHC (evidence: live 2026-11-15 - part of a collective run; code changed since)
 CLASS z2ui5_cl_smpc_app_558 DEFINITION PUBLIC.
 
   PUBLIC SECTION.

@@ -9,18 +9,28 @@
     "event_t_arg": true,
     "note": "control_by_id toggleBy anchored to the button"
   },
-  "status": "checked",
-  "checked": {
-    "date": "2026-07-22",
-    "note": "verified in a running system 2026-07-22: the button toggles the MessagePopover open/closed (toggleBy) and lists the five messages."
+  "evidence": {
+    "live": {
+      "date": "2026-07-22",
+      "scope": "port",
+      "code": "1bed16f57f82",
+      "note": "verified in a running system 2026-07-22: the button toggles the MessagePopover open/closed (toggleBy) and lists the five messages."
+    }
   },
   "deviations": [
     {
       "type": "POST_171",
+      "since": "1.84",
+      "target": [
+        "api:sap.m.Button.ariaHasPopup"
+      ],
       "what": "Button.ariaHasPopup (since UI5 1.84) kept on the message-popover button. The Button.type value 'Negative' (a sap.m.ButtonType value since 1.73) is what the sample's buttonTypeFormatter returns for the highest-severity Error message."
     },
     {
       "type": "NOTE",
+      "target": [
+        "view:MessagePopover"
+      ],
       "what": "the MessagePopover (built in the controller and addDependent'ed to the button) is declared 1:1 in the button's `dependents` aggregation; the controller's oMessagePopover.toggle(button) becomes a roundtrip-free client->follow_up_action( cs_event-control_by_id, toggleBy ) on the button press (anchored by id), and onActiveTitlePress's MessageToast.show becomes a roundtrip-free client->follow_up_action( cs_event-control_global, MESSAGE_TOAST/show ); the app is now init-only (no on_event). Previously client->follow_up_action( cs_event-control_by_id, toggleBy ) anchored to the button's DOM ref ($event.oSource.sId) - open-if-closed / close-if-open."
     },
     {
@@ -29,6 +39,10 @@
     },
     {
       "type": "NOTE",
+      "target": [
+        "view:Link",
+        "view:MessageItem"
+      ],
       "what": "live-verified 2026-07-22 - confirm in a running system that the button toggles the MessagePopover open/closed (toggleBy) and lists the five messages with their MessageItem link, and that activeTitlePress toasts on the active (first Error) title."
     },
     {

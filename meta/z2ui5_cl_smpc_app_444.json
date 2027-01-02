@@ -8,11 +8,23 @@
     "frontend_action": true,
     "event_t_arg": true
   },
-  "status": "checked",
-  "checked": {"date": "2026-11-15", "note": "verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note"},
+  "evidence": {
+    "read": {
+      "date": "2027-01-02",
+      "code": "55380eb6c0ae"
+    },
+    "live": {
+      "date": "2026-11-15",
+      "scope": "collective",
+      "code": "0dd47a7beb2c"
+    }
+  },
   "deviations": [
     {
       "type": "NOTE",
+      "target": [
+        "view:NotificationListItem"
+      ],
       "what": "_createNotification builds every NotificationListItem in JavaScript with Math.random over three lists (four titles, three datetimes, four Priority members). abap2UI5 has no client-side control factory and a backend cannot repeat a client-side random draw, so the port binds the items aggregation to a table it fills with the same three lists walked in order (title index MOD 4 plus the running number, datetime MOD 3, priority MOD 4). Same 400 rows, same value ranges, deterministic instead of random."
     },
     {

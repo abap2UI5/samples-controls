@@ -8,11 +8,24 @@
     "frontend_action": false,
     "event_t_arg": false
   },
-  "status": "checked",
-  "checked": {"date": "2026-11-15", "note": "verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note"},
+  "evidence": {
+    "read": {
+      "date": "2026-08-21",
+      "code": "4bc378c3913b"
+    },
+    "live": {
+      "date": "2026-11-15",
+      "scope": "collective",
+      "code": "4bc378c3913b"
+    }
+  },
   "deviations": [
     {
       "type": "NOTE",
+      "target": [
+        "view:ComboBox.change",
+        "view:Slider.liveChange"
+      ],
       "what": "Both controller handlers become plain bindings, so the port drops the Slider.liveChange and the two ComboBox.change attributes that only carried the imperative setters. (a) onSliderMoved calls byId('panelCSSGrid').setWidth(fValue + '%'); sap.m.Panel HAS a width property, so the Slider's value is two-way bound and the Panel's width is an expression binding over it - roundtrip-free, the app-222/176 idiom. (b) onInputChanged calls setGridTemplateRows / setGridTemplateColumns depending on which ComboBox fired; each ComboBox value is two-way bound and the CSSGrid binds the matching property to the SAME field, so picking or typing a template reaches the grid with no dispatcher."
     },
     {
@@ -21,6 +34,9 @@
     },
     {
       "type": "NOTE",
+      "target": [
+        "view:HTML"
+      ],
       "what": "css/main.css (.sapMFlexBox.demoBox and the white .sapMTitle/.sapMText inside it) is injected through an extra core:HTML <style> leaf - abap2UI5 ships no separate stylesheet, and without the rules the six demo boxes render unstyled. The CSS braces are escaped \\{ \\} in a backtick literal so the XMLView parser does not read them as bindings."
     },
     {

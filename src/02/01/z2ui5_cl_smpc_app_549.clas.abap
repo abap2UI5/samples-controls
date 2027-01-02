@@ -1,6 +1,6 @@
 " @keywords singleplanningcalendar single planning calendar sap.m vbox overflowtoolbar label select listitem toolbarseparator togglebutton
 " @summary This sample demonstrates most of the features available for the SinglePlanningCalendar control.
-" @origin sap.m.sample.SinglePlanningCalendar - https://sdk.openui5.org/entity/sap.m.SinglePlanningCalendar/sample/sap.m.sample.SinglePlanningCalendar (status: checked - verified in a running system)
+" @origin sap.m.sample.SinglePlanningCalendar - https://sdk.openui5.org/entity/sap.m.SinglePlanningCalendar/sample/sap.m.sample.SinglePlanningCalendar (evidence: live 2026-11-15 - part of a collective run)
 CLASS z2ui5_cl_smpc_app_549 DEFINITION PUBLIC.
 
   PUBLIC SECTION.

@@ -8,11 +8,21 @@
     "frontend_action": true,
     "event_t_arg": true
   },
-  "status": "checked",
-  "checked": {"date": "2026-11-15", "note": "verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note"},
+  "evidence": {
+    "live": {
+      "date": "2026-11-15",
+      "scope": "collective",
+      "code": "b1dd06d06a34"
+    }
+  },
   "deviations": [
     {
       "type": "POST_171",
+      "since": "1.100",
+      "target": [
+        "api:sap.m.Select.liveChange",
+        "api:sap.m.Select.previousSelectedItem"
+      ],
       "what": "sap.m.Select.liveChange is @since 1.100 and its change event's previousSelectedItem parameter is @since 1.95 - both are what this sample demonstrates, so they are kept 1:1 and the port needs a UI5 runtime >= 1.100."
     },
     {

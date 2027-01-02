@@ -9,11 +9,21 @@
     "event_t_arg": true,
     "note": "the pressed tile's header or tooltip and the press action travel with every tile press"
   },
-  "status": "checked",
-  "checked": {"date": "2026-11-15", "note": "verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note"},
+  "evidence": {
+    "live": {
+      "date": "2026-11-15",
+      "scope": "collective",
+      "code": "8d3800ebede0"
+    }
+  },
   "deviations": [
     {
       "type": "POST_171",
+      "since": "1.120",
+      "target": [
+        "api:sap.m.GenericTile.linkTileContents",
+        "api:sap.m.LinkTileContent"
+      ],
       "what": "three post-1.71 members are kept for the 1:1 port: sap.m.GenericTile.linkTileContents (the property and the aggregation, both @since 1.120) and the control sap.m.LinkTileContent it holds (@since 1.120). The app needs a UI5 release >= 1.120; below it the lowercase linkTileContents tag resolves as a control class and the 404 takes the whole view down, which is why this is an error rather than a warning."
     },
     {

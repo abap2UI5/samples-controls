@@ -9,6 +9,7 @@
  * instead of surfacing as an ENOENT in someone's editor. Offline, runs as
  * part of `npm run gates`.
  */
+import './lib/blocking-stdio.mjs';
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath, pathToFileURL } from 'url';

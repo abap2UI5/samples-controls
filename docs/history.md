@@ -7,7 +7,500 @@ same-change discipline as AGENTS.md §10). The current point-in-time state
 [STATUS.md](../STATUS.md). Numbers quoted inside these sections are snapshots
 of their date and are NOT kept current._
 
-## 2026-12-21 (latest) — three closed findings moved out of the backlog
+## 2027-01-02 (latest) — 59 findings from ten readings of the tooling
+
+Ten readers each took one area, a second one tried to refute every finding,
+and ten more fixed what held. What mattered most:
+
+- **`data_fidelity` let wrong data pass.** A mock seeded in several `VALUE`
+  blocks, a dropped value and a wrong number were never compared, and one odd
+  backtick in a comment switched the table check off. About 27,000 cells are
+  compared now that were not; none of them was wrong.
+- **`structural_diff` took any occurrence of a word for an id.** The stricter
+  check found one id really lost (`country`, app 065).
+- **The drift check could do harm.** An unreadable blob read as "removed", so
+  `--refresh` deleted the archived file; a crashed gate read as `pass`; a
+  hand-edited archive was re-locked. `ProductSet.json` of two `sap.ui.table`
+  samples, a copy from a sibling, is known as one now.
+- **`catalogue-derived.json` called 36 ports older than they are**, 18 of them
+  published as running on 1.71. The sidecar's POST_171 `since` counts now.
+- **CI skipped what the gates promise:** `tooling_tests` had no install and the
+  catalogue contract no job; a push could discard the 702 build before it.
+- **The smoke passed with no app and with a crash after the interaction.**
+- **The overview** sorts Since as versions, finds `sap.m.Title`, and says when
+  the checkboxes hide the match.
+- `scaffold` refuses a sample that is already ported and a flag npm swallowed;
+  both used to write files.
+
+Port defects found on the way: 362 sorted two columns by name, 574 showed an
+added product the search excludes, 535 kept a flag after a discard, and the
+Toggle button of 138, 267 and 269 was dead when the app opened on a phone.
+
+## 2027-01-02 — the drift worklist is worked off
+
+The 72 sample units whose originals OpenUI5 had edited were each read against
+today's original. 35 classes changed; the rest needed the archive alone, or
+with it a sidecar sentence that no longer held. Most edits upstream are small
+(a typo, a renamed key, `includes( )` for `indexOf( )`); the real reworks are
+`ButtonWithBadge` (249), `Switch` (050), `Wizard` (101), `GridInfo` (194),
+`BlockBaseBlockInBlock` (409) and `ObjectPageBlockViewTypes` (589). Five ports
+moved to `src/02` because their original now uses something newer than 1.71
+(050, 194, 208, 288, 442), and 589 moved back to `src/01`.
+
+Reading a port in full found more than the edit that prompted it: the three
+`FlexibleColumnLayout` ports 579, 580 and 584 never showed their about page,
+a closed notification group in 520 was only emptied, and a discarded wizard
+in 560 kept its state. Those are fixed as well.
+
+Not seen running: the `PLUGIN_NOT_ENABLED` toast of 044, 288 and 442, and the
+disabled row actions of 359 - both need UI5 1.155, one above the pin.
+
+## 2027-01-02 — `check-prose-names` reads the evidence notes again
+
+The shared script learned `evidence.<kind>.note` at its source (abap2UI5
+`.github/shared/check-prose-names.mjs`; `checked.note` is still read, for the
+older schema), and the copy here is that file. It checks 381 class names
+instead of 339: the 42 a live note cites, unread since the notes moved. The
+stopgap in `validate-meta` that held this repository's own names in those
+notes is gone. A name that does not exist, put into app 001's note, fails
+the gate.
+
+Order matters once: the source has to reach abap2UI5's `main` before the
+next `sync-shared` run here, or that run proposes the old copy back.
+
+## 2027-01-02 — `build-core` run dry, end to end
+
+The workflow runs on `main` only and had never run. Its steps, copied as
+they stand, were run against a throwaway bare repository: first push (the
+branch is created), a changed `src/01` port (a second commit, with the old
+`core` and the `main` commit as parents) and an unchanged tree (no push).
+abaplint reports 0 issues on the built tree: `src/01`, the overview, and
+`.abapgit.xml`, `LICENSE`, `README.md`, the package file - nothing else.
+
+The first attempt failed on the second push, refused as a
+non-fast-forward: `git fetch origin core` writes `refs/remotes/origin/core`
+only when the configured refspec covers it. `actions/checkout` configures
+one that does, the test clone did not. The step names the ref on both sides
+now, as `build-namespace` already did, and passes on that clone too. Still
+unproven until it runs on `main`: the token's permission to push.
+
+## 2027-01-01 — 34 drifted originals were comments: refreshed, drift is 75
+
+Of the 84 drifted units the gates could not tell apart, a share had to be
+nothing at all - OpenUI5 adding a licence header, a block comment above a
+control, JSDoc on a handler. "Changed" byte for byte, the same view and the
+same controller.
+
+`scripts/lib/cosmetic-diff.mjs` decides that on TOKENS, for XML and for
+JavaScript: comments dropped, whitespace counted only where the language
+reads it, attribute values and string / template / regex literals compared
+exactly. It **fails closed** - an unterminated literal, or a `/` that may
+begin a regular expression or be a division, makes the file unreadable, and
+unreadable is never "same". `compareUnit` marks such a file
+`"cosmetic": true`, and `--refresh safe` now takes a unit in which nothing
+carries a change (`carriesChange`): only manifest / Component moved, or the
+rest is cosmetic.
+
+| | Before | After |
+|---|---|---|
+| archived originals that differ from OpenUI5 `e3efbd9b` | 109 | 75 |
+| … whose port fails a gate against today's original | 23 | 23 |
+| … the gates cannot tell apart (re-read) | 84 | 50 |
+
+34 units refreshed (29 of them `sap.uxap`, whose samples gained explanatory
+comments wholesale), 165 files. `structural_diff`, `data_fidelity` and
+`view_gates` are unchanged over the refreshed archive, as they have to be.
+One unit the first, looser measurement had counted
+(`sap.f/DynamicPageWithWizard`) stays drift: its view is not token-equal.
+
+## 2027-01-01 — a gate's report survives a pipe: blocking stdio at the source
+
+The drift impact pass had worked around a truncated gate report in the
+CALLER (read it through a file). The cause was still in every gate: a
+report, then `process.exit( )`. Measured with a reader that sleeps before
+it reads: of a 400,000-byte report, **64,000 bytes arrive** - exactly one
+pipe buffer - and the verdict line at the end is in the part that is lost.
+A CI step is a pipe.
+
+`scripts/lib/blocking-stdio.mjs` makes stdout and stderr blocking, and 36
+scripts import it first - every script of this repository that calls
+`process.exit(`. A test holds that list to the rule and another pipes a
+400 KB report through a sleeping reader. The three gate copies abap2UI5
+owns (`check-app-rules`, `check-prose-names`, `check-catalogue-contract`)
+are not edited here and still end the old way; their reports are short.
+
+## 2027-01-01 — the two undated POST_171s: 610 moves to `src/01`, 292 is 1.150
+
+Both stood as an open finding with `"since": null`.
+
+- **App 610 (`SinglePlanningCalendarDND`) was in the wrong package.** Its
+  POST_171 called the calendar's drag-and-drop members newer than the floor;
+  they are `@since 1.64` and `1.65`. With the deviation taken out the
+  property gate reports nothing, and the render gate builds the view on
+  1.71. The deviation is a `NOTE` now and the class moved from `src/02/01`
+  to `src/01/01` - 402 ports on the floor, 268 above it. Its live evidence
+  keeps its hash: the class did not change.
+- **App 292's `Contrast` is 1.150.** `sap.m.PanelBackgroundDesign` carries
+  no `@since`, so the release was read off the OpenUI5 tags: the enum is in
+  `library.js` at 1.150.0 and absent at 1.149.0 (at 1.71.0 the property is
+  typed `sap.m.BackgroundDesign`). `"since": "1.150"`.
+
+No POST_171 is undated any more.
+
+## 2027-01-01 — `since` checked against the metadata: no gate, and why
+
+The migration to `target` / `since` set each POST_171's `since` to the
+larger of what the gate findings and the prose said, and left 26
+disagreements between the two unread. Recomputed from the other side: for
+every POST_171, the newest `@since` that `ui5/properties.json` gives for its
+own `api:` targets (control, member through the parents, enum value, model
+type).
+
+| | Deviations |
+|---|---|
+| POST_171 in the corpus | 396 |
+| with a target the snapshot dates | 333 |
+| declared `since` equals it | 298 |
+| declared is NEWER | 29 |
+| declared is OLDER | 6 |
+
+**Newer is by design**: `since` is the release of the newest thing the
+deviation NAMES, and the most valuable POST_171s name what no gate sees (an
+aggregation-level dependency, a formatOptions value). **Older looked like
+six wrong floors and is none**, read one by one against the OpenUI5 source:
+
+- Five (`OverflowToolbarTokenizer` in 203, `IconTabFilter.interactionMode`
+  in 221 / 302 / 303, `Tokenizer.multiLine` / `showClearAll` in 432) were
+  `@ui5-experimental-since 1.139 / 1.121 / 1.142` when they were declared,
+  and the deviations say so. OpenUI5 has since given them `@since 1.155 /
+  1.154 / 1.155` - the release they stopped being experimental, not the
+  release they arrived. The sidecar's floor is the one the app runs on.
+- 118 targets `api:sap.ui.integration.widgets.Card.parameters`, which the
+  snapshot reads as the PROPERTY (`@since 1.152`); the port uses the
+  `action` event's `parameters` parameter (`@since 1.76`). Same key, two
+  things.
+
+So a gate "`since` must not be older than its targets' `@since`" would be
+red on six correct declarations. None is added, and no sidecar was changed.
+The two `"since": null` (292, 610) are settled in the entry above.
+
+## 2027-01-01 — the drift list is sorted: 22 ports to rework, 84 to re-read
+
+`ui5/drift.json` named 109 archived originals that OpenUI5 has edited since,
+and said of each only WHICH files moved. That is a list nobody can start on:
+a controller that swapped `indexOf( ) < 0` for `includes( )` and a view that
+gained three rows of controls read the same.
+
+**`check-upstream-drift.mjs --openui5 <checkout> --impact`** asks the gates.
+A copy of the tree (`scripts/` and `ui5/` copied, the rest linked) gets
+today's originals laid over the archive, and `structural_diff`,
+`data_fidelity` and `view_gates` (no render) run over it. Each drifted unit
+then carries `impact`:
+
+| | Units | Means |
+|---|---|---|
+| `fail` | 23 | a gate names the port: it no longer matches today's original. Rework, or declare the difference |
+| `pass` | 84 | the gates read no difference - what moved is something they do not read (controller logic, a text, a comment). Re-read, then `--refresh <unit>` |
+| not judged | 2 | the two demo apps (`check:apps` reads no archive) |
+
+22 of the 23 are sample units with one port each (17 `structural_diff`, 4
+`data_fidelity`, one both). The 23rd is `mock/products.json`: laid over in a
+pass of its own, it fails **64 ports** - the open finding about the
+snapshot's row order, now with its size. `--list [fail|pass]` prints the
+worklist offline; STATUS.md carries the counts; `generate-result` runs it
+weekly. The verdict logic is `scripts/lib/drift-impact.mjs`, with tests.
+
+`pass` is NOT "safe to refresh": `sap.f/DynamicPageAnalyticalTable` passes
+because its view gained a comment, `sap.ui.table/Basic` passes with a
+controller whose logic was rewritten. The gates cannot tell those apart, and
+this does not pretend to.
+
+**Found on the way: a gate's report over a pipe arrives cut off.** The first
+three runs charged the mock with 2, 3 and 64 ports. The gates end with
+`process.exit( )` right after printing, a pipe write is asynchronous on
+Linux, and whatever is not flushed is lost - so any report over 64 KB was
+truncated at a point that depends on timing. `holdout-probe score` read its
+gates the same way; a probe with many findings would have under-counted
+them. Both now capture through a file (`capture( )` in
+`scripts/lib/probe-attribute.mjs`, with a test that prints 400 KB and
+exits).
+
+## 2027-01-01 — second pass over the evidence change: what it left behind
+
+A read of everything that still spoke of the status ladder after it was
+replaced by evidence, and of what the AGENTS.md budget had broken.
+
+- **`TRAINING.md` still taught the ladder** - the "Quality ladder" table,
+  "promote the port in its sidecar (`status: "checked"`)", a sidecar example
+  with `status` / `checked`. A generator following it would have written keys
+  `validate-meta` refuses. Rewritten as "Evidence - what is known about a
+  port"; the batch steps name `scripts/evidence.mjs stamp`.
+  `scripts/generation-prompt.txt` listed `status` among the sidecar fields.
+- **Two prose gates read a field that no longer exists.** `check-pins` and
+  the shared `check-prose-names` both read `checked.note`; the note moved to
+  `evidence.live.note`, so 59 notes (42 naming a sibling class) dropped out
+  of both without either saying so. `check-pins` reads `evidence.<kind>.note`
+  now. `check-prose-names` is a copy owned by abap2UI5
+  (`.github/shared/`, synced by `sync-shared`), so it is NOT edited here;
+  until it learns the field, `validate-meta` holds the names this repository
+  owns in those notes.
+- **The AGENTS.md budget had turned a gate red in another repository.** The
+  Metadata section is a checked copy of abap2UI5's
+  `.github/shared/agents-metadata.md` (its `check:shared`), and only
+  "### In this repository" is ours. Shortening the section dropped that
+  heading and the shared text. Restored in full (AGENTS.md is 39 KB of 45);
+  `check-agents` now refuses a file without the two headings, so the next
+  diet cannot repeat it. The comparison itself still runs only in abap2UI5.
+- **The run-the-gates skill had doubled** to 46 KB when it took the long form
+  of §6. A skill loads whole the moment a gate fails. The workflow table,
+  linter configs, downport and delivery branches are `docs/ci.md` now; the
+  skill is back to what a gate means and how to answer it (23 KB).
+
+## 2027-01-01 — AGENTS.md on a budget: 113 KB to 38 KB, long forms moved, a gate
+
+AGENTS.md says of itself "never grow this file with step-specific material -
+keeping it lean is what keeps it loadable in every session", and stood at
+113 KB: a third rules, two thirds the reasoning, measurements and history
+behind them. A file that size is skimmed.
+
+**Moved, verbatim** (from AGENTS.md as of `be8dd517`):
+
+| From | To |
+|---|---|
+| §1 scope, §2 layout, §3 incl. `src/03` / `src/04`, §4 archive, §7 artefacts, "Metadata", developer tooling | `docs/reference.md` (same section numbers) |
+| §6 CI checks, configs, downport, delivery branches | `.claude/skills/run-the-gates/SKILL.md`, "Reference" |
+| §8 ABAP code conventions | `docs/conventions.md` |
+| §10 known gotchas | `docs/gotchas.md` |
+
+AGENTS.md keeps every section number and heading (they are cited across
+scripts, skills and sidecars), each with the rule in short and a pointer; §5
+is unchanged; §8 and the gotchas are one line per rule, generated from the
+bold lead of each bullet. The pin table stays in §6 because `check-pins`
+reads and rewrites the pin citation there; the copy in the skill names the
+root file instead of a value.
+
+**`scripts/check-agents.mjs`** (`npm run gates`, `check-agents` in CI): at
+most 45,000 bytes; the number of paragraphs carrying a date is pinned (6) and
+may only fall; every guide the file names exists; sections 1-10 are still
+headings.
+
+- Two stale sentences were corrected on the way (the `SAMPLES.md` marker
+  block was still described as `✓ checked`, from `status`).
+- **Not done: `capabilities.json` as the source of `CAPABILITIES.md`.** The
+  file is 64 KB of tables whose cells are prose, and the only consumer that
+  parses it is abap2UI5/mcp-server, which reads the markdown. A JSON source
+  here would be a second representation nobody reads until that parser
+  changes; do both in one step, with `check-mcp-contract`, or neither.
+- What was NOT checked: that every sentence of the long forms still reads
+  correctly out of its old context ("§6 below", "the list above"). The
+  section numbers were kept so such references resolve; the wording was not
+  re-edited.
+
+## 2027-01-01 — a `core` branch: src/01 and an overview of it
+
+"Try it in 60 seconds" ended in "pulling the whole repository is the one way
+in, so expect the activation to take a few minutes": 690 classes for somebody
+who wants to see how one control is written.
+
+**Now:** `.github/workflows/build-core.yaml` pushes the branch `core` on every
+push to main - `src/01` (401 ports, the ones every system renders), the
+overview app generated for exactly those
+(`generate-overview.mjs --only src/01 --out <dir>`; its demo-apps button is
+hidden, there are none on the branch), `.abapgit.xml`, `LICENSE` and a short
+README. `scripts/build-core.mjs` builds the tree; the workflow lints it with
+main's `abaplint.jsonc` before pushing and reuses the tree-push step of
+`build-rename` (second parent = the main commit, no push without a change).
+
+- **Checked here:** the tree builds (401 classes + the overview, 811 files),
+  abaplint reports 0 issues on it with the abap2UI5 dependency resolved, and
+  main's own overview is byte-identical after the change. **Not checked:**
+  the workflow itself - it runs on main only, so its first run is the merge.
+- No 702, cloud or `/Z2UI5/` variant of `core`; each is a matrix row away.
+- `check:overview` (the 1.71 property gate on the overview) was not run on
+  the core variant; it differs from main's by one `visible = false`.
+
+## 2027-01-01 — the hold-out probe is a script, and the hold-out samples are backlog
+
+Probes #1 and #2 (2026-07-19, 2026-07-26) were run by hand from a protocol in
+prose, and there was no third: five months and 400 ports later nobody knew
+what the generator scores. Meanwhile 12 of the 24 hold-out samples had been
+ported, 12 sat in a "Reserved" column outside the coverage denominator, and
+`scaffold` refused them.
+
+**Now:** `node scripts/holdout-probe.mjs prepare --openui5 <checkout>` builds
+a detached worktree of HEAD without the hold-out ports, scaffolds all 24, and
+lays out `probe/common/` plus `probe/<class>/` - exactly what a generator may
+read. `score --model <name>` copies each `out/` back, runs abaplint, the
+chain layout rule, pattern-lint, validate-meta, structural-diff,
+data-fidelity and view-gates once, attributes the findings per port
+(`scripts/lib/probe-attribute.mjs` - three gates print a block per port) and
+writes `docs/probes/<date>.json`. `STATUS.md` prints the latest result.
+
+- **Nothing has to stay unported for a probe** - it removes the ports in its
+  own worktree. So the 12 open hold-out samples are ordinary backlog, the
+  "Reserved" column and the `⊘` marker are gone, and the coverage
+  denominator is the in-scope set again: **664 / 694** (it read 664 / 682).
+- **`scaffold` no longer refuses a hold-out sample**; it writes
+  `"holdout": true`. It also still wrote `"checked": null`, which
+  `validate-meta` has refused since the evidence change earlier today -
+  fixed here.
+- **Verified here: the mechanics, not a measurement.** `prepare` ran against
+  OpenUI5 e3efbd9b (12 ports removed, 24 scaffolded as 672..695). As stand-in
+  output, the 12 existing hold-out ports were renamed into their probe
+  classes, one of them damaged on purpose (an `ENDMETHOD` without its period,
+  its deviations dropped): `score` reported that port under abaplint and
+  structural-diff and 9 of 12 green. No model generated anything, so no
+  result file was written and `docs/probes/` does not exist yet.
+- **What the stand-in run showed by the way:** a probe reads TODAY's upstream
+  original, so a port written against the archived one can score undeclared
+  differences on a drifted sample (Wizard: 4) - the drift of `ui5/drift.json`
+  seen from the other side.
+- The adversarial review of probes #1/#2 is not scripted.
+
+## 2027-01-01 — evidence instead of a ladder: what was done, when, and on which code
+
+The sidecar carried `status` (generated / reviewed / checked) and
+`checked: {date, note}`. A rung says how far a port got. It does not say what
+was looked at: 599 ports reached `checked` in one commit on a collective
+statement (2026-11-15), 270 `checked` ports have no interaction the nightly
+run could repeat, and the rule "a code change to a checked port resets it"
+(AGENTS section 10) was prose nobody could check - a port kept its rung
+through every later sweep.
+
+**Now:** `evidence: { read: {date, code}, live: {date, scope, code, note?} }`.
+`scope` is `port` or `collective`; `code` is a hash of the class without
+comments, indentation and blank lines (`scripts/lib/evidence.mjs`). Whether
+the class still IS that code is computed on every run and printed - in the
+`" @origin` line, `SAMPLES.md`, `STATUS.md`, the overview popover - as `code
+changed since`. Whether the nightly e2e drives a port or only boots it is
+derived from `meta/interactions/`. `catalogue.json` keeps its `status` word,
+derived, because its entry shape is a contract with two other catalogues.
+
+**Bootstrap from the history, not from today.** Each piece of evidence was
+given the hash of the class AT THE COMMIT THAT ATTESTED IT: for `live`, the
+commit that first wrote the port's check date into its sidecar (096126dd for
+the collective run); for `read`, the first commit in which the sidecar said
+`reviewed`. Stamping today's code would have certified 670 classes nobody
+re-ran. Result:
+
+| | ports | code changed since |
+|---|---|---|
+| run live, per port | 59 | 59 |
+| run live, collective | 611 | 81 |
+| read against the original | 355 | 343 |
+
+So all 59 individually checked ports were changed after their check, and 343
+of 355 reviews are of code that has since been swept (statement rewrites,
+API renames, the 702 fixes). None of that was visible yesterday.
+
+- **The 12 spent hold-out ports** (098, 100, 101, 103, 153, 154, 210, 212,
+  229, 237, 242, 243) get `live` collective evidence of 2026-11-15: the
+  journal of that day says every sample was run and that they stayed
+  `reviewed` only because `validate-meta` refused a checked hold-out sample.
+  That rule is replaced by `holdout: true` on the sidecar, which is what
+  keeps a port out of the training pairs.
+- **`node scripts/evidence.mjs`** prints the table, `--stale` the list,
+  `stamp <class> read|live` records new evidence with the hash of the class
+  as it is.
+- **`export-training-pairs`** exports ports run live; `--fresh` narrows that
+  to the 520 whose code is still the code that was run.
+- **`close-live-tests`** no longer appends `**e2e-verified <date>**` to the
+  deviation text.
+- The five demo apps in `ui5/demoapps.json` carry `evidence` in the same
+  shape.
+- The `" @origin` line of all 675 ports changed wording (`status: …` →
+  `evidence: …`); no other line of any class did.
+
+## 2027-01-01 — a deviation declares with `target`, not with its prose
+
+The three gates that accept a declared difference all found it by SEARCHING
+the deviation text: the property gate for a member name as a substring of a
+`POST_171`, `structural-diff` for a control or attribute name as a whole word
+in any deviation or the CHECKED note, `data-fidelity` for a file name, a value
+or a backticked field. Each had been narrowed after an accident (icon `da`
+inside "data"; a NOTE about what `liveChange` does excusing a post-1.71
+`liveChange`; "ToggleButton" declaring `Button`; the word "Text" in a note
+about a Slider excusing a truncated feed text) - and each narrowing kept it a
+search. Two consequences stayed: rewriting a sentence could re-open a diff,
+and nobody could say which deviation covered which finding.
+
+**Now:** a deviation lists what it excuses in `target` - `api:…`, `view:…`,
+`asset:…`, `data:…` (`scripts/lib/deviation-targets.mjs`) - and the gates
+match that exactly. A target no finding asks for is stale and fails in the
+gate that owns the prefix. `since` carries the release on a `POST_171` /
+`DROPPED_171`; the overview model reads it instead of taking the highest
+`X.Y` token out of the prose.
+
+**Migration, mechanical and measured.** Each gate was run once with a recorder
+on its old match: 2,046 version findings (all declared, 657 of them by more
+than one deviation), 1,239 structural differences incl. 9 lost ids (all
+declared, none by the CHECKED note alone), 11 assets and 2 data fields. Each
+finding was attributed to ONE deviation - the one naming the member itself
+before one naming only the control, then by type (IMPROVISED, DROPPED_171,
+POST_171, LIVE_TEST, NOTE), then by position - and written as 1,750 targets
+on 865 deviations in 650 sidecars. After the switch: the same three gates, 0
+undeclared, 0 stale. The attribution is a heuristic where several deviations
+named the same thing; the gates cannot tell, a reader can.
+
+- **`since`**: 352 from the findings a deviation covers, 46 from the highest
+  post-1.71 release in its text; where both existed and disagreed (26), the
+  higher one. Two `POST_171` have none (`null`) - STATUS.md says why.
+- **`data-fidelity` got stricter on the way.** A file name occurring in a
+  deviation used to switch off BOTH asset checks for that file; 95 of the 106
+  uses were not needed for anything. Now a target is consulted only when a
+  check fails.
+- **The prose ratchet.** 1,919 texts over 300 characters, 870 with a date:
+  pinned in `validate-meta`, new ones fail, old ones stay (STATUS.md).
+- Sidecars are written as plain `JSON.stringify(…, null, 2)` now; 601 of them
+  carried an inline `checked` object from the collective run of 2026-11-15.
+
+## 2027-01-01 — the archive gets a date: upstream drift measured, 99 manifests refreshed, every source link pinned
+
+A concept review asked what happens to a 1:1 rebuild when its original moves.
+Nothing did: `ui5/<lib>/<Sample>/` is a snapshot taken when the port was
+written, OpenUI5 edits its samples continuously, and no script compared the
+two. `check-archive` gates that the archive is COMPLETE, not that it is still
+what upstream ships.
+
+**Measured against OpenUI5 `e3efbd9b` (2026-12-18):** 208 of 679 archived units
+differed (a unit is a sample folder, a `ui5/mock/` file or a demo app) - 201
+of the 670 ported samples. 99 of the 208 differed only in `manifest.json`,
+`Component.js` or `ui5.yaml`: upstream enriched every sample manifest with
+`title` / `description` / `tags` on 2026-11-10 and dropped boilerplate. Those
+99 were refreshed from the checkout (`--refresh safe`; `check-archive`,
+`structural_diff` and `data_fidelity` unchanged afterwards). **109 remain**,
+all in a file a port rebuilds - the STATUS.md finding lists what kind.
+
+What was built:
+
+- **`scripts/check-upstream-drift.mjs`** over `scripts/lib/archive-units.mjs`.
+  Without arguments it is the offline gate (in `npm run gates` and
+  `meta-valid.yaml`): every unit locked, every digest matching. With
+  `--openui5 <checkout>` it compares and writes `ui5/drift.json`; the weekly
+  `generate-result` workflow runs that and commits the file. `--refresh`
+  copies upstream's files and relocks.
+- **`ui5/archive-lock.json`**: per unit the OpenUI5 commit whose tree the
+  archive equals, found by walking the checkout's history newest-first
+  (blob ids from the trees, so a blobless clone downloads only the blobs that
+  differ). 672 of 679 units have a commit. 18 carry `differs`: they were
+  archived from a checkout whose `manifest.json` matched no commit of master,
+  while everything a port rebuilds is one upstream state exactly - before the
+  refresh that was 70.
+- **The links.** `api.md`'s Sample column and the overview app's source link
+  opened `tree/master/…`, i.e. for 201 ports a sample the port was not rebuilt
+  from. Both open the locked commit now (`src_ref` on the overview row). The
+  overview link also wrote a group-nested sample's dotted name into the path
+  (`sample/TreeTable.JSONTreeBinding`), which 404s; it writes the folder.
+- **`scaffold.mjs`** locks the unit it archives, from the checkout it copied
+  from, so a new port cannot arrive undated.
+- **STATUS.md** prints the counts in the generated state block.
+
+Not done, deliberately: the 109 were not refreshed. Taking upstream's view
+over the archive while the port still shows the old one would make the archive
+say something the port does not, and the two gates that read it would stay
+green - they compare structure and seeded data, not a label or a handler.
+
+## 2026-12-21 — three closed findings moved out of the backlog
 
 A review of the STATUS.md backlog found three entries that were no longer
 open: one already ticked `[x]`, one marked `[~]` whose remaining half had

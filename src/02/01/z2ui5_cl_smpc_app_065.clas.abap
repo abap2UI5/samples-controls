@@ -1,6 +1,6 @@
 " @keywords messagepopover message popover sap.m handling vbox simpleform title label input select item
 " @summary The message handling concept sample shows how you can connect an error inside the page (such as input validation error) with an error, visualized as an item in a message popover.
-" @origin sap.m.sample.MessagePopoverMessageHandling - https://sdk.openui5.org/entity/sap.m.MessagePopover/sample/sap.m.sample.MessagePopoverMessageHandling (status: checked - verified in a running system)
+" @origin sap.m.sample.MessagePopoverMessageHandling - https://sdk.openui5.org/entity/sap.m.MessagePopover/sample/sap.m.sample.MessagePopoverMessageHandling (evidence: live 2026-07-27 - run in a system; code changed since)
 CLASS z2ui5_cl_smpc_app_065 DEFINITION PUBLIC.
 
   PUBLIC SECTION.
@@ -130,6 +130,7 @@ CLASS z2ui5_cl_smpc_app_065 IMPLEMENTATION.
                             )->tag( `Label`
                                 )->a( n = `text` v = `Country`
                             )->ele( `Select`
+                                )->a( n = `id`          v = `country`
                                 )->a( n = `selectedKey` v = `{COUNTRY}`
                                 )->tag( n = `Item` ns = `core`
                                     )->a( n = `key`  v = `England`

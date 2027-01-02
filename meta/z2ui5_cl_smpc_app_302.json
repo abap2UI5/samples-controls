@@ -8,8 +8,17 @@
     "frontend_action": true,
     "event_t_arg": true
   },
-  "status": "checked",
-  "checked": {"date": "2026-11-15", "note": "verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note"},
+  "evidence": {
+    "read": {
+      "date": "2026-08-21",
+      "code": "0a72fbe8cd06"
+    },
+    "live": {
+      "date": "2026-11-15",
+      "scope": "collective",
+      "code": "470164904d54"
+    }
+  },
   "deviations": [
     {
       "type": "NOTE",
@@ -29,6 +38,12 @@
     },
     {
       "type": "POST_171",
+      "since": "1.121",
+      "target": [
+        "api:sap.m.Avatar",
+        "api:sap.m.IconTabFilter.interactionMode",
+        "api:sap.tnt.ToolPage.subHeader"
+      ],
       "what": "sap.tnt.ToolPage aggregation subHeader (@since 1.93) carries the horizontal IconTabHeader navigation and is kept 1:1; IconTabFilter.interactionMode=\"SelectLeavesOnly\" (the UI5 sources tag it @ui5-experimental-since 1.121, not @since - an EXPERIMENTAL property that arrived in 1.121, so it is above the floor AND may still change) is kept 1:1 on the top-level filter template; sap.m.Avatar (control @since 1.73) is kept 1:1 as the ToolHeader profile avatar. All newer than UI5 1.71."
     },
     {
@@ -37,14 +52,19 @@
     },
     {
       "type": "NOTE",
-      "what": "not yet run in a system: the IconTabHeader / SideNavigation select -> NavContainer 'to' frontend action, the two-way bound selectedKey - NOT covered by the interaction module (scope corrected 2026-08-23) and the SIDE_NAV_TOGGLE round-trip (sideExpanded plus the tooltip flip). **e2e-verified 2026-08-16** (nightly e2e interaction, meta/interactions/z2ui5_cl_smpc_app_302.mjs)."
+      "what": "The tab select, the NavContainer page and the bound selectedKey are driven by the interaction module. SIDE_NAV_TOGGLE (sideExpanded and the tooltip) is not."
     },
     {
       "type": "POST_171",
+      "since": "1.77",
+      "target": [
+        "api:sap.m.IconTabFilter.items"
+      ],
       "what": "sap.m.IconTabFilter.items @since 1.77 - the nested sub-filter aggregation - is kept 1:1 from the original view. An AGGREGATION-level member, which the property gate does not see at the attribute-name level; app 221 declares the same member with the same rationale. Declared by policy 2026-08-21 (scripts/probes/post171-blindspot-probe.mjs)."
     },
     {
       "type": "POST_171",
+      "since": "1.121",
       "what": "sap.tnt.NavigationListItem.expanded is kept 1:1 from the original view. The property PREDATES 1.71, but it now lives on sap.tnt.NavigationListItemBase and its JSDoc there carries @since 1.121, which is the version any scanner reads - the relocated-member residual limit AGENTS section 5 names. Declared by policy 2026-08-21 (scripts/probes/post171-blindspot-probe.mjs); no gate can raise it."
     },
     {

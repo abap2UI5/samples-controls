@@ -9,8 +9,13 @@
     "event_t_arg": true,
     "note": "follow_up_action cs_event-control_by_id: navCon to/back; the tab key travels on itemClose/itemSelect"
   },
-  "status": "checked",
-  "checked": {"date": "2026-11-15", "note": "verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note"},
+  "evidence": {
+    "live": {
+      "date": "2026-11-15",
+      "scope": "collective",
+      "code": "419a200fb3d8"
+    }
+  },
   "deviations": [
     {
       "type": "NOTE",
@@ -22,6 +27,12 @@
     },
     {
       "type": "NOTE",
+      "target": [
+        "view:Input",
+        "view:Label",
+        "view:SimpleForm",
+        "view:TextArea"
+      ],
       "what": "the Display and Edit fragments are not swapped in and out of the tab (removeAllContent/insertContent); both live in the TabContainerItem's content and take turns through visible=\"{= !${MODIFIED} }\" / visible=\"{= ${MODIFIED} }\" - a declarative expression instead of a controller-driven content swap, with the same rendered result. That is why the Edit fragment's f:SimpleForm, its four Label, three Input and one TextArea controls appear twice in the port: once inside the tab and once on the add-item page, where the original moves the SAME cached fragment instance between the two."
     },
     {
@@ -38,6 +49,10 @@
     },
     {
       "type": "IMPROVISED",
+      "target": [
+        "view:TabContainer",
+        "view:TabContainerItem"
+      ],
       "what": "_handleTabContainerAddNewButtonPress ends with oTabContainer.setSelectedItem(<the new item>) so the fresh tab is the one on screen. TabContainer.selectedItem is an ASSOCIATION to a TabContainerItem instance, and the item ids of a bound aggregation are generated at runtime, so the port cannot name the item: the new tab is appended and starts modified (in edit mode), but selecting it is left to the control's own default."
     },
     {

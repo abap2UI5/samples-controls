@@ -8,10 +8,13 @@
     "frontend_action": true,
     "event_t_arg": true
   },
-  "status": "checked",
-  "checked": {
-    "date": "2026-07-20",
-    "note": "verified in a running system - human live check 2026-07-20 following the interaction checklist (all listed checks passed) **e2e-verified 2026-09-12** (interaction module meta/interactions/z2ui5_cl_smpc_app_014.mjs: the bound rows render, pressing the 'Notebook Basic 15' Link round-trips LINK_PRESS, the popup_display image Dialog opens with an Image and its Close button's popup_close closes it)"
+  "evidence": {
+    "live": {
+      "date": "2026-07-20",
+      "scope": "port",
+      "code": "5fad7b9ed993",
+      "note": "verified in a running system - human live check 2026-07-20 following the interaction checklist (all listed checks passed) **e2e-verified 2026-09-12** (interaction module meta/interactions/z2ui5_cl_smpc_app_014.mjs: the bound rows render, pressing the 'Notebook Basic 15' Link round-trips LINK_PRESS, the popup_display image Dialog opens with an Image and its Close button's popup_close closes it)"
+    }
   },
   "deviations": [
     {
@@ -24,6 +27,11 @@
     },
     {
       "type": "NOTE",
+      "target": [
+        "view:Button",
+        "view:Dialog",
+        "view:Image"
+      ],
       "what": "the controller-built Dialog of handlePress (Image + Close button, afterClose destroy) is rebuilt 1:1 as a core:FragmentDefinition -> Dialog shown via client->popup_display (the CAPABILITIES.md pattern, app 042). The Link press ships the row's ProductPicUrl via t_arg ${PRODUCTPICURL} - the original reads evt.getSource().getTarget(), whose target property is bound to the same column. The Close button maps to client->follow_up_action( popup_close ); the original's afterClose destroy is handled by the framework's popup lifecycle and is not wired separately."
     }
   ]

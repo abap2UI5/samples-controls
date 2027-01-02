@@ -8,11 +8,23 @@
     "frontend_action": true,
     "event_t_arg": true
   },
-  "status": "checked",
-  "checked": {"date": "2026-11-15", "note": "verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note"},
+  "evidence": {
+    "read": {
+      "date": "2026-08-13",
+      "code": "b5a20e331589"
+    },
+    "live": {
+      "date": "2026-11-15",
+      "scope": "collective",
+      "code": "4d0ce41ef7f0"
+    }
+  },
   "deviations": [
     {
       "type": "NOTE",
+      "target": [
+        "view:Select.change"
+      ],
       "what": "the Select's literal selectedKey=\"1\" is replaced by a two-way binding {SELECTED_KEY} (seeded '1'); scrollStepByItem on both HeaderContainers is now a pure client-side expression binding over it ({= ${SELECTED_KEY} === 'px' ? 0 : +${SELECTED_KEY} }), so the original Select's change handler (.scrollChanged) is dropped - no round-trip. This is the prefer-a-bindable-property/expression pattern (like the app 019). The original controller reads oEvent.getParameter('selectedItem').getKey(), which has no public $parameters path (selectedItem is a control; reading private control internals is banned)."
     },
     {

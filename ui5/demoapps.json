@@ -100,23 +100,47 @@
   "ports": {
     "z2ui5_cl_smpc_demo_001": {
       "app": "sap.m/tutorial/worklist",
-      "status": "checked"
+      "evidence": {
+        "live": {
+          "date": "2026-11-15",
+          "scope": "collective",
+          "code": "8c8de7945de6"
+        }
+      }
     },
     "z2ui5_cl_smpc_demo_002": {
       "app": "sap.m/orderbrowser",
-      "status": "checked"
+      "evidence": {
+        "live": {
+          "date": "2026-11-15",
+          "scope": "collective",
+          "code": "7036e43177c1"
+        }
+      }
     },
     "z2ui5_cl_smpc_demo_003": {
       "app": "sap.m/teamCalendar",
-      "status": "checked"
+      "evidence": {
+        "live": {
+          "date": "2026-11-15",
+          "scope": "collective",
+          "code": "8d3e77a15c08"
+        }
+      }
     },
     "z2ui5_cl_smpc_demo_004": {
       "app": "sap.m/cart",
-      "status": "generated"
+      "evidence": {}
     },
     "z2ui5_cl_smpc_demo_005": {
       "app": "sap.m/tutorial/testing",
-      "status": "checked"
+      "evidence": {
+        "live": {
+          "date": "2026-11-15",
+          "scope": "collective",
+          "code": "9340d5c540e5"
+        }
+      }
     }
   },
   "skipped": {

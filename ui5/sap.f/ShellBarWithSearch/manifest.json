@@ -1,25 +1,30 @@
 {
-	"_version": "2.0.0",
 	"sap.app": {
 		"id": "sap.f.sample.ShellBarWithSearch",
 		"applicationVersion": {
 			"version": "1.0.0"
 		},
-		"type": "application",
-		"title": "Application 'ShellBarWithSearch'"
-	},
-	"sap.ui": {
-		"technology": "UI5",
-		"deviceTypes": {
-			"desktop": true,
-			"tablet": true,
-			"phone": true
-		}
+		"title": "Shell Bar with search",
+		"description": "A ShellBar using the searchManager aggregation with a SearchManager configured for live suggestions: enableSuggestions=true, a suggest handler, and SuggestionItems data-bound to a product collection with name and price description.",
+		"tags": {
+			"keywords": [
+				"sap.f.ShellBar",
+				"search-manager",
+				"suggestions",
+				"enable-suggestions",
+				"live-search",
+				"data-binding"
+			]
+		},
+		"complexity": "intermediate"
 	},
 	"sap.ui5": {
-		"rootView": "sap.f.sample.ShellBarWithSearch.view.ShellBarWithSearch",
+		"rootView": {
+			"viewName": "sap.f.sample.ShellBarWithSearch.view.ShellBarWithSearch",
+			"type": "XML",
+			"async": true
+		},
 		"dependencies": {
-			"minUI5Version": "2.0.0",
 			"libs": {
 				"sap.f": {},
 				"sap.m": {},
@@ -27,9 +32,9 @@
 			}
 		},
 		"config": {
-			"sample": {
-				"stretch": true,
-				"files": [
+			"sample" : {
+				"stretch" : true,
+				"files" : [
 					"view/ShellBarWithSearch.view.xml",
 					"controller/ShellBarWithSearch.controller.js",
 					"manifest.json"

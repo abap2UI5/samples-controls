@@ -1,6 +1,6 @@
 " @keywords pdfviewer sap.m pdfviewerembedded scrollcontainer flexbox button flexitemdata
 " @summary A PDF viewer embedded in another control.
-" @origin sap.m.sample.PDFViewerEmbedded - https://sdk.openui5.org/entity/sap.m.PDFViewer/sample/sap.m.sample.PDFViewerEmbedded (status: checked - verified in a running system)
+" @origin sap.m.sample.PDFViewerEmbedded - https://sdk.openui5.org/entity/sap.m.PDFViewer/sample/sap.m.sample.PDFViewerEmbedded (evidence: live 2026-11-15 - part of a collective run; code changed since)
 CLASS z2ui5_cl_smpc_app_288 DEFINITION PUBLIC.
 
   PUBLIC SECTION.
@@ -80,6 +80,7 @@ CLASS z2ui5_cl_smpc_app_288 IMPLEMENTATION.
                     )->a( n = `isTrustedSource` v = `true`
                     )->a( n = `title`           v = client->_bind( title )
                     )->a( n = `height`          v = client->_bind( height )
+                    )->a( n = `error`           v = client->_event( val = `PDF_VIEWER_ERROR` arg = `${$parameters>/errorType}` )
 
                     )->ele( `layoutData`
                         )->tag( `FlexItemData`
@@ -101,6 +102,12 @@ CLASS z2ui5_cl_smpc_app_288 IMPLEMENTATION.
       WHEN `PATH_INCORRECT`.
         " onIncorrectPathClick: setProperty( '/Source', invalidPath )
         source = c_invalid.
+
+      WHEN `PDF_VIEWER_ERROR`.
+        " onPDFViewerError
+        IF client->get_event_arg( ) = `PLUGIN_NOT_ENABLED`.
+          client->message_toast_display( `Your browser does not support PDF preview. To download the file, choose Download.` ).
+        ENDIF.
 
     ENDCASE.
 

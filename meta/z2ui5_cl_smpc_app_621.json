@@ -9,11 +9,20 @@
     "event_t_arg": false,
     "note": "a pure suggestion demo - the port raises no event"
   },
-  "status": "checked",
-  "checked": {"date": "2026-11-15", "note": "verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note"},
+  "evidence": {
+    "live": {
+      "date": "2026-11-15",
+      "scope": "collective",
+      "code": "a14921ecc741"
+    }
+  },
   "deviations": [
     {
       "type": "POST_171",
+      "since": "1.89",
+      "target": [
+        "api:sap.m.Input.enableTableAutoPopinMode"
+      ],
       "what": "sap.m.Input.enableTableAutoPopinMode is @since 1.89 - newer than the 1.71 floor but kept for the 1:1 port, since the second of the three Inputs exists to show exactly that. The app needs a UI5 release >= 1.89 for that one to behave differently from the first."
     },
     {

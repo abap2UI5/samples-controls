@@ -12,6 +12,18 @@ import fs from 'fs';
 import path from 'path';
 import { cmpVersion, MIN_UI5 } from '../lib-universe.mjs';
 import { DEMO_FOLDER, demoAppOf } from './demoapps.mjs';
+import { loadArchiveLock, lockedCommit } from './archive-lock.mjs';
+import { evidenceOf, evidenceLabel } from './evidence.mjs';
+
+/** `LIVE 2026-07-20: <note>` / `READ 2026-08-13` / '' - upper-cased head, the
+ *  form the popover has always shown a check in. */
+function evidenceText(m, src) {
+  const ev = evidenceOf(m, src || null);
+  if (!ev.live && !ev.read) return '';
+  const label = evidenceLabel(ev);
+  const head = label.replace(/^(live|read)/, (w) => w.toUpperCase());
+  return ev.live?.note ? `${head}: ${ev.live.note}` : head;
+}
 
 /* Text order from a FIXED locale: a bare localeCompare( ) collates in the
  * locale of whoever runs the generator (sv_SE puts 'Ä' after 'z'), so the
@@ -30,6 +42,7 @@ const verMax = (a, b) => (!a ? b : !b ? a : cmpVersion(a, b) >= 0 ? a : b);
  * @returns {object[]} the rows, ordered module -> control -> sample name
  */
 export function buildApps({ ROOT, META, uniMap, inOpenUI5 }) {
+  const archiveLock = loadArchiveLock(ROOT);
 
 // collect ported apps: control (entity), module (library), sample name, class,
 // and the repo-relative path of the generated class (for the ABAP GitHub link)
@@ -55,15 +68,15 @@ for (const mf of fs.readdirSync(META)) {
   // sample's required release is no longer a column of its own (dropped
   // 2026-07-29) but is still computed here: it drives the is_post171 flag behind
   // the Hide-newer-than-1.71 filter. It = the control since raised by any
-  // post-1.71 member the port keeps (POST_171 deviations note "since X.YZ").
+  // post-1.71 member the port keeps (the POST_171 deviations' `since`).
   const since = u.since || '';
   let release = since;
-  // the highest version mentioned across ALL the port's POST_171 deviation texts
-  // (every kept newer-than-1.71 member notes its @since). Take every X.Y(.Z)
-  // token, not just "since X.Y" - the texts phrase it many ways
-  // ("since UI5 1.84", "(since 1.97)", ">= 1.74", "OneByOne / TwoByOne (1.71)").
+  // raised by the `since` of every POST_171 the port carries - the release the
+  // kept member arrived with, a field of the deviation (until 2027-01 this
+  // took every X.Y token out of the deviation PROSE and kept the highest,
+  // which read "1.154" off a sentence about the runtime the port was tried on)
   for (const d of devs.filter((x) => x.type === 'POST_171')) {
-    for (const mm of d.what.matchAll(/\b(\d+\.\d+(?:\.\d+)?)\b/g)) release = verMax(release, mm[1]);
+    if (d.since) release = verMax(release, d.since);
   }
   // a since value is coloured orange when it is newer than UI5 1.71
   const overOneSeven = (v) => v !== '' && cmpVersion(v, MIN_UI5) > 0;
@@ -110,7 +123,7 @@ for (const mf of fs.readdirSync(META)) {
   const loc = src ? src.split('\n').length : 0;
   const nInteract = (src.match(/_event(_client)?\s*\(|follow_up_action\s*\(/g) || []).length;
   const nControls = (src.match(/->\s*(ele|tag)\s*\(/g) || []).length;
-  const discussed = !!m.checked;
+  const discussed = !!m.evidence?.live;
   const cxComplexity =
       (loc > 220 ? 1 : loc > 120 ? 0.6 : loc > 60 ? 0.3 : 0) +
       (nInteract >= 8 ? 0.7 : nInteract >= 3 ? 0.4 : nInteract >= 1 ? 0.2 : 0) +
@@ -140,7 +153,12 @@ for (const mf of fs.readdirSync(META)) {
     name,
     cls: m.class,
     file: m.file,
-    checked: m.checked ? `CHECKED (${m.checked.date}): ${m.checked.note}` : '',
+    // the OpenUI5 commit the archived original was taken from - what the
+    // "sample source" link opens, instead of whatever master holds today
+    src_ref: lockedCommit(archiveLock, module, name) || '',
+    // the port's evidence as the popover shows it (scripts/lib/evidence.mjs);
+    // a per-port live check keeps its own note
+    checked: evidenceText(m, src),
     notes: (m.deviations || []).map((d) => `${DEV_LABEL[d.type] ?? d.type}: ${d.what}`).join(' // '),
     post171: (m.deviations || []).filter((d) => d.type === 'POST_171').map((d) => d.what).join(' // '),
     since,

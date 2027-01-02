@@ -64,4 +64,13 @@ export default async (page, expect) => {
     const t = ui5All().find((c) => c.getMetadata().getName() === 'sap.ui.table.Table');
     return !!t && t.getRowActionCount() === 0;
   }, 'the No Actions mode did not re-bind rowActionCount to 0');
+
+  // picked from the 0 state, so the count has to rise again. The per-row
+  // `enabled` binding is not asserted: RowActionItem.enabled is newer than the
+  // UI5 release the smoke boots, and the template has no row context anyway.
+  await pickMode(page, 'Temporarily Disabled Actions');
+  await waitForUi5(page, () => {
+    const t = ui5All().find((c) => c.getMetadata().getName() === 'sap.ui.table.Table');
+    return !!t && t.getRowActionCount() === 2;
+  }, 'the Temporarily Disabled Actions mode did not re-bind rowActionCount to 2');
 };

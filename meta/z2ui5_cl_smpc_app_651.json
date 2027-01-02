@@ -9,11 +9,20 @@
     "event_t_arg": true,
     "note": "follow_up_action( control_global MESSAGE_TOAST show ) carries the original's closeOnBrowserNavigation toast option; select/save/manage pass their event parameters via t_arg (manage: the deleted, renamed, fav and exe arrays as JSON)"
   },
-  "status": "checked",
-  "checked": {"date": "2026-11-15", "note": "verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note"},
+  "evidence": {
+    "live": {
+      "date": "2026-11-15",
+      "scope": "collective",
+      "code": "54fc7934dca9"
+    }
+  },
   "deviations": [
     {
       "type": "POST_171",
+      "since": "1.103",
+      "target": [
+        "api:sap.m.VariantManagement"
+      ],
       "what": "the sap.m.VariantManagement control (since UI5 1.103) is newer than 1.71 and is the whole point of this sample - kept 1:1, the app needs a UI5 release >= 1.103."
     },
     {

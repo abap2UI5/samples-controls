@@ -17,7 +17,7 @@ export default async (page, expect) => {
   // (a) the anchored unsaved-changes popover
   await pressHeaderMarker(page, 'changes');
   await expect(page.locator('.sapMPopover'), 'the unsaved-changes popover')
-    .toContainText('Another user changes this [entity] without saving changes!');
+    .toContainText('Another user is editing this object and has unsaved changes.');
   await page.keyboard.press('Escape');
 
   // (b) the bound showHeaderContent round-trip

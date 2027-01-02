@@ -1,6 +1,6 @@
 " @keywords panel sap.m panels possibility text overflowtoolbar title toolbarspacer button
 " @summary Panels also have the possibility to expand/collapse their content (including the infoToolbar if available). [since rel. 1.22]
-" @origin sap.m.sample.PanelExpanded - https://sdk.openui5.org/entity/sap.m.Panel/sample/sap.m.sample.PanelExpanded (status: checked - verified in a running system)
+" @origin sap.m.sample.PanelExpanded - https://sdk.openui5.org/entity/sap.m.Panel/sample/sap.m.sample.PanelExpanded (evidence: live 2026-11-15 - part of a collective run)
 CLASS z2ui5_cl_smpc_app_043 DEFINITION PUBLIC.
 
   PUBLIC SECTION.

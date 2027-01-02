@@ -8,15 +8,28 @@
     "frontend_action": false,
     "event_t_arg": false
   },
-  "status": "checked",
-  "checked": {"date": "2026-11-15", "note": "verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note"},
+  "evidence": {
+    "live": {
+      "date": "2026-11-15",
+      "scope": "collective",
+      "code": "91679b335f20"
+    }
+  },
   "deviations": [
     {
       "type": "POST_171",
+      "since": "1.143",
+      "target": [
+        "api:sap.m.MessageStrip.colorScheme",
+        "api:sap.m.MessageStrip.colorSet"
+      ],
       "what": "sap.m.MessageStrip.colorSet and colorScheme are both @since 1.143.0 and are the whole subject of the sample, so all ten strips keep them 1:1 and the port needs a UI5 runtime >= 1.143."
     },
     {
       "type": "NOTE",
+      "target": [
+        "view:Select.change"
+      ],
       "what": "onColorSetChange / _updateDesignForColorSet loop over the ten strips and set ColorSet1 or ColorSet2 on each. The port two-way binds the Select key and gives every strip the same colorSet expression binding over that field, so the switch is roundtrip-free and the Select.change attribute is dropped (the original Select carries no selectedKey either; the port adds the bound one)."
     },
     {

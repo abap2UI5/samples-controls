@@ -9,15 +9,28 @@
     "event_t_arg": true,
     "note": "follow_up_action( control_by_id ): d1 open/close and p1 openBy openBtn; the layout RadioButtonGroup passes its selectedIndex"
   },
-  "status": "checked",
-  "checked": {"date": "2026-11-15", "note": "verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note"},
+  "evidence": {
+    "live": {
+      "date": "2026-11-15",
+      "scope": "collective",
+      "code": "d98ff2cdaf5c"
+    }
+  },
   "deviations": [
     {
       "type": "POST_171",
+      "since": "1.96",
+      "target": [
+        "api:sap.m.p13n.Container"
+      ],
       "what": "the sap.m.p13n.Container control (since UI5 1.96) is newer than 1.71 and is the whole point of this sample - kept 1:1, the app needs a UI5 release >= 1.96."
     },
     {
       "type": "POST_171",
+      "since": "1.96",
+      "target": [
+        "api:sap.m.p13n.AbstractContainerItem"
+      ],
       "what": "the sap.m.p13n.AbstractContainerItem control (since UI5 1.96) and its key and text properties are newer than 1.71 - kept 1:1 as the container's views."
     },
     {

@@ -9,8 +9,13 @@
     "event_t_arg": true,
     "note": "the pressed row's Name and the pressed breadcrumb's level travel with the events"
   },
-  "status": "checked",
-  "checked": {"date": "2026-11-15", "note": "verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note"},
+  "evidence": {
+    "live": {
+      "date": "2026-11-15",
+      "scope": "collective",
+      "code": "4894281b8bae"
+    }
+  },
   "deviations": [
     {
       "type": "NOTE",
@@ -18,6 +23,9 @@
     },
     {
       "type": "NOTE",
+      "target": [
+        "view:Link"
+      ],
       "what": "the breadcrumb is built in the controller (addLink per drill-down, destroy on the way back). Breadcrumbs.links is an aggregation, so the port binds it to a crumb table the backend maintains, with a Link template carrying the target level - the same links appear and disappear, without the imperative add/destroy. That Link is the control extra against the archived Page.view.xml, where the Breadcrumbs is empty and the controller fills it."
     },
     {
@@ -26,6 +34,10 @@
     },
     {
       "type": "NOTE",
+      "target": [
+        "view:ColumnListItem.core:require",
+        "data:price"
+      ],
       "what": "the four frontend formatters are computed in the ABAP backend (thin-frontend rule) and seeded into the node rows: Formatter.dimensions (join the non-empty Width/Depth/Height and append DimUnit) into DIMENSIONS, Formatter.round2DP into the two-decimal PRICE string, Formatter.weightState (<0 None, <1000 Success, <2000 Warning, else Error) into WEIGHT_STATE, and Formatter.listItemType (a row with a ProductId is Inactive, otherwise Navigation) into ROW_TYPE. Formatter.isProductSelected becomes the two-way bound SELECTED flag, which is why the row template's core:require for the Formatter module has no counterpart (attr missing ColumnListItem.core:require)."
     },
     {

@@ -1,10 +1,9 @@
 /*
  * ui5-libs — which UI5 library a control ships in.
  *
- * Shared by generate-search-index.mjs (the Pages catalogue) and
- * generate-catalogue.mjs (the committed machine-readable index), so the two
- * cannot disagree about a port's library. Factored out of the search-index
- * generator, where the comments below were written.
+ * Shared by generate-catalogue.mjs (catalogue.json) and generate-samples-md.mjs
+ * (the sections of SAMPLES.md), so the two cannot disagree about a port's
+ * library.
  */
 import { loadUniverseSnapshot } from '../lib-universe.mjs';
 

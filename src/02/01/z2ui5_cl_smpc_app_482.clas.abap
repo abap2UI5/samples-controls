@@ -1,6 +1,6 @@
 " @keywords standardlistitem standard list item sap.m standardlistitemnavigated
 " @summary This example demonstrates the navigated property of the list item.
-" @origin sap.m.sample.StandardListItemNavigated - https://sdk.openui5.org/entity/sap.m.StandardListItem/sample/sap.m.sample.StandardListItemNavigated (status: checked - verified in a running system)
+" @origin sap.m.sample.StandardListItemNavigated - https://sdk.openui5.org/entity/sap.m.StandardListItem/sample/sap.m.sample.StandardListItemNavigated (evidence: live 2026-11-15 - part of a collective run)
 CLASS z2ui5_cl_smpc_app_482 DEFINITION PUBLIC.
 
   PUBLIC SECTION.

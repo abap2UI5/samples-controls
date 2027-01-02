@@ -8,10 +8,13 @@
     "frontend_action": false,
     "event_t_arg": true
   },
-  "status": "checked",
-  "checked": {
-    "date": "2026-07-20",
-    "note": "verified in a running system - human live check 2026-07-20 following the interaction checklist (all listed checks passed) **e2e-verified 2026-09-12** (interaction module meta/interactions/z2ui5_cl_smpc_app_024.mjs: the seeded feed renders, senderPress round-trips ${$source>/sender} into the 'Clicked on Link: Alexandrina Victoria' toast, and a posted text round-trips POST so a new Reply entry carrying it is inserted at the top of the list)"
+  "evidence": {
+    "live": {
+      "date": "2026-07-20",
+      "scope": "port",
+      "code": "29ed2e181ca8",
+      "note": "verified in a running system - human live check 2026-07-20 following the interaction checklist (all listed checks passed) **e2e-verified 2026-09-12** (interaction module meta/interactions/z2ui5_cl_smpc_app_024.mjs: the seeded feed renders, senderPress round-trips ${$source>/sender} into the 'Clicked on Link: Alexandrina Victoria' toast, and a posted text round-trips POST so a new Reply entry carrying it is inserted at the top of the list)"
+    }
   },
   "deviations": [
     {

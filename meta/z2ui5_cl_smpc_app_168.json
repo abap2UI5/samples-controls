@@ -8,11 +8,23 @@
     "frontend_action": true,
     "event_t_arg": true
   },
-  "status": "checked",
-  "checked": {"date": "2026-11-15", "note": "verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note"},
+  "evidence": {
+    "read": {
+      "date": "2026-08-21",
+      "code": "a65e8d1a9382"
+    },
+    "live": {
+      "date": "2026-11-15",
+      "scope": "collective",
+      "code": "7abaf9f1db66"
+    }
+  },
   "deviations": [
     {
       "type": "NOTE",
+      "target": [
+        "view:Switch.change"
+      ],
       "what": "The original binds two named models inside the cards (cities> for the ComboBoxes, products> for the revenue List); abap2UI5 keeps one default model, so those bind directly ({cities>/cities} -> {/CITIES}, {products>/productItems} -> {/PRODUCTITEMS}, prefix dropped, last segment identical). **Sidecar corrected 2026-08-05**: the rest of the text still described the port before its rework and called the handlers STATIC toasts. They are not: the three property Switches are two-way bound to the GridContainer's snapToRow / allowDenseFill / inlineBlockLayout (prefer-a-bindable-property, the app-007/048/128 pattern), columnsChange round-trips its columns parameter, and the GenericTile / f:Card header presses compose their toast from $event.oSource.getMetadata().getName() instead of a fixed string. What stays dropped: the RevealGrid toggle (a sample-local JS debug overlay, same as apps 145/222/271) The onInit attachLayoutChange handler that swaps sapUiSmallMargin/sapUiTinyMargin on the narrow breakpoints was dropped for the same reason until 2026-08-05 - a class swap on a LIVE breakpoint change, for which no wire existed (the device> model was a snapshot: it wrapped the live sap.ui.Device object but never notified its bindings). The framework now refreshes it on resize/rotation and publishes the current media range as {device>/media/range} (pr/live-device-model, implemented upstream), and from 2026-08-05 the port put that expression straight into class=. **That could never work, corrected 2026-08-23**: class is not a bindable property - XMLTemplateProcessor intercepts it before the property branch and accumulates the RAW string for addStyleClass, and CustomStyleClassSupport.addStyleClass returns early on any value containing a quote. The expression carries six, so the GridContainer got NO class at all: the port lost the original's static sapUiSmallMargin on top of the handler it was meant to reproduce. It is the control's own layoutChange event now, driving removeStyleClass + addStyleClass (both whitelisted) with the branch inside the argument expression - roundtrip-free, and _applyLayout fires on the first layout determination as well, so a phone starts out tiny like the original. The static class is back on the view. This is the one bound class= in the corpus, and the linter skips class as a framework attribute, so no gate could see it."
     },
     {
@@ -25,6 +37,10 @@
     },
     {
       "type": "POST_171",
+      "since": "1.86",
+      "target": [
+        "view:ToggleButton.press"
+      ],
       "what": "card:Header press is @since 1.86 and is kept 1:1 from the original (V.view.xml wires press='.onPress' on the card header itself). sap.f.cards.Header is @1.64 and declares no events of its own; press is declared on its base class sap.f.cards.BaseHeader, which is @since 1.86 - the relocated-member blind spot the property gate cannot see (the snapshot records the event under BaseHeader, not under Header), so it is declared by policy, the same route app 167 takes for NavigationListItem.expanded. Below 1.86 the header renders but is not pressable and the toast never appears. Undeclared until 2026-08-23; declaring it moves the port from src/01/04 to src/02/04 per AGENTS section 3."
     },
     {

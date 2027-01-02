@@ -8,14 +8,18 @@
     "frontend_action": true,
     "event_t_arg": true
   },
-  "status": "checked",
-  "checked": {
-    "date": "2026-08-02",
-    "note": "verified in a running system - human live check 2026-08-02 (maintainer): app started and exercised, no findings."
+  "evidence": {
+    "live": {
+      "date": "2026-08-02",
+      "scope": "port",
+      "code": "785206b1bfbc",
+      "note": "verified in a running system - human live check 2026-08-02 (maintainer): app started and exercised, no findings."
+    }
   },
   "deviations": [
     {
       "type": "POST_171",
+      "since": "1.111",
       "what": "showSelectAll (declared POST_171 BY POLICY; corrected 2026-08-23 - the figure 1.111 stood here and the sources do not carry it: sap/m/MultiComboBox.js declares showSelectAll with no @since and ui5/properties.json records none, so the linter reports nothing for this entry to excuse. Kept as the AGENTS section 5 by-policy route for a member no gate can see) is the sample's whole point and kept 1:1 - the app needs a UI5 release >= 1.111 for the select-all checkbox in the picker."
     },
     {

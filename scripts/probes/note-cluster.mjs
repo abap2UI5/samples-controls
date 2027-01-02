@@ -35,6 +35,7 @@
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
+import { statusOf } from '../lib/evidence.mjs';
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const META = path.join(ROOT, 'meta');
@@ -287,7 +288,7 @@ for (const f of fs.readdirSync(META).sort()) {
     if (d.type !== 'NOTE') continue;
     const what = String(d.what || '').replace(/\s+/g, ' ');
     const fam = FAMILIES.find((x) => x.re.test(what)) || null;
-    rows.push({ port, class: m.class, entity: m.entity, status: m.status, what, family: fam?.key ?? null });
+    rows.push({ port, class: m.class, entity: m.entity, status: statusOf(m), what, family: fam?.key ?? null });
   }
 }
 

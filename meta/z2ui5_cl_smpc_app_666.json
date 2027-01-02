@@ -9,11 +9,19 @@
     "event_t_arg": true,
     "note": "the trigger press round-trips and on_event builds the fragment's ResponsivePopover with the f:ProductSwitch, anchored by id via popover_display (the app-165 shape); fnChange toasts and redirects off ${$parameters>/itemPressed}.getTargetSrc() through two chained client actions; the phone-only Close endButton closes with popover_close."
   },
-  "status": "checked",
-  "checked": {"date": "2026-11-15", "note": "verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note"},
+  "evidence": {
+    "live": {
+      "date": "2026-11-15",
+      "scope": "collective",
+      "code": "565db55cc85b"
+    }
+  },
   "deviations": [
     {
       "type": "NOTE",
+      "target": [
+        "view:Button"
+      ],
       "what": "The view is the trigger Button plus two explanatory Texts; the ProductSwitch lives in ProductSwitchItemWithImageSrc.fragment.xml, which onInit loads once and fnOpen opens at pSwitchBtn (openBy). The port rebuilds the fragment as a core:FragmentDefinition in on_event and shows it with popover_display( by_id = pSwitchBtn ) - the documented fragment-popover path of app 165. The three ProductSwitchItem controls stay static 1:1 (the original binds no model). fnChange - MessageToast 'Redirecting to <targetSrc>' plus URLHelper.redirect( targetSrc, true ) - is two client actions chained on the one change event, both reading the pressed item off the event (${$parameters>/itemPressed}.getTargetSrc())."
     },
     {
@@ -26,6 +34,11 @@
     },
     {
       "type": "POST_171",
+      "since": "1.140",
+      "target": [
+        "api:sap.f.ProductSwitch",
+        "api:sap.f.ProductSwitchItem"
+      ],
       "what": "the sap.f.ProductSwitch and sap.f.ProductSwitchItem controls (since UI5 1.72) are newer than 1.71 and are the whole point of this sample - kept 1:1. The sample's subject, ProductSwitchItem.imageSrc, is @since 1.140 (ProductSwitchItem.js), so the app needs a UI5 release >= 1.140."
     }
   ]

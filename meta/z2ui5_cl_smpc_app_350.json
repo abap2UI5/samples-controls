@@ -9,8 +9,17 @@
     "event_t_arg": true,
     "note": "control_global ICON_POOL registerFont in the init branch registers the SAP-icons-TNT collection"
   },
-  "status": "checked",
-  "checked": {"date": "2026-11-15", "note": "verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note"},
+  "evidence": {
+    "read": {
+      "date": "2026-08-21",
+      "code": "8bd0b60d6c6c"
+    },
+    "live": {
+      "date": "2026-11-15",
+      "scope": "collective",
+      "code": "eb501fbb9128"
+    }
+  },
   "render_smoke": {
     "skip": true,
     "reason": "the Group2 tile uses an icon from the SAP-icons-TNT collection (sap-icon://SAP-icons-TNT/application-service, verbatim from the sample) and the render harness has no registration for it - 'The font configuration for collection SAP-icons-TNT is not registered'. The view itself reconstructs and the rest of it renders. Rewritten 2026-08-28: this is now a HARNESS boundary and no longer a defect. The port registers the collection through the ICON_POOL global target in its init branch (see the deviation), which is a follow_up_action - and the linter's render harness reconstructs the VIEW and does not execute frontend actions, so it cannot see the registration and never will. The registration is proven where it can be: the e2e interaction module resolves sap-icon://SAP-icons-TNT/application-service through IconPool against the real backend and the real frontend. Before 2026-08-28 this skip said the icon was missing in a real system too, which was true and is not any more."
@@ -18,10 +27,19 @@
   "deviations": [
     {
       "type": "NOTE",
+      "target": [
+        "view:Fragment"
+      ],
       "what": "The four core:Fragment references (view/Group1..Group4) are inlined into the one port view: abap2UI5 serves one view per round-trip, so a fragmentName has no file to resolve. Their content (the VBox with its cssgrid:ResponsiveColumnItemLayoutData, the group Title and the f:GridContainer with all its Cards) is reproduced verbatim, so the rendered result is identical; the dropped core:Fragment elements are what structural-diff reports. All four fragments declare sap.m as their default xmlns like the main view, so no control changes prefix."
     },
     {
       "type": "POST_171",
+      "since": "1.73",
+      "target": [
+        "api:sap.m.Avatar",
+        "api:sap.ui.layout.cssgrid.ResponsiveColumnItemLayoutData",
+        "api:sap.ui.layout.cssgrid.ResponsiveColumnLayout"
+      ],
       "what": "sap.ui.layout.cssgrid.ResponsiveColumnLayout and sap.ui.layout.cssgrid.ResponsiveColumnItemLayoutData are @since 1.72 (with the layout's layoutChange event and its layout parameter), sap.m.Avatar is @since 1.73, and sap.f.GridContainer's columnsChange event carries its columns parameter. All are kept 1:1 - the sample's owning control sap.ui.layout.cssgrid.CSSGrid is in scope and the layout is what the sample is about; declared per the fidelity-first property-171 policy, so the app needs a UI5 release >= 1.73."
     },
     {
@@ -38,6 +56,11 @@
     },
     {
       "type": "IMPROVISED",
+      "target": [
+        "view:Avatar.press",
+        "view:Link.press",
+        "view:ToggleButton.press"
+      ],
       "what": "The two 'Reveal Grid' ToggleButtons keep their labels but lose their press attributes: onRevealGridMain/onRevealGridGroups call RevealGrid.toggle from the sample-local module RevealGrid/RevealGrid.js, which measures the rendered grid and draws an absolutely positioned outline overlay over every grid cell. That is a sample-only JS helper with its own CSS (the manifest's only resources/css entry), not a control, property or whitelisted control method - the same drop as apps 145/222/271/346/348, and RevealGrid.css is not injected either since nothing renders those classes. onExit's RevealGrid.destroy goes with it."
     },
     {

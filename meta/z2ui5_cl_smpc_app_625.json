@@ -9,23 +9,43 @@
     "event_t_arg": true,
     "note": "AVATAR_PRESS round-trip toggles the bound ACTIVE flag and follows up with control_by_id userMenu openBy myAvatar / close; LIST_ITEM_PRESS closes it the same way"
   },
-  "status": "checked",
-  "checked": {"date": "2026-11-15", "note": "verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note"},
+  "evidence": {
+    "live": {
+      "date": "2026-11-15",
+      "scope": "collective",
+      "code": "bed019760a4d"
+    }
+  },
   "deviations": [
     {
       "type": "POST_171",
+      "since": "1.73",
+      "target": [
+        "api:sap.m.Avatar"
+      ],
       "what": "the sap.m.Avatar control (since UI5 1.73) is newer than 1.71 and is the whole point of this sample - kept 1:1, the app needs a UI5 release >= 1.73."
     },
     {
       "type": "POST_171",
+      "since": "1.120",
+      "target": [
+        "api:sap.m.Avatar.active"
+      ],
       "what": "the Avatar property active (since UI5 1.120) is what this sample demonstrates. The original never writes it in the view - the controller calls setActive( ) - so the port binds it two-way to the ABAP flag active (an extra attribute, the scalar-to-binding move of the recipe); the app needs a UI5 release >= 1.120 to show the active state."
     },
     {
       "type": "POST_171",
+      "since": "1.72",
+      "target": [
+        "api:sap.m.Popover.titleAlignment"
+      ],
       "what": "the Popover property titleAlignment (since UI5 1.72, value Center) is kept 1:1 from Popover.fragment.xml - the app needs a UI5 release >= 1.72 for the centered title."
     },
     {
       "type": "NOTE",
+      "target": [
+        "view:Fragment"
+      ],
       "what": "onInit loads Popover.fragment.xml with Fragment.load and adds it to the view's dependents; the port declares the same Popover (id userMenu) 1:1 in the view's mvc:dependents aggregation, and the UserMenu.fragment.xml the Popover pulls in through a core:Fragment reference is inlined into it (the List with its eight StandardListItem rows, verbatim) - so the core:Fragment element itself is dropped, and the two core:FragmentDefinition roots are gone with the separate files."
     },
     {

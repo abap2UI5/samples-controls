@@ -1,6 +1,6 @@
 " @keywords headercontainer header container sap.m headercontainerlazyloading objectheader objectattribute objectstatus objectmarker numericcontent
 " @summary The header container with lazy loading functionality on pressing the scroll button.
-" @origin sap.m.sample.HeaderContainerLazyLoading - https://sdk.openui5.org/entity/sap.m.HeaderContainer/sample/sap.m.sample.HeaderContainerLazyLoading (status: checked - verified in a running system)
+" @origin sap.m.sample.HeaderContainerLazyLoading - https://sdk.openui5.org/entity/sap.m.HeaderContainer/sample/sap.m.sample.HeaderContainerLazyLoading (evidence: live 2026-11-15 - part of a collective run)
 CLASS z2ui5_cl_smpc_app_605 DEFINITION PUBLIC.
 
   PUBLIC SECTION.

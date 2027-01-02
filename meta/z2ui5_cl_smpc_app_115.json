@@ -8,8 +8,17 @@
     "frontend_action": true,
     "event_t_arg": true
   },
-  "status": "checked",
-  "checked": {"date": "2026-11-15", "note": "verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note"},
+  "evidence": {
+    "read": {
+      "date": "2027-01-02",
+      "code": "32d23f54e22b"
+    },
+    "live": {
+      "date": "2026-11-15",
+      "scope": "collective",
+      "code": "3e31e82bc412"
+    }
+  },
   "deviations": [
     {
       "type": "NOTE",
@@ -33,6 +42,10 @@
     },
     {
       "type": "DROPPED_171",
+      "since": "1.136",
+      "target": [
+        "view:ColumnAIAction"
+      ],
       "what": "sap.m.plugins.ColumnAIAction (@since 1.136, on the Product Name column, with the controller's onAIActionPress showing an AI-hint MessageToast (corrected 2026-08-23 - it was described as a dialog; the plugin also sits in the view's dependents rather than a plugin aggregation)) is dropped: sap.m.plugins does not exist in UI5 1.71, which the corpus targets. The column itself is present, only the plugin aggregation and its press handler are missing."
     },
     {

@@ -9,11 +9,20 @@
     "event_t_arg": true,
     "note": "control_by_id to/back on the popup view's NavContainer; the anchor id and the pressed row's ProductId travel on the events"
   },
-  "status": "checked",
-  "checked": {"date": "2026-11-15", "note": "verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note"},
+  "evidence": {
+    "live": {
+      "date": "2026-11-15",
+      "scope": "collective",
+      "code": "c8153626bb17"
+    }
+  },
   "deviations": [
     {
       "type": "POST_171",
+      "since": "1.84",
+      "target": [
+        "api:sap.m.Button.ariaHasPopup"
+      ],
       "what": "one post-1.71 member is kept for the 1:1 port: Button.ariaHasPopup (since UI5 1.84) on the Open Popover button, which the sample's own view.xml carries."
     },
     {
@@ -42,7 +51,7 @@
     },
     {
       "type": "NOTE",
-      "what": "The details popover is opened on the POPOVER slot, so it is closed with popover_destroy( ) and addressed with cs_view-popover. popup_destroy( )/cs_view-popup target a different slot that this app never opens, so the close and the in-popover navigation were silent no-ops."
+      "what": "The popover is opened on the POPOVER slot, so the in-popover navigation addresses cs_view-popover. Like the original it has no close button; UI5 closes it on a press outside."
     }
   ]
 }

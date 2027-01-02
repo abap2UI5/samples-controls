@@ -9,10 +9,13 @@
     "event_t_arg": true,
     "note": "each press composes its toast on the frontend (control_global MESSAGE_TOAST.show with the template `{0} Pressed`, {0} filled by $event.oSource.sId) - roundtrip-free, 1:1 with the sample's MessageToast.show(evt.getSource().getId() + \" Pressed\")"
   },
-  "status": "checked",
-  "checked": {
-    "date": "2026-07-15",
-    "note": "manually verified in a running system - each press toasts the pressed button's client-side control id, read via the event arg $event.oSource.sId, exactly like the original."
+  "evidence": {
+    "live": {
+      "date": "2026-07-15",
+      "scope": "port",
+      "code": "cc176dfe64c8",
+      "note": "manually verified in a running system - each press toasts the pressed button's client-side control id, read via the event arg $event.oSource.sId, exactly like the original."
+    }
   },
   "deviations": [
     {

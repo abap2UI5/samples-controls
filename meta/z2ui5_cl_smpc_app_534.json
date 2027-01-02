@@ -8,11 +8,19 @@
     "frontend_action": true,
     "event_t_arg": true
   },
-  "status": "checked",
-  "checked": {"date": "2026-11-15", "note": "verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note"},
+  "evidence": {
+    "live": {
+      "date": "2026-11-15",
+      "scope": "collective",
+      "code": "0ac15f67f6f0"
+    }
+  },
   "deviations": [
     {
       "type": "IMPROVISED",
+      "target": [
+        "view:XMLView"
+      ],
       "what": "The sample is THREE views: a container view whose Page content holds two mvc:XMLViews (view.Linear and view.Branching), each with its own controller. abap2UI5 has no named XMLViews to instantiate, so both wizards are inlined directly into the Page's content, each keeping the visible expression its mvc:XMLView carries ({= ${/selectedShowCase} === 'linear'} / '=== branching'). structural-diff reports mvc:XMLView as missing; every control inside the two views is present. The Branching controller's _findParentView walk exists only to reach across that view boundary and has nothing to do here."
     },
     {

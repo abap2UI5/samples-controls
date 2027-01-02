@@ -1,6 +1,6 @@
-" @keywords notificationlistitem notification list item sap.m variants buttons avatars vbox notificationlist flexitemdata button
+" @keywords notificationlistitem notification list item sap.m variants buttons avatars vbox messagestrip notificationlist flexitemdata
 " @summary A list item suitable for showing notifications to the user.
-" @origin sap.m.sample.NotificationListItem - https://sdk.openui5.org/entity/sap.m.NotificationListItem/sample/sap.m.sample.NotificationListItem (status: checked - verified in a running system)
+" @origin sap.m.sample.NotificationListItem - https://sdk.openui5.org/entity/sap.m.NotificationListItem/sample/sap.m.sample.NotificationListItem (evidence: live 2026-11-15 - part of a collective run; code changed since)
 CLASS z2ui5_cl_smpc_app_076 DEFINITION PUBLIC.
 
   PUBLIC SECTION.
@@ -39,6 +39,16 @@ CLASS z2ui5_cl_smpc_app_076 IMPLEMENTATION.
 
         )->ele( `VBox`
             )->a( n = `class` v = `sapUiSmallMargin`
+
+            )->tag( `MessageStrip`
+                )->a( n = `enableFormattedText` v = `true`
+                )->a( n = `text`                v = `Deprecated as of version 1.153. Use the UI5 Web Components' notifications instead, which are UXC-compliant and can be integrated using ui5-tooling-modules. ` &&
+                                                    `See <a href="https://ui5.sap.com/#/topic/1c80793df5bb424091954697fc0b2828" target="_blank">Using Web Components</a> and the ` &&
+                                                    `<a href="https://github.com/SAP-samples/uxc-integration" target="_blank">UXC integration sample</a>.`
+                )->a( n = `type`                v = `Warning`
+                )->a( n = `showIcon`            v = `true`
+                )->a( n = `class`               v = `sapUiSmallMarginBottom`
+
             )->ele( `NotificationList`
                 " id added: oList.removeItem( oItem ) needs a target for the wire
                 )->a( n = `id` v = `notificationList`

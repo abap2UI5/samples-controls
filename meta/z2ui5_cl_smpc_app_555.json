@@ -8,15 +8,37 @@
     "frontend_action": true,
     "event_t_arg": true
   },
-  "status": "checked",
-  "checked": {"date": "2026-11-15", "note": "verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note"},
+  "evidence": {
+    "live": {
+      "date": "2026-11-15",
+      "scope": "collective",
+      "code": "13faf386e31e"
+    }
+  },
   "deviations": [
     {
       "type": "POST_171",
+      "since": "1.149",
+      "target": [
+        "api:sap.m.SinglePlanningCalendar.nonWorkingPeriods",
+        "api:sap.ui.unified.RecurrenceRule",
+        "api:sap.ui.unified.RecurringCalendarAppointment",
+        "api:sap.ui.unified.RecurringNonWorkingPeriod",
+        "api:sap.ui.unified.TimeRange",
+        "view:RecurrenceRule.days"
+      ],
       "what": "The whole recurrence stack is newer than the 1.71 floor: sap.m.SinglePlanningCalendar nonWorkingPeriods @since 1.128 (property and aggregation), sap.ui.unified.RecurringNonWorkingPeriod @since 1.127.0, sap.ui.unified.TimeRange @since 1.127, sap.ui.unified.RecurringCalendarAppointment @since 1.149 and sap.ui.unified.RecurrenceRule @since 1.149. Recurring appointments ARE the sample, so all of them are kept and the port is filed under src/02."
     },
     {
       "type": "NOTE",
+      "target": [
+        "view:RecurringCalendarAppointment.endDate",
+        "view:RecurringCalendarAppointment.recurrenceEndDate",
+        "view:RecurringCalendarAppointment.startDate",
+        "view:RecurringNonWorkingPeriod.recurrenceEndDate",
+        "view:TimeRange.end",
+        "view:TimeRange.start"
+      ],
       "what": "The calendar date properties (the SinglePlanningCalendar startDate, every appointment startDate / endDate and the recurrenceEndDate and the non-working period's date) are typed \"object\" and demand a real JS Date. The model keeps ISO strings and Formatter.DateCreateObject from the curated module converts them at the point of use, the same idiom app 108 uses (needs UI5 >= 1.74). The TimeRange start / end stay plain strings, which is what its valueFormat expects."
     },
     {
@@ -29,10 +51,16 @@
     },
     {
       "type": "NOTE",
+      "target": [
+        "view:RecurringNonWorkingPeriod.recurrencePattern"
+      ],
       "what": "`recurrencePattern` carries `defaultValue: 1` and `setRecurrencePattern` REJECTS anything below it (`throw new Error(\"recurrencePattern must be >= 1\")`, RecurringCalendarAppointment.js:163). onCreateDialogSave writes the property only inside its `if (oData.recurrenceType)` branch, so a NON-recurring new appointment carries no such key at all and the control keeps its default. An ABAP structure always serializes every field, so the port's initial 0 reached the setter through the `{RECURRENCEPATTERN}` binding and terminated the app the first time an appointment was created without a recurrence (found 2026-08-29 on app 548, which builds its new appointment the same way; reproduced standalone on OpenUI5 1.151, where pattern 0 throws while the view is created and pattern 1 renders three appointments). The port therefore seeds the new row with the control's own default, `recurrencepattern = 1`, and the recurrence branch overwrites it as before. The sibling `sap.ui.unified.RecurringNonWorkingPeriod.recurrencePattern` has the identical setter (`RecurringNonWorkingPeriod.js:145`), but no ABAP writes a non-working row - they are only seeded - so that one carries the default in the BINDING instead: the port writes `recurrencePattern=\"{= ${RECURRENCEPATTERN} || 1 }\"` where the original writes `{recurrencePattern}`, which is the `binding value` difference structural-diff reports for it. Measured on OpenUI5 1.151: bound 0 throws, the expression renders 0 as the control's 1 and leaves a real 2 alone, and an EMPTY non-working table is safe either way because a template with no row behind it keeps the default."
     },
     {
       "type": "IMPROVISED",
+      "target": [
+        "view:RecurringNonWorkingPeriod.date"
+      ],
       "what": "onCreateAppointment seeds the dialog with the CLIENT's next full hour and the hour after it (UI5Date.getInstance() with minutes zeroed). A backend has no client clock, so the port seeds the SERVER's local date and next full hour instead. Same shape, a different clock - which matters only if the two are in different time zones."
     },
     {

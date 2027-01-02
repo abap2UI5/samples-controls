@@ -1,6 +1,6 @@
 " @keywords headercontainer header container sap.m vertical numericcontent tilecontent
 " @summary The Header Container with a vertical layout and with divider lines.
-" @origin sap.m.sample.HeaderContainerVM - https://sdk.openui5.org/entity/sap.m.HeaderContainer/sample/sap.m.sample.HeaderContainerVM (status: checked - verified in a running system)
+" @origin sap.m.sample.HeaderContainerVM - https://sdk.openui5.org/entity/sap.m.HeaderContainer/sample/sap.m.sample.HeaderContainerVM (evidence: live 2026-11-15 - part of a collective run)
 CLASS z2ui5_cl_smpc_app_157 DEFINITION PUBLIC.
 
   PUBLIC SECTION.

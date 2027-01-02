@@ -1,28 +1,26 @@
 {
-	"_version": "2.0.0",
 	"sap.app": {
 		"id": "sap.uxap.sample.ObjectPageSection",
 		"applicationVersion": {
 			"version": "1.0.0"
 		},
-		"type": "application",
-		"title": "Application 'ObjectPageSection'"
-	},
-	"sap.ui": {
-		"technology": "UI5",
-		"deviceTypes": {
-			"desktop": true,
-			"tablet": true,
-			"phone": true
-		}
+		"title": "Object Page Layout Section sample",
+		"description": "Demonstrates ObjectPageSection rendering: a section with a single subsection inherits its title (title merging), while sections with multiple subsections render each subsection title independently; shows how section title visibility is driven by subsection count.",
+		"tags": {
+			"keywords": ["sap.uxap.ObjectPageSection", "title-merging", "single-subsection", "multi-subsection"]
+		},
+		"complexity": "basic"
 	},
 	"sap.ui5": {
-		"rootView": "sap.uxap.sample.ObjectPageSection.view.ObjectPageSection",
+		"rootView": {
+			"viewName": "sap.uxap.sample.ObjectPageSection.view.ObjectPageSection",
+			"type": "XML",
+			"async": true
+		},
 		"resourceRoots": {
 			"sap.uxap.sample.SharedBlocks": "../SharedBlocks"
 		},
 		"dependencies": {
-			"minUI5Version": "2.0.0",
 			"libs": {
 				"sap.m": {},
 				"sap.ui.core": {},

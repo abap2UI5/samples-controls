@@ -1,4 +1,4 @@
-// the four view types collapse to four sections, and the footer toggle
+// the four view types collapse to four sections; the block and breadcrumb toasts
 import { waitForUi5, ui5All } from '../../scripts/lib-e2e.mjs';
 
 export default async (page, expect) => {
@@ -17,18 +17,18 @@ export default async (page, expect) => {
   await waitForUi5(page, () => ui5All().some((c) => c.getMetadata().getName() === 'sap.m.Button'
     && c.getText() === 'Hello from HTML view'), 'the HTML view button never rendered');
 
-  // the footer starts hidden and the third header action shows it
-  await waitForUi5(page, () => {
-    const opl = ui5All().find((c) => c.getMetadata().getName() === 'sap.uxap.ObjectPageLayout');
-    return opl && opl.getShowFooter() === false;
-  }, 'the footer did not start hidden');
+  // the shared GoalsBlockController handler, reached from a block's button
+  await page.getByRole('button', { name: 'Hello from HTML view', exact: true }).first().click();
+  await expect(page.locator('.sapMMessageToast').last(), 'the block button toast')
+    .toContainText('Button was presed');
+
+  // the breadcrumb handler. The links may sit in the overflow select, so the
+  // press is fired on the control instead of clicked
   await page.evaluate(() => {
     const reg = Object.values(sap.ui.require('sap/ui/core/Element').registry.all());
-    reg.find((c) => c.getMetadata().getName() === 'sap.uxap.ObjectPageHeaderActionButton'
-      && c.getText() === 'Toggle Footer').firePress();
+    reg.find((c) => c.getMetadata().getName() === 'sap.m.Link'
+      && c.getText() === 'Page 2 long link').firePress();
   });
-  await waitForUi5(page, () => {
-    const opl = ui5All().find((c) => c.getMetadata().getName() === 'sap.uxap.ObjectPageLayout');
-    return opl && opl.getShowFooter() === true;
-  }, 'TOGGLE_FOOTER never showed the footer');
+  await expect(page.locator('.sapMMessageToast').last(), 'the breadcrumb toast')
+    .toContainText('Page 2 long link clicked');
 };

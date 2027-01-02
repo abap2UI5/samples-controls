@@ -8,11 +8,25 @@
     "frontend_action": true,
     "event_t_arg": true
   },
-  "status": "checked",
-  "checked": {"date": "2026-11-15", "note": "verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note"},
+  "evidence": {
+    "read": {
+      "date": "2026-08-21",
+      "code": "f9a9cfd238f9"
+    },
+    "live": {
+      "date": "2026-11-15",
+      "scope": "collective",
+      "code": "e423d95447f6"
+    }
+  },
   "deviations": [
     {
       "type": "IMPROVISED",
+      "target": [
+        "view:NavigationListGroup",
+        "view:NavigationListItem",
+        "view:ObjectStatus"
+      ],
       "what": "The control-returning item factory is resolved server-side. The original binds the main list as items=\"{path: '/navigation', factory: '.navigationItemFactory'}\" - a JS factory that returns a NavigationListGroup for a type=group row and a NavigationListItem otherwise; abap2UI5 cannot ship a frontend factory function. The port declares the /navigation top level statically (its shape is fixed in the mock: one plain Home item, then the two groups) and keeps everything below model-bound: each tnt:NavigationListGroup binds its items table ({/T_GROUP1} / {/T_GROUP2}) with the factory's _createNavigationItem as a bound tnt:NavigationListItem template (nested {ITEMS} sub-template and sap.m.ObjectStatus tag with the original's visible=\"{= !!${TAGTEXT} }\" expression, both levels). So the port view carries extra controls the original view built at runtime - NavigationListGroup (2), NavigationListItem (Home plus the two-level template per group), ObjectStatus tags - and the main NavigationList drops the original's items/factory attribute in favour of the static skeleton. On the data side this means no single mock array corresponds to a port table: the group tables carry rows from NESTED levels of /navigation - t_group1_full's first row is Favorites ITSELF, carrying 'My Accounts' and 'My Orders' in its nested items - those two live at navigation[1].items[0].items[] in data.json. (This sentence described them as t_group1_full's own first two rows until 2026-08-24, which is not the table's shape.) data-fidelity compares a block against the one best-matching FLAT array and picked /fixedNavigation for this one, so those two verbatim rows read as invented data; naming them here is what makes the declaration true rather than merely quiet."
     },
     {
@@ -29,6 +43,10 @@
     },
     {
       "type": "NOTE",
+      "target": [
+        "view:Button",
+        "view:Text"
+      ],
       "what": "onItemSelect does navContainer.to(createId(key)) guarded by getPage(); the port transports ${$parameters>/item}.getKey() and calls the same method through follow_up_action( control_by_id, navContainer, to, <key> ) guarded by the four page ids (home, myAccounts, myOrders, CustomerManagement) - the NavContainer has no bindable current-page property (app 302 precedent). onItemPress reads the pressed item's key from ${$source>/key} (the factory wires press on every created item, the port wires it on the Home item, both group templates, the nested sub-item template and the fixed template); only the quickCreate key acts, opening the controller-built Create Item Dialog 1:1 via popup_display (type Message, a content Text and two Button controls - the Emphasized Create and the Cancel - both just close, so the port view carries that extra Dialog/Text/Button set)."
     },
     {
@@ -37,10 +55,27 @@
     },
     {
       "type": "POST_171",
+      "since": "1.151",
+      "target": [
+        "api:sap.tnt.NavigationList.highlightedText",
+        "api:sap.tnt.NavigationListGroup.visible",
+        "api:sap.tnt.SideNavigation.filterSection",
+        "api:sap.tnt.SideNavigationSearchField"
+      ],
       "what": "The sample's core feature is newer than the 1.71 floor and is kept 1:1: sap.tnt.SideNavigationSearchField (control @since 1.151), the SideNavigation.filterSection aggregation that hosts it (@since 1.151), NavigationList.highlightedText (@since 1.151), the NavigationList.announceSearchMatchCount control method (@since 1.151, invoked via follow_up_action - a method is invisible to the property gate, declared by policy) and the SearchField ariaControls association (@since 1.150). The app needs UI5 >= 1.151; the repo's @openui5 runtime pin was raised from 1.150.0 to 1.151.0 with this port so the render and e2e gates exercise it."
     },
     {
       "type": "POST_171",
+      "since": "1.149",
+      "target": [
+        "api:sap.tnt.NavigationListGroup",
+        "api:sap.tnt.NavigationListItem.ariaHasPopup",
+        "api:sap.tnt.NavigationListItem.design",
+        "api:sap.tnt.NavigationListItem.press",
+        "api:sap.tnt.NavigationListItem.selectable",
+        "api:sap.tnt.NavigationListItem.tag",
+        "view:Dialog"
+      ],
       "what": "Kept 1:1 but newer than UI5 1.71 in the navigation tree: sap.tnt.NavigationListGroup (control @since 1.121, the two group rows); NavigationListItem.selectable (@since 1.116); the tag aggregation (@since 1.149) with its sap.m.ObjectStatus and the IndicationColor enum values Indication15/16/17/18/20 (@since 1.120); design and ariaHasPopup (@since 1.133.0, incl. the design=Action / ariaHasPopup=Dialog values on the Quick Create row); and the press EVENT (@since 1.133), wired 1:1 on all six item templates - it is not declared on NavigationListItem at all any more, it lives on the new base class NavigationListItemBase, which is the relocated-member shape no gate can see. That last one was named only inside NOTEs until 2026-08-24, and a NOTE describing what a member DOES is not a declaration that it is too new - the sibling tnt ports 300 and 301 closed the same gap on 2026-08-23 and this port was missed. expanded also lives on that base class and reads as @since 1.121, predating 1.71 on NavigationListItem itself, declared per the relocated-member note. hasExpander is NOT in that group: it carries no @since tag at all on NavigationListItemBase, so it reads as base version - naming it here was an over-declaration (harmless, since the port's floor is already set by the members above, but wrong about the source)."
     },
     {

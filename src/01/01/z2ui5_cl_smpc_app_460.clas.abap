@@ -1,6 +1,6 @@
 " @keywords input sap.m inputsuggestionscustomfilter verticallayout label item
 " @summary The default filtering for the suggestionItems aggregation uses a 'begins with' style operator. You can override this with your own custom filter function using the Input control's setFilterFunction method.
-" @origin sap.m.sample.InputSuggestionsCustomFilter - https://sdk.openui5.org/entity/sap.m.Input/sample/sap.m.sample.InputSuggestionsCustomFilter (status: checked - verified in a running system)
+" @origin sap.m.sample.InputSuggestionsCustomFilter - https://sdk.openui5.org/entity/sap.m.Input/sample/sap.m.sample.InputSuggestionsCustomFilter (evidence: live 2026-11-15 - part of a collective run)
 CLASS z2ui5_cl_smpc_app_460 DEFINITION PUBLIC.
 
   PUBLIC SECTION.

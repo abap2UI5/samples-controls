@@ -1,6 +1,6 @@
 " @keywords tree sap.m treeexpandto text toolbarspacer select item button standardtreeitem
 " @summary This example shows the initial expand state and how to collapse all nodes.
-" @origin sap.m.sample.TreeExpandTo - https://sdk.openui5.org/entity/sap.m.Tree/sample/sap.m.sample.TreeExpandTo (status: checked - verified in a running system)
+" @origin sap.m.sample.TreeExpandTo - https://sdk.openui5.org/entity/sap.m.Tree/sample/sap.m.sample.TreeExpandTo (evidence: live 2026-11-15 - part of a collective run)
 CLASS z2ui5_cl_smpc_app_602 DEFINITION PUBLIC.
 
   PUBLIC SECTION.

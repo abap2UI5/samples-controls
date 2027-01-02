@@ -8,14 +8,20 @@
     "frontend_action": true,
     "event_t_arg": true
   },
-  "status": "checked",
-  "checked": {
-    "date": "2026-08-02",
-    "note": "verified in a running system - human live check 2026-08-02 (maintainer): app started and exercised, no findings."
+  "evidence": {
+    "live": {
+      "date": "2026-08-02",
+      "scope": "port",
+      "code": "422ba6f9076c",
+      "note": "verified in a running system - human live check 2026-08-02 (maintainer): app started and exercised, no findings."
+    }
   },
   "deviations": [
     {
       "type": "NOTE",
+      "target": [
+        "view:HTML"
+      ],
       "what": "the sample's style.css (one rule: .tileLayout floats left) is injected through an extra core:HTML style leaf (app 122/124/270 precedent) - one control the archived Page.view.xml does not have (core:HTML 0 -> 1). The literal braces of the CSS rule are escaped in the ABAP literal because the XMLView parser reads an unescaped brace in an attribute value as a binding."
     },
     {

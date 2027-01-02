@@ -8,12 +8,21 @@
     "frontend_action": true,
     "event_t_arg": true
   },
-  "status": "checked",
-  "checked": {"date": "2026-11-15", "note": "verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note"},
+  "evidence": {
+    "read": {
+      "date": "2027-01-02",
+      "code": "f7060aeeac96"
+    },
+    "live": {
+      "date": "2026-11-15",
+      "scope": "collective",
+      "code": "18bc05e9ee6b"
+    }
+  },
   "deviations": [
     {
       "type": "NOTE",
-      "what": "Every filter of this sample is applied in ABAP and the Table binds the RESULT, so the controller's Filter objects and its binding.filter( ) calls become one server-side selection - the thin-frontend move. The global SearchField filter (Name OR Category contains the query), the availability toggle and the price band are ANDed with them. (_filter( ) itself combines only the global and the price filter, both Application-type; the availability toggle goes through the COLUMN's filter( 'X' ) and the binding ANDs it as a Control filter. Same net result, different mechanism), and clearAllFilters resets all three. The Table's filter event carries the pressed column's filterProperty and the entered value (${$parameters>/column}.getFilterProperty() and ${$parameters>/value}) and vetoes the built-in filter for the PRICE COLUMN ONLY, through s_ctrl-prevent_default_expr - which is what the original does by returning from filterPrice before oEvent.preventDefault( ) for every other column. Until 2026-08-21 this was the boolean check_prevent_default, and that is baked per WIRE rather than per firing: it vetoed all five columns while the backend implemented only the price rule, so Name, Category, Available and Quantity filtered nothing at all and the enableCellFilter feature was inert everywhere but on Price. The four now keep the table's own client-side filtering, including Category's defaultFilterOperator StartsWith and Available's EQ, which is the behaviour the original has and no gate can see. Worked precedent for the conditional form: app 247's columnResize. The price column keeps its special rule - a +/- 20 BAND around the entered value rather than an exact match, which is the point of the original's filterPrice."
+      "what": "Every filter of this sample is applied in ABAP and the Table binds the RESULT, so the controller's Filter objects and its binding.filter( ) calls become one server-side selection - the thin-frontend move. The global SearchField filter (Name OR Category contains the query), the availability toggle and the price band are ANDed with them. (_filter( ) itself combines only the global and the price filter, both Application-type; the availability toggle goes through the COLUMN's filter( 'X' ) and the binding ANDs it as a Control filter. Same net result, different mechanism), and clearAllFilters resets all three. Its loop over oTable.filter( column, null ), which drops the client-side column filters, becomes one control_by_id filter call per column; the Name, Category and Quantity columns carry an added id for that. The Table's filter event carries the pressed column's filterProperty and the entered value (${$parameters>/column}.getFilterProperty() and ${$parameters>/value}) and vetoes the built-in filter for the PRICE COLUMN ONLY, through s_ctrl-prevent_default_expr - which is what the original does by returning from filterPrice before oEvent.preventDefault( ) for every other column. Until 2026-08-21 this was the boolean check_prevent_default, and that is baked per WIRE rather than per firing: it vetoed all five columns while the backend implemented only the price rule, so Name, Category, Available and Quantity filtered nothing at all and the enableCellFilter feature was inert everywhere but on Price. The four now keep the table's own client-side filtering, including Category's defaultFilterOperator StartsWith and Available's EQ, which is the behaviour the original has and no gate can see. Worked precedent for the conditional form: app 247's columnResize. The price column keeps its special rule - a +/- 20 BAND around the entered value rather than an exact match, which is the point of the original's filterPrice."
     },
     {
       "type": "NOTE",

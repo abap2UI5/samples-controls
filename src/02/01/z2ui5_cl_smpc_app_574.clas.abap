@@ -1,6 +1,6 @@
 " @keywords table sap.m tablemultiselectmode overflowtoolbar title toolbarspacer searchfield label switch combobox item button
 " @summary This example demonstrates the different multi-selection modes if the table is configured with MultiToggle mode and the sap.m.table.Title control.
-" @origin sap.m.sample.TableMultiSelectMode - https://sdk.openui5.org/entity/sap.m.Table/sample/sap.m.sample.TableMultiSelectMode (status: checked - verified in a running system)
+" @origin sap.m.sample.TableMultiSelectMode - https://sdk.openui5.org/entity/sap.m.Table/sample/sap.m.sample.TableMultiSelectMode (evidence: live 2026-11-15 - part of a collective run; code changed since)
 CLASS z2ui5_cl_smpc_app_574 DEFINITION PUBLIC.
 
   PUBLIC SECTION.
@@ -33,8 +33,10 @@ CLASS z2ui5_cl_smpc_app_574 DEFINITION PUBLIC.
     DATA client      TYPE REF TO z2ui5_if_client.
     DATA t_products  TYPE ty_t_product.
     DATA new_counter TYPE i.
+    DATA query       TYPE string.
 
     METHODS view_display.
+    METHODS rows_filter.
     METHODS counts_refresh.
     METHODS on_event.
     METHODS model_init.
@@ -82,8 +84,8 @@ CLASS z2ui5_cl_smpc_app_574 IMPLEMENTATION.
             " onItemActionPress deletes the row the action was fired on; the event
             " ships the list item, so its ProductId travels with it
             )->a( n = `itemActionPress`    v = client->_event( val = `ITEM_ACTION` arg = `${$parameters>/listItem}.getBindingContext().getProperty('PRODUCTID')` )
-            " onSelectionChange of the ComboBox calls setMultiSelectionMode - see
-            " the sidecar; the real property is multiSelectMode and it is bindable
+            " onSelectionChange of the ComboBox calls setMultiSelectMode with the
+            " selected key; the property is bindable, so both share one field
             )->a( n = `multiSelectMode`    v = client->_bind( select_mode )
 
             )->ele( `headerToolbar`
@@ -196,6 +198,32 @@ CLASS z2ui5_cl_smpc_app_574 IMPLEMENTATION.
   ENDMETHOD.
 
 
+  METHOD rows_filter.
+
+    FIELD-SYMBOLS <product> TYPE ty_s_product.
+
+    " the filter set on the original's items binding: it stays in force until
+    " the next search, and the table remembers which rows were selected
+    LOOP AT t_rows INTO DATA(row).
+      UNASSIGN <product>.
+      ASSIGN t_products[ productid = row-productid ] TO <product>.
+      IF <product> IS ASSIGNED.
+        <product>-selected = row-selected.
+      ENDIF.
+    ENDLOOP.
+
+    t_rows = VALUE #( ).
+    LOOP AT t_products INTO DATA(product).
+      IF query IS INITIAL OR to_upper( product-name ) CS query
+          OR to_upper( product-suppliername ) CS query OR to_upper( product-productid ) CS query.
+        INSERT product INTO TABLE t_rows.
+      ENDIF.
+    ENDLOOP.
+    counts_refresh( ).
+
+  ENDMETHOD.
+
+
   METHOD counts_refresh.
 
     " _updateTotalCount / _updateSelectedCount read the binding and the selection;
@@ -220,19 +248,8 @@ CLASS z2ui5_cl_smpc_app_574 IMPLEMENTATION.
 
       WHEN `SEARCH`.
         " onSearch filters Name, SupplierName and ProductId with an OR filter
-        DATA(query) = to_upper( client->get_event_arg( ) ).
-        IF query IS INITIAL.
-          t_rows = t_products.
-        ELSE.
-          t_rows = VALUE #( ).
-          LOOP AT t_products INTO DATA(product).
-            IF to_upper( product-name ) CS query
-                OR to_upper( product-suppliername ) CS query OR to_upper( product-productid ) CS query.
-              INSERT product INTO TABLE t_rows.
-            ENDIF.
-          ENDLOOP.
-        ENDIF.
-        counts_refresh( ).
+        query = to_upper( client->get_event_arg( ) ).
+        rows_filter( ).
 
       WHEN `ITEM_ACTION`.
         " onItemActionPress deletes the row, clears the selection and toasts
@@ -259,8 +276,7 @@ CLASS z2ui5_cl_smpc_app_574 IMPLEMENTATION.
             height       = |{ 10 + new_counter MOD 50 }|
             dimunit      = `cm` ).
         INSERT new_row INTO TABLE t_products.
-        INSERT new_row INTO TABLE t_rows.
-        counts_refresh( ).
+        rows_filter( ).
         client->message_toast_display( |New product added: { new_row-name }| ).
 
     ENDCASE.

@@ -41,6 +41,13 @@ const GOLDEN = path.join(HERE, 'fixtures', 'golden');
 const SCRIPTS = ['structural-diff.mjs', 'data-fidelity.mjs', 'generate-coverage.mjs', 'lib-universe.mjs',
   'generate-summary.mjs'];
 
+// every script imports scripts/lib/blocking-stdio.mjs, so a fixture that takes
+// one script alone takes that file with it
+function withStdio(root) {
+  fs.mkdirSync(path.join(root, 'scripts', 'lib'), { recursive: true });
+  fs.copyFileSync(path.join(REPO, 'scripts', 'lib', 'blocking-stdio.mjs'), path.join(root, 'scripts', 'lib', 'blocking-stdio.mjs'));
+}
+
 function makeFixtureRoot() {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'demokit-tooling-test-'));
   fs.cpSync(FIXTURE, root, { recursive: true });
@@ -89,25 +96,38 @@ test('structural-diff: declared vs undeclared diffs on the fixture corpus', () =
   }
 });
 
-test('structural-diff: a deviation declares a name only as a whole word, not as a substring', () => {
+test('structural-diff: a deviation declares a difference by its target, never by its prose', () => {
   const root = makeFixtureRoot();
   try {
-    // "ToggleButton" contains "Button" and "subheaderText" contains
-    // "headerText": under substring matching this text declared both of
-    // app_002's diffs without naming either of them
+    // a sentence that names both differences declares neither: the prose is
+    // for a reader (it was a word search until 2027-01, a substring search
+    // before that - "ToggleButton" declared `Button`)
     const metaFile = path.join(root, 'meta', 'z2ui5_cl_smpc_app_002.json');
     const meta = JSON.parse(fs.readFileSync(metaFile, 'utf8'));
-    meta.deviations = [{ type: 'NOTE', what: 'a ToggleButton keeps its subheaderText' }];
+    meta.deviations = [{ type: 'NOTE', what: 'the extra Button, and List.headerText (dropped)' }];
     fs.writeFileSync(metaFile, JSON.stringify(meta, null, 2));
     let r = run(root, 'structural-diff.mjs');
+    assert.match(r.out, /! UNDECLARED\s+attr missing\s+List\.headerText\s+— declare it in a deviation: "target": \["view:List\.headerText"\]/);
+    assert.match(r.out, /! UNDECLARED\s+control extra\s+Button/);
+    // a near-miss target is not the name either
+    meta.deviations = [{ type: 'NOTE', target: ['view:ToggleButton', 'view:List.subheaderText'], what: 'x' }];
+    fs.writeFileSync(metaFile, JSON.stringify(meta, null, 2));
+    r = run(root, 'structural-diff.mjs');
     assert.match(r.out, /! UNDECLARED\s+attr missing\s+List\.headerText/);
     assert.match(r.out, /! UNDECLARED\s+control extra\s+Button/);
-    // naming them as words declares them, punctuation around the name included
-    meta.deviations = [{ type: 'NOTE', what: 'the extra Button, and List.headerText (dropped)' }];
+    assert.match(r.out, /! STALE target "view:ToggleButton"/, 'and a target nothing asks for is reported');
+    // the exact targets declare them
+    meta.deviations = [{ type: 'NOTE', target: ['view:Button', 'view:List.headerText'], what: 'x' }];
     fs.writeFileSync(metaFile, JSON.stringify(meta, null, 2));
     r = run(root, 'structural-diff.mjs');
     assert.match(r.out, /declared\s+attr missing\s+List\.headerText/);
     assert.match(r.out, /declared\s+control extra\s+Button/);
+    assert.doesNotMatch(r.out, /STALE target/);
+    // the control's own target covers an attribute difference on it
+    meta.deviations = [{ type: 'NOTE', target: ['view:Button', 'view:List'], what: 'x' }];
+    fs.writeFileSync(metaFile, JSON.stringify(meta, null, 2));
+    r = run(root, 'structural-diff.mjs');
+    assert.match(r.out, /declared\s+attr missing\s+List\.headerText/);
   } finally {
     fs.rmSync(root, { recursive: true, force: true });
   }
@@ -137,11 +157,11 @@ test('structural-diff: an enum literal is compared per instance, aligned by id',
     // no shared id, no comparison: instances are aligned by id only
     fs.writeFileSync(abapFile, withText('t2', 'Begin'));
     assert.doesNotMatch(run(root, 'structural-diff.mjs').out, /enum value/);
-    // a deviation naming Control.attribute declares it
+    // a deviation targeting Control.attribute declares it
     fs.writeFileSync(abapFile, withText('t1', 'Begin'));
     const metaFile = path.join(root, 'meta', 'z2ui5_cl_smpc_app_001.json');
     const meta = JSON.parse(fs.readFileSync(metaFile, 'utf8'));
-    meta.deviations.push({ type: 'NOTE', what: 'Text.textAlign is Begin on purpose' });
+    meta.deviations.push({ type: 'NOTE', target: ['view:Text.textAlign'], what: 'Text.textAlign is Begin on purpose' });
     fs.writeFileSync(metaFile, JSON.stringify(meta, null, 2));
     r = run(root, 'structural-diff.mjs');
     assert.match(r.out, /declared\s+enum value\s+Text#t1\.textAlign/);
@@ -215,10 +235,12 @@ test('structural-diff: an original id the port lost fails --strict, and --ids pr
     r = run(root, 'structural-diff.mjs', '--strict');
     assert.equal(r.code, 1, 'a lost id fails --strict');
     assert.match(r.out, /1 port\(s\) with lost ids/);
-    // naming the id in a deviation clears it
+    // declaring the id in a deviation clears it
     const metaFile = path.join(root, 'meta', 'z2ui5_cl_smpc_app_001.json');
     const meta = JSON.parse(fs.readFileSync(metaFile, 'utf8'));
-    meta.deviations.push({ type: 'NOTE', what: 'the Text drops its id nameText' });
+    // two findings, two targets: the id itself, and the `id` attribute no
+    // Text in the port carries any more
+    meta.deviations.push({ type: 'NOTE', target: ['view:#nameText', 'view:Text.id'], what: 'the Text drops its id nameText' });
     fs.writeFileSync(metaFile, JSON.stringify(meta, null, 2));
     r = run(root, 'structural-diff.mjs', '--strict');
     assert.doesNotMatch(r.out, /absent from the port/);
@@ -242,29 +264,35 @@ test('data-fidelity: invented value and unknown asset fail, verbatim data passes
   }
 });
 
-test('data-fidelity: a deviation declares a value only as a whole word, not as a substring', () => {
+test('data-fidelity: a deviation declares a field by its target, never by its prose', () => {
   const root = makeFixtureRoot();
   try {
     const metaFile = path.join(root, 'meta', 'z2ui5_cl_smpc_app_002.json');
-    const abapFile = path.join(root, 'src', '01', 'z2ui5_cl_smpc_app_002.clas.abap');
     const meta = JSON.parse(fs.readFileSync(metaFile, 'utf8'));
-    const setDev = (what) => {
-      meta.deviations = [{ type: 'NOTE', what }];
+    const setDev = (dev) => {
+      meta.deviations = [{ type: 'NOTE', ...dev }];
       fs.writeFileSync(metaFile, JSON.stringify(meta, null, 2));
     };
     const finding = /z2ui5_cl_smpc_app_002: table row 2 field `city`/;
-    // a longer word that merely CONTAINS the value does not name it
-    setDev('the Atlantisport fork of the sample');
+    // prose naming the value and the field declares nothing (until 2027-01
+    // the value as a whole word did, and before that any substring: `G`
+    // inside "Gram")
+    setDev({ what: 'row 2 seeds the city Atlantis on purpose - the `city` field' });
     assert.match(run(root, 'data-fidelity.mjs').out, finding);
-    setDev('row 2 seeds the city Atlantis on purpose');
-    assert.doesNotMatch(run(root, 'data-fidelity.mjs').out, finding);
-    // the short-value case the substring match got wrong: a one-letter value
-    // hid inside any prose that contained the letter
-    fs.writeFileSync(abapFile, fs.readFileSync(abapFile, 'utf8').replace('`Atlantis`', '`G`'));
-    setDev('weights are kept in Gram, as the original does');
-    assert.match(run(root, 'data-fidelity.mjs').out, finding);
-    setDev('row 2 seeds the city code G (see above)');
-    assert.doesNotMatch(run(root, 'data-fidelity.mjs').out, finding);
+    // the target does
+    setDev({ target: ['data:city'], what: 'row 2 seeds another city on purpose' });
+    let r = run(root, 'data-fidelity.mjs');
+    assert.doesNotMatch(r.out, finding);
+    // the same for an asset the archive does not hold
+    assert.match(r.out, /asset `wrong-HT-9999\.jpg` appears nowhere/);
+    setDev({ target: ['data:city', 'asset:wrong-HT-9999.jpg'], what: 'x' });
+    r = run(root, 'data-fidelity.mjs');
+    assert.doesNotMatch(r.out, /wrong-HT-9999/);
+    // and a target nothing needs is an error of its own
+    setDev({ target: ['data:city', 'data:name', 'asset:nothing.png'], what: 'x' });
+    r = run(root, 'data-fidelity.mjs');
+    assert.match(r.out, /declares "data:name" but no seeded value in that field differs/);
+    assert.match(r.out, /declares "asset:nothing\.png" but the port has no such asset/);
   } finally {
     fs.rmSync(root, { recursive: true, force: true });
   }
@@ -765,8 +793,7 @@ function makeMetaRoot(scripts = []) {
     file: 'src/01/01/z2ui5_cl_smpc_app_001.clas.abap',
     batch: 'b01',
     audit: { frontend_action: false, event_t_arg: false },
-    status: 'generated',
-    checked: null,
+    evidence: {},
     deviations: [{ type: 'NOTE', what: 'the fixture port declares nothing interesting' }],
   });
 
@@ -920,25 +947,51 @@ test('validate-meta: the audit flags are derived from the class, not believed', 
   }
 });
 
-test('validate-meta: `checked` is required, as null while the port is not live-verified', () => {
+test('validate-meta: `evidence` is required and shaped, the retired ladder keys are refused', () => {
   const { root, sidecar } = makeMetaRoot(['validate-meta.mjs']);
   try {
     const meta = JSON.parse(fs.readFileSync(sidecar, 'utf8'));
-    delete meta.checked;
-    writeJson(sidecar, meta);
-    const missing = runIn(root, 'validate-meta.mjs');
-    assert.equal(missing.code, 1, 'an absent `checked` must fail');
-    assert.match(missing.out, /missing field "checked" — write `"checked": null`/);
+    const check = (m) => { writeJson(sidecar, m); return runIn(root, 'validate-meta.mjs'); };
 
-    meta.checked = null;
-    writeJson(sidecar, meta);
-    assert.equal(runIn(root, 'validate-meta.mjs').code, 0, 'an explicit null is the documented shape');
+    const { evidence, ...without } = meta;
+    const missing = check(without);
+    assert.equal(missing.code, 1, 'an absent `evidence` must fail');
+    assert.match(missing.out, /missing field "evidence" — write `"evidence": \{\}`/);
+    assert.equal(check(meta).code, 0, 'an empty object is the documented shape');
 
-    meta.status = 'checked';
+    const old = check({ ...meta, status: 'checked', checked: { date: '2026-07-20', note: 'x' } });
+    assert.equal(old.code, 1);
+    assert.match(old.out, /"status" is retired/);
+    assert.match(old.out, /"checked" is retired/);
+
+    // a date and the code it was taken on, and for a live check its scope
+    let r = check({ ...meta, evidence: { live: { date: '2026-07-20', code: 'abcdefabcdef' } } });
+    assert.match(r.out, /evidence\.live\.scope must be one of port, collective/);
+    r = check({ ...meta, evidence: { read: { date: 'yesterday', code: 'nope' } } });
+    assert.match(r.out, /evidence\.read\.date must be a calendar day, YYYY-MM-DD/);
+    assert.match(r.out, /evidence\.read\.code must be the 12-hex code hash/);
+    r = check({ ...meta, evidence: { seen: { date: '2026-07-20', code: 'abcdefabcdef' } } });
+    assert.match(r.out, /unknown evidence "seen"/);
+
+    // evidence on code the class no longer is: reported, not an error
+    r = check({ ...meta, evidence: { live: { date: '2026-07-20', scope: 'port', code: 'abcdefabcdef' } } });
+    assert.equal(r.code, 0, r.out);
+    assert.match(r.out, /evidence - 1 port\(s\) run live \(1 on code that has changed since\)/);
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test('validate-meta: a hold-out port says so itself, and only a hold-out port does', () => {
+  const { root, sidecar } = makeMetaRoot(['validate-meta.mjs']);
+  try {
+    const meta = JSON.parse(fs.readFileSync(sidecar, 'utf8'));
+    writeJson(sidecar, { ...meta, holdout: true });
+    assert.match(runIn(root, 'validate-meta.mjs').out, /"holdout": true, but "sap\.m\.sample\.FixtureGood" is not in ui5\/holdout\.json/);
+    writeJson(path.join(root, 'ui5', 'holdout.json'), { samples: ['sap.m.sample.FixtureGood'] });
+    assert.equal(runIn(root, 'validate-meta.mjs').code, 0);
     writeJson(sidecar, meta);
-    const promoted = runIn(root, 'validate-meta.mjs');
-    assert.equal(promoted.code, 1, 'status checked with checked:null must fail');
-    assert.match(promoted.out, /requires a checked \{date, note\}/);
+    assert.match(runIn(root, 'validate-meta.mjs').out, /the sidecar must carry "holdout": true/);
   } finally {
     fs.rmSync(root, { recursive: true, force: true });
   }
@@ -1005,7 +1058,7 @@ test('validate-meta: interaction coverage is reported over the PORT set, split b
     // reached 0
     const bare = runIn(root, 'validate-meta.mjs');
     assert.equal(bare.code, 0);
-    assert.match(bare.out, /1 of 1 port\(s\) \(100%\) have no meta\/interactions\/<class>\.mjs — 1\/1 generated · 0\/0 reviewed · 0\/0 checked/);
+    assert.match(bare.out, /1 of 1 port\(s\) \(100%\) have no meta\/interactions\/<class>\.mjs — 1\/1 no evidence/);
 
     fs.mkdirSync(path.join(root, 'meta', 'interactions'), { recursive: true });
     fs.writeFileSync(path.join(root, 'meta', 'interactions', `${cls}.mjs`),
@@ -1055,6 +1108,7 @@ function makePinRoot() {
   fs.mkdirSync(path.join(root, 'meta'), { recursive: true });
   fs.mkdirSync(path.join(root, 'scripts'), { recursive: true });
   fs.copyFileSync(path.join(REPO, 'scripts', 'check-pins.mjs'), path.join(root, 'scripts', 'check-pins.mjs'));
+  withStdio(root);
   return { root, pin };
 }
 
@@ -1293,7 +1347,7 @@ test('generate-status: the state block counts every escape hatch, not two of the
     // the one missing: property_gate names the finding TYPES it suppresses
     assert.match(out, /\| Declared gate skips \| 0 structural-diff · 1 render-smoke · 0 data-fidelity · 1 property-gate \(each re-verified per run/);
     assert.match(out, /\| Ports \| \*\*1\*\* sidecars/);
-    assert.match(out, /\| Status ladder \| 1 `generated` · 0 `reviewed` · 0 `checked`/);
+    assert.match(out, /\| Evidence \| \*\*0\*\* run live — 0 per port, 0 as part of a collective run · \*\*0\*\* read against the original · 1 with none/);
     assert.ok(out.startsWith('# fixture\n'), 'only the marked block is rewritten');
     assert.ok(out.trimEnd().endsWith('tail'), 'the hand-maintained backlog below survives');
   } finally {
@@ -1322,7 +1376,7 @@ test('generate-catalogue: --check is a real gate, and the entry carries the join
 
     // the drift the gate exists for: a sidecar changes and nobody regenerates
     const meta = JSON.parse(fs.readFileSync(path.join(root, 'meta', `${cls}.json`), 'utf8'));
-    meta.status = 'reviewed';
+    meta.evidence = { read: { date: '2026-08-01', code: 'abcdefabcdef' } };
     writeJson(path.join(root, 'meta', `${cls}.json`), meta);
     const stale = runIn(root, 'generate-catalogue.mjs', '--check');
     assert.equal(stale.code, 1, 'a stale catalogue must fail');
@@ -1543,7 +1597,7 @@ test('pattern-lint: statement budget, chain repetition, TYPES layout, Hungarian 
  * directions, and scripts/lib/ns-prefixes.mjs - the rule's copy of it - is
  * held to the table in AGENTS.md, so the two can only change together.
  */
-test('pattern-lint: xmlns-prefix holds the canonical prefix table both ways, and the map matches AGENTS.md', async () => {
+test('pattern-lint: xmlns-prefix holds the canonical prefix table both ways, and the map matches docs/conventions.md', async () => {
   const { root } = makeMetaRoot(['pattern-lint.mjs']);
   const at = path.join(root, 'src', '01', '01', 'z2ui5_cl_smpc_app_001.clas.abap');
   const base = fs.readFileSync(at, 'utf8');
@@ -1570,14 +1624,15 @@ test('pattern-lint: xmlns-prefix holds the canonical prefix table both ways, and
     fs.rmSync(root, { recursive: true, force: true });
   }
 
-  // the rule's map IS the AGENTS §8 table, row for row
+  // the rule's map IS the §8 table, row for row - the table is in
+  // docs/conventions.md, the long form of AGENTS §8, since 2027-01-01
   const { CANONICAL_PREFIX } = await import('../lib/ns-prefixes.mjs');
-  const agents = fs.readFileSync(path.join(REPO, 'AGENTS.md'), 'utf8');
+  const agents = fs.readFileSync(path.join(REPO, 'docs', 'conventions.md'), 'utf8');
   const start = agents.indexOf('One canonical prefix per XML namespace');
   const table = agents.slice(start, agents.indexOf('Majority spelling won each row', start));
   const rows = {};
   for (const m of table.matchAll(/\| `([\w.]+)`(?: \(when not the default\))? \| `(\w+)` \|/g)) rows[m[1]] = m[2];
-  assert.deepEqual(rows, { ...CANONICAL_PREFIX }, 'scripts/lib/ns-prefixes.mjs and the AGENTS.md §8 table must list the same rows');
+  assert.deepEqual(rows, { ...CANONICAL_PREFIX }, 'scripts/lib/ns-prefixes.mjs and the table in docs/conventions.md (AGENTS §8) must list the same rows');
 });
 
 /*
@@ -1817,7 +1872,7 @@ test('generate-status: the hold-out row counts reserved, spent and recorded prob
     let r = runIn(root, 'generate-status.mjs');
     assert.equal(r.code, 0, `${r.out}${r.errout}`);
     let out = fs.readFileSync(path.join(root, 'STATUS.md'), 'utf8');
-    assert.match(out, /\| Hold-out set \(generator KPI\) \| \*\*0\*\* reserved samples in `ui5\/holdout.json` · \*\*0\*\* spent · results: no probe section in docs\/history.md yet/);
+    assert.match(out, /\| Hold-out set \(generator KPI\) \| \*\*0\*\* samples in `ui5\/holdout.json` · \*\*0\*\* ported · no scored probe in docs\/probes\/ yet .* · no probe section in docs\/history.md \|/);
 
     writeJson(path.join(root, 'ui5', 'holdout.json'), { samples: ['sap.m.sample.FixtureGood', 'sap.m.sample.NeverPorted'] });
     fs.mkdirSync(path.join(root, 'docs'), { recursive: true });
@@ -1826,12 +1881,22 @@ test('generate-status: the hold-out row counts reserved, spent and recorded prob
     r = runIn(root, 'generate-status.mjs');
     assert.equal(r.code, 0, `${r.out}${r.errout}`);
     out = fs.readFileSync(path.join(root, 'STATUS.md'), 'utf8');
-    assert.match(out, /\*\*2\*\* reserved samples/);
-    assert.match(out, /\*\*1\*\* spent as measurements \(now ordinary ports: 001\)/, 'a ported hold-out is spent');
-    assert.match(out, /1 probe section\(s\) in \[docs\/history.md\]\(docs\/history.md\): "Hold-out probe #1 \(2026-01-01\) — fixture baseline"/);
-    assert.ok(!/promoted to `checked`/.test(out), 'the fixture port is generated, so no warning');
+    assert.match(out, /\*\*2\*\* samples in `ui5\/holdout.json`/);
+    assert.match(out, /\*\*1\*\* ported \(001\)/, 'a ported hold-out is counted');
+    assert.match(out, /1 earlier probe section\(s\) in \[docs\/history.md\]\(docs\/history.md\): "Hold-out probe #1 \(2026-01-01\) — fixture baseline"/);
+    assert.match(out, /\*\*1 without `holdout: true`\*\* \(z2ui5_cl_smpc_app_001\)/, 'a spent hold-out whose sidecar does not say so is named');
 
-    // regenerating is a no-op: the block is a function of meta/, holdout.json and the journal
+    // a scored probe is a file, and the row prints its number
+    writeJson(path.join(root, 'docs', 'probes', '2027-01-02.json'), {
+      date: '2027-01-02', commit: '0123456789abcdef', model: 'fixture-model',
+      totals: { samples: 2, generated: 2, first_try_green: 1 },
+    });
+    r = runIn(root, 'generate-status.mjs');
+    assert.equal(r.code, 0, `${r.out}${r.errout}`);
+    out = fs.readFileSync(path.join(root, 'STATUS.md'), 'utf8');
+    assert.match(out, /1 scored probe\(s\) in \[docs\/probes\/\]\(docs\/probes\) — latest \[2027-01-02\]\(docs\/probes\/2027-01-02\.json\): \*\*1 of 2\*\* generated ports green on the first try, fixture-model, commit `01234567`/);
+
+    // regenerating is a no-op: the block is a function of meta/, holdout.json, docs/probes/ and the journal
     const before = out;
     // the exit code first: a run that crashes before writing leaves the file
     // as it was, and the equality below would pass on it
@@ -1992,7 +2057,7 @@ test('e2e-smoke and validate-meta read the demo apps from ui5/demoapps.json', as
     fs.symlinkSync(path.join(REPO, 'node_modules'), path.join(root, 'node_modules'), 'dir');
     fs.writeFileSync(path.join(root, 'ui5', 'demoapps.json'), JSON.stringify({
       apps: { fixtureApp: { name: 'Fixture App' } },
-      ports: { z2ui5_cl_smpc_demo_777: { app: 'fixtureApp', status: 'generated' } },
+      ports: { z2ui5_cl_smpc_demo_777: { app: 'fixtureApp', evidence: {} } },
     }));
     const listed = run(root, 'e2e-smoke.mjs', '--list-demo-apps');
     assert.equal(listed.code, 0, listed.out);
@@ -2331,4 +2396,108 @@ test('json-to-abap: rowsToAbapValue splits a long table into VALUE #( BASE ) sta
   assert.deepEqual(ids, rows.map((r) => r.Id));
   // a short table stays one statement
   assert.equal(rowsToAbapValue(rows.slice(0, 2), undefined, { var: 't_rows' }).match(/VALUE #\(/g).length, 1);
+});
+
+/* ------------------------------------------------------------ build-core */
+
+/* The `core` branch is src/01 and an overview of src/01. Run over the real
+ * repository: the fixture has no overview app to generate, and what matters
+ * is exactly that the real tree stays a clean cut. */
+test('build-core: the tree is src/01 plus an overview that lists exactly those ports', () => {
+  const out = fs.mkdtempSync(path.join(os.tmpdir(), 'core-'));
+  try {
+    const r = spawnSync('node', [path.join(REPO, 'scripts', 'build-core.mjs'), '--out', out], { encoding: 'utf8' });
+    assert.equal(r.status, 0, `${r.stdout}${r.stderr}`);
+
+    assert.deepEqual(fs.readdirSync(out).sort(), ['.abapgit.xml', 'LICENSE', 'README.md', 'src']);
+    assert.deepEqual(fs.readdirSync(path.join(out, 'src')).sort(),
+      ['01', 'package.devc.xml', 'z2ui5_cl_smpc_app_000.clas.abap', 'z2ui5_cl_smpc_app_000.clas.xml']);
+
+    const inCore = fs.readdirSync(path.join(REPO, 'meta'))
+      .filter((f) => /^z2ui5_cl_smpc_app_\d+\.json$/.test(f))
+      .map((f) => JSON.parse(fs.readFileSync(path.join(REPO, 'meta', f), 'utf8')))
+      .filter((m) => m.file.startsWith('src/01/'));
+    assert.match(r.stdout, new RegExp(`z2ui5_cl_smpc_app_000: ${inCore.length} apps across \\d+ controls, 0 demo apps`));
+    for (const m of inCore) assert.ok(fs.existsSync(path.join(out, m.file)), `${m.file} is on the branch`);
+
+    // a second run into the same folder must not silently merge two states
+    const again = spawnSync('node', [path.join(REPO, 'scripts', 'build-core.mjs'), '--out', out], { encoding: 'utf8' });
+    assert.equal(again.status, 2);
+    assert.match(again.stderr, /is not empty/);
+  } finally {
+    fs.rmSync(out, { recursive: true, force: true });
+  }
+});
+
+/* ----------------------------------------------------------- check-agents */
+
+test('check-agents: the budget, the dated-paragraph pin, dead pointers and lost sections all fail', () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'agents-'));
+  try {
+    fs.mkdirSync(path.join(root, 'scripts'), { recursive: true });
+    fs.mkdirSync(path.join(root, 'docs'), { recursive: true });
+    fs.copyFileSync(path.join(REPO, 'scripts', 'check-agents.mjs'), path.join(root, 'scripts', 'check-agents.mjs'));
+    withStdio(root);
+    fs.writeFileSync(path.join(root, 'docs', 'reference.md'), '# long form\n');
+    const sections = Array.from({ length: 10 }, (_, i) => `## ${i + 1}. Section\n\nA rule.\n`).join('\n');
+    const shared = '## Metadata: what goes on the class, and what goes beside it\n\nShared.\n\n### In this repository\n\nOurs.\n';
+    const write = (extra = '') => fs.writeFileSync(path.join(root, 'AGENTS.md'), `# AGENTS.md\n\nSee docs/reference.md.\n\n${sections}\n${extra}\n${shared}`);
+    const run = () => spawnSync('node', [path.join(root, 'scripts', 'check-agents.mjs')], { encoding: 'utf8' });
+
+    write();
+    let r = run();
+    assert.equal(r.status, 0, r.stdout);
+    assert.match(r.stdout, /0 dated paragraph\(s\)/);
+
+    write(`${'A sentence of reasoning that belongs in a guide. '.repeat(1000)}\n`);
+    r = run();
+    assert.equal(r.status, 1);
+    assert.match(r.stdout, /over the 45000 budget/);
+
+    write(Array.from({ length: 12 }, (_, i) => `Until 2026-08-${10 + i} this was different.\n`).join('\n'));
+    r = run();
+    assert.equal(r.status, 1);
+    assert.match(r.stdout, /12 paragraphs carry a date/);
+
+    write('Read docs/missing-guide.md first.\n');
+    r = run();
+    assert.equal(r.status, 1);
+    assert.match(r.stdout, /names docs\/missing-guide\.md, which does not exist/);
+
+    fs.writeFileSync(path.join(root, 'AGENTS.md'), '# AGENTS.md\n\n## 1. Only one\n');
+    r = run();
+    assert.equal(r.status, 1);
+    assert.match(r.stdout, /section 6 is gone/);
+    assert.match(r.stdout, /"### In this repository" is gone - the Metadata section is a checked copy/);
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});
+
+// A gate prints its report and exits. Over a pipe that loses everything past
+// what the pipe holds, unless the script made its stdio blocking first.
+test('blocking-stdio: a report followed by process.exit( ) survives a slow pipe', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'stdio-'));
+  try {
+    const lib = path.join(REPO, 'scripts', 'lib', 'blocking-stdio.mjs');
+    fs.writeFileSync(path.join(dir, 'gate.mjs'), `import ${JSON.stringify(lib)};\nfor (let i = 0; i < 4000; i++) console.log(String(i).padStart(99, 'x'));\nconsole.log('verdict');\nprocess.exit(1);\n`);
+    // the reader sleeps first, so the pipe is full long before anything is read
+    const out = path.join(dir, 'out');
+    spawnSync('sh', ['-c', `node ${JSON.stringify(path.join(dir, 'gate.mjs'))} | (sleep 0.5; cat > ${JSON.stringify(out)})`]);
+    const got = fs.readFileSync(out, 'utf8');
+    assert.equal(got.length, 4000 * 100 + 8);
+    assert.ok(got.endsWith('verdict\n'));
+  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+});
+
+test('blocking-stdio: every script of this repository that exits after printing imports it', () => {
+  // the three copies abap2UI5 owns are synced from there and not edited here
+  const shared = new Set(['check-app-rules.mjs', 'check-prose-names.mjs', 'check-catalogue-contract.mjs']);
+  const missing = fs.readdirSync(path.join(REPO, 'scripts'))
+    .filter((f) => f.endsWith('.mjs') && !shared.has(f))
+    .filter((f) => {
+      const src = fs.readFileSync(path.join(REPO, 'scripts', f), 'utf8');
+      return src.includes('process.exit(') && !src.includes("import './lib/blocking-stdio.mjs';");
+    });
+  assert.deepEqual(missing, [], 'add `import \'./lib/blocking-stdio.mjs\';` as the first import');
 });

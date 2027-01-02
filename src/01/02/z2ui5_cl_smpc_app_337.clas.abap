@@ -1,6 +1,6 @@
 " @keywords simpleform simple form sap.ui.layout.form simpleform_column_twogroups234 bar button vbox title label text link
 " @summary Form with two groups in a fullscreen app (with 2 columns in M, 3 columns in L, and 4 columns in XL size).
-" @origin sap.ui.layout.sample.SimpleForm_Column_twoGroups234 - https://sdk.openui5.org/entity/sap.ui.layout.form.SimpleForm/sample/sap.ui.layout.sample.SimpleForm_Column_twoGroups234 (status: checked - verified in a running system)
+" @origin sap.ui.layout.sample.SimpleForm_Column_twoGroups234 - https://sdk.openui5.org/entity/sap.ui.layout.form.SimpleForm/sample/sap.ui.layout.sample.SimpleForm_Column_twoGroups234 (evidence: live 2026-11-15 - part of a collective run)
 CLASS z2ui5_cl_smpc_app_337 DEFINITION PUBLIC.
 
   PUBLIC SECTION.

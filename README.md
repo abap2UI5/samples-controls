@@ -29,7 +29,15 @@ how to express a control in ABAP? Its sample is already here — or on its way.
 #### Try it in 60 seconds
 
 1. Install [abap2UI5](https://github.com/abap2UI5/abap2UI5).
-2. Pull this repository with [abapGit](https://abapgit.org). What arrives:
+2. Pull this repository with [abapGit](https://abapgit.org) — one of two
+   branches:
+   - **`core`** for a quick start: `src/01` only, the ports for OpenUI5
+     ≤ 1.71 that every system renders, and an overview app that lists exactly
+     those. Rebuilt from `main` on every push; standard ABAP.
+   - **`main`** for everything — expect the activation to take a few minutes.
+
+   Both install the same class names, so switch the branch in abapGit rather
+   than installing both. What arrives from `main`:
    **one class per sample or app, in four folders** — `src/01` (the ports for
    OpenUI5 ≤ 1.71, what every system renders), `src/02` (the ports that need
    a UI5 runtime newer than 1.71: they install and activate on any release,
@@ -39,10 +47,9 @@ how to express a control in ABAP? Its sample is already here — or on its way.
    applications, one class each); the live counts are in
    [STATUS.md](STATUS.md). ABAP-wise every
    class is Cloud-ready and runs from NetWeaver 7.02 on, see
-   [Compatibility](#compatibility). There are no per-library branches yet
+   [Compatibility](#compatibility). There are no per-library branches
    (unlike [samples-stack](https://github.com/abap2UI5/samples-stack), which
-   ships one branch per package) — pulling the whole repository is the one
-   way in, so expect the activation to take a few minutes.
+   ships one branch per package) — `core` is the one smaller cut.
 3. Start **`z2ui5_cl_smpc_app_000`** — every sample in one searchable
    table: each row links the original UI5 sample and its ABAP rebuild, and
    one click starts the app right in your system.
@@ -114,17 +121,15 @@ are listed as out of scope; a control newer than UI5 1.71 is ported into
    each batch copies its samples over from the OpenUI5 checkout.
 4. **Report** — regenerate the [coverage](#coverage) tables and the in-system
    overview app. In api.md, `—` marks an in-scope sample not yet ported (the
-   backlog), `⊘` one reserved as hold-out (in scope, unported on purpose) and
-   `✗` an out-of-scope one (deprecated control, or not an app view).
+   backlog) and `✗` an out-of-scope one (deprecated control, or not an app view).
 
 Nothing graduates out of here. Since 2026-08-12 this repository is the home of
-the demo kit rebuilds (AGENTS.md §1) — `checked` is the top rung of the quality
-ladder, not a hand-off. Only three kinds of control sample live in the
+the demo kit rebuilds (AGENTS.md §1) — a port that was run live stays here; it
+is not handed off. Only two kinds of control sample live in the
 hand-maintained [abap2UI5/samples](https://github.com/abap2UI5/samples)
 repository instead: a **1.71-safe variant** of a sample whose port here has to
-declare `POST_171` (that repo is downported to 7.02), a sample in this
-repository's **hold-out set** (`ui5/holdout.json`), and a **free-style control
-demo** with no single demo kit original.
+declare `POST_171` (that repo is downported to 7.02), and a **free-style
+control demo** with no single demo kit original.
 
 The **generation prompt** the porting agent is given — the condensed form of
 the porting recipe — is `scripts/generation-prompt.txt`. It is the single
@@ -155,13 +160,13 @@ repositories lives in the
 | [`AGENTS.md`](AGENTS.md) | The complete generation rulebook (conventions, skeleton, gates) — [`CLAUDE.md`](CLAUDE.md) points here |
 | [`CONTRIBUTING.md`](CONTRIBUTING.md) | How to change a generated repository: what not to hand-edit, and the commands CI runs |
 | [`CAPABILITIES.md`](CAPABILITIES.md) | What abap2UI5 can express — each entry backed by a proving port or a source-verified trace |
-| [`TRAINING.md`](TRAINING.md) | The improvement loop: batches, quality ladder, reference repositories |
+| [`TRAINING.md`](TRAINING.md) | The improvement loop: batches, evidence, the hold-out probe, reference repositories |
 | [`STATUS.md`](STATUS.md) | Generated point-in-time state + the open findings backlog |
 | [`E2E.md`](E2E.md) | How to run and debug the Playwright e2e smoke against the real transpiled backend |
 | [`SAMPLES.md`](SAMPLES.md) | The catalogue: every port with what it shows, grouped by UI5 library — the same page shape as [samples](https://github.com/abap2UI5/samples/blob/main/SAMPLES.md) and [samples-stack](https://github.com/abap2UI5/samples-stack/blob/main/SAMPLES.md) |
-| [`api.md`](api.md) | One row per demo kit sample: ported, backlog, reserved as hold-out, or out of scope |
-| [`meta/`](meta) | One sidecar per port — status, checked, typed deviations |
-| [`ui5/`](ui5) | The archived original demo kit template of every ported sample, plus the scope/universe snapshots the coverage is computed from |
+| [`api.md`](api.md) | One row per demo kit sample: ported, backlog, or out of scope |
+| [`meta/`](meta) | One sidecar per port — the original it rebuilds, the evidence that somebody read or ran it, typed deviations |
+| [`ui5/`](ui5) | The archived original demo kit template of every ported sample — each locked to the OpenUI5 commit it was taken from, with the ones upstream has edited since listed in `ui5/drift.json` — plus the scope/universe snapshots the coverage is computed from |
 | [`scripts/`](scripts) | The generators and the gates — one script per CI job, plus `generation-prompt.txt`, the porting agent's prompt |
 | [`catalogue.json`](catalogue.json), [`catalogue-derived.json`](catalogue-derived.json) | The machine-readable index: the tree's facts, and what the linter knows about each port (controls built, minimum UI5 release) — joined on `class`, and what the catalogue page is built from |
 | [`docs/history.md`](docs/history.md) | The chronological journal — batches, probes, audits, one section per event |
@@ -175,11 +180,16 @@ repositories lives in the
 
 Every app is ABAP Cloud ready and downportable to 7.02. In detail, every app:
 
-* uses only **controls** available since **UI5 1.71** (16 Jan 2020), none of
-  them deprecated (legacy-free ready). Individual *members* newer than 1.71
-  are kept where the original sample uses them — declared per port
-  (`POST_171`), so those apps need a correspondingly recent UI5;
-* runs on **SAPUI5** and **OpenUI5**, including the **legacy-free** runtime;
+* uses **no deprecated control** (legacy-free ready) — the few ports outside
+  that rule are maintainer decisions, recorded in
+  [`ui5/scope-exceptions.json`](ui5/scope-exceptions.json) and listed in
+  [STATUS.md](STATUS.md);
+* says which **UI5 release** it needs by its folder: `src/01` and `src/04` run
+  from **UI5 1.71** (16 Jan 2020) on. A port in `src/02` keeps a control or a
+  *member* newer than 1.71 because the original sample uses it — declared per
+  port (`POST_171`) with the release it needs;
+* runs on **SAPUI5** and **OpenUI5**, including the **legacy-free** runtime —
+  except the collection in `src/03`, which is about SAPUI5-only controls;
 * runs on **ABAP Cloud** and **ABAP Standard**, and downports to **7.02**.
 
 CI enforces this on every change:
@@ -197,8 +207,9 @@ actually broken:
 | `data-fidelity` | seeded values vs. the archived sample mocks |
 | `pattern-lint` | the corpus-policy rules distilled from review findings |
 | `chain-format` | the view-chain layout (`npm run fmt:chains` fixes it) |
-| `meta-valid` | sidecar schema + referential integrity, and every generated artefact in sync |
-| `check-pins` | the abap2UI5 pin policy (`A2UI5_PIN`, no stray dependency branch) |
+| `meta-valid` | sidecar schema + referential integrity, the archived originals held to their lock (`ui5/archive-lock.json`), every generated artefact in sync, and `catalogue.json` keeping its published shape |
+| `check-pins` | the abap2UI5 pin policy (`A2UI5_PIN`, the abap2UI5 dependency on the right branch) |
+| `check-agents` | `AGENTS.md` stays readable first: at most 45 KB, no new dated (history) paragraphs, every guide it names exists |
 | `check-app-rules`, `check-keywords`, `check-summary`, `check-origin`, `check-prose-names` | the shared abaplint app rules, the `@keywords`/`@summary`/`@origin` lines, and every class name written in prose |
 | `check-atc` | what the extended program check (SLIN / ATC) would report on an installing system and abaplint does not model: `SELECT` without `WHERE`, `sy-subrc` after a dynamic `ASSIGN`, a text symbol passed to a parameter |
 | `check-mcp-contract` | the file paths and shapes abap2UI5/mcp-server reads out of this checkout |
@@ -208,7 +219,7 @@ actually broken:
 | `e2e-nightly` | every port booted as the real app in headless Chromium (scheduled) |
 
 Every port also carries a machine-readable sidecar `meta/<class>.json`
-(sample, status, declared deviations) — the source of truth the overview app,
+(sample, evidence, declared deviations) — the source of truth the overview app,
 the coverage and the structural diff read from.
 
 ## Coverage
@@ -218,27 +229,27 @@ have an abap2UI5 port.
 
 <!-- coverage:start -->
 
-Overall **664 / 682** portable demo kit samples ported (97.4 %).
+Overall **664 / 694** portable demo kit samples ported (95.7 %).
 **In scope**: samples whose control is **not deprecated** (legacy-free ready). 57 of them use a control newer than **UI5 1.71** — their ports need a newer runtime and are filed under `src/02`.
 Out of scope: 66 of 760 samples — 26 on deprecated controls, 37 that are not app views (UI5 test infrastructure, Component routing, view-templating demos — see `ui5/scope-nonapp.json`), 3 demo apps without an owning control.
 Plus **6** ported samples outside that scope — maintainer-decided exceptions (`ui5/scope-exceptions.json`, listed in [STATUS.md](STATUS.md)); they are not counted as coverage of the in-scope backlog.
 Control metadata from OpenUI5 **1.156.0**.
 
-| Module | Samples | In scope | Reserved | To port | Ported | Coverage | |
-|--------|--------:|---------:|---------:|--------:|-------:|---------:|---|
-| `sap.tnt` | 17 | 17 |  | 17 | 17 | 100.0 % | ██████████ |
-| `sap.ui.codeeditor` | 2 | 2 |  | 2 | 2 | 100.0 % | ██████████ |
-| `sap.ui.core` | 63 | 21 |  | 21 | 21 | 100.0 % | ██████████ |
-| `sap.ui.integration` | 4 | 4 |  | 4 | 4 | 100.0 % | ██████████ |
-| `sap.ui.table` | 21 | 21 |  | 21 | 21 | 100.0 % | ██████████ |
-| `sap.ui.layout` | 62 | 62 |  | 62 | 61 | 98.4 % | ██████████ |
-| `sap.m` | 468 | 444 | 12 | 432 | 425 | 98.4 % | ██████████ |
-| `sap.f` | 49 | 49 |  | 49 | 46 | 93.9 % | █████████░ |
-| `sap.uxap` | 49 | 49 |  | 49 | 45 | 91.8 % | █████████░ |
-| `sap.ui.unified` | 25 | 25 |  | 25 | 22 | 88.0 % | █████████░ |
-| **Total** | **760** | **694** | **12** | **682** | **664** | **97.4 %** | ██████████ |
+| Module | Samples | In scope | Ported | Coverage | |
+|--------|--------:|---------:|-------:|---------:|---|
+| `sap.tnt` | 17 | 17 | 17 | 100.0 % | ██████████ |
+| `sap.ui.codeeditor` | 2 | 2 | 2 | 100.0 % | ██████████ |
+| `sap.ui.core` | 63 | 21 | 21 | 100.0 % | ██████████ |
+| `sap.ui.integration` | 4 | 4 | 4 | 100.0 % | ██████████ |
+| `sap.ui.table` | 21 | 21 | 21 | 100.0 % | ██████████ |
+| `sap.ui.layout` | 62 | 62 | 61 | 98.4 % | ██████████ |
+| `sap.m` | 468 | 444 | 425 | 95.7 % | ██████████ |
+| `sap.f` | 49 | 49 | 46 | 93.9 % | █████████░ |
+| `sap.uxap` | 49 | 49 | 45 | 91.8 % | █████████░ |
+| `sap.ui.unified` | 25 | 25 | 22 | 88.0 % | █████████░ |
+| **Total** | **760** | **694** | **664** | **95.7 %** | ██████████ |
 
-**Reserved** — 12 in-scope samples are deliberately *not* ported. They are the hold-out set (`ui5/holdout.json`, see [TRAINING.md](TRAINING.md#measuring-progress)): never used as prompt references, kept out of batch planning, and regenerated from scratch to measure the generator itself — CI-green on the first try, structural-diff violations, review findings per app. Spending one as a measurement is what ports it, so they leave this column by being used, not by being worked off. They are excluded from the coverage denominator because they are not backlog.
+**Hold-out** — 12 of the unported samples belong to the hold-out set (`ui5/holdout.json`, see [TRAINING.md](TRAINING.md#measuring-progress)), which `scripts/holdout-probe.mjs` regenerates from scratch to measure the generator. They are ordinary backlog: a probe runs in a worktree without the hold-out ports, so nothing has to stay unported for it. A port of a hold-out sample carries `"holdout": true` in its sidecar and is never a prompt reference or a training pair.
 
 <!-- coverage:end -->
 

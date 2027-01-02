@@ -8,19 +8,41 @@
     "frontend_action": true,
     "event_t_arg": true
   },
-  "status": "checked",
-  "checked": {"date": "2026-11-15", "note": "verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note"},
+  "evidence": {
+    "live": {
+      "date": "2026-11-15",
+      "scope": "collective",
+      "code": "aef5e26b6df8"
+    }
+  },
   "deviations": [
     {
       "type": "POST_171",
+      "since": "1.124",
+      "target": [
+        "api:sap.m.plugins.UploadSetwithTable",
+        "view:UploadSetwithTable"
+      ],
       "what": "the sap.m.plugins.UploadSetwithTable control (since UI5 1.124) is newer than 1.71 and is the whole point of this sample - kept 1:1 in the table's dependents as plugins:UploadSetwithTable (the original's dotted plugins.UploadSetwithTable under the sap.m default namespace), with its rowConfiguration aggregation; the app needs a UI5 release >= 1.124. Every member it carries (uploadUrl, multiple, cloudFilePickerEnabled, the actions association, beforeUploadStarts, itemRenamed) is as new as the plugin."
     },
     {
       "type": "POST_171",
+      "since": "1.125",
+      "target": [
+        "api:sap.m.upload.ActionsPlaceholder",
+        "api:sap.m.upload.UploadItemConfiguration",
+        "view:UploadItemConfiguration"
+      ],
       "what": "the plugin's companion controls are kept 1:1 and are post-1.71 too: sap.m.upload.ActionsPlaceholder (@since 1.120, with placeholderFor - the toolbar slot the plugin renders its upload button into) and sap.m.upload.UploadItemConfiguration (@since 1.124; fileNamePath, mediaTypePath, urlPath, previewablePath and fileSizePath @1.124, isTrustedSourcePath @1.125), written upload:UploadItemConfiguration for the original's dotted upload.UploadItemConfiguration."
     },
     {
       "type": "POST_171",
+      "since": "1.77",
+      "target": [
+        "api:sap.m.Column.importance",
+        "api:sap.m.Table.autoPopinMode",
+        "api:sap.m.Table.hiddenInPopin"
+      ],
       "what": "sap.m.Column importance (@since 1.76) on the File Name and action columns, and sap.m.Table autoPopinMode (@since 1.76) and hiddenInPopin (@since 1.77), are kept 1:1 from the original table."
     },
     {
@@ -37,6 +59,9 @@
     },
     {
       "type": "IMPROVISED",
+      "target": [
+        "view:CustomData"
+      ],
       "what": "The point of this variant, the FileUpload dialog, is driven differently: the original sets itemValidationHandler='.itemValidationCallback' on the plugin - a function-typed property that cannot be bound or transported, so it is dropped - and that callback parks each picked item with its Promise resolve/reject, then opens the FileUpload fragment on a dialog-local JSONModel {selectedItems, types}. In the port the vetoed beforeUploadStarts collects the file into T_SELECTEDITEMS (fileName, fileCategorySelected preset to the first category, plus the port's media type and size) and opens the fragment as the popup, rebuilt 1:1 (Dialog, Toolbar with Title/ToolbarSpacer/Browse Button, the Table with its three Columns, the ComboBox over T_TYPES from getFileCategories with selectedKey, the valueState expression and valueStateText, core:ListItem, the decline Button, Add and Cancel); its named-model-free bindings /selectedItems and /types become the bound T_SELECTEDITEMS and T_TYPES. Browse calls the plugin's fileSelectionHandler through control_by_id. The ComboBox selectionChange names .onDocumentTypeChange, which the controller does not define; the port wires it to recompute the Add button's enabled (the isAddButtonEnabled formatter: at least one file and every file typed), which the original re-evaluated through its parts binding. handleRemove reads the item and its reject callback from two core:CustomData elements (key item and key reject) on the decline Button; they are dropped - the backend removes the row by its binding path. handleConfirmation resolves each Promise after adding a documentType header field, which the mock server files the document under; the port adds the rows itself with the chosen document type. Cancel (closeFileUplaodFragment) discards the queued files."
     },
     {

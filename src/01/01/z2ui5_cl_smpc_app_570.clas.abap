@@ -1,6 +1,6 @@
 " @keywords table sap.m tableeditable overflowtoolbar toolbarspacer button overflowtoolbarlayoutdata title column text columnlistitem input
 " @summary Table with edit/display togglable scenario.
-" @origin sap.m.sample.TableEditable - https://sdk.openui5.org/entity/sap.m.Table/sample/sap.m.sample.TableEditable (status: checked - verified in a running system)
+" @origin sap.m.sample.TableEditable - https://sdk.openui5.org/entity/sap.m.Table/sample/sap.m.sample.TableEditable (evidence: live 2026-11-15 - part of a collective run)
 CLASS z2ui5_cl_smpc_app_570 DEFINITION PUBLIC.
 
   PUBLIC SECTION.

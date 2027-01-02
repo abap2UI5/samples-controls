@@ -8,8 +8,17 @@
     "frontend_action": true,
     "event_t_arg": true
   },
-  "status": "checked",
-  "checked": {"date": "2026-11-15", "note": "verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note"},
+  "evidence": {
+    "read": {
+      "date": "2027-01-02",
+      "code": "5fe2c282aae6"
+    },
+    "live": {
+      "date": "2026-11-15",
+      "scope": "collective",
+      "code": "b58fc21b0bc5"
+    }
+  },
   "deviations": [
     {
       "type": "NOTE",
@@ -17,19 +26,11 @@
     },
     {
       "type": "NOTE",
-      "what": "style.css (.sapUiTheme-sap_bluecrystal .sapUiDSC gets background-color rgb(242, 248, 252) - a blue-crystal-theme-only rule) is injected through a core:HTML <style> leaf, so the port adds one core:HTML control the original view does not have - abap2UI5 ships no separate stylesheet. The CSS braces are escaped \\{ \\} in a backtick literal so the XMLView parser does not read them as bindings (app 344 precedent)."
-    },
-    {
-      "type": "NOTE",
-      "what": "The controller's JSONModel (SharedJSONData/employee.json, set as the named 'ObjectPageModel') is never bound by any control in this view - every text is a literal - so the port seeds no model data and has no model_init (app 217/260 precedent); the two bound flags are control state, seeded inline in main."
-    },
-    {
-      "type": "NOTE",
       "what": "The three image assets point at the sdk.openui5.org host per the offline asset-URL rule - https://sdk.openui5.org/test-resources/sap/uxap/images/imageID_273624.png (objectImageURI), twitterIcon.png and linkedInIcon.png (the two m:Image src values); the original uses relative test-resources paths (app 263 precedent)."
     },
     {
       "type": "NOTE",
-      "what": "The original's empty blocks and moreBlocks aggregation tags on the paymentSubSection ObjectPageSubSection are not written - they hold no children, and aggregation elements are optional in XML (ignored by the structural diff). The side content's long Lorem Text keeps the original wording verbatim with the XML attribute's line breaks and tab indentation normalized to single spaces, as an XML attribute-value parser would (app 344 precedent)."
+      "what": "The side content's long Lorem Text keeps the original wording verbatim with the XML attribute's line breaks and tab indentation normalized to single spaces, as an XML attribute-value parser would (app 344 precedent)."
     },
     {
       "type": "NOTE",

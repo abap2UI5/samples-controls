@@ -1,15 +1,28 @@
-" @keywords blockbase block base sap.uxap blockbaseblockinblock objectpagelayout objectpageheader objectpagesection objectpagesubsection html
+" @keywords blockbase block base sap.uxap blockbaseblockinblock html objectpagelayout objectpageheader objectpagesection objectpagesubsection vbox title
 " @summary Uses a block in a view of another block
-" @origin sap.uxap.sample.BlockBaseBlockInBlock - https://sdk.openui5.org/entity/sap.uxap.BlockBase/sample/sap.uxap.sample.BlockBaseBlockInBlock (status: checked - verified in a running system)
+" @origin sap.uxap.sample.BlockBaseBlockInBlock - https://sdk.openui5.org/entity/sap.uxap.BlockBase/sample/sap.uxap.sample.BlockBaseBlockInBlock (evidence: live 2026-11-15 - part of a collective run; code changed since)
 CLASS z2ui5_cl_smpc_app_409 DEFINITION PUBLIC.
 
   PUBLIC SECTION.
     INTERFACES z2ui5_if_app.
 
+    TYPES:
+      BEGIN OF ty_s_details,
+        vendorname TYPE string,
+        city       TYPE string,
+      END OF ty_s_details.
+    TYPES:
+      BEGIN OF ty_s_vendor,
+        details TYPE ty_s_details,
+      END OF ty_s_vendor.
+
+    DATA vendor TYPE ty_s_vendor.
+
   PROTECTED SECTION.
     DATA client TYPE REF TO z2ui5_if_client.
 
     METHODS view_display.
+    METHODS model_init.
 
   PRIVATE SECTION.
 ENDCLASS.
@@ -20,7 +33,10 @@ CLASS z2ui5_cl_smpc_app_409 IMPLEMENTATION.
   METHOD z2ui5_if_app~main.
 
     me->client = client.
-    IF client->check_on_navigated( ).
+    IF client->check_on_init( ).
+      model_init( ).
+      view_display( ).
+    ELSEIF client->check_on_navigated( ).
       view_display( ).
     ENDIF.
 
@@ -29,18 +45,30 @@ CLASS z2ui5_cl_smpc_app_409 IMPLEMENTATION.
 
   METHOD view_display.
 
+    " the inline styles of the two block views' html:div, as a core:HTML style
+    " tag (braces escaped as \{ \}, the view parser reads them as a binding).
+    " display and box-sizing restore the plain div behaviour on the m:VBox
+    DATA(css) = `<style>.outerBlock,.innerBlock\{display:block;box-sizing:content-box\}` &&
+                `.outerBlock\{height:24em;background-color:#A9EAFF\}` &&
+                `.innerBlock\{height:16em;background-color:#E3F2FD;margin:1em;padding:1em\}</style>`.
+
     DATA(view) = z2ui5_cl_ui5_view_builder=>factory( ).
 
-    " Block->content inlining (app 161/178/261 precedent): the blocks aggregation
-    " holds the custom BlockBase blockinblock:Block (mode 'Collapsed'), whose view
-    " instantiates a second BlockBase sample:InnerBlock - the block-in-block point.
-    " Both block views are pure html divs, rendered below as one core:HTML; the
-    " two ModelMapping config elements are dropped (see sidecar IMPROVISED).
+    " Block->content inlining: the blocks aggregation holds the custom BlockBase
+    " blockinblock:Block, whose view instantiates a second BlockBase
+    " sample:InnerBlock. Each block view is one html:div, and a core:HTML cannot
+    " wrap controls, so each div is an m:VBox here. The ModelMapping chain
+    " jsonModel>/Vendor -> FirstBlock>Details -> NameDisplay is resolved to the
+    " path in the one default model (see sidecar)
     view->ele( n = `View` ns = `mvc`
         )->a( n = `height`     v = `100%`
         )->a( n = `xmlns:mvc`  v = `sap.ui.core.mvc`
         )->a( n = `xmlns`      v = `sap.uxap`
         )->a( n = `xmlns:core` v = `sap.ui.core`
+        )->a( n = `xmlns:m`    v = `sap.m`
+
+        )->tag( n = `HTML` ns = `core`
+            )->a( n = `content` v = css
 
         )->ele( `ObjectPageLayout`
             )->a( n = `id`                 v = `ObjectPageLayout`
@@ -63,11 +91,30 @@ CLASS z2ui5_cl_smpc_app_409 IMPLEMENTATION.
                             )->a( n = `titleUppercase` v = `false`
 
                             )->ele( `blocks`
-                                )->tag( n = `HTML` ns = `core`
-                                    )->a( n = `content` v = `<div style="height:24em; background-color: #A9EAFF ;">` &&
-                                                            `<div style="height:16em; background-color: blue ; margin:1em"></div></div>` ).
+                                )->ele( n = `VBox` ns = `m`
+                                    )->a( n = `id`         v = `block`
+                                    )->a( n = `class`      v = `outerBlock`
+                                    )->a( n = `renderType` v = `Bare`
+
+                                    )->ele( n = `VBox` ns = `m`
+                                        )->a( n = `id`         v = `vendorName`
+                                        )->a( n = `class`      v = `innerBlock`
+                                        )->a( n = `renderType` v = `Bare`
+
+                                        )->tag( n = `Title` ns = `m`
+                                            )->a( n = `text`  v = `Inner block (nested)`
+                                            )->a( n = `level` v = `H4`
+                                        )->tag( n = `Text`  ns = `m`
+                                            )->a( n = `text` v = |Vendor: { client->_bind( vendor-details-vendorname ) }, { client->_bind( vendor-details-city ) }| ).
 
     client->view_display( view->stringify( ) ).
+
+  ENDMETHOD.
+
+
+  METHOD model_init.
+
+    vendor = VALUE #( details = VALUE #( vendorname = `Robotech Supplies Ltd.` city = `Walldorf` ) ).
 
   ENDMETHOD.
 

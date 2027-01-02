@@ -1,6 +1,6 @@
 " @keywords avatargroup avatar group sap.f slider verticallayout label avatargroupitem popover card hbox vbox
 " @summary This sample demonstrates the different group types and item sizes of the AvatarGroup control.
-" @origin sap.f.sample.AvatarGroup - https://sdk.openui5.org/entity/sap.f.AvatarGroup/sample/sap.f.sample.AvatarGroup (status: checked - verified in a running system)
+" @origin sap.f.sample.AvatarGroup - https://sdk.openui5.org/entity/sap.f.AvatarGroup/sample/sap.f.sample.AvatarGroup (evidence: live 2026-11-15 - part of a collective run; code changed since)
 CLASS z2ui5_cl_smpc_app_662 DEFINITION PUBLIC.
 
   PUBLIC SECTION.
@@ -414,24 +414,36 @@ CLASS z2ui5_cl_smpc_app_662 IMPLEMENTATION.
     " model/avatargroup.json
     totalcount = 15.
     t_content = VALUE #(
-      mobile = `+89181818181`
-      phone  = `+2828282828`
-      email  = `blabla@blabla`
-      ( initials = `JD` name = `John Doe` jobposition = `Marketing Manager` )
-      ( initials = `SP` name = `Sarah Parker` jobposition = `Visual Designer` )
-      ( initials = `JG` name = `Jason Goldwell` jobposition = `Software Developer` )
-      ( name = `Christian Bow` jobposition = `Marketing Manager` )
-      ( src = `https://sdk.openui5.org/test-resources/sap/f/images/Woman_avatar_01.png` name = `Jessica Parker` jobposition = `Visual Designer` )
-      ( initials = `JB` name = `Jonathan Bale` jobposition = `Software Developer` )
-      ( initials = `GS` name = `Gordon Smith` jobposition = `Marketing Manager` )
-      ( fallbackicon = `sap-icon://person-placeholder` name = `Simon Jason` jobposition = `Visual Designer` )
-      ( initials = `JS` name = `Jason Swan` jobposition = `Software Developer` )
-      ( initials = `JC` name = `John Carter` jobposition = `Marketing Manager` )
-      ( src = `https://sdk.openui5.org/test-resources/sap/f/images/Woman_avatar_02.png` name = `Whitney Parker` jobposition = `Visual Designer` )
-      ( fallbackicon = `sap-icon://person-placeholder` name = `Jason Goldwell` jobposition = `Software Developer` )
-      ( initials = `CD` name = `Chris Doe` jobposition = `Marketing Manager` )
-      ( initials = `SS` name = `Sarah Smith` jobposition = `Visual Designer` )
-      ( initials = `DC` name = `David Copper` jobposition = `Software Developer` ) ).
+      ( initials = `JD` name = `John Doe` jobposition = `Marketing Manager`
+        mobile = `+1 408 555 0101` phone = `+1 408 555 0190` email = `john.doe@company.example` )
+      ( initials = `SP` name = `Sarah Parker` jobposition = `Visual Designer`
+        mobile = `+1 408 555 0102` phone = `+1 408 555 0191` email = `sarah.parker@company.example` )
+      ( initials = `JG` name = `Jason Goldwell` jobposition = `Software Developer`
+        mobile = `+1 408 555 0103` phone = `+1 408 555 0192` email = `jason.goldwell@company.example` )
+      ( name = `Christian Bow` jobposition = `Marketing Manager`
+        mobile = `+1 408 555 0104` phone = `+1 408 555 0193` email = `christian.bow@company.example` )
+      ( src = `https://sdk.openui5.org/test-resources/sap/f/images/Woman_avatar_01.png` name = `Jessica Parker` jobposition = `Visual Designer`
+        mobile = `+1 408 555 0105` phone = `+1 408 555 0194` email = `jessica.parker@company.example` )
+      ( initials = `JB` name = `Jonathan Bale` jobposition = `Software Developer`
+        mobile = `+1 408 555 0106` phone = `+1 408 555 0195` email = `jonathan.bale@company.example` )
+      ( initials = `GS` name = `Gordon Smith` jobposition = `Marketing Manager`
+        mobile = `+1 408 555 0107` phone = `+1 408 555 0196` email = `gordon.smith@company.example` )
+      ( fallbackicon = `sap-icon://person-placeholder` name = `Simon Jason` jobposition = `Visual Designer`
+        mobile = `+1 408 555 0108` phone = `+1 408 555 0197` email = `simon.jason@company.example` )
+      ( initials = `JS` name = `Jason Swan` jobposition = `Software Developer`
+        mobile = `+1 408 555 0109` phone = `+1 408 555 0198` email = `jason.swan@company.example` )
+      ( initials = `JC` name = `John Carter` jobposition = `Marketing Manager`
+        mobile = `+1 408 555 0110` phone = `+1 408 555 0199` email = `john.carter@company.example` )
+      ( src = `https://sdk.openui5.org/test-resources/sap/f/images/Woman_avatar_02.png` name = `Whitney Parker` jobposition = `Visual Designer`
+        mobile = `+1 408 555 0111` phone = `+1 408 555 0200` email = `whitney.parker@company.example` )
+      ( fallbackicon = `sap-icon://person-placeholder` name = `Robert Field` jobposition = `Software Developer`
+        mobile = `+1 408 555 0112` phone = `+1 408 555 0201` email = `robert.field@company.example` )
+      ( initials = `CD` name = `Chris Doe` jobposition = `Marketing Manager`
+        mobile = `+1 408 555 0113` phone = `+1 408 555 0202` email = `chris.doe@company.example` )
+      ( initials = `SS` name = `Sarah Smith` jobposition = `Visual Designer`
+        mobile = `+1 408 555 0114` phone = `+1 408 555 0203` email = `sarah.smith@company.example` )
+      ( initials = `DC` name = `David Copper` jobposition = `Software Developer`
+        mobile = `+1 408 555 0115` phone = `+1 408 555 0204` email = `david.copper@company.example` ) ).
 
     " the personData model starts empty; its Avatar.backgroundColor falls back
     " to the control default, which an empty enum string would not

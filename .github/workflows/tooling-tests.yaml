@@ -28,4 +28,8 @@ jobs:
     - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
       with:
         node-version-file: .nvmrc
+        cache: 'npm'
+    # the build-core test runs generate-overview.mjs, which imports
+    # @abap2ui5/linter through scripts/lib/format-chain.mjs
+    - run: npm ci --no-audit --no-fund
     - run: npm test

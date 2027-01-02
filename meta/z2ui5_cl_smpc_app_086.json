@@ -8,11 +8,23 @@
     "frontend_action": false,
     "event_t_arg": false
   },
-  "status": "checked",
-  "checked": {"date": "2026-11-15", "note": "verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note"},
+  "evidence": {
+    "read": {
+      "date": "2026-08-13",
+      "code": "9dfcf16743d7"
+    },
+    "live": {
+      "date": "2026-11-15",
+      "scope": "collective",
+      "code": "1e2c09b0861e"
+    }
+  },
   "deviations": [
     {
       "type": "NOTE",
+      "target": [
+        "view:Select.change"
+      ],
       "what": "the Select `change` handlers onSelectDesign/onSelectStyle (setDesign/setStyle) become two-way bound design/style; bActionContext (design != Info) becomes an expression binding on the Buttons' visible."
     }
   ]

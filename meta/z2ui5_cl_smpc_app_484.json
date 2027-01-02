@@ -8,11 +8,19 @@
     "frontend_action": false,
     "event_t_arg": false
   },
-  "status": "checked",
-  "checked": {"date": "2026-11-15", "note": "verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note"},
+  "evidence": {
+    "live": {
+      "date": "2026-11-15",
+      "scope": "collective",
+      "code": "d71e0f164d0a"
+    }
+  },
   "deviations": [
     {
       "type": "NOTE",
+      "target": [
+        "view:IconTabBar.expanded"
+      ],
       "what": "The IconTabBar binds expanded to the demo kit's own device model flag {device>/isNoPhone}. abap2UI5 serves the raw sap.ui.Device under device>, so the port expresses the same branch as {= !${device>/system/phone} } (apps 030/089 precedent) - same value on the same devices."
     }
   ]

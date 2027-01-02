@@ -1,6 +1,6 @@
 " @keywords table sap.m tablescrolltoindex flexiblecolumnlayout dynamicpage dynamicpagetitle title overflowtoolbar toolbarspacer searchfield column text
 " @summary This sample demonstrates the scroll-to-index functionality.
-" @origin sap.m.sample.TableScrollToIndex - https://sdk.openui5.org/entity/sap.m.Table/sample/sap.m.sample.TableScrollToIndex (status: checked - verified in a running system)
+" @origin sap.m.sample.TableScrollToIndex - https://sdk.openui5.org/entity/sap.m.Table/sample/sap.m.sample.TableScrollToIndex (evidence: live 2026-11-15 - part of a collective run; code changed since)
 CLASS z2ui5_cl_smpc_app_575 DEFINITION PUBLIC.
 
   PUBLIC SECTION.

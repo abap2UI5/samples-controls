@@ -1,5 +1,5 @@
 {
- "comment": "Hold-out set (TRAINING.md): these samples are NEVER used as prompt references and are kept out of regular batch planning - they are regenerated from scratch with the current rules/references to measure the generator (CI-green on first try, structural-diff violations, review findings per app). Ported hold-out apps must not be promoted to checked.",
+ "comment": "Hold-out set (TRAINING.md): these samples measure the generator - scripts/holdout-probe.mjs regenerates them from scratch with the current rules and references and scores the raw output once (docs/probes/<date>.json). They are NEVER used as prompt references or training pairs: a port of one carries \"holdout\": true in its sidecar. They are ordinary backlog otherwise - a probe runs in a worktree without their ports.",
  "samples": [
   "sap.m.sample.BusyIndicator",
   "sap.m.sample.Label",

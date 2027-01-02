@@ -8,15 +8,33 @@
     "frontend_action": false,
     "event_t_arg": false
   },
-  "status": "checked",
-  "checked": {"date": "2026-11-15", "note": "verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note"},
+  "evidence": {
+    "read": {
+      "date": "2026-08-21",
+      "code": "7e70ce077b51"
+    },
+    "live": {
+      "date": "2026-11-15",
+      "scope": "collective",
+      "code": "b6a723b5fb16"
+    }
+  },
   "deviations": [
     {
       "type": "POST_171",
+      "since": "1.80",
+      "target": [
+        "api:sap.m.IconTabFilter.items",
+        "view:BadgeCustomData",
+        "view:IconTabFilter"
+      ],
       "what": "two members and one control newer than UI5 1.71 are kept 1:1 because they ARE the sample: sap.m.BadgeCustomData (control since 1.80, the badge marker in every customData aggregation - declared by policy, the property gate does not resolve it) and sap.m.IconTabFilter.items (since 1.77, the nested sub-tabs of iconTabBar8). The app needs a UI5 release >= 1.80."
     },
     {
       "type": "NOTE",
+      "target": [
+        "view:Text"
+      ],
       "what": "onInit adds 30 IconTabFilters to iconTabBar0 imperatively (text 'Tab n', key n, a Text 'Content n', and a BadgeCustomData visible on the 19th). The port builds that as a bound aggregation over T_TABS with one template - so exactly one IconTabFilter, one Text and one BadgeCustomData more than the original view.xml carries, which is the template itself; the 30 instances come from the model, as they come from the loop in the original."
     },
     {

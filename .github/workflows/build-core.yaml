@@ -1,0 +1,84 @@
+name: build-core
+
+# The small way in: the branch `core` carries src/01 - the ports for
+# OpenUI5 <= 1.71, the ones every system renders - and an overview app that
+# lists exactly those. Pulling main activates every class of the repository
+# and takes minutes; most people who want to see how a control is written
+# need this part. The tree is scripts/build-core.mjs: a copy of src/01 (every
+# class stands alone, so a folder can be left out) plus the one generated
+# file, the overview.
+#
+# When: every push to main. The tree is linted with main's abaplint.jsonc
+# before it is pushed, so a class in src/01 that came to need one outside it
+# stops the branch instead of reaching an installing system. Without content
+# changes nothing is pushed. The main commit is carried as second parent, so
+# GitHub shows the branch "ahead" of main. Nobody commits to it by hand.
+#
+# Standard ABAP only: there is no 702, cloud or /Z2UI5/ variant of core. They
+# are a matrix row in auto-downport / build-namespace away when somebody
+# needs one.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-core
+  cancel-in-progress: false
+
+jobs:
+  build-core:
+    # in this repository only, never in a fork
+    if: github.repository == 'abap2UI5/samples-controls'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: write
+    env:
+      BRANCH: core
+    steps:
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+    - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      with:
+        node-version-file: .nvmrc
+        cache: 'npm'
+    - run: npm ci
+
+    # src/01, the overview of src/01, .abapgit.xml, LICENSE and a README in
+    # .github/out/core
+    - name: Build the core tree
+      run: node scripts/build-core.mjs --out ".github/out/$BRANCH"
+
+    # the config is main's, pointed at the tree by standing in it; it is
+    # removed again so it does not travel to the branch
+    - name: Lint the core tree
+      run: |
+        cp abaplint.jsonc ".github/out/$BRANCH/abaplint.jsonc"
+        (cd ".github/out/$BRANCH" && npx abaplint ./abaplint.jsonc)
+        rm ".github/out/$BRANCH/abaplint.jsonc"
+
+    - name: Push the core branch
+      run: |
+        b="$BRANCH"
+        git config user.name 'github-actions[bot]'
+        git config user.email 'github-actions[bot]@users.noreply.github.com'
+        # the ref is named on both sides, so the parent is found whatever
+        # refspec the checkout configured - without it the second push is
+        # refused as a non-fast-forward
+        git fetch origin --depth 1 "refs/heads/$b:refs/remotes/origin/$b" 2>/dev/null || true
+        parent=$(git rev-parse -q --verify "refs/remotes/origin/$b" || true)
+        index="$RUNNER_TEMP/index-$b"
+        rm -f "$index"
+        (cd ".github/out/$b" && GIT_DIR="$GITHUB_WORKSPACE/.git" GIT_WORK_TREE=. GIT_INDEX_FILE="$index" git add -A)
+        tree=$(GIT_INDEX_FILE="$index" git write-tree)
+        if [ -n "$parent" ] && [ "$(git rev-parse "$parent^{tree}")" = "$tree" ]; then
+          echo "$b: no changes"
+          exit 0
+        fi
+        commit=$(git commit-tree "$tree" ${parent:+-p "$parent"} -p "$GITHUB_SHA" -m "build: $b from $GITHUB_SHA")
+        git push origin "$commit:refs/heads/$b"
+        echo "$b: pushed $commit"

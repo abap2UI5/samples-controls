@@ -1,6 +1,6 @@
 " @keywords variantmanagement variant management sap.m panel overflowtoolbar title toolbarspacer button dynamicpage dynamicpagetitle
 " @summary VariantManagement with dedicated items
-" @origin sap.m.sample.VariantManagement - https://sdk.openui5.org/entity/sap.m.VariantManagement/sample/sap.m.sample.VariantManagement (status: checked - verified in a running system)
+" @origin sap.m.sample.VariantManagement - https://sdk.openui5.org/entity/sap.m.VariantManagement/sample/sap.m.sample.VariantManagement (evidence: live 2026-11-15 - part of a collective run)
 CLASS z2ui5_cl_smpc_app_651 DEFINITION PUBLIC.
 
   PUBLIC SECTION.

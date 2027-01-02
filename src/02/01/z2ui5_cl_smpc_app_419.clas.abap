@@ -1,6 +1,6 @@
 " @keywords menu sap.m menuselectable vbox button menuitem menuitemgroup
 " @summary Some menu items can be added to groups to allow single or multiple item selection.
-" @origin sap.m.sample.MenuSelectable - https://sdk.openui5.org/entity/sap.m.Menu/sample/sap.m.sample.MenuSelectable (status: checked - verified in a running system)
+" @origin sap.m.sample.MenuSelectable - https://sdk.openui5.org/entity/sap.m.Menu/sample/sap.m.sample.MenuSelectable (evidence: live 2026-11-15 - part of a collective run)
 CLASS z2ui5_cl_smpc_app_419 DEFINITION PUBLIC.
 
   PUBLIC SECTION.

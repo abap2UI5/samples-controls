@@ -8,8 +8,18 @@
     "frontend_action": true,
     "event_t_arg": true
   },
-  "status": "reviewed",
-  "checked": null,
+  "evidence": {
+    "read": {
+      "date": "2026-08-21",
+      "code": "2a6b224f5fe6"
+    },
+    "live": {
+      "date": "2026-11-15",
+      "scope": "collective",
+      "code": "363fe52b4312"
+    }
+  },
+  "holdout": true,
   "deviations": [
     {
       "type": "NOTE",
@@ -29,6 +39,10 @@
     },
     {
       "type": "POST_171",
+      "since": "1.110",
+      "target": [
+        "api:sap.m.SelectDialog.searchPlaceholder"
+      ],
       "what": "sap.m.SelectDialog.searchPlaceholder (since 1.110) is kept 1:1 on the value-help dialog; needs UI5 >= 1.110."
     },
     {

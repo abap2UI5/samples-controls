@@ -8,19 +8,33 @@
     "frontend_action": true,
     "event_t_arg": true
   },
-  "status": "checked",
-  "checked": {"date": "2026-11-15", "note": "verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note"},
+  "evidence": {
+    "live": {
+      "date": "2026-11-15",
+      "scope": "collective",
+      "code": "dae35a299b57"
+    }
+  },
   "deviations": [
     {
       "type": "POST_171",
+      "since": "1.117",
+      "target": [
+        "api:sap.m.SelectDialog.initialFocus"
+      ],
       "what": "sap.m.SelectDialog.initialFocus (since 1.117.0, declared on SelectDialogBase) is kept 1:1; needs UI5 >= 1.117."
     },
     {
       "type": "POST_171",
+      "since": "1.93",
       "what": "The SelectDialog updateStarted event (since 1.93, declared on SelectDialogBase) is kept 1:1 as the lazy-loading wire; needs UI5 >= 1.93."
     },
     {
       "type": "POST_171",
+      "since": "1.84",
+      "target": [
+        "api:sap.m.Button.ariaHasPopup"
+      ],
       "what": "sap.m.Button.ariaHasPopup (since 1.84) is kept 1:1 on the trigger button; needs UI5 >= 1.84."
     },
     {

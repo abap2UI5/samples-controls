@@ -9,19 +9,48 @@
     "event_t_arg": false,
     "note": "the controller only loads HRData.json - the port raises no event"
   },
-  "status": "checked",
-  "checked": {"date": "2026-11-15", "note": "verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note"},
+  "evidence": {
+    "live": {
+      "date": "2026-11-15",
+      "scope": "collective",
+      "code": "251931cb78e0"
+    }
+  },
   "deviations": [
     {
       "type": "IMPROVISED",
+      "target": [
+        "view:BlockAdresses",
+        "view:BlockEmpDetailPart1",
+        "view:BlockEmpDetailPart2",
+        "view:BlockEmpDetailPart3",
+        "view:BlockJobInfoPart1",
+        "view:BlockJobInfoPart2",
+        "view:BlockJobInfoPart3",
+        "view:BlockMailing",
+        "view:BlockPhoneNumber",
+        "view:BlockSocial",
+        "view:ConnectionsBlock",
+        "view:EmploymentBlockJob",
+        "view:GoalsBlock",
+        "view:PersonalBlockPart1",
+        "view:PersonalBlockPart2"
+      ],
       "what": "Block->content inlining (app 263/401/416 precedent, CAPABILITIES 'Custom BlockBase blocks in a sap.uxap.ObjectPageLayout'): the blocks / moreBlocks aggregations hold fifteen SharedBlocks BlockBase controls - goals:GoalsBlock, personal:BlockPhoneNumber / BlockSocial / BlockAdresses / BlockMailing / PersonalBlockPart1 / PersonalBlockPart2, employment:BlockJobInfoPart1 / BlockJobInfoPart2 / BlockJobInfoPart3 / BlockEmpDetailPart1 / BlockEmpDetailPart2 / BlockEmpDetailPart3 / EmploymentBlockJob and connections:ConnectionsBlock. Each is only a lazy-loading wrapper around a static view, so every block view is inlined 1:1 into its aggregation (forms:SimpleForm with core:Title / m:Label / m:Text, the layout:VerticalLayout / layout:HorizontalLayout trees of the personal blocks, the layout:Grid / layout:GridData tree of EmploymentBlockJobCollapsed, and the six m:Panel / m:VBox / m:Image of ConnectionsBlock). Absent as a result: the fifteen BlockBase controls with their ids and their columnLayout / showSubSectionMore properties, plus the block views' own mvc:View roots. This sample's section tree is IDENTICAL to apps 263, 588 and 594 - same fifteen blocks, same section and subsection ids, same titles - so the four ports carry the same inlined content. Typed IMPROVISED since 2026-08-23. CAPABILITIES' own row says \"Declare the block→content substitution (IMPROVISED)\", and the recipe's refinement is explicit that removing a control the original declares - even a zero-visual-output one - is a loss regardless of a pixel-identical render. 26 of the 31 sidecars citing that row carried NOTE, which hid a measurable loss: columnLayout is honoured only for a real BlockBase instance, so an inlined form falls back to automatic column assignment, and the block ids and view roots go with it."
     },
     {
       "type": "IMPROVISED",
+      "target": [
+        "view:ModelMapping"
+      ],
       "what": "Named-model fold (app 230/263 precedent): EmploymentBlockJob and ConnectionsBlock each carry six uxap:ModelMapping elements mapping ObjectPageModel>/Employee/0..5 onto the internal models emp1>..emp6>. abap2UI5 serves one default model, so the twelve ModelMapping config controls are gone (the ModelMapping 12 vs 0 line) and the six employee records are seeded as ONE table (t_employees, the row type name/job/picture) and each block binds the cell it needs - client->_bind( val = t_employees[ N ]-field tab = t_employees tab_index = N ), which renders as {/T_EMPLOYEES/(N-1)/FIELD}. So what is lost is the ModelMapping indirection, not the /Employee ARRAY the elements address: the model keeps that shape and only the named-model names are gone. The cell is matched by data reference, which an abaplint downport older than 2.120.51 lost for a component-level table expression (it outlined into a work area); that lowering is ASSIGNING upstream since abaplint/abaplint#4276, so the port writes the natural t_employees[ N ]-field and needs no field symbols. EmploymentBlockJob is additionally a two-view BlockBase (Collapsed / Expanded with showSubSectionMore='true'); only the Collapsed view (employees 1-2) is inlined - the Expanded view with employees 3-6 and the more/less toggle are lost."
     },
     {
       "type": "POST_171",
+      "since": "1.73",
+      "target": [
+        "api:sap.m.Avatar"
+      ],
       "what": "sap.m.Avatar is a control @since 1.73 (kept for 1:1 fidelity, the sample entity sap.uxap.ObjectPageLayout is in scope): the snappedHeading avatar and the headerContent avatar (displaySize='L'). Needs a UI5 runtime >= 1.73."
     },
     {
@@ -30,6 +59,9 @@
     },
     {
       "type": "NOTE",
+      "target": [
+        "asset:person.png"
+      ],
       "what": "the four asset paths (the imageID_275314.png avatar twice, linkedin.png, Twitter.png) and HRData.json's person.png point at the sdk.openui5.org host per the offline asset-URL rule, matching apps 263 and 588 which carry the same view; the original writes them relative."
     },
     {

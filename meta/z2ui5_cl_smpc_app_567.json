@@ -8,11 +8,19 @@
     "frontend_action": false,
     "event_t_arg": false
   },
-  "status": "checked",
-  "checked": {"date": "2026-11-15", "note": "verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note"},
+  "evidence": {
+    "live": {
+      "date": "2026-11-15",
+      "scope": "collective",
+      "code": "e6c1fb73c71b"
+    }
+  },
   "deviations": [
     {
       "type": "NOTE",
+      "target": [
+        "view:CheckBox.select"
+      ],
       "what": "onCheckBoxSelect calls setFixedLayout(selected ? 'Strict' : true) on the first table. Table.fixedLayout takes a boolean OR the string 'Strict', and it is a bindable property, so the CheckBox binds a flag two-way and the table binds the expression {= ${/STRICT_LAYOUT} ? 'Strict' : true } - which yields the same two values the controller sets. The CheckBox select attribute is therefore not emitted (attr missing CheckBox.select)."
     },
     {

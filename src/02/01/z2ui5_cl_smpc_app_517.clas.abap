@@ -1,6 +1,6 @@
 " @keywords generictile generic tile sap.m generictileaslaunchtile simpleform label input button html tilecontent imagecontent
 " @summary Shows Launch Tile samples that can contain header, subheader, image content, unit, and a footer.
-" @origin sap.m.sample.GenericTileAsLaunchTile - https://sdk.openui5.org/entity/sap.m.GenericTile/sample/sap.m.sample.GenericTileAsLaunchTile (status: checked - verified in a running system)
+" @origin sap.m.sample.GenericTileAsLaunchTile - https://sdk.openui5.org/entity/sap.m.GenericTile/sample/sap.m.sample.GenericTileAsLaunchTile (evidence: live 2026-11-15 - part of a collective run)
 CLASS z2ui5_cl_smpc_app_517 DEFINITION PUBLIC.
 
   PUBLIC SECTION.

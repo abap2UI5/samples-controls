@@ -8,8 +8,17 @@
     "frontend_action": false,
     "event_t_arg": true
   },
-  "status": "checked",
-  "checked": {"date": "2026-11-15", "note": "verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note"},
+  "evidence": {
+    "read": {
+      "date": "2026-08-21",
+      "code": "e265b3030962"
+    },
+    "live": {
+      "date": "2026-11-15",
+      "scope": "collective",
+      "code": "dbe69429d9d9"
+    }
+  },
   "deviations": [
     {
       "type": "NOTE",
@@ -17,10 +26,18 @@
     },
     {
       "type": "POST_171",
+      "since": "1.121",
+      "target": [
+        "api:sap.m.IconTabFilter.interactionMode"
+      ],
       "what": "IconTabFilter interactionMode='SelectLeavesOnly' (property since 1.121) is kept 1:1 on the parent filters of the second ToolHeader's IconTabHeader (iconTabHeaderOneClickArea); requires a UI5 release >= 1.121."
     },
     {
       "type": "POST_171",
+      "since": "1.77",
+      "target": [
+        "api:sap.m.IconTabFilter.items"
+      ],
       "what": "IconTabFilter items (the nested sub-filter aggregation, since 1.77 per IconTabFilter.js JSDoc) is kept 1:1 in the second and third ToolHeaders' IconTabHeaders (nested User/Identity/Monitoring filters); requires a UI5 release >= 1.77. Aggregation-level member, invisible to the property gate (it scans attributes only) - declared by policy, found in review 2026-07-27."
     },
     {

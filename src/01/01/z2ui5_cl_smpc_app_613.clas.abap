@@ -1,6 +1,6 @@
 " @keywords multiinput multi input sap.m multiinputgrouping verticallayout item column label columnlistitem multiinputext
 " @summary Items in the MultiInput could be grouped by a property
-" @origin sap.m.sample.MultiInputGrouping - https://sdk.openui5.org/entity/sap.m.MultiInput/sample/sap.m.sample.MultiInputGrouping (status: checked - verified in a running system)
+" @origin sap.m.sample.MultiInputGrouping - https://sdk.openui5.org/entity/sap.m.MultiInput/sample/sap.m.sample.MultiInputGrouping (evidence: live 2026-11-15 - part of a collective run)
 CLASS z2ui5_cl_smpc_app_613 DEFINITION PUBLIC.
 
   PUBLIC SECTION.

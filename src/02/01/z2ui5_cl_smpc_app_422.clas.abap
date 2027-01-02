@@ -1,6 +1,6 @@
 " @keywords selectdialog select dialog sap.m selectdialoglazyloading button standardlistitem
 " @summary Select Dialog lazy loading example with JSON model.
-" @origin sap.m.sample.SelectDialogLazyLoading - https://sdk.openui5.org/entity/sap.m.SelectDialog/sample/sap.m.sample.SelectDialogLazyLoading (status: checked - verified in a running system)
+" @origin sap.m.sample.SelectDialogLazyLoading - https://sdk.openui5.org/entity/sap.m.SelectDialog/sample/sap.m.sample.SelectDialogLazyLoading (evidence: live 2026-11-15 - part of a collective run; code changed since)
 CLASS z2ui5_cl_smpc_app_422 DEFINITION PUBLIC.
 
   PUBLIC SECTION.

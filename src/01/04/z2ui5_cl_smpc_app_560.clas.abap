@@ -1,6 +1,6 @@
 " @keywords dynamicpage dynamic sap.f dynamicpagewithwizard navcontainer dynamicpagetitle title wizard wizardstep objectheader objectattribute list
 " @summary Dynamic Page containing a sap.m.Wizard and WizardProgressNavigator in the content area.
-" @origin sap.f.sample.DynamicPageWithWizard - https://sdk.openui5.org/entity/sap.f.DynamicPage/sample/sap.f.sample.DynamicPageWithWizard (status: checked - verified in a running system)
+" @origin sap.f.sample.DynamicPageWithWizard - https://sdk.openui5.org/entity/sap.f.DynamicPage/sample/sap.f.sample.DynamicPageWithWizard (evidence: live 2026-11-15 - part of a collective run; code changed since)
 CLASS z2ui5_cl_smpc_app_560 DEFINITION PUBLIC.
 
   PUBLIC SECTION.
@@ -20,8 +20,8 @@ CLASS z2ui5_cl_smpc_app_560 DEFINITION PUBLIC.
     DATA productstotalprice   TYPE p LENGTH 8 DECIMALS 2.
 
     " the DynamicPage binds toggleHeaderOnTitleClick to it; the sample's model
-    " never sets it, so it stays false
-    DATA titleclickable         TYPE abap_bool.
+    " never sets it, so the property keeps its default, true
+    DATA titleclickable         TYPE abap_bool VALUE abap_true.
 
     " The original keeps the form data in nested paths on one JSON model
     " (/CreditCard/Name, /CashOnDelivery/FirstName, /BillingAddress/Address ...).
@@ -436,7 +436,7 @@ CLASS z2ui5_cl_smpc_app_560 IMPLEMENTATION.
                                     )->a( n = `class` v = `sapUiSmallMarginBottom`
                                     )->a( n = `text`  v = `Standard delivery will be delivered within 5 workdays. Be aware, that around high-season sales, standard delivery may take up to one additional ` &&
                                                           `day. Express delivery is delivered within 36 hours. A service fee of 5.49 EUR is charged for Express delivery on a workday. For a holiday ` &&
-                                                          `delivery, the service fee is 8,00 EUR. Express delivery is only available for inland deliveries. All service fees vary for deliveries  abroad.`
+                                                          `delivery, the service fee is 8,00 EUR. Express delivery is only available for inland deliveries. All service fees vary for deliveries abroad.`
 
                                 )->ele( `HBox`
                                     )->a( n = `alignItems`     v = `Center`
@@ -762,6 +762,8 @@ CLASS z2ui5_cl_smpc_app_560 IMPLEMENTATION.
           IF pending_discard = `PaymentTypeStep`.
             prev_payment   = selectedpayment.
             payment_passed = abap_false.
+            " the wizard is back before BillingStep too
+            billing_passed = abap_false.
             branch_payment( ).
           ELSE.
             prev_diff_delivery = differentdeliveryaddress.

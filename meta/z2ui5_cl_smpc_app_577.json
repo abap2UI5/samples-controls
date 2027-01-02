@@ -9,11 +9,24 @@
     "event_t_arg": true,
     "note": "the anchor-bar section index and the columnResize beginColumn flag travel with the events; the section re-selection rides a control_by_id follow-up action addressing the section as an aggregation item"
   },
-  "status": "checked",
-  "checked": {"date": "2026-11-15", "note": "verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note"},
+  "evidence": {
+    "read": {
+      "date": "2027-01-02",
+      "code": "989f5fec6ca5"
+    },
+    "live": {
+      "date": "2026-11-15",
+      "scope": "collective",
+      "code": "5ed175a5535b"
+    }
+  },
   "deviations": [
     {
       "type": "POST_171",
+      "since": "1.77",
+      "target": [
+        "api:sap.f.FlexibleColumnLayout"
+      ],
       "what": "two post-1.71 members are kept for the 1:1 port: sap.f.FlexibleColumnLayout.autoFocus (since UI5 1.76) and restoreFocusOnBackNavigation (since 1.77), both set by the sample's own FCL view."
     },
     {
@@ -42,6 +55,9 @@
     },
     {
       "type": "NOTE",
+      "target": [
+        "view:View.displayBlock"
+      ],
       "what": "mvc:View displayBlock=\"true\" has no counterpart: it is a Component-app setting that makes the view fill the page when it is the root of a Component, and abap2UI5 owns the view container itself."
     },
     {

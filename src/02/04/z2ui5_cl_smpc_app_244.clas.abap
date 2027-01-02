@@ -1,6 +1,6 @@
 " @keywords dynamicpage dynamic sap.f dynamicpageresponsiveavatar dynamicpagetitle breadcrumbs link hbox title objectmarker text flexbox
 " @summary Dynamic Page demonstrating the breakpointChange event to adjust Avatar sizes responsively based on breakpoints.
-" @origin sap.f.sample.DynamicPageResponsiveAvatar - https://sdk.openui5.org/entity/sap.f.DynamicPage/sample/sap.f.sample.DynamicPageResponsiveAvatar (status: checked - verified in a running system)
+" @origin sap.f.sample.DynamicPageResponsiveAvatar - https://sdk.openui5.org/entity/sap.f.DynamicPage/sample/sap.f.sample.DynamicPageResponsiveAvatar (evidence: live 2026-11-15 - part of a collective run; code changed since)
 CLASS z2ui5_cl_smpc_app_244 DEFINITION PUBLIC.
 
   PUBLIC SECTION.
@@ -198,13 +198,13 @@ CLASS z2ui5_cl_smpc_app_244 IMPLEMENTATION.
                             )->a( n = `class` v = `sapUiSmallMarginTop`
                             )->a( n = `text`  v = `Breakpoints:`
                         )->tag( `Text`
-                            )->a( n = `text` v = `- Phone: less than 600px ? Avatar size M (4rem)`
+                            )->a( n = `text` v = `- Phone: less than 600px -> Avatar size M (4rem)`
                         )->tag( `Text`
-                            )->a( n = `text` v = `- Tablet: 600px - 1024px ? Avatar size L (5rem)`
+                            )->a( n = `text` v = `- Tablet: 600px - 1024px -> Avatar size L (5rem)`
                         )->tag( `Text`
-                            )->a( n = `text` v = `- Desktop: 1024px - 1439px ? Avatar size XL (7rem)`
+                            )->a( n = `text` v = `- Desktop: 1024px - 1439px -> Avatar size XL (7rem)`
                         )->tag( `Text`
-                            )->a( n = `text` v = `- DesktopExtraLarge: 1440px and above ? Avatar size XL (7rem)`
+                            )->a( n = `text` v = `- DesktopExtraLarge: 1440px and above -> Avatar size XL (7rem)`
 
                     )->end(
 

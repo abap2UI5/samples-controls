@@ -8,11 +8,24 @@
     "frontend_action": false,
     "event_t_arg": false
   },
-  "status": "checked",
-  "checked": {"date": "2026-11-15", "note": "verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note"},
+  "evidence": {
+    "read": {
+      "date": "2026-08-21",
+      "code": "0423b53f7393"
+    },
+    "live": {
+      "date": "2026-11-15",
+      "scope": "collective",
+      "code": "885a715c6cf5"
+    }
+  },
   "deviations": [
     {
       "type": "POST_171",
+      "since": "1.128",
+      "target": [
+        "api:sap.ui.table.Table.scrollThreshold"
+      ],
       "what": "sap.ui.table.Table.scrollThreshold (@since 1.128) is kept 1:1 from the sample's view - it is one of the two paging knobs (with threshold) this sample is about. Newer than UI5 1.71; declared per the fidelity-first property-171 policy, so the app needs a UI5 release >= 1.128."
     },
     {

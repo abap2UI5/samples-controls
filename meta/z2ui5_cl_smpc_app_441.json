@@ -8,8 +8,13 @@
     "frontend_action": true,
     "event_t_arg": true
   },
-  "status": "checked",
-  "checked": {"date": "2026-11-15", "note": "verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note"},
+  "evidence": {
+    "live": {
+      "date": "2026-11-15",
+      "scope": "collective",
+      "code": "8164406ca30e"
+    }
+  },
   "deviations": [
     {
       "type": "NOTE",
@@ -17,6 +22,9 @@
     },
     {
       "type": "NOTE",
+      "target": [
+        "view:Select.change"
+      ],
       "what": "onChange copies selectedItem.getKey() into /separatorStyle, which the Breadcrumbs binds. The port two-way binds one field on Select.selectedKey and Breadcrumbs.separatorStyle, so the switch happens roundtrip-free and the Select.change attribute is dropped."
     },
     {

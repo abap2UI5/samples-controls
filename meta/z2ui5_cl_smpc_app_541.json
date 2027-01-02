@@ -8,19 +8,37 @@
     "frontend_action": false,
     "event_t_arg": false
   },
-  "status": "checked",
-  "checked": {"date": "2026-11-15", "note": "verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note"},
+  "evidence": {
+    "live": {
+      "date": "2026-11-15",
+      "scope": "collective",
+      "code": "b4c9a24594b6"
+    }
+  },
   "deviations": [
     {
       "type": "POST_171",
+      "since": "1.94",
+      "target": [
+        "api:sap.m.PlanningCalendar.firstDayOfWeek",
+        "api:sap.ui.unified.DateTypeRange.color",
+        "api:sap.ui.unified.DateTypeRange.secondaryType"
+      ],
       "what": "sap.ui.unified.DateTypeRange secondaryType is @since 1.81.0 and color @since 1.76.0, and sap.m.PlanningCalendar firstDayOfWeek is @since 1.94 - all newer than the 1.71 floor. The legend's coloured special dates and the row's secondary type are what this sample shows, so both are kept and the port is filed under src/02."
     },
     {
       "type": "POST_171",
+      "since": "1.121",
       "what": "The sap.ui.unified.CalendarDayType ENUM VALUE NonWorking is @since 1.121 and is kept 1:1 from the original. The attribute it rides on (DateTypeRange.type) is base-version, so the property gate sees a known member with a value it does not judge - the enum-value residual limit of AGENTS section 5. Same declaration app 308 carries; found by scripts/probes/post171-blindspot-probe.mjs. The app needs a UI5 release >= 1.121 for those days to render as non-working."
     },
     {
       "type": "NOTE",
+      "target": [
+        "view:CalendarAppointment.endDate",
+        "view:CalendarAppointment.startDate",
+        "view:DateTypeRange.endDate",
+        "view:DateTypeRange.startDate"
+      ],
       "what": "The calendar date properties (the PlanningCalendar startDate and every CalendarAppointment / DateTypeRange startDate and endDate) are typed \"object\" and demand a real JS Date. The model keeps ISO strings and Formatter.DateCreateObject from the curated module converts them at the point of use, the same idiom app 108 uses (needs UI5 >= 1.74)."
     },
     {
@@ -29,10 +47,16 @@
     },
     {
       "type": "NOTE",
+      "target": [
+        "view:Select.change"
+      ],
       "what": "onChange calls setFirstDayOfWeek( Number( key ) ). The property is bindable, so the Select shares its key with the calendar and the change handler is dropped; the key values ('-1' .. '6') are the sample's own. firstDayOfWeek is an INT property while a Select key is a string, so the calendar binds an expression that multiplies by 1 - the Number( ) conversion the original does in the handler."
     },
     {
       "type": "NOTE",
+      "target": [
+        "view:PlanningCalendar.viewChange"
+      ],
       "what": "onBeforeRendering / handleViewChange / changeStandardItemsPerView exist only to swap the legend's standardItems between [Today, Selected, NonWorkingDay] on the OneMonth view and [Today, WorkingDay, NonWorkingDay] everywhere else. viewKey and standardItems are both bindable, so the key is one shared field and the legend carries the switch as an expression binding over it - all three handlers are dropped, and the PlanningCalendar's viewChange attribute with them."
     },
     {

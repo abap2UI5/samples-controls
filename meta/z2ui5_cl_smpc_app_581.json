@@ -9,11 +9,19 @@
     "event_t_arg": false,
     "note": "the sample is a pure design gallery - the port raises no event at all"
   },
-  "status": "checked",
-  "checked": {"date": "2026-11-15", "note": "verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note"},
+  "evidence": {
+    "live": {
+      "date": "2026-11-15",
+      "scope": "collective",
+      "code": "de13853d2732"
+    }
+  },
   "deviations": [
     {
       "type": "DROPPED_171",
+      "target": [
+        "view:ToggleButton.press"
+      ],
       "what": "the Reveal Grid ToggleButton keeps its label and stays in the view, but its press is not wired. RevealGrid.toggle is the sample's OWN JavaScript utility (sample/GridListBoxContainerReal/RevealGrid/RevealGrid.js plus RevealGrid.css): it reads the computed grid template off each GridList's DOM node and injects an absolutely positioned overlay div per cell, to visualise the box mesh. It is a debugging aid over the rendered DOM with no control-side counterpart and no server-side state - nothing a backend can turn on. onExit's RevealGrid.destroy goes with it. Same fold as app 582, which ships the same helper."
     },
     {

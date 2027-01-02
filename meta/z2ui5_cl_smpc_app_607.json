@@ -9,15 +9,28 @@
     "event_t_arg": true,
     "note": "the two Export toasts are round-trip-free control_global actions; the picked menu item's text travels with itemSelected"
   },
-  "status": "checked",
-  "checked": {"date": "2026-11-15", "note": "verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note"},
+  "evidence": {
+    "live": {
+      "date": "2026-11-15",
+      "scope": "collective",
+      "code": "5754de238ecd"
+    }
+  },
   "deviations": [
     {
       "type": "POST_171",
+      "since": "1.109",
+      "target": [
+        "api:sap.m.OverflowToolbarMenuButton"
+      ],
       "what": "two post-1.71 members are kept for the 1:1 port: the control sap.m.OverflowToolbarMenuButton (@since 1.109.0) and its beforeMenuOpen event (@since 1.94.0). The split Export button is one of the four toolbar-content types this sample lines up, so it cannot be dropped; the app needs a UI5 release >= 1.109."
     },
     {
       "type": "NOTE",
+      "target": [
+        "view:SearchField.liveChange",
+        "view:Slider.liveChange"
+      ],
       "what": "onSliderMoved sets byId('otbSubheader').setWidth(value + '%') and the same for the footer toolbar, on every liveChange. width IS a bindable property, so both toolbars take an expression over the two-way bound Slider value and follow it in the browser - the liveChange wire is dropped, since a round trip per keystroke would be slower AND lossy (apps 582/604 carry the same fold)."
     },
     {

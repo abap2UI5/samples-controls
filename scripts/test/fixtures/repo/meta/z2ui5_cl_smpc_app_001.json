@@ -5,9 +5,8 @@
   "file": "src/01/z2ui5_cl_smpc_app_001.clas.abap",
   "batch": "b01",
   "audit": { "frontend_action": false, "event_t_arg": false },
-  "status": "generated",
-  "checked": null,
+  "evidence": {},
   "deviations": [
-    { "type": "NOTE", "what": "drops the original Text.wrapping attribute - the fixture's declared diff" }
+    { "type": "NOTE", "target": ["view:Text.wrapping"], "what": "drops the original Text.wrapping attribute - the fixture's declared diff" }
   ]
 }

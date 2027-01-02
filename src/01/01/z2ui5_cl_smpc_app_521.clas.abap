@@ -1,6 +1,6 @@
 " @keywords input sap.m inputkeyvalue verticallayout label listitem text selectdialog standardlistitem
 " @summary This sample illustrates how the Input works with key and value values, when the data is available via list of suggestions.
-" @origin sap.m.sample.InputKeyValue - https://sdk.openui5.org/entity/sap.m.Input/sample/sap.m.sample.InputKeyValue (status: checked - verified in a running system)
+" @origin sap.m.sample.InputKeyValue - https://sdk.openui5.org/entity/sap.m.Input/sample/sap.m.sample.InputKeyValue (evidence: live 2026-11-15 - part of a collective run)
 CLASS z2ui5_cl_smpc_app_521 DEFINITION PUBLIC.
 
   PUBLIC SECTION.

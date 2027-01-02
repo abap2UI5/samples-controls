@@ -37,18 +37,18 @@ not flow back as (a) a rule and (b) a reference example is wasted training signa
 
 Work happens in batches of ~10 related samples (one control family), each one
 PR. A batch is **not** a package: ports go straight into their library package
-`src/<NN>/` (flat, AGENTS §3), and the batch id lives in the `batch` field of
+`src/<category>/<library>/` (AGENTS §3), and the batch id lives in the `batch` field of
 each port's `meta/<class>.json`. Per batch:
 
 1. **Generate** — the agent picks ~10 related samples from the in-scope
    backlog (`node scripts/generate-coverage.mjs --backlog` — only controls that
    are not deprecated, see AGENTS §1) and ports them
-   under a new `b<nn>` batch id (`npm run scaffold … --new-batch`), prompt fed
+   under a new `b<nn>` batch id (`npm run scaffold -- <sample> --new-batch`), prompt fed
    with AGENTS.md, CAPABILITIES.md and
-   the 2–3 nearest `checked` ports. Pick **breadth-first**: `NEW-CONTROL` rows
-   (control not covered by any port yet) before further samples of covered
-   controls, and never rows marked `HOLDOUT` (see below) — one port per
-   control maximizes gap discovery per port. Once breadth is exhausted, pick
+   the 2–3 nearest ports that were run live (never one whose sidecar says
+   `"holdout": true`). Pick **breadth-first**: `NEW-CONTROL` rows (control
+   not covered by any port yet) before further samples of covered controls —
+   one port per control maximizes gap discovery per port. Once breadth is exhausted, pick
    **idiom-first depth**: lowest `covered-control(n)` first, and within equal
    n only samples that exercise something no existing port of that control
    does — skip true near-duplicates (AGENTS §1).
@@ -59,18 +59,19 @@ each port's `meta/<class>.json`. Per batch:
    it must only be spent on what machines cannot see.
 3. **Human live check** — pull the batch package via abapGit, start every app,
    correct in the system, push corrections back as their own commits
-   (separate from generation, so the diff *is* the training signal); promote
-   the port in its sidecar (`status: "checked"` + `checked {date, note}`).
+   (separate from generation, so the diff *is* the training signal); record
+   it with the corrected class in hand:
+   `node scripts/evidence.mjs stamp <class> live --scope port --note "..."`.
 4. **Distill** — the agent classifies every human correction: fidelity bug →
    rule in AGENTS/CAPABILITIES **and, where greppable, a deterministic check**
    (structural diff / pattern lint), style → convention update, new technique →
    CAPABILITIES row, framework limitation → an item in the stock
-   (`backlog/items/<id>.md` in `abap2UI5/abap2UI5`, one file per request). Corrected ports become `checked`; the journal
+   (`backlog/items/<id>.md` in `abap2UI5/abap2UI5`, one file per request). Corrected ports get their `live` evidence stamped again on the corrected code; the journal
    entry goes into docs/history.md in the same change (the STATUS.md state
    block regenerates itself via generate-status.mjs).
-5. **Regression probe** (every few batches) — re-generate a handful of
-   `checked` reference ports plus the hold-out set from scratch with the current setup
-   and diff: a re-appearing old mistake means the rule was too weak.
+5. **Regression probe** (every few batches) — re-generate the hold-out set
+   from scratch with the current setup (`scripts/holdout-probe.mjs`, below)
+   and a handful of live-checked ports, and diff: a re-appearing old mistake means the rule was too weak.
    Corrections-per-batch is the improvement curve; it must trend down.
 
 A batch is closed once merged — follow-ups amend the port in place, new ports
@@ -140,28 +141,30 @@ generating or reviewing):
   (c) property-level `@since` metadata for the 1.71 property gate
   (the linter's `generate-metadata.mjs` → `ui5/properties.json`).
 
-## Quality ladder
+## Evidence — what is known about a port
 
-Every port sits on exactly one rung; `checked` ports may be used as prompt
-references. They no longer graduate out to the curated samples repo — since
-2026-08-12 the demo kit rebuilds stay here (AGENTS.md §1), so `checked` is the
-top rung rather than a hand-off.
+There is no status ladder. A port's sidecar records **what somebody did and
+on which code** (`scripts/lib/evidence.mjs`, AGENTS §5):
 
-| Status | Meaning | Gate |
+| Evidence | Meaning | How it gets there |
 |---|---|---|
-| `generated` | fresh from the pipeline | abaplint ×3 green |
-| `reviewed` | AI review found nothing undeclared | review pass with zero open findings |
-| `checked` | manually verified in a running system | `checked {date, note}` set in the sidecar |
+| none (`{}`) | fresh from the pipeline, gates green | the scaffolder |
+| `read` | read against the archived original, nothing undeclared found | `node scripts/evidence.mjs stamp <class> read` |
+| `live`, `scope: "port"` | this port was opened and tried in a running system | `… stamp <class> live --scope port --note "…"` |
+| `live`, `scope: "collective"` | part of a run recorded as a whole, no per-port path | `… stamp <class…> live --scope collective` |
 
-> The `golden` rung (checked + exemplary, human-picked) was **retired
-> 2026-07-22** — there is no separate golden category for now; former golden
-> ports are plain `checked` and, like any port, may be refactored to the current
-> conventions. A `checked` port that reads as an exemplar just stays `checked`.
+Each entry carries the date and a hash of the class as it was. A later change
+to the code does not delete the evidence and does not need anybody to reset
+it: every place that prints it — the `" @origin` line, `SAMPLES.md`,
+`STATUS.md`, the overview app — adds `code changed since`, and
+`node scripts/evidence.mjs --stale` lists those ports (`--stale live` only
+those whose live run is old). Whether the nightly
+e2e drives a port (`meta/interactions/<class>.mjs`) or only boots it is
+printed next to it.
 
-A promotion certifies the **code at check time**: any behavioral rework of a
-`checked` port drops it back to `generated` (keep the old check as
-context in a `LIVE_TEST` deviation) until a fresh live run restamps it —
-see the AGENTS §10 gotcha (app 003, 2026-07-19).
+**Prompt references** are ports run live **per port** whose code has not
+changed since, and never a hold-out port. They stay here — nothing graduates
+out to the curated samples repo (AGENTS §1).
 
 ## Per-port metadata
 
@@ -170,21 +173,25 @@ generator writes it together with the class, the port classes carry **no**
 ABAP Doc header (pattern-lint blocks `"!` lines in ports), and the overview
 app + coverage tables are generated from the sidecars.
 `scripts/validate-meta.mjs` guards schema and referential integrity in CI.
-Status promotions (`checked` after a live check, or `reviewed`) are
-edited directly in the sidecar. The shape:
+Evidence is stamped with `scripts/evidence.mjs`, never typed (the `code`
+hash has to be the class's). The shape:
 
 ```jsonc
 {
   "class":   "z2ui5_cl_smpc_app_040",
   "sample":  "sap.m.sample.MultiInput",
   "entity":  "sap.m.MultiInput",
-  "file":    "src/01/01/z2ui5_cl_smpc_app_040.clas.abap",
+  "file":    "src/02/01/z2ui5_cl_smpc_app_040.clas.abap",  // derived: a POST_171 files it under src/02
   "batch":   "b02",
   "audit":   { "frontend_action": false, "event_t_arg": false },
-  "status":  "generated",              // generated | reviewed | checked
-  "checked": { "date": "2026-07-15", "note": "verified in a running system - ..." },
+  "evidence": {                        // {} while nobody has read or run it
+    "read": { "date": "2026-08-13", "code": "54b14ee82703" },
+    "live": { "date": "2026-07-15", "scope": "port", "code": "9a67c36f2917",
+              "note": "verified in a running system - ..." } },
   "deviations": [
-    { "type": "POST_171",    "what": "showClearIcon (since UI5 1.94) kept for the 1:1 port ..." },
+    { "type": "POST_171",    "since": "1.94",
+      "target": ["api:sap.m.MultiInput.showClearIcon"],
+      "what": "showClearIcon is kept for the 1:1 port ..." },
     { "type": "IMPROVISED",  "what": "the controller's addValidator is dropped ..." },
     { "type": "LIVE_TEST",   "what": "confirm ... in a running system" }
   ]
@@ -212,29 +219,45 @@ All ports run at 0 undeclared differences (`structural-diff --strict` is part
 of `npm run gates`). Known limits:
 controller-created UI is invisible on the view.xml side (it shows as EXTRA in
 the port), and loop-built view parts (`[dynamic]`) exempt count checks for the
-looped controls. Values are not compared — that stays with review/live checks.
+looped controls. Simple `{path}` bindings are compared, and enum/boolean
+literals on controls that share an id; other literals and ABAP expressions are
+not — those stay with review/live checks.
 
 ## Measuring progress
 
 - **Hold-out set — defined in [`ui5/holdout.json`](ui5/holdout.json):**
   24 samples spread across control families and complexity (display, input,
-  lists/tables, popups, navigation). Rules: they are **never used as prompt
-  references**, they stay **out of regular batch planning** (`--backlog`
-  marks them `HOLDOUT`), and a hold-out port is never promoted to `checked`.
-  A regeneration probe = generate them from scratch with the current
-  rules/references and score: CI green on first try, structural-diff
-  violations, view-gate failures, review findings per app. Improvement
-  becomes a number per generation run. ~~Run the first probe before batch
-  b05 lands~~ — **probe #1 ran 2026-07-19**; the baseline (protocol + all
-  numbers: 21/25 CI-green first try, 4 undeclared structural diffs,
-  0 genuine render failures, 6 MAJOR / 5 MINOR review findings across
-  3 root causes) lives in
-  the journal, under "Hold-out regeneration probe #1 (2026-07-19)"
-  ([docs/history.md](docs/history.md)). Repeat the protocol identically for
-  every future probe and compare against that section — probe #2 (2026-07-26)
-  is the "Hold-out probe #2" section of the same file.
+  lists/tables, popups, navigation). One rule: they are **never used as
+  prompt references or training pairs** — a port of one carries
+  `"holdout": true` in its sidecar, and `export-training-pairs` skips it.
+  They no longer have to stay unported for that (`--backlog` still tags
+  them `HOLDOUT`).
+- **The probe is two commands** ([`scripts/holdout-probe.mjs`](scripts/holdout-probe.mjs)):
+  1. `prepare --openui5 <checkout>` — a detached worktree of `HEAD` in which
+     every hold-out port is removed and all 24 samples are scaffolded afresh,
+     plus `probe/common/` and `probe/<class>/`: the only things a generator
+     may read (generation prompt, `AGENTS.md`, `CAPABILITIES.md`,
+     `ui5/properties.json`, `ui5/universe.json`, `ui5/mock/`, three worked
+     reference ports with originals and sidecars, the sample's own files).
+  2. One fresh generator per sample, confined to those two folders, writes
+     into `probe/<class>/out/` — first try, no linter, no validation run.
+  3. `score --model <name>` — the gates once over the raw output (abaplint,
+     chain layout, pattern-lint, validate-meta, structural-diff,
+     data-fidelity, view-gates; `--render` adds the render gate), findings
+     attributed per port, result in `docs/probes/<date>.json` with the
+     commit, the hash of the generation prompt, the linter versions and the
+     model. `STATUS.md` prints the latest number.
+
+  A probe's number is comparable with another's only when commit-for-commit
+  the same inputs were restricted the same way, which is why the result
+  records them. The review half of probes #1 and #2 (adversarial reviewers
+  against the originals) is not scripted; add it to the journal next to the
+  result when it is done. **Probe #1 ran 2026-07-19** (21/25 CI-green first
+  try, 4 undeclared structural diffs, 6 MAJOR / 5 MINOR review findings),
+  **probe #2 2026-07-26** — both by hand, both as sections of
+  [docs/history.md](docs/history.md).
 - **Regeneration diff:** re-run old ports with the improved setup and diff
-  against their checked version.
+  against their live-checked version.
 
 ## Preconditions on data quality
 
@@ -255,9 +278,11 @@ Training signal is only as good as the stored pairs:
 The pair structure (sample files + capability context → ABAP + typed
 deviations) is exactly the JSONL shape a supervised fine-tune would need —
 and since 2026-07-26 it is a command, not a plan:
-`node scripts/export-training-pairs.mjs` emits one JSON line per `checked`
-port (input = the archived originals + referenced mocks, output = the ABAP
-class + typed deviations; hold-out samples always excluded, `--all` for
-every status). Still far below useful fine-tuning volume — revisit at a few
-hundred `checked` reference pairs; until then the flywheel above is where
-the gains are.
+`node scripts/export-training-pairs.mjs` emits one JSON line per port that
+was run live (input = the archived originals + referenced mocks, output = the
+ABAP class + typed deviations; hold-out ports always excluded). `--fresh`
+narrows it to ports whose code is still the code that was run — the only
+pairs whose output is verified as it stands — and `--all` takes every port.
+Most live evidence is a collective run, so treat the volume with care;
+until there are a few hundred per-port pairs the flywheel above is where the
+gains are.

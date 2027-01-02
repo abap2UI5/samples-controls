@@ -33,6 +33,7 @@
  *   node scripts/generate-keywords.mjs --check  fail if a line is missing or
  *                                               out of date (CI runs this)
  */
+import './lib/blocking-stdio.mjs';
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';

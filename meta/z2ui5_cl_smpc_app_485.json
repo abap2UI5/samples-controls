@@ -8,11 +8,20 @@
     "frontend_action": false,
     "event_t_arg": false
   },
-  "status": "checked",
-  "checked": {"date": "2026-11-15", "note": "verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note"},
+  "evidence": {
+    "live": {
+      "date": "2026-11-15",
+      "scope": "collective",
+      "code": "1ba1b575ad99"
+    }
+  },
   "deviations": [
     {
       "type": "IMPROVISED",
+      "target": [
+        "view:TextArea.liveChange",
+        "view:TextArea.value"
+      ],
       "what": "handleLiveChange recomputes each TextArea's valueState from the current length on every keystroke, and the original wires it on TWO of them. On the first, valueState is already an expression binding over the same bound value in the original view, so the port keeps that expression and drops the attribute - the state follows the value, only at change granularity rather than per keystroke, because valueLiveUpdate is false. On the SECOND the value is a view literal with a static valueState=\"Warning\", so dropping liveChange leaves nothing behind: its Warning state is frozen and shortening the text below 40 characters no longer clears it, where the original clears it live. Binding that value would contradict the sample's own \"without data binding\" label and a per-keystroke round-trip is lossy, so the port keeps the literal and accepts the loss."
     },
     {

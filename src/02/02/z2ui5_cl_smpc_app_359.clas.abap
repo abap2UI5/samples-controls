@@ -1,6 +1,6 @@
 " @keywords table sap.ui.table rowaction overflowtoolbar title toolbarspacer select item togglebutton column label text
 " @summary Shows how row actions can be used.
-" @origin sap.ui.table.sample.RowAction - https://sdk.openui5.org/entity/sap.ui.table.Table/sample/sap.ui.table.sample.RowAction (status: checked - verified in a running system)
+" @origin sap.ui.table.sample.RowAction - https://sdk.openui5.org/entity/sap.ui.table.Table/sample/sap.ui.table.sample.RowAction (evidence: live 2026-11-15 - part of a collective run; code changed since)
 CLASS z2ui5_cl_smpc_app_359 DEFINITION PUBLIC.
 
   PUBLIC SECTION.
@@ -34,6 +34,8 @@ CLASS z2ui5_cl_smpc_app_359 DEFINITION PUBLIC.
     DATA show_delete      TYPE abap_bool.
     DATA show_edit        TYPE abap_bool.
     DATA show_multi       TYPE abap_bool.
+    " the mode that disables Delete and Edit on rows that are not available
+    DATA disable_unavailable TYPE abap_bool.
 
     " the navigated-indicator ToggleButton
     DATA show_navigated TYPE abap_bool.
@@ -187,6 +189,7 @@ CLASS z2ui5_cl_smpc_app_359 IMPLEMENTATION.
                             )->tag( `RowActionItem`
                                 )->a( n = `type`    v = `Delete`
                                 )->a( n = `visible` v = client->_bind( show_delete )
+                                )->a( n = `enabled` v = |\{= !${ client->_bind( disable_unavailable ) } \|\| $\{AVAILABLE\} \}|
                                 )->a( n = `press`   v = client->follow_up_action(
                                           val   = client->cs_event-control_global
                                           t_arg = VALUE #( ( `MESSAGE_TOAST` )
@@ -223,6 +226,7 @@ CLASS z2ui5_cl_smpc_app_359 IMPLEMENTATION.
                                 )->a( n = `icon`    v = `sap-icon://edit`
                                 )->a( n = `text`    v = `Edit`
                                 )->a( n = `visible` v = client->_bind( show_edit )
+                                )->a( n = `enabled` v = |\{= !${ client->_bind( disable_unavailable ) } \|\| $\{AVAILABLE\} \}|
                                 )->a( n = `press`   v = client->follow_up_action(
                                           val   = client->cs_event-control_global
                                           t_arg = VALUE #( ( `MESSAGE_TOAST` )
@@ -293,13 +297,14 @@ CLASS z2ui5_cl_smpc_app_359 IMPLEMENTATION.
 
   METHOD mode_apply.
 
-    " the five handlers of the controller's `modes` array, as data
+    " the six handlers of the controller's `modes` array, as data
     show_navigation = xsdbool( mode_key = `Navigation`
                             OR mode_key = `NavigationDelete`
                             OR mode_key = `NavigationCustom` ).
-    show_delete     = xsdbool( mode_key = `NavigationDelete` ).
-    show_edit       = xsdbool( mode_key = `NavigationCustom` OR mode_key = `Multi` ).
+    show_delete     = xsdbool( mode_key = `NavigationDelete` OR mode_key = `Disabled` ).
+    show_edit       = xsdbool( mode_key = `NavigationCustom` OR mode_key = `Multi` OR mode_key = `Disabled` ).
     show_multi      = xsdbool( mode_key = `Multi` ).
+    disable_unavailable = xsdbool( mode_key = `Disabled` ).
     row_action_count = SWITCH #( mode_key
                                    WHEN `None`       THEN 0
                                    WHEN `Navigation` THEN 1
@@ -316,6 +321,7 @@ CLASS z2ui5_cl_smpc_app_359 IMPLEMENTATION.
       ( key = `NavigationDelete` text = `Navigation & Delete` )
       ( key = `NavigationCustom` text = `Navigation & Custom` )
       ( key = `Multi`            text = `Multiple Actions` )
+      ( key = `Disabled`         text = `Temporarily Disabled Actions` )
       ( key = `None`             text = `No Actions` ) ).
 
     " switchState("Navigation") in onInit

@@ -1,6 +1,6 @@
 " @keywords card sap.ui.integration.widgets explorer link vbox image
 " @summary Card Explorer is the application where you can learn more about integration cards.
-" @origin sap.ui.integration.sample.CardExplorer - https://sdk.openui5.org/entity/sap.ui.integration.widgets.Card/sample/sap.ui.integration.sample.CardExplorer (status: checked - verified in a running system)
+" @origin sap.ui.integration.sample.CardExplorer - https://sdk.openui5.org/entity/sap.ui.integration.widgets.Card/sample/sap.ui.integration.sample.CardExplorer (evidence: live 2026-11-15 - part of a collective run)
 CLASS z2ui5_cl_smpc_app_149 DEFINITION PUBLIC.
 
   PUBLIC SECTION.

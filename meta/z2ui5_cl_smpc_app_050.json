@@ -2,13 +2,31 @@
   "class": "z2ui5_cl_smpc_app_050",
   "sample": "sap.m.sample.Switch",
   "entity": "sap.m.Switch",
-  "file": "src/01/01/z2ui5_cl_smpc_app_050.clas.abap",
+  "file": "src/02/01/z2ui5_cl_smpc_app_050.clas.abap",
   "batch": "b02",
   "audit": {
     "frontend_action": false,
     "event_t_arg": false
   },
-  "status": "checked",
-  "checked": {"date": "2026-11-15", "note": "verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note"},
-  "deviations": []
+  "evidence": {
+    "read": {
+      "date": "2027-01-02",
+      "code": "51937c56c99a"
+    },
+    "live": {
+      "date": "2026-11-15",
+      "scope": "collective",
+      "code": "d5db13cc6211"
+    }
+  },
+  "deviations": [
+    {
+      "type": "POST_171",
+      "since": "1.147",
+      "target": [
+        "api:sap.m.Switch.editable"
+      ],
+      "what": "Switch.editable (since UI5 1.147) is newer than 1.71 but kept for the 1:1 port on the nine Switches of the last three rows - the app needs a UI5 release >= 1.147 to render them read-only."
+    }
+  ]
 }

@@ -1,6 +1,6 @@
 " @keywords multiinput multi input sap.m multiinputvalidators vbox label hbox token checkbox
 " @summary MultiInput uses validators to accept, decline and change tokens.
-" @origin sap.m.sample.MultiInputValidators - https://sdk.openui5.org/entity/sap.m.MultiInput/sample/sap.m.sample.MultiInputValidators (status: checked - verified in a running system)
+" @origin sap.m.sample.MultiInputValidators - https://sdk.openui5.org/entity/sap.m.MultiInput/sample/sap.m.sample.MultiInputValidators (evidence: live 2026-11-15 - part of a collective run; code changed since)
 CLASS z2ui5_cl_smpc_app_501 DEFINITION PUBLIC.
 
   PUBLIC SECTION.

@@ -8,11 +8,26 @@
     "frontend_action": true,
     "event_t_arg": true
   },
-  "status": "checked",
-  "checked": {"date": "2026-11-15", "note": "verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note"},
+  "evidence": {
+    "read": {
+      "date": "2026-08-13",
+      "code": "144cd7954784"
+    },
+    "live": {
+      "date": "2026-11-15",
+      "scope": "collective",
+      "code": "8c1ffc6e8e50"
+    }
+  },
   "deviations": [
     {
       "type": "POST_171",
+      "since": "1.139",
+      "target": [
+        "api:sap.m.FeedInput.actions",
+        "view:Button",
+        "view:Text"
+      ],
       "what": "the FeedInput 'actions' aggregation (a Button next to the text area) is @since 1.139 - kept 1:1 on the last two FeedInputs; the app needs a UI5 release >= 1.139 to render it."
     },
     {
@@ -21,6 +36,9 @@
     },
     {
       "type": "NOTE",
+      "target": [
+        "view:Dialog"
+      ],
       "what": "onActionButtonPress: the original builds a Dialog imperatively (new Dialog({...}).open()) with a Text and two buttons; expressed 1:1 as a core:FragmentDefinition (Dialog > content/Text, beginButton/Button 'Enable Post Button', endButton/Button 'Disable Post Button') shown via popup_display on the actions Button press (ACTION_PRESS). The Dialog + its controls are extra vs the archived V.view.xml (which holds only the two trigger actions Buttons)."
     },
     {

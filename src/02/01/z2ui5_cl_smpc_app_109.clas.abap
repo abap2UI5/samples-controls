@@ -1,6 +1,6 @@
 " @keywords singleplanningcalendar single planning calendar sap.m day selection vbox overflowtoolbar toolbarseparator label togglebutton
 " @summary SinglePlanningCalendar with multiple date selection functionality.
-" @origin sap.m.sample.SinglePlanningCalendarDateSelection - https://sdk.openui5.org/entity/sap.m.SinglePlanningCalendar/sample/sap.m.sample.SinglePlanningCalendarDateSelection (status: checked - verified in a running system)
+" @origin sap.m.sample.SinglePlanningCalendarDateSelection - https://sdk.openui5.org/entity/sap.m.SinglePlanningCalendar/sample/sap.m.sample.SinglePlanningCalendarDateSelection (evidence: live 2026-11-15 - part of a collective run)
 CLASS z2ui5_cl_smpc_app_109 DEFINITION PUBLIC.
 
   PUBLIC SECTION.

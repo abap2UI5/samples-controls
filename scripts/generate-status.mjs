@@ -16,6 +16,7 @@
  * Run:  node scripts/generate-status.mjs
  */
 
+import './lib/blocking-stdio.mjs';
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
@@ -23,6 +24,7 @@ import {
   loadUniverseSnapshot, loadPropertiesControls, loadEntityOverrides,
 } from './lib-universe.mjs';
 import { CAT_CTEXT, LIB_CTEXT } from './lib-packages.mjs';
+import { evidenceOf } from './lib/evidence.mjs';
 
 /* Text order from a FIXED locale: a bare localeCompare( ) collates in the
  * locale of whoever runs the generator (sv_SE puts 'Ä' after 'z'), so the
@@ -42,7 +44,9 @@ for (const mf of fs.readdirSync(META).sort()) {
   ports.push(JSON.parse(fs.readFileSync(path.join(META, mf), 'utf8')));
 }
 
-const statusCount = { generated: 0, reviewed: 0, checked: 0 };
+// what is known about the ports (scripts/lib/evidence.mjs) - counted against
+// the classes as they are now, so "code changed since" is today's fact
+const ev = { live: 0, port: 0, collective: 0, liveStale: 0, read: 0, readStale: 0, none: 0, driven: 0 };
 const devCount = {};
 const liveTestPorts = new Set();
 const catCount = {}; // src/01 -> n  (UI5 flavour x release, AGENTS §3)
@@ -61,7 +65,13 @@ const libCount = {}; // sap.m -> n
 const HATCHES = ['structural_diff', 'render_smoke', 'data_fidelity', 'property_gate'];
 const skipCount = Object.fromEntries(HATCHES.map((h) => [h, 0]));
 for (const p of ports) {
-  statusCount[p.status] = (statusCount[p.status] || 0) + 1;
+  {
+    const e = evidenceOf(p, fs.readFileSync(path.join(ROOT, p.file), 'utf8'));
+    if (e.live) { ev.live++; ev[e.live.scope]++; if (e.live.stale) ev.liveStale++; }
+    if (e.read) { ev.read++; if (e.read.stale) ev.readStale++; }
+    if (!e.live && !e.read) ev.none++;
+    if (fs.existsSync(path.join(META, 'interactions', `${p.class}.mjs`))) ev.driven++;
+  }
   for (const d of p.deviations || []) {
     devCount[d.type] = (devCount[d.type] || 0) + 1;
     if (d.type === 'LIVE_TEST') liveTestPorts.add(p.class);
@@ -95,23 +105,28 @@ for (const p of ports) {
 }
 
 // --- the hold-out set: the generator KPI ---------------------------------------
-// With the portable backlog at zero, the one number that still measures the
-// GENERATOR is the hold-out regeneration probe (TRAINING.md "Measuring
-// progress"): ui5/holdout.json reserves samples that are never used as prompt
-// references and never enter a batch; a probe generates them from scratch
-// and scores the run. A hold-out that has been ported is SPENT - it is an
-// ordinary port from then on (never promoted to `checked`), and the only
-// record of what it measured is the probe section in docs/history.md. Three
-// facts, all derivable: how many are reserved, how many are spent (a sidecar
-// names the sample), and where the results are written (the journal's
-// hold-out probe headings). None of them was visible anywhere.
+// With the portable backlog nearly closed, the one number that still measures
+// the GENERATOR is the hold-out probe (TRAINING.md "Measuring progress"):
+// scripts/holdout-probe.mjs regenerates the samples of ui5/holdout.json from
+// scratch in a worktree and scores the raw output once. Its results are
+// files - docs/probes/<date>.json - so the row below can print the latest
+// number instead of pointing at prose. The numbered probes that predate the
+// script live as journal sections and are still listed - by their number, so
+// that a journal entry ABOUT the probe script is not counted as a probe. A ported
+// hold-out sample is an ordinary port whose sidecar says `holdout: true`.
 const HOLDOUT = path.join(ROOT, 'ui5', 'holdout.json');
 const holdout = fs.existsSync(HOLDOUT) ? (JSON.parse(fs.readFileSync(HOLDOUT, 'utf8')).samples || []) : [];
 const spent = ports.filter((p) => holdout.includes(p.sample)).sort((a, b) => collate(a.class, b.class));
-const spentChecked = spent.filter((p) => p.status === 'checked');
+const spentUnmarked = spent.filter((p) => p.holdout !== true);
 const HISTORY = path.join(ROOT, 'docs', 'history.md');
 const probeSections = fs.existsSync(HISTORY)
-  ? [...fs.readFileSync(HISTORY, 'utf8').matchAll(/^## (.*hold-?out.*probe.*)$/gim)].map((m) => m[1].trim())
+  ? [...fs.readFileSync(HISTORY, 'utf8').matchAll(/^## (Hold-?out\b.*\bprobe #\d+.*)$/gim)].map((m) => m[1].trim())
+  : [];
+
+const PROBES = path.join(ROOT, 'docs', 'probes');
+const probeResults = fs.existsSync(PROBES)
+  ? fs.readdirSync(PROBES).filter((f) => /^\d{4}-\d{2}-\d{2}.*\.json$/.test(f)).sort()
+    .map((f) => ({ f, ...JSON.parse(fs.readFileSync(path.join(PROBES, f), 'utf8')) }))
   : [];
 
 // --- render -------------------------------------------------------------------
@@ -130,19 +145,40 @@ lines.push('| Aspect | State |');
 lines.push('|---|---|');
 lines.push(`| Ports | **${ports.length}** sidecars in \`meta/\` (${catLine}) |`);
 lines.push(`| Per library | ${libLine} |`);
-lines.push(`| Status ladder | ${statusCount.generated} \`generated\` · ${statusCount.reviewed} \`reviewed\` · ${statusCount.checked} \`checked\` (live-verified) |`);
+lines.push(`| Evidence | **${ev.live}** run live — ${ev.port} per port, ${ev.collective} as part of a collective run · **${ev.read}** read against the original · ${ev.none} with none · code changed since: ${ev.liveStale} of the live, ${ev.readStale} of the read (\`node scripts/evidence.mjs --stale\` lists them) · the nightly e2e drives ${ev.driven} and only boots ${ports.length - ev.driven} |`);
 lines.push(`| Deviations | ${devLine} |`);
 lines.push(`| Open LIVE_TESTs | **${liveTestPorts.size} ports** carry at least one \`LIVE_TEST\` deviation — the automated close path is the e2e interaction harness (AGENTS §6 \`e2e_smoke\`) |`);
 const skipLine = HATCHES.map((h) => `${skipCount[h]} ${h.replace('_', '-')}`).join(' · ');
 lines.push(`| Declared gate skips | ${skipLine} (each re-verified per run — a stale skip FAILS) |`);
 lines.push(`| Out-of-scope ported samples | ${outOfScope.length === 0 ? 'none' : outOfScope.map((s) => `\`${s}\``).join(' · ')}${outOfScope.length ? ' — all decided KEEP permanently 2026-07-30 (per-app rationale in ui5/scope-exceptions.json, revertible); the source-backed scope gate stays hard for NEW undecided entries' : ''} |`);
 const spentLine = spent.length
-  ? `**${spent.length}** spent as measurements (now ordinary ports: ${spent.map((p) => p.class.replace('z2ui5_cl_smpc_app_', '')).join(', ')})`
-  : '**0** spent';
+  ? `**${spent.length}** ported (${spent.map((p) => p.class.replace('z2ui5_cl_smpc_app_', '')).join(', ')})`
+  : '**0** ported';
+const latest = probeResults[probeResults.length - 1];
+const scoredLine = latest
+  ? `${probeResults.length} scored probe(s) in [docs/probes/](docs/probes) — latest [${latest.date}](docs/probes/${latest.f}): **${latest.totals.first_try_green} of ${latest.totals.generated}** generated ports green on the first try${latest.totals.generated < latest.totals.samples ? ` (${latest.totals.samples - latest.totals.generated} not generated)` : ''}, ${latest.model || 'model not recorded'}, commit \`${String(latest.commit).slice(0, 8)}\``
+  : 'no scored probe in docs/probes/ yet (`node scripts/holdout-probe.mjs prepare`, then `score`)';
 const probeLine = probeSections.length
-  ? `${probeSections.length} probe section(s) in [docs/history.md](docs/history.md): ${probeSections.map((s) => `"${s}"`).join(' · ')}`
-  : 'no probe section in docs/history.md yet';
-lines.push(`| Hold-out set (generator KPI) | **${holdout.length}** reserved samples in \`ui5/holdout.json\` · ${spentLine}${spentChecked.length ? ` · **${spentChecked.length} promoted to \`checked\` — a hold-out port must never be** (${spentChecked.map((p) => p.class).join(', ')})` : ''} · results: ${probeLine} — the measurement TRAINING.md "Measuring progress" defines, and the one number that still measures the generator with the portable backlog closed |`);
+  ? `${probeSections.length} earlier probe section(s) in [docs/history.md](docs/history.md): ${probeSections.map((s) => `"${s}"`).join(' · ')}`
+  : 'no probe section in docs/history.md';
+lines.push(`| Hold-out set (generator KPI) | **${holdout.length}** samples in \`ui5/holdout.json\` · ${spentLine}${spentUnmarked.length ? ` · **${spentUnmarked.length} without \`holdout: true\`** (${spentUnmarked.map((p) => p.class).join(', ')})` : ''} · ${scoredLine} · ${probeLine} |`);
+// --- upstream drift: the archive against OpenUI5 ---------------------------------
+// ui5/drift.json is written by scripts/check-upstream-drift.mjs from an OpenUI5
+// checkout (weekly, in generate-result); this block only prints what it found.
+// A port is gate-green against its ARCHIVED original - this row says how many
+// of those originals upstream has edited since. The ports that REBUILD a
+// drifted original and the ports that FAIL because of one are different sets:
+// a shared mock (mock/products.json) is rebuilt by no port and read by many, so
+// the second number can be the larger one and the row says why.
+const DRIFT = path.join(ROOT, 'ui5', 'drift.json');
+const drift = fs.existsSync(DRIFT) ? JSON.parse(fs.readFileSync(DRIFT, 'utf8')) : null;
+const driftLine = drift
+  ? `**${drift.counts.drifted}** of ${drift.counts.units} archived originals differ from ${drift.upstream.commit ? `OpenUI5 \`${drift.upstream.commit.slice(0, 8)}\` (${drift.upstream.committed})` : 'an OpenUI5 checkout without git metadata'} · **${drift.counts.portsRelevant}** port(s) rebuild one of them (a changed view, fragment, controller, style or data file, or a file added or removed) · per file in [ui5/drift.json](ui5/drift.json), the commit each archive was taken from in [ui5/archive-lock.json](ui5/archive-lock.json) — advisory: the worklist for re-reading a port against today's original`
+    + (drift.counts.impact
+      ? ` · against today's original **${drift.counts.impact.fail}** unit(s) no longer pass their gates (${drift.counts.impact.portsFailing} port(s), counting those that only read a drifted shared mock), ${drift.counts.impact.pass} the gates cannot tell apart${drift.counts.impact.unjudged > 0 ? `, ${drift.counts.impact.unjudged} not judged (demo apps, or gone upstream)` : ''} (\`node scripts/check-upstream-drift.mjs --list\`)`
+      : ' · impact on the ports not measured in the last run (`--impact`)')
+  : 'not measured yet — run `node scripts/check-upstream-drift.mjs --openui5 <checkout>`';
+lines.push(`| Upstream drift | ${driftLine} |`);
 lines.push('');
 lines.push('_Coverage per library (ported / in scope) is generated into the [README](README.md#coverage); one row per sample in [api.md](api.md)._');
 

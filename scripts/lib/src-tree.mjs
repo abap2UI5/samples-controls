@@ -37,7 +37,7 @@ export const isSkippedDir = (name) => SKIPPED_DIRS.has(name);
  * directories above.
  *
  * The walk itself was written eleven times - byte-identical in
- * generate-samples-md, generate-catalogue, generate-search-index and
+ * generate-samples-md, generate-catalogue, generate-catalogue and
  * generate-screenshots, and with small differences everywhere else. Two of
  * those copies (generate-keywords, generate-summary) had lost the `.sort()`,
  * so the two `--check` gates built on them walked the corpus in whatever order

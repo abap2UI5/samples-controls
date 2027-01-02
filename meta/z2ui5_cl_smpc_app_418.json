@@ -8,11 +8,20 @@
     "frontend_action": false,
     "event_t_arg": false
   },
-  "status": "checked",
-  "checked": {"date": "2026-11-15", "note": "verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note"},
+  "evidence": {
+    "live": {
+      "date": "2026-11-15",
+      "scope": "collective",
+      "code": "7da94aaf7cd8"
+    }
+  },
   "deviations": [
     {
       "type": "NOTE",
+      "target": [
+        "view:Slider.liveChange",
+        "view:Switch.change"
+      ],
       "what": "The three controller handlers are replaced by bindings, roundtrip-free: onWrappingChange's Title.setWrapping toggle becomes the same two-way bound flag on Switch.state and Title.wrapping (the Switch change attribute is dropped on both Switches), onHyphenationChange becomes an added wrappingType expression binding following the second Switch, and onSliderMoved's setWidth(value+'%') becomes an expression binding on the Panel width fed by the two-way bound Slider value (the Slider liveChange attribute is dropped)."
     },
     {

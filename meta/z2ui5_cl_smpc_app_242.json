@@ -9,11 +9,25 @@
     "event_t_arg": true,
     "note": "the To-buttons carry their target page id as an event arg (NAV) and the backend calls navCon.to via follow_up_action( cs_event-control_by_id t_arg = navCon/to/<target>/<animation> ); Back calls navCon.back(); navigationFinished shows a client-composed MessageToast built from the resolved page title"
   },
-  "status": "reviewed",
-  "checked": null,
+  "evidence": {
+    "read": {
+      "date": "2026-08-13",
+      "code": "213eefa2f693"
+    },
+    "live": {
+      "date": "2026-11-15",
+      "scope": "collective",
+      "code": "341c034c13ba"
+    }
+  },
+  "holdout": true,
   "deviations": [
     {
       "type": "POST_171",
+      "since": "1.111",
+      "target": [
+        "api:sap.m.NavContainer.navigationFinished"
+      ],
       "what": "NavContainer.navigationFinished (event, since UI5 1.111.0) is kept 1:1 - it is wired to a client-composed MessageToast; the app needs a UI5 release >= 1.111 to fire it."
     },
     {
@@ -26,6 +40,9 @@
     },
     {
       "type": "NOTE",
+      "target": [
+        "view:HTML"
+      ],
       "what": "the sample's style.css (a border around the NavContainer via the .navContainerControl class) is injected via an added core:HTML leaf carrying a <style> block in its content attribute (CAPABILITIES 'Custom CSS'); the literal CSS braces are escaped. structural-diff reports this core:HTML as an extra control (named here); the .navContainerControl class stays on the NavContainer."
     },
     {

@@ -29,6 +29,7 @@
  *     --fields Name:name,Category:category,ProductPicUrl:productpicurl,Quantity:quantity:i
  */
 
+import './lib/blocking-stdio.mjs';
 import fs from 'fs';
 import { fileURLToPath } from 'url';
 import { condense } from './lib/abap-condense.mjs';

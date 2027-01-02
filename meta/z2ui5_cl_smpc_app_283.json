@@ -8,8 +8,17 @@
     "frontend_action": false,
     "event_t_arg": false
   },
-  "status": "checked",
-  "checked": {"date": "2026-11-15", "note": "verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note"},
+  "evidence": {
+    "read": {
+      "date": "2026-08-21",
+      "code": "94e0f31fa9f6"
+    },
+    "live": {
+      "date": "2026-11-15",
+      "scope": "collective",
+      "code": "94e0f31fa9f6"
+    }
+  },
   "deviations": [
     {
       "type": "IMPROVISED",
@@ -25,6 +34,9 @@
     },
     {
       "type": "NOTE",
+      "target": [
+        "view:Text.class"
+      ],
       "what": "the third cell's empty class=\"\" attribute of the original Text is dropped - the a( ) call is simply left out, because an empty class list adds nothing to the rendered control. Note this is a CHOICE, not something the builder does: z2ui5_cl_ui5_view_builder emits every declared pair, empty value included (render( ) writes | { pair-n }=\"{ xml_escape( pair-v ) }\"| for the whole t_pair with no emptiness test), which is why app 287 can reproduce its original's IconTabSeparator icon=\"\" verbatim with a( n = `icon` v = `` )."
     }
   ]

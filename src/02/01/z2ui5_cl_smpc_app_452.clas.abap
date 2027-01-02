@@ -1,6 +1,6 @@
 " @keywords messagestrip message strip sap.m custommessagestripdesign verticallayout panel horizontallayout label select item
 " @summary Demonstrates MessageStrips with different colorSet and colorScheme properties.
-" @origin sap.m.sample.CustomMessageStripDesign - https://sdk.openui5.org/entity/sap.m.MessageStrip/sample/sap.m.sample.CustomMessageStripDesign (status: checked - verified in a running system)
+" @origin sap.m.sample.CustomMessageStripDesign - https://sdk.openui5.org/entity/sap.m.MessageStrip/sample/sap.m.sample.CustomMessageStripDesign (evidence: live 2026-11-15 - part of a collective run)
 CLASS z2ui5_cl_smpc_app_452 DEFINITION PUBLIC.
 
   PUBLIC SECTION.

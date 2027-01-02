@@ -6,6 +6,7 @@
  * launches its express shim on http://localhost:3000. Run `npm run node:setup`
  * once first; rebuild after changing ports with `npm run e2e:build`.
  */
+import './lib/blocking-stdio.mjs';
 import { spawn } from 'child_process';
 import fs from 'fs';
 import path from 'path';

@@ -9,19 +9,28 @@
     "event_t_arg": true,
     "note": "press/close/accept/reject all toast roundtrip-free via control_global MESSAGE_TOAST.show - press/close compose a template (`Item Pressed: {0}`/`Item Closed: {0}` + ${$source>/title}), so the app is init-only (the client-side removeItem on close is still not mirrored, see below)"
   },
-  "status": "checked",
-  "checked": {"date": "2026-11-15", "note": "verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note"},
+  "evidence": {
+    "read": {
+      "date": "2027-01-02",
+      "code": "e64cdc98fa26"
+    },
+    "live": {
+      "date": "2026-11-15",
+      "scope": "collective",
+      "code": "78bc8655d042"
+    }
+  },
   "deviations": [
     {
       "type": "NOTE",
-      "what": "onItemClose is reproduced 1:1 since 2026-08-05. The original removes the item from its list (oList.removeItem(oItem)) and toasts its title; the port does BOTH client-side on the same event. **Corrected 2026-08-23 - it was 1:1 for 4 of the 15 close handlers and a SILENT NO-OP for the other 11.** The original resolves the parent per item (oItem.getParent()), and sap.m.NotificationListGroup declares its own `items` aggregation, so a NESTED NotificationListItem's parent is the GROUP, not the outer list. All fifteen wires had been hard-coded to the list id: for the four group closes that is right, and for the eleven item closes ManagedObject.removeAggregation looped the list's four groups, matched nothing, and returned null - no error, no log, the item stayed on screen and only the toast fired. Every gate stayed green because the call fails silently. The four groups now carry ids (notificationGroup1..4) and each nested item removes itself from its own group. The probe this had leaned on measured a FLAT Tokenizer, which is why a two-level aggregation was never covered.: UI5 runs a ';'-separated pair of event handlers (measured with scripts/probes/event-arg-expression-probe.mjs), so the wire chains control_by_id removeItem with the client-composed toast. The item travels as its own id ($event.oSource.getId()), which ManagedObject.removeAggregation accepts (measured in the same probe). The NotificationList gained an `id` the original does not carry - removeItem needs a target for the wire; that is the port's only extra attribute here. The earlier 'static items, so close only toasts' rationale is retired. Group 3's onAcceptErrors keeps its accept toast."
-    },
-    {
-      "type": "NOTE",
-      "what": "the original's showCloseButton=\"falseue\" typo on two items is corrected to false, and it is a readability fix rather than a repair - corrected 2026-08-23: UI5 does not reject 'falseue'. DataType's boolean parses `sValue == \"true\"`, so the typo silently coerces to false and renders exactly as the corrected value does."
+      "what": "onItemClose removes the item from its own parent and toasts its title; the port does both client-side on the same event, a ';'-separated pair of control_by_id removeItem and a client-composed toast. The parent differs per wire: a group's parent is the NotificationList, a nested NotificationListItem's parent is its NotificationListGroup, and removeItem on the wrong one is a silent no-op. So the list (notificationList) and the four groups (notificationGroup1..4) carry an `id` the original does not have - the only extra attributes here. The item travels as its own id ($event.getSource().getId()), which ManagedObject.removeAggregation accepts."
     },
     {
       "type": "POST_171",
+      "since": "1.90",
+      "target": [
+        "api:sap.m.NotificationList"
+      ],
       "what": "the NotificationList container control (since UI5 1.90) is newer than 1.71 but kept for the 1:1 port - the app needs a UI5 release >= 1.90 to render it (control-level, invisible to the member-level property gate)."
     },
     {

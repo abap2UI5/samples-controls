@@ -9,11 +9,23 @@
     "event_t_arg": true,
     "note": "press/detailPress toast roundtrip-free via control_global MESSAGE_TOAST.show; the Select drives item type via a shared two-way binding, so the app is init-only (no on_event)"
   },
-  "status": "checked",
-  "checked": {"date": "2026-11-15", "note": "verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note"},
+  "evidence": {
+    "read": {
+      "date": "2026-08-13",
+      "code": "cdc2bf145e21"
+    },
+    "live": {
+      "date": "2026-11-15",
+      "scope": "collective",
+      "code": "0c273c78eb62"
+    }
+  },
   "deviations": [
     {
       "type": "NOTE",
+      "target": [
+        "view:Select.change"
+      ],
       "what": "the original wires a change handler on the type Select (handleSelectChange, which loops the list items calling item.setType). selectedKey and every StandardListItem type share one two-way bound field (LISTTYPE), so a selection re-types all items client-side and the Select.change attribute is deliberately MISSING vs the original view (AGENTS prefer-a-bindable-property rule; app 003 precedent). The added StandardListItem type binding is not in the original view. **Corrected 2026-07-31 (found by the e2e interaction):** the template first bound the shared field RELATIVELY ({LISTTYPE}), which resolves against the ROW context - the rows carry no such field, so the items stayed Inactive and the Select had no effect at all. The template now binds the absolute path through client->_bind( listtype ), which is what a shared root-level field needs inside a bound aggregation."
     },
     {

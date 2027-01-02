@@ -8,16 +8,17 @@
     "frontend_action": false,
     "event_t_arg": true
   },
-  "status": "checked",
-  "checked": {"date": "2026-11-15", "note": "verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note"},
+  "evidence": {
+    "live": {
+      "date": "2026-11-15",
+      "scope": "collective",
+      "code": "dd471c20d360"
+    }
+  },
   "deviations": [
     {
       "type": "NOTE",
       "what": "loadData pretends to fetch from a backend with a 2-second setTimeout and replaces the expanded node's dummy child with the next two nodes. In the port the fetch is real: toggleOpenState transports itemIndex, the item context PATH (${$parameters>/itemContext}.getPath()) and the expanded flag, and ABAP appends the two nodes under the addressed node. The artificial delay and the accompanying Tree.setBusy(true/false) are dropped - the round-trip is the wait."
-    },
-    {
-      "type": "NOTE",
-      "what": "The port's node ladder is typed to tree level 5, so it stops two levels short of the original, which reaches level 7 - expanding a level-5 item there yields level-6 children whose second node carries a level-7 `Last node` child. In the port `is_last` can never become true (level is at most 4) and the WHEN 5 branch emits no dummy child, so its deepest node is not expandable and the `Last node` string is unreachable. A faithful depth would need two more nested row types."
     },
     {
       "type": "NOTE",

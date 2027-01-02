@@ -36,21 +36,27 @@
  *    (unique on each side, same namespace + name) must write the same value
  *    on every attribute both sides set as a literal, where
  *    ui5/properties.json types that property as an enum (parent chain
- *    walked). Reported as `enum value`, declared by a deviation naming
- *    `<Control>.<attr>` or `<id>.<attr>`. Without an id or the snapshot
+ *    walked). Reported as `enum value`, declared by the target
+ *    `view:<Control>.<attr>`. Without an id or the snapshot
  *    nothing is compared — a measured 0 findings on the day it was added,
  *    and it would have caught app 578's backgroundDesign. BOOLEAN-typed
  *    properties take the same pass since the same day (`boolean value`,
  *    case-insensitive; `b = abap_true|abap_false` reads as `true`/`false`):
  *    its first run found 16, all the form family's Edit button starting
  *    enabled, a deliberate deviation whose text did not name Button.enabled.
- * A difference is "declared" when the control/attribute name (or, for binding
- * values, the binding's last path segment) appears AS A WHOLE WORD in one of
- * the port's deviation texts or its CHECKED note — case-insensitive, and not
- * flanked by a letter, digit or underscore. A substring match let `Button`
- * be declared by "ToggleButton" and `selectionChange` by "onSelectionChange",
- * and hid 19 undeclared differences until 2026-10-08; a plural ("Buttons")
- * does not name the control either, so write "Button controls".
+ * A difference is "declared" when a deviation lists it among its `target`s
+ * (scripts/lib/deviation-targets.mjs): `view:<Control>` for a control count,
+ * `view:<Control>.<attr>` for a missing attribute or a differing binding or
+ * literal (`view:<Control>` covers those too - a declared unroll or
+ * flattening covers every binding it resolves), `view:#<id>` for a lost id.
+ * The names are exactly the ones this report prints. A target no difference
+ * asks for is STALE and fails --strict: it excuses something that is gone.
+ *
+ * Until 2027-01 the rule was a word search of the deviation PROSE and the
+ * CHECKED note. It had to be tightened twice - a substring match let
+ * `Button` be declared by "ToggleButton" and hid 19 differences until
+ * 2026-10-08 - and was still a search: any sentence using the word "text"
+ * declared every missing `text` in the port.
  *
  * Known limits (advisory by design):
  *  - controller-created UI (setTokens, controller-built dialogs) is invisible
@@ -70,17 +76,19 @@
  *    apart first, not a dropped guard.
  */
 
+import './lib/blocking-stdio.mjs';
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import { walkFiles } from './lib/src-tree.mjs';
+import { cover, viewKeys, suggest } from './lib/deviation-targets.mjs';
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const META = path.join(ROOT, 'meta');
 const UI5 = path.join(ROOT, 'ui5');
 const STRICT = process.argv.includes('--strict');
-// id coverage: every original control id the port neither carries nor names
-// in a deviation. Computed on every run and FAILING under --strict since
+// id coverage: every original control id the port neither carries nor
+// declares (`view:#<id>`). Computed on every run and FAILING under --strict since
 // 2026-10-08 (it read 0 the day it was promoted); --ids prints the section
 // even when it is empty
 const IDS = process.argv.includes('--ids');
@@ -307,7 +315,7 @@ function originalViews(sample) {
 }
 
 // ---------- run ----------
-let apps = 0, appsWithDiffs = 0, undeclaredTotal = 0, skips = 0, staleSkips = 0;
+let apps = 0, appsWithDiffs = 0, undeclaredTotal = 0, skips = 0, staleSkips = 0, staleTargets = 0;
 const lines = [];
 const idLines = [];
 for (const metaFile of fs.readdirSync(META).sort()) {
@@ -356,8 +364,7 @@ for (const metaFile of fs.readdirSync(META).sort()) {
   }
   const port = parseAbap(fs.readFileSync(abapPath, 'utf8'), orig.ns);
 
-  const declaredText = ((meta.deviations || []).map((d) => d.what).join(' ') + ' ' + (meta.checked?.note || '')).toLowerCase();
-  const declared = (name) => new RegExp(`(?<![a-z0-9_])${name.toLowerCase().replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![a-z0-9_])`).test(declaredText);
+  const targets = cover(meta, 'view');
 
   const diffs = [];
   const names = new Set([...orig.controls.keys(), ...port.controls.keys()]);
@@ -368,17 +375,14 @@ for (const metaFile of fs.readdirSync(META).sort()) {
     if (o === p) continue;
     if (port.dynamic && p > 0) continue; // loop-built counts cannot match statically
     // reported under the original's spelling (the port's where the original
-    // has none); a deviation may name either spelling or the bare name
-    const oq = orig.spelling.get(key);
-    const pq = port.spelling.get(key);
-    const shown = oq || pq;
-    const altNames = [...new Set([oq, pq].filter(Boolean))];
-    diffs.push({ kind: o > p ? 'control missing' : 'control extra', name: simpleName(shown), altNames, detail: `${shown}: original ${o} vs port ${p}` });
+    // has none); the target is the bare name - `view:Button`
+    const shown = orig.spelling.get(key) || port.spelling.get(key);
+    diffs.push({ kind: o > p ? 'control missing' : 'control extra', name: simpleName(shown), detail: `${shown}: original ${o} vs port ${p}` });
   }
   for (const [ctrl, oSet] of orig.attrs) {
     const pSet = port.attrs.get(ctrl);
     if (!pSet) continue; // control diff already reported
-    for (const a of oSet) if (!pSet.has(a)) diffs.push({ kind: 'attr missing', name: a, detail: `${ctrl}.${a}` });
+    for (const a of oSet) if (!pSet.has(a)) diffs.push({ kind: 'attr missing', name: `${ctrl}.${a}`, detail: `${ctrl}.${a}` });
   }
   // binding values: original {path} vs the port's literal value for the same
   // control+attribute — only where both sides are statically comparable
@@ -394,11 +398,10 @@ for (const metaFile of fs.readdirSync(META).sort()) {
       for (const ov of oBinds) {
         const ok = pBinds.some((pv) => normBind(pv) === normBind(ov) || lastSeg(pv) === lastSeg(ov));
         if (!ok) {
-          // declared when the attribute, the original binding's last path
-          // segment OR the control itself is named in a deviation (a declared
-          // static unroll / flattening covers every binding it resolves)
+          // declared as view:<Control>.<attr>, or by the control itself (a
+          // declared static unroll / flattening covers every binding it resolves)
           diffs.push({
-            kind: 'binding value', name: attr, altNames: [lastSeg(ov), ctrl],
+            kind: 'binding value', name: `${ctrl}.${attr}`,
             detail: `${ctrl}.${attr}: original ${ov} vs port ${[...pVset].map((v) => `\`${v}\``).join(' ')}`,
           });
         }
@@ -430,16 +433,19 @@ for (const metaFile of fs.readdirSync(META).sort()) {
         // XML reads a boolean case-insensitively ("True" is true)
         if (kind === 'boolean' && pv.toLowerCase() === ov.toLowerCase()) continue;
         diffs.push({
-          kind: `${kind} value`, name: `${simpleName(oi.key)}.${attr}`, altNames: [`${id}.${attr}`],
+          kind: `${kind} value`, name: `${simpleName(oi.key)}.${attr}`,
           detail: `${simpleName(oi.key)}#${id}.${attr}: original "${ov}" vs port "${pv}"`,
         });
       }
     }
   }
 
-  // id coverage: an original control id that occurs nowhere in the port's
-  // source as a whole word and in no deviation text. An id is how a
-  // controller, a test or a CSS rule reaches a control, so a dropped one is
+  // id coverage: an original control id that no element of the port SETS and
+  // that no deviation declares (`view:#<id>`). Membership in the port's `id`
+  // attributes, not a word search of its source: a field of the same name
+  // (`country TYPE string`) or the label reference the lost id left dangling
+  // would otherwise vouch for it. An id the port computes is declared. An id
+  // is how a controller, a test or a CSS rule reaches a control, so a dropped one is
   // either a deliberate simplification to declare or a control the port
   // lost. Advisory (--ids) until the list read 0 (app 065, 2026-10-08), a
   // --strict failure since. A loop-built view (`dynamic`: app 592 writes its 42 section ids as
@@ -447,16 +453,15 @@ for (const metaFile of fs.readdirSync(META).sort()) {
   // sibling variants into the original side) cannot be judged statically
   // and are left out.
   if (!port.dynamic && !declaredSkip) {
-    const portSrc = fs.readFileSync(abapPath, 'utf8');
-    const has = (id) => new RegExp(`(?<![\\w-])${id.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![\\w-])`).test(portSrc);
+    const portIds = new Set(port.instances.map((i) => i.attrs.get('id')).filter(Boolean));
     // an id on a control TYPE the port does not build at all is already the
     // `control missing` diff above (uxap block inlining, a dropped nested
     // view) — the id goes with the control and is not listed twice
     const lost = [...new Set(orig.instances
       .filter((i) => port.controls.get(i.key))
       .map((i) => i.attrs.get('id')).filter((id) => id && !/[{}]/.test(id)))]
-      .filter((id) => !has(id) && !declared(id));
-    if (lost.length) idLines.push(`${meta.class} (${meta.sample}): ${lost.length} original id(s) absent from the port and undeclared: ${lost.join(', ')}`);
+      .filter((id) => !portIds.has(id) && !targets.covers([`#${id}`]));
+    if (lost.length) idLines.push(`${meta.class} (${meta.sample}): ${lost.length} original id(s) absent from the port and undeclared: ${lost.join(', ')} — restore the id, or declare it: ${suggest('view', [`#${lost[0]}`])}`);
   }
 
   if (declaredSkip) {
@@ -474,17 +479,26 @@ for (const metaFile of fs.readdirSync(META).sort()) {
     appsWithDiffs++;
     lines.push(`${meta.class} (${meta.sample})${port.dynamic ? ' [dynamic]' : ''}:`);
     for (const d of diffs) {
-      const ok = declared(d.name) || (d.altNames || []).some(declared);
+      const ok = targets.covers(viewKeys(d.name));
       if (!ok) undeclaredTotal++;
-      lines.push(`  ${ok ? '  declared' : '! UNDECLARED'}  ${d.kind}  ${d.detail}`);
+      lines.push(`  ${ok ? '  declared' : '! UNDECLARED'}  ${d.kind}  ${d.detail}${ok ? '' : `  — declare it in a deviation: ${suggest('view', viewKeys(d.name))}`}`);
+    }
+  }
+  // a target nothing asked for excuses a difference that is gone - the same
+  // rule as a stale skip. A loop-built view is not judged: its counts are
+  // skipped above, so a target there can be real and still go unasked.
+  if (!port.dynamic) {
+    for (const t of targets.stale()) {
+      staleTargets++;
+      lines.push(`${meta.class} (${meta.sample}): ! STALE target "${t}" — no structural difference asks for it; remove it from the deviation`);
     }
   }
 }
 
 console.log(lines.join('\n'));
 if (IDS || idLines.length) {
-  console.log(`\noriginal control ids the port lost (${idLines.length} port(s); restore the id or name it in a deviation):`);
+  console.log(`\noriginal control ids the port lost (${idLines.length} port(s); restore the id or declare it as view:#<id>):`);
   console.log(idLines.length ? idLines.join('\n') : '  (none)');
 }
-console.log(`\n${apps} ports checked, ${appsWithDiffs} with structural diffs, ${undeclaredTotal} undeclared differences, ${idLines.length} port(s) with lost ids, ${skips} declared skips (re-verified), ${staleSkips} stale skip(s).`);
-if (STRICT && (undeclaredTotal > 0 || staleSkips > 0 || idLines.length > 0)) process.exit(1);
+console.log(`\n${apps} ports checked, ${appsWithDiffs} with structural diffs, ${undeclaredTotal} undeclared differences, ${idLines.length} port(s) with lost ids, ${skips} declared skips (re-verified), ${staleSkips} stale skip(s), ${staleTargets} stale target(s).`);
+if (STRICT && (undeclaredTotal > 0 || staleSkips > 0 || staleTargets > 0 || idLines.length > 0)) process.exit(1);

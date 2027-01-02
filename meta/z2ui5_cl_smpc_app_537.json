@@ -8,27 +8,51 @@
     "frontend_action": false,
     "event_t_arg": true
   },
-  "status": "checked",
-  "checked": {"date": "2026-11-15", "note": "verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note"},
+  "evidence": {
+    "live": {
+      "date": "2026-11-15",
+      "scope": "collective",
+      "code": "a12f9938f9aa"
+    }
+  },
   "deviations": [
     {
       "type": "POST_171",
+      "since": "1.150",
+      "target": [
+        "api:sap.ui.unified.CalendarAppointment.ariaHasPopup",
+        "view:CalendarAppointment.ariaHasPopup"
+      ],
       "what": "sap.ui.unified.CalendarAppointment ariaHasPopup is @since 1.150.0 - newer than the 1.71 floor. It is kept 1:1 from the sample, so the port is filed under src/02."
     },
     {
       "type": "POST_171",
+      "since": "1.121",
+      "target": [
+        "view:DateTypeRange"
+      ],
       "what": "The sap.ui.unified.CalendarDayType ENUM VALUE NonWorking is @since 1.121 and is kept 1:1 from the original. The attribute it rides on (DateTypeRange.type) is base-version, so the property gate sees a known member with a value it does not judge - the enum-value residual limit of AGENTS section 5. Same declaration app 308 carries; found by scripts/probes/post171-blindspot-probe.mjs. The app needs a UI5 release >= 1.121 for those days to render as non-working."
     },
     {
       "type": "NOTE",
+      "target": [
+        "view:CalendarAppointment.endDate",
+        "view:CalendarAppointment.startDate"
+      ],
       "what": "The calendar date properties (the PlanningCalendar startDate and every CalendarAppointment / DateTypeRange startDate and endDate) are typed \"object\" and demand a real JS Date. The model keeps ISO strings and Formatter.DateCreateObject from the curated module converts them at the point of use, the same idiom app 108 uses (needs UI5 >= 1.74)."
     },
     {
       "type": "NOTE",
+      "target": [
+        "view:PlanningCalendar.viewChange"
+      ],
       "what": "determineControlsVisibility shows the Label only in the nonWorking view and the Select only in the months view on a desktop. viewKey is bindable, so the key is one shared field and both controls carry the switch as an expression binding - the Label over the key alone, the Select over the key AND the device model's system/desktop flag. handleViewChange, which exists only to re-run that method, is dropped with them, and the PlanningCalendar's viewChange attribute with it."
     },
     {
       "type": "NOTE",
+      "target": [
+        "view:Select.change"
+      ],
       "what": "handleGroupModeChange calls setGroupAppointmentsMode; the property is bindable, so the Select shares its key with the calendar and the change handler is dropped. handleSelectionFinish's setBuiltInViews keeps its wire: the picked keys travel as one comma-separated argument and ABAP fills the bound string table."
     },
     {
@@ -37,6 +61,9 @@
     },
     {
       "type": "IMPROVISED",
+      "target": [
+        "view:ToggleButton.press"
+      ],
       "what": "onPress on the 'Toggle custom views' ToggleButton removes the four PlanningCalendarViews from the aggregation and adds them back, by constructing PlanningCalendarView instances in the controller. The views aggregation is declared in the view here and a backend cannot add or remove aggregation children of a rendered view, so the four views stay declared and the ToggleButton keeps its text but loses its press wire."
     },
     {
@@ -45,6 +72,10 @@
     },
     {
       "type": "NOTE",
+      "target": [
+        "view:PlanningCalendarRow.nonWorkingDays",
+        "view:PlanningCalendarRow.nonWorkingHours"
+      ],
       "what": "The four views, the non-working day toggle, the interval-select appointment push, the built-in views box and the two nonWorkingDays / nonWorkingHours arrays are unverified in a running system. **e2e-verified 2026-08-25** (nightly e2e interaction, meta/interactions/z2ui5_cl_smpc_app_537.mjs)."
     },
     {

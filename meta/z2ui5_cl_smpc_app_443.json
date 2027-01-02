@@ -8,8 +8,13 @@
     "frontend_action": false,
     "event_t_arg": false
   },
-  "status": "checked",
-  "checked": {"date": "2026-11-15", "note": "verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note"},
+  "evidence": {
+    "live": {
+      "date": "2026-11-15",
+      "scope": "collective",
+      "code": "e47e33e25fad"
+    }
+  },
   "deviations": [
     {
       "type": "NOTE",
@@ -17,10 +22,16 @@
     },
     {
       "type": "NOTE",
+      "target": [
+        "view:Switch.change"
+      ],
       "what": "onWrappingChange and onRenderWhitespaceChange flip the Text property their Switch sits next to. Both are two-way bound on Switch.state and on the Text instead, so the toggles work roundtrip-free and both Switch.change attributes are dropped."
     },
     {
       "type": "NOTE",
+      "target": [
+        "view:Slider.liveChange"
+      ],
       "what": "onSliderMoved sets containerLayout.setWidth(value + '%'); the Slider value is two-way bound and the Panel width follows it in an expression binding (Slider.liveChange dropped, app 418 precedent)."
     },
     {

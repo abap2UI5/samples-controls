@@ -1,6 +1,6 @@
 " @keywords input sap.m inputassistedtabularsuggestions verticallayout column label columnlistitem
 " @summary In this example assisted input is provided with table-like suggestions where several columns can display more details.
-" @origin sap.m.sample.InputAssistedTabularSuggestions - https://sdk.openui5.org/entity/sap.m.Input/sample/sap.m.sample.InputAssistedTabularSuggestions (status: checked - verified in a running system)
+" @origin sap.m.sample.InputAssistedTabularSuggestions - https://sdk.openui5.org/entity/sap.m.Input/sample/sap.m.sample.InputAssistedTabularSuggestions (evidence: live 2026-11-15 - part of a collective run)
 CLASS z2ui5_cl_smpc_app_621 DEFINITION PUBLIC.
 
   PUBLIC SECTION.

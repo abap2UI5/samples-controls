@@ -65,8 +65,8 @@ Rules:
       on_event( ).
     ENDIF.
   Never IF client->check_on_init( ) OR client->check_on_navigated( ). - the OR
-  is the same redundancy spelled differently. pattern-lint fails both forms
-  (redundant-init-display).
+  is the same redundancy spelled differently. The abap2UI5 linter fails both
+  forms (redundant-init-display).
 - A mock table is a table: in a VALUE #( ) of three or more rows with the same
   field list, pad every cell to the width of its column, leaving the LAST cell
   of a row unpadded. Use node scripts/json-to-abap.mjs, which emits that form.
@@ -100,30 +100,44 @@ Rules:
   it passes through to XMLView.create unmangled. See the port-a-sample guide (.claude/skills/port-a-sample/SKILL.md)
   "Idiom cheat-sheet".
 - Frontend actions: a control method LISTED in CONTROL_METHODS
-  (FrontendAction.js) carries explicit arg kinds and silently drops every
-  argument beyond them - verify the kinds before a parametrized call. An
+  (core/actions/ControlCall.js) carries explicit arg kinds and silently drops
+  every argument beyond them - verify the kinds before a parametrized call. An
   UNLISTED public method also runs unless it matches the deny regex
   (destroy/bind/attach/setModel/...); a denylisted or argument-dropping
-  need is a declared deviation plus a pr/ request, never a LIVE_TEST hope.
+  need is a declared deviation plus a backlog item in abap2UI5/abap2UI5
+  (backlog/items/<id>.md), never a LIVE_TEST hope.
   popover_display imports xml + by_id (the XML parameter is `xml`, not
   `val`).
 - Map controller event handlers to check_on_event( ) branches. To pass a value
-  into an event, use the `$`-prefixed form in t_arg (a model column as
-  `${COL}`, the event object as `$event.getSource().getId()` /
-  `${$source>/text}`) and read it back with get_event_arg( ) - a bare
-  `{COL}` (the attribute property-binding form) is NOT resolved there.
-  Transport real event/source values this way instead of faking a static
+  into an event, use the `$`-prefixed form (a model column as `${COL}`, the
+  event object as `$event.getSource().getId()` / `${$source>/text}`) in arg
+  for ONE value - client->_event( val = `X` arg = `${COL}` ) - or in t_arg
+  for two or more (a one-row t_arg fails event-arg-single-row-table;
+  follow_up_action has no arg and always takes t_arg), and read it back with
+  get_event_arg( ) - a bare `{COL}` (the attribute property-binding form) is
+  NOT resolved there. Transport real event/source values this way instead of faking a static
   placeholder.
 - The sample's CONTROL must not be deprecated (out-of-scope samples are never
   ported). A control newer than 1.71 is in scope: keep it 1:1 and declare it
-  as a POST_171 deviation naming the control. Members newer than 1.71 are KEPT
-  1:1 when the original uses them - declare each in the sidecar as a
-  POST_171 deviation naming the member (the property gate checks this).
+  as a POST_171 deviation with "since": "<release>" and
+  "target": ["api:<control>"]. Members newer than 1.71 are KEPT 1:1 when the
+  original uses them - declare each in the sidecar as a POST_171 deviation
+  with "since" and "target": ["api:<control>.<member>"] (the property gate
+  matches the target exactly and prints the one to write).
+- A deviation is { "type", "what" } plus, when a gate has to accept
+  something, "target": what it excuses - "view:<Control>" /
+  "view:<Control>.<attr>" / "view:#<id>" for a structural difference,
+  "asset:<file>" / "data:<field>" for data. "what" is two or three sentences:
+  what differs from the original and why. No dates, no history.
 - Must pass abaplint for ABAP_STANDARD, ABAP_CLOUD and ABAP_702 (downport).
 - The class carries NO ABAP Doc header. Write the port's sidecar
   meta/z2ui5_cl_smpc_app_<n>.json instead (sample, entity, file, batch, audit,
-  status, deviations) - see AGENTS.md section 5 and the port-a-sample guide; validate with
+  evidence - leave it {} -, deviations) - see AGENTS.md section 5 and the port-a-sample guide; validate with
   node scripts/validate-meta.mjs.
+- The `" @keywords`, `" @summary` and `" @origin` lines at the top of the
+  existing ports are generated, never written by hand - leave them out. In the
+  samples-controls repository npm run keywords, npm run summary and npm run
+  origin write them once the view and the sidecar are done.
 - Any runtime asset URLs the sample uses (test-resources / resources images)
   also point at the OpenUI5 host (sdk.openui5.org), never SAPUI5.
 - Leave the abapGit <DESCRIPT> as the scaffolder's `<library> - <sample name>`

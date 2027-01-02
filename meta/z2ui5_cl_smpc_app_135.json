@@ -8,8 +8,17 @@
     "frontend_action": false,
     "event_t_arg": false
   },
-  "status": "checked",
-  "checked": {"date": "2026-11-15", "note": "verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note"},
+  "evidence": {
+    "read": {
+      "date": "2026-08-13",
+      "code": "e0b3ddb94f3e"
+    },
+    "live": {
+      "date": "2026-11-15",
+      "scope": "collective",
+      "code": "734483010548"
+    }
+  },
   "deviations": [
     {
       "type": "NOTE",
@@ -17,6 +26,7 @@
     },
     {
       "type": "POST_171",
+      "since": "1.89",
       "what": "the Currency type's formatOptions { showNumber: false } on the third Input is @since 1.89 (sap/ui/model/type/Currency.js: \"since 1.89.0, if the format option showNumber is set to false, the amount is not shown in the control\") and is kept 1:1 from the original. A format option is a binding-info parameter, not a control member, so no gate can ever see it - declared by policy, the same route apps 264/265 take for boundFilters. Below 1.89 the option is ignored and that Input renders the full amount plus the currency instead of the bare 'USD', which is exactly what the field is in the sample to show. Undeclared until 2026-08-23; declaring it moves the port from src/01/02 to src/02/02 per AGENTS section 3."
     }
   ]

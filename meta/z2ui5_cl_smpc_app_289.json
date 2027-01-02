@@ -8,8 +8,17 @@
     "frontend_action": true,
     "event_t_arg": true
   },
-  "status": "checked",
-  "checked": {"date": "2026-11-15", "note": "verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note"},
+  "evidence": {
+    "read": {
+      "date": "2026-08-21",
+      "code": "052c0b1a82f5"
+    },
+    "live": {
+      "date": "2026-11-15",
+      "scope": "collective",
+      "code": "47cfa6e6f312"
+    }
+  },
   "deviations": [
     {
       "type": "NOTE",
@@ -17,6 +26,9 @@
     },
     {
       "type": "IMPROVISED",
+      "target": [
+        "view:MessageStrip"
+      ],
       "what": "the original randomizes: sType = aTypes[Math.round(Math.random() * 3)] and both flags from Math.round(Math.random()). Deciding is backend work, so the choice moves to ABAP - and it is made DETERMINISTIC there: a press counter rotates the type through Information/Warning/Error/Success and the two flags through their combinations, so every press still changes the strip but the port is reproducible (the corpus rule for random/current-date values, apps 164/181). MessageStrip.type carries the control's own default Information until the first press, because an empty string is rejected on an enum property."
     },
     {
@@ -25,6 +37,10 @@
     },
     {
       "type": "POST_171",
+      "since": "1.78",
+      "target": [
+        "api:INVISIBLE_MESSAGE.announce"
+      ],
       "what": "INVISIBLE_MESSAGE.announce is a control_global frontend action since UI5 1.78 - newer than the 1.71 floor but kept for the 1:1 port: the sample's whole point is that adding a message bar is announced to a screen reader. Below 1.78 the lazy require returns undefined and the dispatch hits its \"not available\" guard, so the announcement is silently skipped while the rest of the app works - the port needs a UI5 release >= 1.78 for the behaviour the sample demonstrates."
     }
   ]

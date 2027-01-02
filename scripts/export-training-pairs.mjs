@@ -11,24 +11,29 @@
  *           the shared ui5/mock/*.json the sample references
  *   output: the port's ABAP class + its typed deviations (the sidecar)
  *
- * By default only `checked` ports are exported (live-verified pairs are the
- * only ones worth training on — TRAINING.md quality ladder); --all exports
- * every status (for counting/inspection). Hold-out samples (ui5/holdout.json)
- * are ALWAYS excluded — they measure the agent and must never train it.
+ * By default only ports with `live` evidence are exported (pairs somebody
+ * ran are the only ones worth training on — TRAINING.md "Evidence");
+ * --fresh narrows that to ports whose code is still the code that was run,
+ * --all exports every port (for counting/inspection). Hold-out ports
+ * (`"holdout": true`, ui5/holdout.json) are ALWAYS excluded — they measure
+ * the agent and must never train it.
  *
- * Run:  node scripts/export-training-pairs.mjs [--all] [--out pairs.jsonl]
+ * Run:  node scripts/export-training-pairs.mjs [--all | --fresh] [--out pairs.jsonl]
  */
 
+import './lib/blocking-stdio.mjs';
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import { walkFiles } from './lib/src-tree.mjs';
+import { evidenceOf, statusOf } from './lib/evidence.mjs';
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const META = path.join(ROOT, 'meta');
 const UI5 = path.join(ROOT, 'ui5');
 const MOCK = path.join(UI5, 'mock');
 const ALL = process.argv.includes('--all');
+const FRESH = process.argv.includes('--fresh');
 const OUT = process.argv.includes('--out')
   ? process.argv[process.argv.indexOf('--out') + 1]
   : 'training-pairs.jsonl';
@@ -45,12 +50,19 @@ const holdout = fs.existsSync(path.join(UI5, 'holdout.json'))
 
 const lines = [];
 let skippedStatus = 0;
+let skippedStale = 0;
 let skippedHoldout = 0;
 for (const mf of fs.readdirSync(META).sort()) {
   if (!mf.endsWith('.json')) continue;
   const m = JSON.parse(fs.readFileSync(path.join(META, mf), 'utf8'));
-  if (holdout.has(m.sample)) { skippedHoldout++; continue; }
-  if (!ALL && m.status !== 'checked') { skippedStatus++; continue; }
+  if (m.holdout === true || holdout.has(m.sample)) { skippedHoldout++; continue; }
+  const src = fs.readFileSync(path.join(ROOT, m.file), 'utf8');
+  const ev = evidenceOf(m, src);
+  // default: a port somebody ran. --fresh narrows that to ports whose code is
+  // still the code that was run - the only pairs whose output is verified
+  // as it stands; --all takes everything (for counting / inspection)
+  if (!ALL && !ev.live) { skippedStatus++; continue; }
+  if (FRESH && ev.live?.stale) { skippedStale++; continue; }
 
   const i = m.sample.indexOf('.sample.');
   const lib = m.sample.slice(0, i);
@@ -80,14 +92,14 @@ for (const mf of fs.readdirSync(META).sort()) {
     class: m.class,
     sample: m.sample,
     entity: m.entity,
-    status: m.status,
-    checked: m.checked || null,
+    status: statusOf(m),
+    evidence: ev,
     deviations: m.deviations || [],
     input,
-    output: { abap: fs.readFileSync(path.join(ROOT, m.file), 'utf8') },
+    output: { abap: src },
   }));
 }
 
 fs.writeFileSync(OUT, lines.join('\n') + (lines.length ? '\n' : ''));
 console.log(`export-training-pairs: ${lines.length} pair(s) -> ${OUT}` +
-  ` (${skippedStatus} skipped by status${ALL ? '' : ' — pass --all to include'}, ${skippedHoldout} hold-out excluded)`);
+  ` (${skippedStatus} without a live check skipped${ALL ? '' : ' — pass --all to include'}${FRESH ? `, ${skippedStale} skipped because their code changed after the check` : ''}, ${skippedHoldout} hold-out excluded)`);

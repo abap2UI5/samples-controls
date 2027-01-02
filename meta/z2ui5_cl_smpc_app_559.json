@@ -9,11 +9,24 @@
     "event_t_arg": true,
     "note": "control_global MESSAGE_TOAST with the row's ProductId on the Details button; the GenericTag ships its own id to anchor the card popover"
   },
-  "status": "checked",
-  "checked": {"date": "2026-11-15", "note": "verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note"},
+  "evidence": {
+    "read": {
+      "date": "2027-01-02",
+      "code": "a64aa4b232ba"
+    },
+    "live": {
+      "date": "2026-11-15",
+      "scope": "collective",
+      "code": "2509e504e7f7"
+    }
+  },
   "deviations": [
     {
       "type": "POST_171",
+      "since": "1.119",
+      "target": [
+        "api:sap.ui.table.Table.rowMode"
+      ],
       "what": "one post-1.71 member is kept for the 1:1 port: sap.ui.table.Table.rowMode=\"Auto\" (the rowMode aggregation replaced visibleRowCountMode in UI5 1.119); it is what makes the table fill the DynamicPage's fitContent area."
     },
     {

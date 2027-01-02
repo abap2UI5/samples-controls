@@ -23,6 +23,7 @@
  * framework's own `npm run auto_downport` — but on the copy, so the working
  * tree stays clean.
  */
+import './lib/blocking-stdio.mjs';
 import { execFileSync, execSync } from 'child_process';
 import fs from 'fs';
 import path from 'path';

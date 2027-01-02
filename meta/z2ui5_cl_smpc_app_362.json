@@ -8,8 +8,17 @@
     "frontend_action": false,
     "event_t_arg": true
   },
-  "status": "checked",
-  "checked": {"date": "2026-11-15", "note": "verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note"},
+  "evidence": {
+    "read": {
+      "date": "2026-08-21",
+      "code": "a2a3fd03482a"
+    },
+    "live": {
+      "date": "2026-11-15",
+      "scope": "collective",
+      "code": "c299e4e8ec29"
+    }
+  },
   "deviations": [
     {
       "type": "NOTE",
@@ -33,11 +42,11 @@
     },
     {
       "type": "NOTE",
-      "what": "Unverified in a running system: whether the sort event's prevented default plus the server-side SORT produce the expected order for each column, and whether the bound Column.sorted/sortOrder pair renders the header indicator. (Reopened 2026-08-21: this had been closed as live-verified, but the interaction module only presses the three toolbar buttons - it never fired the column sort event, so its prevented default was never exercised, and it asserted getSortOrder( ) rather than the rendered sapUiTableColSorted class, which is the half that was actually broken. The toolbar legs it does drive are genuinely covered.) Both gaps are closed in the module since 2026-08-25: every indicator assertion reads sapUiTableColSorted / sapUiTableColSortedD off the column's own header cell, and the last leg calls Column._sort( ) - the method the header menu's Sort entry calls, which ends in oTable.fireSort( ) and returns before setSortOrder when a handler vetoes - so the check_prevent_default wire and both event args are driven exactly as a menu press drives them. Pending one green nightly run. **e2e-verified 2026-08-25** (nightly e2e interaction, meta/interactions/z2ui5_cl_smpc_app_362.mjs)."
+      "what": "The init sort, the two toolbar sorts, the header indicator and the vetoed column sort (driven on Delivery Date) are driven by the interaction module."
     },
     {
       "type": "NOTE",
-      "what": "sortCategories passes bAdd = true to oTable.sort( ), and Table.pushSortedColumn appends the column to the active sorter list rather than replacing it - so whatever was already sorting keeps precedence and Category is added behind it. The port keeps that list as ordered model state (the equivalent of _aSortedColumns) - on every path that sorts, which until 2026-08-24 was only the toolbar one. Column._sort ends in oTable.pushSortedColumn( this ), and onInit's oTable.sort( ) pushes Name, so both the column-header menu and the initial sort put a column on that list. The port's sort_clear( ) emptied it and neither path put anything back, so a \"Sort Categories in addition to current sorting\" press straight after load, or after any column-menu sort, ordered by Category ALONE while sort_name still displayed Ascending - the same header-lies-about-the-rows defect this deviation records as fixed for the toolbar path, still live on the other two. Both now append their column and applies it from the last key to the first with SORT ... STABLE, since one ABAP SORT expresses one key. Until 2026-08-21 the handler issued a fresh single-key SORT, which reordered the whole table while leaving the other columns' bound sortOrder indicators standing: the header claimed Name-ascending while the rows were Category-ascending, and the button's own tooltip - \"Sort Categories in addition to current sorting\" - was kept while the behaviour was not."
+      "what": "sortCategories passes bAdd = true to oTable.sort( ), and Table.pushSortedColumn appends the column to the active sorter list rather than replacing it - so whatever was already sorting keeps precedence and Category is added behind it. The port keeps that list as ordered model state (the equivalent of _aSortedColumns), filled on every path that sorts - onInit's Name, the toolbar buttons and the column header menu - and applies it from the last key to the first with SORT ... STABLE, since one ABAP SORT expresses one key. A menu sort by None takes the column off the list and restores the mock's own order, as Table._removeSortedColumn does. One difference on purpose: the original sorts the delivery date with a sorter of its own, outside that list, and clearAllSortings does not empty the list either, so a Sort Categories pressed after one of the two orders by whatever column was sorted before (Name, straight after load) without showing it. In the port the delivery date is a key like the others and clearing empties the list, so the rows follow the indicators and the button's tooltip - \"Sort Categories in addition to current sorting\" - holds."
     },
     {
       "type": "NOTE",

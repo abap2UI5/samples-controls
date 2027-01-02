@@ -8,11 +8,24 @@
     "frontend_action": true,
     "event_t_arg": true
   },
-  "status": "checked",
-  "checked": {"date": "2026-11-15", "note": "verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note"},
+  "evidence": {
+    "read": {
+      "date": "2026-08-13",
+      "code": "31d0f9ba254c"
+    },
+    "live": {
+      "date": "2026-11-15",
+      "scope": "collective",
+      "code": "c2dcbbd9a256"
+    }
+  },
   "deviations": [
     {
       "type": "POST_171",
+      "since": "1.116",
+      "target": [
+        "api:sap.tnt.NavigationListItem.selectable"
+      ],
       "what": "sap.tnt.NavigationListItem.selectable (@since 1.116) is used 1:1 on the unselectable parent items (Building/Mileage/Transport) and the fixed External Link item - it is the whole point of this sample. Kept per the members-newer-than-1.71 fidelity policy; @since verified by hand against fork-openui5/src/sap.tnt/src/sap/tnt/NavigationListItem.js line 101-103 (property gate is blind to sap.tnt). Requires a UI5 release >= 1.116 to render."
     },
     {

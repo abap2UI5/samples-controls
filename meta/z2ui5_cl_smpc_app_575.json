@@ -9,15 +9,30 @@
     "event_t_arg": true,
     "note": "the pressed row's ProductId, the search query and the columnResize beginColumn flag travel with the events; the scroll-to-index call itself rides a control_by_id follow-up action"
   },
-  "status": "checked",
-  "checked": {"date": "2026-11-15", "note": "verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note"},
+  "evidence": {
+    "live": {
+      "date": "2026-11-15",
+      "scope": "collective",
+      "code": "7fecb8b54521"
+    }
+  },
   "deviations": [
     {
       "type": "POST_171",
+      "since": "1.77",
+      "target": [
+        "api:sap.f.FlexibleColumnLayout.autoFocus",
+        "api:sap.f.FlexibleColumnLayout.columnResize",
+        "api:sap.f.FlexibleColumnLayout.restoreFocusOnBackNavigation",
+        "api:sap.m.Avatar"
+      ],
       "what": "four post-1.71 members are kept for the 1:1 port: sap.f.FlexibleColumnLayout.autoFocus (since UI5 1.76), restoreFocusOnBackNavigation (since 1.77) and the columnResize event (since 1.76), all three declared by the sample's own FCL view, and the sap.m.Avatar control (since 1.73) that its detail page uses twice."
     },
     {
       "type": "NOTE",
+      "target": [
+        "view:Text.text"
+      ],
       "what": "the sample is a Component with a ROUTER and three views (FlexibleColumnLayout, Master, Detail). abap2UI5 serves one view, so the three become one: the FCL declares its begin and mid column pages inline, and the routing collapses to the FCL's own layout property - onListItemPress opens the mid column (TwoColumnsMidExpanded), handleFullScreen / handleExitFullScreen / handleClose set MidColumnFullScreen / TwoColumnsMidExpanded / OneColumn. That is what the router's navTo(layout) does. Since 2026-08-31 the URL it writes IS reproduced too, via the framework's app-owned hash routing (cs_event-hash_attach_changed + hash_set, needs abap2UI5 newer than 1.144.0 - abap2UI5#2693, the app-012/584 recipe): every routed handler composes the original's pattern from route + the product INDEX into the mock collection ('#/detail/{product}/{layout}', '#/{layout}' for the ':layout:' master route) and pushes it, a hash change the app did not write (browser Back/Forward, a manual edit) round-trips as HASH_CHANGED and is parsed back onto the RUNNING instance (the search text survives, like with the original's client-side router), and a deep link / reload re-derives the columns in view_display( ) (hash_apply is idempotent). This is the corpus's first sap.f.FlexibleColumnLayout port."
     },
     {
@@ -30,6 +45,9 @@
     },
     {
       "type": "NOTE",
+      "target": [
+        "view:Text.text"
+      ],
       "what": "Detail.controller binds the mid column with bindElement('/ProductCollection/<n>'), so all its bindings are relative. The port folds them to root-seeded D_* fields (app 229 idiom): the pressed row's ProductId travels with the press and the backend copies that product's fields over. The detail Price is pre-composed as '<CurrencyCode> <Price>', which is the composite text the original's ObjectNumber binds."
     },
     {
@@ -50,10 +68,13 @@
     },
     {
       "type": "NOTE",
-      "what": "not yet verified in a running system: the FlexibleColumnLayout column changes, the master/detail fold and the ObjectPage header. **e2e-verified 2026-08-25** (nightly e2e interaction, meta/interactions/z2ui5_cl_smpc_app_575.mjs). The columnResize -> scrollToIndex wire added 2026-08-26 is NOT covered by that module and needs a fresh e2e build before it can be verified."
+      "what": "The column change, the columnResize -> scrollToIndex wire and the detail fold are driven by the interaction module."
     },
     {
       "type": "NOTE",
+      "target": [
+        "view:View.displayBlock"
+      ],
       "what": "two attributes of the archived views have no counterpart. mvc:View displayBlock=\"true\" is a Component-app setting (it makes the view fill the page when it is the root of a Component) and abap2UI5 owns the view container itself. FlexibleColumnLayout stateChange IS wired since 2026-08-31 (a second pass the same day closed what the first declared open): onStateChanged fires as the STATE_CHANGED event with isNavigationArrow and the layout as arguments, and only an ARROW change rewrites the URL - via client->hash_replace, the framework's HashChanger#replaceHash twin of hash_set, so the URL follows with NO new history entry, exactly the original's replace-navTo. Every layout change costs a round trip the client-side original does not pay (the columnResize precedent of app 575); non-arrow firings return without touching anything. columnResize is wired too (see the scrollToIndex deviation)."
     }
   ]

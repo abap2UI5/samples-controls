@@ -8,11 +8,29 @@
     "frontend_action": true,
     "event_t_arg": true
   },
-  "status": "checked",
-  "checked": {"date": "2026-11-15", "note": "verified in a running system - collective check on a BTP ABAP environment (ABAP Cloud), recorded on the maintainer's statement; no per-port note"},
+  "evidence": {
+    "read": {
+      "date": "2026-08-21",
+      "code": "6ae0c922b5a0"
+    },
+    "live": {
+      "date": "2026-11-15",
+      "scope": "collective",
+      "code": "70ff79da3224"
+    }
+  },
   "deviations": [
     {
       "type": "POST_171",
+      "since": "1.137",
+      "target": [
+        "api:sap.m.Column.headerMenu",
+        "api:sap.m.table.columnmenu.ActionItem",
+        "api:sap.m.table.columnmenu.Menu",
+        "api:sap.m.table.columnmenu.QuickResize",
+        "api:sap.m.table.columnmenu.QuickSort",
+        "api:sap.m.table.columnmenu.QuickSortItem"
+      ],
       "what": "The whole column-header menu is newer than the 1.71 floor: sap.m.table.columnmenu.Menu, QuickSort, QuickSortItem and ActionItem are @since 1.110, QuickResize is @since 1.137, and the sap.m.Column headerMenu association that points at it is @since 1.98.0. The sample's ColumnMenu fragment is nothing but those controls, so a faithful port cannot avoid them - the app needs a UI5 release >= 1.137 for the menu, the rest of the table renders on 1.71."
     },
     {
@@ -57,6 +75,9 @@
     },
     {
       "type": "IMPROVISED",
+      "target": [
+        "view:Menu.beforeOpen"
+      ],
       "what": "onBeforeColumnMenuOpen is dropped, and the Menu.beforeOpen attribute that wired it with it. It does oQuickResize.setWidth( parseInt( getComputedStyle( oColumn.getDomRef( ) ).width ) ) - it reads the column's RENDERED width out of the DOM so the resize control opens showing the current size. A rendered pixel width has no server-side equivalent, and the round-trip that used to be wired here did nothing at all with it, so the QuickResize opens at its own default instead. The port previously kept the wire as an empty RETURN branch, beside a comment saying the original 'only inspects the opener'."
     },
     {

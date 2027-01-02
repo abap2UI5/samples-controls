@@ -43,6 +43,12 @@ export function readOnly(argv) {
 /** a class named by --only, in full or by its last part (`--only 462`) */
 export const isNamed = (cls, only) => only.some((o) => cls.endsWith(o));
 
+/**
+ * the --only entries that name none of `classes`. A typo boots nothing and would
+ * otherwise read as a green strict run.
+ */
+export const unknownOnly = (only, classes) => (only || []).filter((o) => !classes.some((c) => isNamed(c, [o])));
+
 /** the numbered ports with a sidecar in `metaDir`, sorted - the list the shards slice */
 export function numberedPorts(metaDir) {
   return fs.readdirSync(metaDir).filter((f) => f.endsWith('.json'))

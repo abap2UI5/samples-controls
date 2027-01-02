@@ -1,25 +1,21 @@
 {
-	"_version": "2.0.0",
 	"sap.app": {
 		"id": "sap.m.sample.ToolbarVsBar",
 		"applicationVersion": {
 			"version": "1.0.0"
 		},
-		"type": "application",
-		"title": "Application 'ToolbarVsBar'"
-	},
-	"sap.ui": {
-		"technology": "UI5",
-		"deviceTypes": {
-			"desktop": true,
-			"tablet": true,
-			"phone": true
-		}
+		"title": "Toolbar vs Bar vs OverflowToolbar",
+		"description": "Side-by-side comparison of sap.m.Toolbar, sap.m.Bar, and sap.m.OverflowToolbar in equivalent configurations. Useful for choosing the right container: Toolbar for general content rows, Bar for page headers/footers, OverflowToolbar when items must overflow to a popover.",
+		"tags": { "keywords": ["sap.m.Toolbar", "sap.m.Bar", "sap.m.OverflowToolbar", "comparison", "header", "footer"] },
+		"complexity": "intermediate"
 	},
 	"sap.ui5": {
-		"rootView": "sap.m.sample.ToolbarVsBar.Page",
+		"rootView": {
+			"viewName": "sap.m.sample.ToolbarVsBar.Page",
+			"type": "XML",
+			"async": true
+		},
 		"dependencies": {
-			"minUI5Version": "2.0.0",
 			"libs": {
 				"sap.m": {},
 				"sap.ui.core": {}
