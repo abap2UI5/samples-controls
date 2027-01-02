@@ -7,7 +7,23 @@ same-change discipline as AGENTS.md §10). The current point-in-time state
 [STATUS.md](../STATUS.md). Numbers quoted inside these sections are snapshots
 of their date and are NOT kept current._
 
-## 2027-01-01 (latest) — 34 drifted originals were comments: refreshed, drift is 75
+## 2027-01-02 (latest) — `build-core` run dry, end to end
+
+The workflow runs on `main` only and had never run. Its steps, copied as
+they stand, were run against a throwaway bare repository: first push (the
+branch is created), a changed `src/01` port (a second commit, with the old
+`core` and the `main` commit as parents) and an unchanged tree (no push).
+abaplint reports 0 issues on the built tree: `src/01`, the overview, and
+`.abapgit.xml`, `LICENSE`, `README.md`, the package file - nothing else.
+
+The first attempt failed on the second push, refused as a
+non-fast-forward: `git fetch origin core` writes `refs/remotes/origin/core`
+only when the configured refspec covers it. `actions/checkout` configures
+one that does, the test clone did not. The step names the ref on both sides
+now, as `build-namespace` already did, and passes on that clone too. Still
+unproven until it runs on `main`: the token's permission to push.
+
+## 2027-01-01 — 34 drifted originals were comments: refreshed, drift is 75
 
 Of the 84 drifted units the gates could not tell apart, a share had to be
 nothing at all - OpenUI5 adding a licence header, a block comment above a
