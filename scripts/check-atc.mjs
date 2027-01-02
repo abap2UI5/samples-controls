@@ -52,20 +52,13 @@
  * Run:  npm run check:atc
  */
 import './lib/blocking-stdio.mjs';
-import { readdirSync, readFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { readFileSync } from 'node:fs';
+import { join, relative } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { lineAt, statements as splitStatements } from './lib/abap-statements.mjs';
+import { walkFiles } from './lib/src-tree.mjs';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
-
-function abapFiles(dir, out = []) {
-  for (const entry of readdirSync(join(ROOT, dir), { withFileTypes: true })) {
-    const rel = `${dir}/${entry.name}`;
-    if (entry.isDirectory()) abapFiles(rel, out);
-    else if (rel.endsWith('.abap')) out.push(rel);
-  }
-  return out;
-}
 
 /* The code half of a line: the trailing `"` comment cut off, outside string
  * literals so a `"` in a `'…'`, a `` `…` `` or a `|…|` stays text. The
@@ -88,27 +81,27 @@ function code(line) {
   return line;
 }
 
-/* Statements, with the line they start on and their raw text (the raw half
- * keeps the pseudo-comments rule 1 decides on). */
+/* Statements, with the line they start on, their code (comments out, blanks
+ * collapsed) and their raw text (the raw half keeps the pseudo-comments rule 1
+ * decides on). Cut at the full stop, not at the end of a line, so two
+ * statements that share a line are two; a comment behind the full stop belongs
+ * to the statement it follows, not to the next one. A colon chain is
+ * one statement. */
 function statements(source) {
-  const out = [];
-  let raw = [];
-  let start = 0;
-  source.split(/\r?\n/).forEach((line, i) => {
-    if (/^\s*\*/.test(line)) return;
-    const c = code(line);
-    if (raw.length === 0) {
-      if (c.trim() === '') return;
-      start = i + 1;
-    }
-    raw.push(line);
-    if (c.trimEnd().endsWith('.') || c.trimEnd().endsWith(':')) {
-      out.push({ start, raw: raw.join('\n'), code: raw.map(code).join(' ').replace(/\s+/g, ' ').trim() });
-      raw = [];
-    }
+  const found = splitStatements(source);
+  return found.map(({ end, text }, n) => {
+    const from = end + 1 - text.length;
+    const until = found[n + 1]?.end ?? source.length;
+    const tail = /^[ \t]*"[^\n]*/.exec(source.slice(end + 1, until))?.[0] ?? '';
+    const lines = text.split(/\r?\n/);
+    const isCode = (line, k) => code(line).trim() !== '' && !(/^\*/.test(line) && (k > 0 || from === 0));
+    const first = Math.max(lines.findIndex(isCode), 0);
+    return {
+      start: lineAt(source, from) + first,
+      raw: lines.slice(first).join('\n') + tail,
+      code: lines.filter(isCode).map(code).join(' ').replace(/\s+/g, ' ').trim(),
+    };
   });
-  if (raw.length > 0) out.push({ start, raw: raw.join('\n'), code: raw.map(code).join(' ').replace(/\s+/g, ' ').trim() });
-  return out;
 }
 
 /* Statements that write sy-subrc and so end an ASSIGN's claim on it.
@@ -168,26 +161,17 @@ function textSymbolArg(c) {
   return -1;
 }
 
-export { code, textSymbolArg };
-
-/* The scan itself - only when run as a script, so a test can import the two
- * decisions above without scanning the tree. */
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  main();
-}
-
-function main() {
-const findings = [];
-
-for (const rel of abapFiles('src')) {
+/** The findings of one source: `{ rule, line, message }`, in order. */
+function scan(source) {
+  const findings = [];
   let claim = null;
-  for (const st of statements(readFileSync(join(ROOT, rel), 'utf8'))) {
+  for (const st of statements(source)) {
     const { code: c, raw, start } = st;
 
     if (/^SELECT\b/i.test(c) && !/\bWHERE\b/i.test(c) && !/#EC\s+CI_NOWHERE/i.test(raw)) {
       findings.push({
         rule: 'nowhere',
-        at: `${rel}:${start}`,
+        line: start,
         message: 'SELECT without a WHERE clause - the extended check wants "#EC CI_NOWHERE on the statement',
       });
     }
@@ -195,7 +179,7 @@ for (const rel of abapFiles('src')) {
     if (textSymbolArg(c) !== -1) {
       findings.push({
         rule: 'text_symbol_arg',
-        at: `${rel}:${start}`,
+        line: start,
         message: "a text symbol is a CHARACTER literal - a parameter typed `string` answers \"not type-compatible with formal parameter\"; read it into a variable and pass that",
       });
     }
@@ -208,7 +192,7 @@ for (const rel of abapFiles('src')) {
       if (claim === 'plain') {
         findings.push({
           rule: 'subrc_after_assign',
-          at: `${rel}:${start}`,
+          line: start,
           message: `${c.slice(0, 70)} - a successful dynamic ASSIGN does not reset sy-subrc on every release (#1937); use IS [NOT] ASSIGNED`,
         });
       }
@@ -218,6 +202,24 @@ for (const rel of abapFiles('src')) {
     if (SETS_SUBRC.test(c) || /\bEXCEPTIONS\b/i.test(c)) claim = null;
     if (/^(METHOD|ENDMETHOD|FORM|ENDFORM)\b/i.test(c)) claim = null;
   }
+  return findings;
+}
+
+export { code, textSymbolArg, scan };
+
+/* Only when run as a script, so a test can import the decisions above without
+ * scanning the tree. */
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  main();
+}
+
+function main() {
+const findings = [];
+
+// the shared walker: src/zz_dev is scratch and no part of this repository
+for (const file of walkFiles(join(ROOT, 'src'), '.abap')) {
+  const rel = relative(ROOT, file).split('\\').join('/');
+  for (const { line, ...f } of scan(readFileSync(file, 'utf8'))) findings.push({ ...f, at: `${rel}:${line}` });
 }
 
 if (findings.length > 0) {

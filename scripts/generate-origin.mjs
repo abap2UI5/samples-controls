@@ -37,8 +37,9 @@
  * apps page rather than at a sample page, because a demo app has no sample page.
  *
  * The SAPUI5-only collection in src/03 has no sidecar, no demo kit original and
- * its own ABAP Doc naming the control, and the generated overview app writes
- * its own header (scripts/generate-overview.mjs); neither gets a line.
+ * its own ABAP Doc naming the control: its line is hand-written, and this
+ * script neither writes nor checks it. The generated overview app writes its
+ * own header (scripts/generate-overview.mjs).
  *
  *   node scripts/generate-origin.mjs          write the lines
  *   node scripts/generate-origin.mjs --check  fail if a line is missing or
@@ -161,7 +162,7 @@ for (const file of walkFiles(path.join(ROOT, 'src'), '.clas.abap')) {
 }
 
 console.log(CHECK
-  ? `origin: ${already} port(s) name their demo kit sample and their evidence; ${skipped} collection class(es) carry no sidecar and no line`
+  ? `origin: ${already} port(s) name their demo kit sample and their evidence; ${skipped} collection class(es) skipped (no sidecar; their line is hand-written)`
   : `origin: ${write} written, ${already} already current, ${skipped} collection class(es) skipped`);
 
 if (problems.length) {

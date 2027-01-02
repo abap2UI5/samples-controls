@@ -46,7 +46,7 @@
     },
     {
       "type": "NOTE",
-      "what": "not yet verified in a running system: the Edit/Save/Cancel template swap and the Cancel rollback. **e2e-verified 2026-08-25** (nightly e2e interaction, meta/interactions/z2ui5_cl_smpc_app_570.mjs). Extended 2026-08-26: the interaction now also drives the string mirror end to end - a `1,250.00` typed into the Price cell must leave the app IN edit mode with a \"Not a number\" toast and the cell restored from the packed price, and a following `1250.00` must save and reach PRICE 1250. Both legs FAIL against the pre-fix packed binding (measured), so they cannot pass by accident. **Needs a backend rebuild (`npm run e2e:build`) before the nightly can confirm them.**"
+      "what": "The Edit/Save/Cancel template swap, the rejected price 1,250.00 and the accepted 1250.00 are driven by the interaction module."
     }
   ]
 }

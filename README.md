@@ -125,12 +125,11 @@ are listed as out of scope; a control newer than UI5 1.71 is ported into
 
 Nothing graduates out of here. Since 2026-08-12 this repository is the home of
 the demo kit rebuilds (AGENTS.md §1) — a port that was run live stays here; it
-is not handed off. Only three kinds of control sample live in the
+is not handed off. Only two kinds of control sample live in the
 hand-maintained [abap2UI5/samples](https://github.com/abap2UI5/samples)
 repository instead: a **1.71-safe variant** of a sample whose port here has to
-declare `POST_171` (that repo is downported to 7.02), a sample in this
-repository's **hold-out set** (`ui5/holdout.json`), and a **free-style control
-demo** with no single demo kit original.
+declare `POST_171` (that repo is downported to 7.02), and a **free-style
+control demo** with no single demo kit original.
 
 The **generation prompt** the porting agent is given — the condensed form of
 the porting recipe — is `scripts/generation-prompt.txt`. It is the single
@@ -166,7 +165,7 @@ repositories lives in the
 | [`E2E.md`](E2E.md) | How to run and debug the Playwright e2e smoke against the real transpiled backend |
 | [`SAMPLES.md`](SAMPLES.md) | The catalogue: every port with what it shows, grouped by UI5 library — the same page shape as [samples](https://github.com/abap2UI5/samples/blob/main/SAMPLES.md) and [samples-stack](https://github.com/abap2UI5/samples-stack/blob/main/SAMPLES.md) |
 | [`api.md`](api.md) | One row per demo kit sample: ported, backlog, or out of scope |
-| [`meta/`](meta) | One sidecar per port — status, checked, typed deviations |
+| [`meta/`](meta) | One sidecar per port — the original it rebuilds, the evidence that somebody read or ran it, typed deviations |
 | [`ui5/`](ui5) | The archived original demo kit template of every ported sample — each locked to the OpenUI5 commit it was taken from, with the ones upstream has edited since listed in `ui5/drift.json` — plus the scope/universe snapshots the coverage is computed from |
 | [`scripts/`](scripts) | The generators and the gates — one script per CI job, plus `generation-prompt.txt`, the porting agent's prompt |
 | [`catalogue.json`](catalogue.json), [`catalogue-derived.json`](catalogue-derived.json) | The machine-readable index: the tree's facts, and what the linter knows about each port (controls built, minimum UI5 release) — joined on `class`, and what the catalogue page is built from |
@@ -181,11 +180,16 @@ repositories lives in the
 
 Every app is ABAP Cloud ready and downportable to 7.02. In detail, every app:
 
-* uses only **controls** available since **UI5 1.71** (16 Jan 2020), none of
-  them deprecated (legacy-free ready). Individual *members* newer than 1.71
-  are kept where the original sample uses them — declared per port
-  (`POST_171`), so those apps need a correspondingly recent UI5;
-* runs on **SAPUI5** and **OpenUI5**, including the **legacy-free** runtime;
+* uses **no deprecated control** (legacy-free ready) — the few ports outside
+  that rule are maintainer decisions, recorded in
+  [`ui5/scope-exceptions.json`](ui5/scope-exceptions.json) and listed in
+  [STATUS.md](STATUS.md);
+* says which **UI5 release** it needs by its folder: `src/01` and `src/04` run
+  from **UI5 1.71** (16 Jan 2020) on. A port in `src/02` keeps a control or a
+  *member* newer than 1.71 because the original sample uses it — declared per
+  port (`POST_171`) with the release it needs;
+* runs on **SAPUI5** and **OpenUI5**, including the **legacy-free** runtime —
+  except the collection in `src/03`, which is about SAPUI5-only controls;
 * runs on **ABAP Cloud** and **ABAP Standard**, and downports to **7.02**.
 
 CI enforces this on every change:
@@ -203,8 +207,8 @@ actually broken:
 | `data-fidelity` | seeded values vs. the archived sample mocks |
 | `pattern-lint` | the corpus-policy rules distilled from review findings |
 | `chain-format` | the view-chain layout (`npm run fmt:chains` fixes it) |
-| `meta-valid` | sidecar schema + referential integrity, the archived originals held to their lock (`ui5/archive-lock.json`), and every generated artefact in sync |
-| `check-pins` | the abap2UI5 pin policy (`A2UI5_PIN`, no stray dependency branch) |
+| `meta-valid` | sidecar schema + referential integrity, the archived originals held to their lock (`ui5/archive-lock.json`), every generated artefact in sync, and `catalogue.json` keeping its published shape |
+| `check-pins` | the abap2UI5 pin policy (`A2UI5_PIN`, the abap2UI5 dependency on the right branch) |
 | `check-agents` | `AGENTS.md` stays readable first: at most 45 KB, no new dated (history) paragraphs, every guide it names exists |
 | `check-app-rules`, `check-keywords`, `check-summary`, `check-origin`, `check-prose-names` | the shared abaplint app rules, the `@keywords`/`@summary`/`@origin` lines, and every class name written in prose |
 | `check-atc` | what the extended program check (SLIN / ATC) would report on an installing system and abaplint does not model: `SELECT` without `WHERE`, `sy-subrc` after a dynamic `ASSIGN`, a text symbol passed to a parameter |
@@ -215,7 +219,7 @@ actually broken:
 | `e2e-nightly` | every port booted as the real app in headless Chromium (scheduled) |
 
 Every port also carries a machine-readable sidecar `meta/<class>.json`
-(sample, status, declared deviations) — the source of truth the overview app,
+(sample, evidence, declared deviations) — the source of truth the overview app,
 the coverage and the structural diff read from.
 
 ## Coverage

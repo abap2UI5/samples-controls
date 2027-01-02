@@ -224,7 +224,7 @@ const plainColumn = (label, attrs = []) => {
 const columnsBlock = [
   sortableColumn('Module', 'MODULE'),
   sortableColumn('Control', 'CTRL_NAME'),
-  sortableColumn('Since', 'SINCE'),
+  sortableColumn('Since', 'SINCE_SORT'),
   sortableColumn('Sample', 'NAME'),
   sortableColumn('abap2UI5', 'CLASS'),
   sortableColumn('Rating', 'SCORE'),
@@ -359,6 +359,7 @@ CLASS ${CLASS} DEFINITION PUBLIC.
         has_notes     TYPE abap_bool,
         has_p171      TYPE abap_bool,
         since         TYPE string,
+        since_sort    TYPE string,
         since_post171 TYPE abap_bool,
         ui5_only      TYPE abap_bool,
         is_post171    TYPE abap_bool,
@@ -422,6 +423,7 @@ CLASS ${CLASS} DEFINITION PUBLIC.
         post171       TYPE string,
         has_p171      TYPE abap_bool,
         since         TYPE string,
+        since_sort    TYPE string,
         since_post171 TYPE abap_bool,
         ui5_only      TYPE abap_bool,
         is_post171    TYPE abap_bool,
@@ -803,6 +805,7 @@ CLASS ${CLASS} IMPLEMENTATION.
                       has_notes     = <app>-has_notes
                       has_p171      = <app>-has_p171
                       since         = <app>-since
+                      since_sort    = <app>-since_sort
                       since_post171 = <app>-since_post171
                       ui5_only      = <app>-ui5_only
                       is_post171    = <app>-is_post171
@@ -884,9 +887,11 @@ CLASS ${CLASS} IMPLEMENTATION.
                 )->end(
 
                 )->ele( \`Table\`
-                    )->a( n = \`id\`     v = \`${ID_TABLE}\`
-                    )->a( n = \`sticky\` v = \`ColumnHeaders\`
-                    )->a( n = \`items\`  v = client->_bind( t_app )
+                    )->a( n = \`id\`         v = \`${ID_TABLE}\`
+                    )->a( n = \`sticky\`     v = \`ColumnHeaders\`
+                    " a hidden row is hidden from the search result as well
+                    )->a( n = \`noDataText\` v = \`No sample shown - the Hide checkboxes above may be hiding a match\`
+                    )->a( n = \`items\`      v = client->_bind( t_app )
 
                     )->ele( \`columns\`
 ${columnsBlock}
@@ -1103,12 +1108,24 @@ ${demoColumnsBlock}
         THEN |<span style="text-decoration:line-through">{ app-ctrl_name }</span>|
         ELSE app-ctrl_name ).
 
+    " the client-side sorter compares text, where 1.9 comes after 1.87 - so the
+    " Since column sorts on a copy with every part padded to four digits
+    " (1.9.2 -> 0001.0009.0002.); an unknown release stays blank and sorts lowest
+    CLEAR app-since_sort.
+    SPLIT app-since AT \`.\` INTO TABLE DATA(t_part).
+    LOOP AT t_part INTO DATA(part).
+      app-since_sort = |{ app-since_sort }{ part WIDTH = 4 ALIGN = RIGHT PAD = '0' }.|.
+    ENDLOOP.
+
     " one blob per row, bound as the FILTER column that the table search's
     " client-side Contains filter (binding_call) matches against. Only the
-    " VISIBLE text columns feed it - Module, Control (bare name), Since,
-    " Sample, abap2UI5 (class) - so a query like "Date" no longer
-    " matches hidden text buried in the notes/checked/post-1.71 fields
-    app-filter = app-module && \` \` && app-ctrl_name && \` \` &&
+    " VISIBLE text columns feed it - Module, Control, Since, Sample, abap2UI5
+    " (class) - so a query like "Date" no longer matches hidden text buried in
+    " the notes/checked/post-1.71 fields. The full control name leads, because
+    " sap.m.Title is how everything outside this table writes a control, and
+    " module and bare name are two columns here
+    app-filter = app-control && \` \` &&
+                 app-module && \` \` && app-ctrl_name && \` \` &&
                  app-since  && \` \` && app-name      && \` \` &&
                  app-class.
 
@@ -1331,10 +1348,11 @@ ${demoStatement}
       ELSE.
         " a repository that is not on this system is a normal, active entry -
         " the press says what is missing and where to get it (install_display),
-        " instead of dropping the user on GitHub without a word
+        " instead of dropping the user on GitHub without a word. The anchor is
+        " the icon's id below - the name WITHOUT the installation's prefix
         hint  = |{ tooltip } - not installed on this system|.
         press = client->_event( val   = \`${EV_INSTALL}\`
-                                t_arg = VALUE #( ( app )
+                                t_arg = VALUE #( ( class )
                                                  ( href )
                                                  ( name ) ) ).
       ENDIF.
@@ -1345,8 +1363,9 @@ ${demoStatement}
     " coloured sap.m.ButtonType values (Critical, Neutral, ...) are 1.73+ - and
     " the colour is what separates the active entries from the ONE inactive
     " one, the overview you are already in. Everything else is active, whether
-    " its repository is on this system or not. The class name doubles as the
-    " icon id, so install_display( ) can anchor its popover to the icon pressed
+    " its repository is on this system or not. The class name (without
+    " the prefix) doubles as the icon id, so install_display( ) can anchor its
+    " popover to the icon pressed.
     " the wider begin margin is what sets a new group of the row apart - a
     " margin rather than a separator control, see render_header( )
     DATA(css_class) = COND string( WHEN group_start = abap_true

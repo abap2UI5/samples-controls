@@ -33,8 +33,10 @@ CLASS z2ui5_cl_smpc_app_574 DEFINITION PUBLIC.
     DATA client      TYPE REF TO z2ui5_if_client.
     DATA t_products  TYPE ty_t_product.
     DATA new_counter TYPE i.
+    DATA query       TYPE string.
 
     METHODS view_display.
+    METHODS rows_filter.
     METHODS counts_refresh.
     METHODS on_event.
     METHODS model_init.
@@ -196,6 +198,32 @@ CLASS z2ui5_cl_smpc_app_574 IMPLEMENTATION.
   ENDMETHOD.
 
 
+  METHOD rows_filter.
+
+    FIELD-SYMBOLS <product> TYPE ty_s_product.
+
+    " the filter set on the original's items binding: it stays in force until
+    " the next search, and the table remembers which rows were selected
+    LOOP AT t_rows INTO DATA(row).
+      UNASSIGN <product>.
+      ASSIGN t_products[ productid = row-productid ] TO <product>.
+      IF <product> IS ASSIGNED.
+        <product>-selected = row-selected.
+      ENDIF.
+    ENDLOOP.
+
+    t_rows = VALUE #( ).
+    LOOP AT t_products INTO DATA(product).
+      IF query IS INITIAL OR to_upper( product-name ) CS query
+          OR to_upper( product-suppliername ) CS query OR to_upper( product-productid ) CS query.
+        INSERT product INTO TABLE t_rows.
+      ENDIF.
+    ENDLOOP.
+    counts_refresh( ).
+
+  ENDMETHOD.
+
+
   METHOD counts_refresh.
 
     " _updateTotalCount / _updateSelectedCount read the binding and the selection;
@@ -220,19 +248,8 @@ CLASS z2ui5_cl_smpc_app_574 IMPLEMENTATION.
 
       WHEN `SEARCH`.
         " onSearch filters Name, SupplierName and ProductId with an OR filter
-        DATA(query) = to_upper( client->get_event_arg( ) ).
-        IF query IS INITIAL.
-          t_rows = t_products.
-        ELSE.
-          t_rows = VALUE #( ).
-          LOOP AT t_products INTO DATA(product).
-            IF to_upper( product-name ) CS query
-                OR to_upper( product-suppliername ) CS query OR to_upper( product-productid ) CS query.
-              INSERT product INTO TABLE t_rows.
-            ENDIF.
-          ENDLOOP.
-        ENDIF.
-        counts_refresh( ).
+        query = to_upper( client->get_event_arg( ) ).
+        rows_filter( ).
 
       WHEN `ITEM_ACTION`.
         " onItemActionPress deletes the row, clears the selection and toasts
@@ -259,8 +276,7 @@ CLASS z2ui5_cl_smpc_app_574 IMPLEMENTATION.
             height       = |{ 10 + new_counter MOD 50 }|
             dimunit      = `cm` ).
         INSERT new_row INTO TABLE t_products.
-        INSERT new_row INTO TABLE t_rows.
-        counts_refresh( ).
+        rows_filter( ).
         client->message_toast_display( |New product added: { new_row-name }| ).
 
     ENDCASE.

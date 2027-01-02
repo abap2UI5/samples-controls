@@ -20,6 +20,7 @@
     {
       "type": "NOTE",
       "target": [
+        "view:#table",
         "view:Column",
         "view:ColumnListItem",
         "view:OverflowToolbar",
@@ -28,7 +29,7 @@
         "view:Title",
         "view:XMLView"
       ],
-      "what": "the sample is one container view plus two nearly identical sub-views (mvc:XMLView availableProducts / selectedProducts) with a controller each. abap2UI5 serves one view, so both tables are built here by one parameterised method - which is why the reconstructed view shows ONE of each control where the archived originals have two (the linter emits a helper's chain once, however often it is called): Table, Menu, OverflowToolbar, Title, ColumnListItem all count 1 vs 2, Column 3 vs 6 and Text 6 vs 12. The two mvc:XMLView wrappers have no counterpart at all."
+      "what": "the sample is one container view plus two nearly identical sub-views (mvc:XMLView availableProducts / selectedProducts) with a controller each. abap2UI5 serves one view, so both tables are built here by one parameterised method - which is why the reconstructed view shows ONE of each control where the archived originals have two (the linter emits a helper's chain once, however often it is called): Table, Menu, OverflowToolbar, Title, ColumnListItem all count 1 vs 2, Column 3 vs 6 and Text 6 vs 12. The two mvc:XMLView wrappers have no counterpart at all. Each sub-view calls its table `table`; in one view that id would exist twice, so the two are `selectedTable` and `availableTable`."
     },
     {
       "type": "NOTE",

@@ -13,7 +13,7 @@
 // property. What tells a working toggle from a dead one is WHICH of the two
 // titles is on screen: on breakpoint S the control shows one area at a time,
 // so the toggle must bring the side content in and take the main content out.
-import { waitForUi5 } from '../../scripts/lib-e2e.mjs';
+import { waitForUi5, ui5All } from '../../scripts/lib-e2e.mjs';
 
 // is the side content area currently the visible one? Read off the control's
 // own rendered state rather than the text, because both titles exist in the
@@ -45,6 +45,13 @@ export default async (page, expect) => {
     if (Date.now() > deadline) throw new Error('breakpointChanged never enabled the Toggle button on S');
     await page.waitForTimeout(250);
   }
+  // the button's enabled also ORs the window width (breakpointChanged never
+  // fires for the first layout), so the round trip is read off the bound flag
+  await waitForUi5(page, () => {
+    const b = ui5All().find((c) => c.getMetadata().getName() === 'sap.m.Button' && c.getText() === 'Toggle');
+    const parts = (b && b.getBindingInfo('enabled') || {}).parts || [];
+    return parts.some((p) => /TOGGLE_ENABLED$/.test(p.path) && b.getModel(p.model).getProperty(p.path) === true);
+  }, 'the breakpointChanged round-trip did not transport "S"');
 
   // On S the MAIN content is the one on screen to begin with. Asserted
   // directly, not through waitForUi5 — that waits for a predicate to become

@@ -184,10 +184,15 @@ export function unitFiles(unit) {
  * `list(upstreamDir)` returns the text files below an upstream folder, or
  * null when the folder does not exist; it is only needed for `added`.
  *
+ * `copies` maps an archived file the unit's own folder never had to the
+ * sibling unit it is a copy of (siblingCopies): it is compared with the
+ * sibling's upstream file, and never counts as removed. When the sibling has
+ * lost the file too, the sibling's own entry says so.
+ *
  * Returns { missing: true } when the unit's upstream location is gone, else
  * { files: [{ file, kind, change }] } - empty when the unit is identical.
  */
-export function compareUnit(unit, { read, list }) {
+export function compareUnit(unit, { read, list }, copies = new Map()) {
   const files = [];
   if (unit.kind === 'mock') {
     const up = read(unit.upstream);
@@ -198,15 +203,25 @@ export function compareUnit(unit, { read, list }) {
   const mine = unitFiles(unit);
   let any = false;
   for (const { rel, abs } of mine) {
-    const up = read(`${unit.upstream}/${rel}`);
-    if (!up) { files.push({ file: rel, kind: fileKind(rel), change: 'removed' }); continue; }
-    any = true;
+    let up = read(`${unit.upstream}/${rel}`);
+    const copyOf = up ? null : copies.get(rel);
+    if (copyOf) {
+      up = read(`${copyOf.upstream}/${rel}`);
+      if (!up) continue;
+    } else if (up) any = true;
+    else { files.push({ file: rel, kind: fileKind(rel), change: 'removed' }); continue; }
     const here = fs.readFileSync(abs);
     if (normalizeText(here) !== normalizeText(up)) {
       const kind = fileKind(rel);
       // `cosmetic`: the two differ in comments and unread whitespace only
       // (lib/cosmetic-diff.mjs) - the same view, the same controller
-      files.push({ file: rel, kind, change: 'changed', ...(cosmeticOnly(kind, here.toString('utf8'), up.toString('utf8')) ? { cosmetic: true } : {}) });
+      files.push({
+        file: rel,
+        kind,
+        change: 'changed',
+        ...(copyOf ? { copyOf: copyOf.key } : {}),
+        ...(cosmeticOnly(kind, here.toString('utf8'), up.toString('utf8')) ? { cosmetic: true } : {}),
+      });
     }
   }
   if (!any && mine.length) return { missing: true, files: [] };
@@ -235,6 +250,59 @@ export function compareUnit(unit, { read, list }) {
   }
   files.sort((a, b) => (a.file < b.file ? -1 : a.file > b.file ? 1 : 0));
   return { files };
+}
+
+/** The files an archived manifest lists, or null when it cannot be read. */
+function listedFiles(unit) {
+  try {
+    const listed = JSON.parse(fs.readFileSync(path.join(unit.dir, 'manifest.json'), 'utf8').replace(/^\uFEFF/, ''))?.['sap.ui5']?.config?.sample?.files;
+    return Array.isArray(listed) ? listed : null;
+  } catch { return null; }
+}
+
+/**
+ * The archived files of a sample that were copied here from a SIBLING sample:
+ * a sample may load its data from another sample's folder, and the file is
+ * archived beside the port's original so that the port can be checked
+ * offline. Upstream never had it here, so "removed upstream" would be wrong
+ * and following it would delete the port's data.
+ *
+ * `recorded` ({ rel: sibling key }, from the unit's lock entry) is taken as
+ * it is. A file not recorded is recognised only when everything says so -
+ * otherwise it stays what it looks like, a file upstream removed:
+ *   - its own upstream folder does not hold it, and `everHeld(rel)` answers
+ *     false: nor did it at any commit known for the unit (null is "unknown"),
+ *   - the archived manifest does not list it,
+ *   - a sibling of the same library holds the very same bytes, and that
+ *     sibling's upstream folder has the file,
+ *   - a script of the unit names the sibling's folder in a string literal.
+ *
+ * Returns Map rel -> { key, upstream } of the sibling.
+ */
+export function siblingCopies(unit, units, { read, everHeld, recorded = {} }) {
+  const out = new Map();
+  if (unit.kind !== 'sample') return out;
+  const lib = unit.key.slice(0, unit.key.indexOf('/') + 1);
+  let scripts = null;
+  for (const { rel, abs } of unitFiles(unit)) {
+    if (read(`${unit.upstream}/${rel}`)) continue;
+    const known = units.find((u) => u.key === recorded[rel]);
+    if (known) { out.set(rel, known); continue; }
+    const listed = listedFiles(unit);
+    if (!listed || listed.includes(rel)) continue;
+    const bytes = fs.readFileSync(abs);
+    const hits = units.filter((u) => {
+      if (u === unit || u.kind !== 'sample' || !u.key.startsWith(lib)) return false;
+      const theirs = path.join(u.dir, rel);
+      if (!fs.existsSync(theirs) || !fs.readFileSync(theirs).equals(bytes) || !read(`${u.upstream}/${rel}`)) return false;
+      scripts ??= unitFiles(unit).filter((f) => f.rel.endsWith('.js')).map((f) => fs.readFileSync(f.abs, 'utf8')).join('\n');
+      const folder = u.key.slice(lib.length).replace(/\./g, '/').replace(/[^\w/]/g, '\\$&');
+      return new RegExp(`["'\`/]${folder}["'\`/]`).test(scripts);
+    });
+    // two candidates would be a guess
+    if (hits.length === 1 && everHeld(rel) === false) out.set(rel, hits[0]);
+  }
+  return out;
 }
 
 /** Readers over an OpenUI5 checkout on disk. A sparse or partial checkout

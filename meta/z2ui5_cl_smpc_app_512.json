@@ -34,7 +34,7 @@
     },
     {
       "type": "NOTE",
-      "what": "Adding a token and removing it again (with the List following) is unverified in a running system. **e2e-verified 2026-08-25** (nightly e2e interaction, meta/interactions/z2ui5_cl_smpc_app_512.mjs). The MultiInputExt rewrite of 2026-08-26 changes how that same behaviour is produced and needs a fresh e2e build before it is re-verified."
+      "what": "Adding a token so that the List follows is driven by the interaction module; removing one is not."
     }
   ]
 }

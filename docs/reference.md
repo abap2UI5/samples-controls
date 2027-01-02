@@ -108,10 +108,10 @@ own 1:1 demo kit rebuilds under `src/01/03`; 78 of those were the same
 originals this repo covers, and that redundancy was removed by porting the
 missing half here (apps 367–402) and dropping all 78 there. So the flow is no
 longer "curated samples graduate out of this repo" for demo kit rebuilds —
-those stay here, and only three kinds remain in the samples repo: a **1.71-safe
+those stay here, and only two kinds remain in the samples repo: a **1.71-safe
 variant** of a sample whose port here declares `POST_171` (that repo is
-downported to 702), a sample in our **hold-out set** (`ui5/holdout.json`), and
-a **free-style control demo** with no single demo kit original. A port that
+downported to 702) and a **free-style control demo** with no single demo kit
+original. A sample of the hold-out set is ported here like any other. A port that
 was run live here is still the reviewed artifact; it just no longer moves.
 
 
@@ -144,7 +144,7 @@ Library" set) and were all triaged the same day — 1 rebuilt as a port
 dropped. Its per-sample decision table survives in the **git history**
 (`todo/README.md` at commit `37e77b6`); read it there before re-importing, so
 the same 53 classes are not re-analysed. The summary of it is in the journal
-([docs/history.md](docs/history.md), 2026-08-12). Nothing there was ever a
+([docs/history.md](history.md), 2026-08-12). Nothing there was ever a
 port: no `meta/` sidecar, no `ui5/` template, and no gate walked it
 (`STARTING_FOLDER=/src/`, abaplint globs `/src/**`), so nothing there could
 reach a system.
@@ -186,7 +186,7 @@ requirement.
 | `src/04` | `UI5 demo apps - whole applications` | the same stack `src/01` needs — 1.71 on | demo apps, **not** ports — see below |
 
 The per-folder counts are **not** written here: they change with every batch,
-and [`STATUS.md`](STATUS.md) carries the generated live ones (`Ports` row) with
+and [`STATUS.md`](../STATUS.md) carries the generated live ones (`Ports` row) with
 the per-library split beside them.
 
 **Level 2 — the library** of the demo kit sample, numbered once and globally: a
@@ -240,7 +240,7 @@ Below the library there is **no further level**: the former batch subpackages
 67 packages for 365 ports — 20 of them holding a single class, most carrying
 the CTEXT `faithful ports`. Those two numbers are the STATE THAT WAS
 FLATTENED, not a current count; the live ones are in
-[`STATUS.md`](STATUS.md). A batch is a property of the generation run, not of the port,
+[`STATUS.md`](../STATUS.md). A batch is a property of the generation run, not of the port,
 so it stays where it belongs — in the port's `meta/<class>.json` as the `batch`
 field. It is **not derivable from the path**; `scaffold.mjs` reads the next
 batch number back from the sidecars of the library, across both of that
@@ -496,7 +496,9 @@ commit whose tree the archive equals and a digest of the archived files;
 - **Against a checkout** (`--openui5 <dir>`, weekly in `generate-result`): it
   rewrites `ui5/drift.json`, and the `STATUS.md` state block prints the counts.
   **Drift is advisory** — a port is green against its *archived* original; the
-  file is the worklist for re-reading a port against today's.
+  file is the worklist for re-reading a port against today's. An archive
+  edited after it was locked is not re-locked: the run reports it and exits 1,
+  unless the files equal an upstream commit.
 - **`--impact`** (with `--openui5`) sorts the list by what the drift does to
   the port. A copy of the tree gets today's originals laid over the archive
   and `structural_diff`, `data_fidelity` and `view_gates` (no render) run
@@ -504,9 +506,13 @@ commit whose tree the archive equals and a digest of the archived files;
   and the gate - the port no longer matches today's original and has to
   change or declare the difference - or **`pass`**: the gates read no
   difference, so what moved is something they do not read (a controller's
-  logic, a text, a comment) and the port needs a re-read, not a fix. Mock
+  logic, a text, a comment) and the port needs a re-read, not a fix. A gate
+  that crashes ends the run instead of counting as `pass`. Mock
   data is laid over in a pass of its own. `--list [fail|pass]` prints the
   worklist offline.
+- **A file copied from a sibling sample** (`copies` in the lock, e.g. the
+  `ProductSet.json` of `sap.ui.table/OData`) is compared with the sibling's
+  file, and no refresh deletes it.
 - **`--refresh safe`** takes upstream's files for the units in which nothing
   carries a change a port would have to follow: `manifest.json` /
   `Component.js` moved (they describe a sample; no port rebuilds them), or a
@@ -594,7 +600,7 @@ other five. Keep it that way: the derived view facts live next door.
 (`scripts/generate-derived.mjs`): what the LINTER knows about each port,
 keyed by `class` so a consumer joins it onto `catalogue.json`. It answers the
 two questions the sidecars cannot — *"my system runs 1.84, which of these
-render on it"* (`minUi5`, the highest `since` of the `*-too-new` findings, and
+render on it"* (`minUi5`, the highest `since` of the linter's `*-too-new` findings and the sidecar's POST_171 deviations, and
 `needs` naming what made it that release) and *"which ports use `sap.m.Table`
 at all"* (`controls`, every type the port BUILDS, as indices into one
 dictionary) — plus the demo kit's description paragraph, which is the prose a
@@ -695,8 +701,9 @@ It is **generated** from the sidecar alone: `npm run origin` writes
 `" @origin <sample> - <demo kit page> (evidence: live <date> - … | read <date> - … | none - …)`
 under the summary line of every port — with `; code changed since` when the
 class is no longer the code the evidence was taken on — and
-`npm run check:origin` holds it to `meta/<class>.json`. The SAPUI5-only collection in `src/03` has no sidecar and
-no line; the overview app writes its own header. Until this line existed, 15
+`npm run check:origin` holds it to `meta/<class>.json`. The SAPUI5-only collection in `src/03` has no sidecar, so
+its `" @origin` line is written by hand (docs/conventions.md) and the generator
+neither writes nor checks it; the overview app writes its own header. Until this line existed, 15
 of 637 ports named their original anywhere in the source, and none said
 whether it had been run - the 208 machine-written ports read exactly like the
 59 that had been tried in a system to somebody copying a class out of ADT.
@@ -705,11 +712,11 @@ whether it had been run - the 208 machine-written ports read exactly like the
 under a sample title says what the sample demonstrates, and it was never in
 this repository: it lives in the OpenUI5 sources in
 `src/<lib>/test/**/demokit/docuindex.json`, not in the per-sample
-`manifest.json` that [`ui5/`](ui5/) archives. So:
+`manifest.json` that [`ui5/`](../ui5/) archives. So:
 
 | | |
 |---|---|
-| `npm run descriptions -- --openui5 <checkout>` | snapshots all 793 demo kit descriptions into [`ui5/descriptions.json`](ui5/descriptions.json), with the OpenUI5 commit they came from |
+| `npm run descriptions -- --openui5 <checkout>` | snapshots all 793 demo kit descriptions into [`ui5/descriptions.json`](../ui5/descriptions.json), with the OpenUI5 commit they came from |
 | `npm run summary` | writes them onto the classes — the split is printed by the run itself (`617 from the demo kit, 5 written by hand, 14 derived`, 2026-08-28) rather than retyped here, since it moves with every batch; the derived ones are the SAPUI5-only collection in `src/03`, which has no upstream sample |
 | `npm run check:summary` | holds every line to the snapshot |
 
@@ -739,8 +746,9 @@ somebody did something, it belongs in the sidecar.
 
 ## Developer tooling (from AGENTS §6)
 
-`npm run scaffold <sample>` archives the template, picks the app number/batch
-and writes the class stub + sidecar; `npm run json-to-abap` turns a JSON mock
+`npm run scaffold -- <sample> [flags]` archives the template, picks the app
+number/batch and writes the class stub + sidecar (without the `--` npm keeps
+the flags for itself); `npm run json-to-abap` turns a JSON mock
 array into a typed ABAP `VALUE #( )` literal. Usage, flags, the `OPENUI5_SRC`
 sparse-clone recipe and the type-inference rules are in
 **`.claude/skills/scaffold-a-port/SKILL.md`**.

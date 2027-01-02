@@ -31,7 +31,7 @@
 import crypto from 'crypto';
 
 /** The code half of a line: a trailing `"` comment cut off, outside literals. */
-function codeOf(line) {
+export function codeOf(line) {
   let quote = null;
   for (let i = 0; i < line.length; i++) {
     const ch = line[i];
@@ -61,6 +61,19 @@ export function codeHash(src) {
 
 export const EVIDENCE_KINDS = ['read', 'live'];
 export const LIVE_SCOPES = ['port', 'collective'];
+
+/** True for a day that exists, written YYYY-MM-DD. The shape alone lets
+ *  2026-13-45 through, and Date rolls 2026-02-30 over into March - hence the
+ *  round trip (the NaN guard first: toISOString throws on an invalid date). */
+export function isCalendarDate(s) {
+  if (typeof s !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(s)) return false;
+  const d = new Date(`${s}T00:00:00Z`);
+  return !Number.isNaN(d.getTime()) && d.toISOString().slice(0, 10) === s;
+}
+
+/** True when a date cannot have happened yet anywhere: one day beyond UTC is
+ *  allowed, because east of UTC the local date is ahead for part of the day. */
+export const isFutureDate = (s, now = Date.now()) => s > new Date(now + 86400000).toISOString().slice(0, 10);
 
 /** The ladder word the evidence amounts to - for the published catalogue and
  *  the places that count. Staleness does not lower it: it is reported next

@@ -35,7 +35,10 @@
  *          generation prompt, the linter versions, the model, per sample the
  *          findings per gate. A sample whose class still is the scaffold
  *          skeleton is reported as not generated and is no measurement; with
- *          nothing generated no file is written.
+ *          nothing generated no file is written. A sidecar the gates cannot
+ *          read is that port's finding (the skeleton's stands in for it), and
+ *          a gate that does not reach its closing line ends the run without a
+ *          result: it has not measured the ports after the one it broke on.
  *
  * The probe ports are never merged - only the result file lands.
  */
@@ -46,6 +49,8 @@ import crypto from 'crypto';
 import { spawnSync } from 'child_process';
 import { fileURLToPath } from 'url';
 import { attribute, capture, FIDELITY_GATES } from './lib/probe-attribute.mjs';
+import { GATE_DONE, isUnattributed, sidecarProblem } from './lib/probe-score.mjs';
+import { portPath } from './lib-packages.mjs';
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const argv = process.argv.slice(2);
@@ -89,7 +94,9 @@ const archiveOf = (root, sample) => {
 
 /* ------------------------------------------------------------- prepare */
 function prepare() {
-  const openui5 = opt('--openui5') || process.env.OPENUI5_SRC;
+  const given = opt('--openui5') || process.env.OPENUI5_SRC;
+  // absolute: the scaffolder that reads it runs in the worktree, not here
+  const openui5 = given && path.resolve(given);
   if (!openui5 || !fs.existsSync(path.join(openui5, 'src'))) die('prepare needs --openui5 <checkout> (an OpenUI5 clone with src/<lib>/test/**/demokit/sample)');
   if (fs.existsSync(DIR)) die(`${DIR} exists - run \`clean\` first, or pass another --dir`);
 
@@ -207,26 +214,36 @@ function score() {
     const put = (name, to) => { if (fs.existsSync(path.join(out, name))) fs.copyFileSync(path.join(out, name), path.join(DIR, to)); };
     put(path.basename(s.file), s.file);
     put(path.basename(s.file).replace(/\.abap$/, '.xml'), s.file.replace(/\.abap$/, '.xml'));
-    put(`${s.class}.json`, s.sidecar);
+    const side = path.join(out, `${s.class}.json`);
+    const problem = fs.existsSync(side) ? sidecarProblem(fs.readFileSync(side, 'utf8')) : null;
+    // one unreadable sidecar would crash three gates and leave every other
+    // port unmeasured - the skeleton's stays in, and the port gets a finding
+    s.badSidecar = problem !== null;
+    if (problem) console.log(`  ${s.class}  unreadable sidecar: ${problem}`);
+    else put(`${s.class}.json`, s.sidecar);
     s.generated = !fs.readFileSync(path.join(DIR, s.file), 'utf8').includes(SKELETON_MARK);
     s.gates = {};
   }
 
   // The folder is bookkeeping, not generation: a port that declares POST_171
   // belongs in src/02, and the generator could only write where the skeleton
-  // was. validate-meta names the right path; move the class there before
-  // anything is counted.
-  {
-    const r = capture('node', ['scripts/validate-meta.mjs'], { cwd: DIR });
-    for (const [, cls, from, to] of r.output.matchAll(/^ERROR (z2ui5_cl_smpc_app_\d+)\.json: file "([^"]+)" must be "([^"]+)"/gm)) {
-      const s = manifest.samples.find((x) => x.class === cls);
-      if (!s || from !== s.file) continue;
-      for (const ext of ['.abap', '.xml']) fs.renameSync(path.join(DIR, from.replace(/\.abap$/, ext)), path.join(DIR, to.replace(/\.abap$/, ext)));
-      const side = readJson(path.join(DIR, s.sidecar));
-      side.file = to;
-      fs.writeFileSync(path.join(DIR, s.sidecar), `${JSON.stringify(side, null, 2)}\n`);
-      s.file = to;
+  // was. `file` is derived, so derive it - whether the sidecar still names the
+  // skeleton's path or already the right one.
+  for (const s of manifest.samples) {
+    if (!s.generated || s.badSidecar) continue;
+    const side = readJson(path.join(DIR, s.sidecar));
+    const target = portPath({ ...side, class: s.class, sample: s.sample });
+    if (!target) continue;
+    if (target !== s.file) {
+      fs.mkdirSync(path.dirname(path.join(DIR, target)), { recursive: true });
+      for (const ext of ['.abap', '.xml']) {
+        const from = path.join(DIR, s.file.replace(/\.abap$/, ext));
+        // gone when a second `score` follows one that moved it already
+        if (fs.existsSync(from)) fs.renameSync(from, path.join(DIR, target.replace(/\.abap$/, ext)));
+      }
+      s.file = target;
     }
+    if (side.file !== target) fs.writeFileSync(path.join(DIR, s.sidecar), `${JSON.stringify({ ...side, file: target }, null, 2)}\n`);
   }
 
   const gateRuns = {};
@@ -234,16 +251,20 @@ function score() {
     const c = render && g.render ? g.render : g.cmd;
     // through a file: a gate's output over a pipe arrives cut off (lib/probe-attribute.mjs)
     const r = capture(c[0], c.slice(1), { cwd: DIR });
+    if (!GATE_DONE[g.id].test(r.output)) {
+      die(`${g.id} did not finish (exit ${r.status}) - no result is written. Its output ends with:\n${r.output.trimEnd().split('\n').slice(-25).join('\n')}`);
+    }
     const found = attribute(r.output, g.find);
     gateRuns[g.id] = { exit: r.status, command: c.join(' ') };
     for (const s of manifest.samples) s.gates[g.id] = found.get(s.class) || 0;
     // a gate that fails without naming a probe port has failed on something
     // else - say so rather than let the table read green
     const named = manifest.samples.reduce((n, s) => n + s.gates[g.id], 0);
-    if (r.status !== 0 && named === 0) gateRuns[g.id].unattributed = true;
+    if (isUnattributed(g.id, r, named)) gateRuns[g.id].unattributed = true;
     console.log(`  ${g.id.padEnd(16)} exit ${r.status}  ${named} finding line(s) on probe ports${gateRuns[g.id].unattributed ? '  (FAILED without naming one - read its output)' : ''}`);
   }
 
+  for (const s of manifest.samples) if (s.badSidecar) s.gates.validate_meta++;
   for (const s of manifest.samples) s.green = s.generated && Object.values(s.gates).every((n) => n === 0);
   const generated = manifest.samples.filter((s) => s.generated);
   const version = (pkg) => { try { return readJson(path.join(ROOT, 'node_modules', pkg, 'package.json')).version; } catch { return null; } };

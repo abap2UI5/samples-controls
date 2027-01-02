@@ -43,7 +43,7 @@
     },
     {
       "type": "NOTE",
-      "what": "onSearch filters Name, SupplierName and ProductId with an OR filter on the items binding. The port filters in the backend into a second table (T_ROWS) and keeps the full set in T_PRODUCTS, so the search can widen again; Contains on a client model is case-insensitive, which the ABAP comparison matches by upper-casing both sides."
+      "what": "onSearch filters Name, SupplierName and ProductId with an OR filter on the items binding. The port filters in the backend into a second table (T_ROWS) and keeps the full set in T_PRODUCTS, so the search can widen again; Contains on a client model is case-insensitive, which the ABAP comparison matches by upper-casing both sides. The query is kept in the backend, because the original's filter stays on the binding: a product added while a search is active shows only when it matches, and the rows keep their selection across a search as the table's rememberSelections does."
     },
     {
       "type": "NOTE",

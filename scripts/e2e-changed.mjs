@@ -53,6 +53,7 @@
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
+import { walkFiles } from './lib/src-tree.mjs';
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -94,6 +95,7 @@ const CORPUS_WIDE = [
   /^scripts\/lib\/src-tree\.mjs$/,
   /^scripts\/lib\/demoapps\.mjs$/,
   /^scripts\/lib\/e2e-select\.mjs$/,
+  /^scripts\/lib\/e2e-overlay\.mjs$/,
   /^web\/ci\//,
   /^\.github\/workflows\/e2e-/,
 ];
@@ -132,11 +134,18 @@ export function portsToRun(files) {
   };
 }
 
+/** The classes that still exist: a change that deletes a port names its files
+ * too, and the smoke refuses a class it cannot boot. */
+export const existing = (classes, files = walkFiles(path.join(ROOT, 'src'), '.clas.abap')) => {
+  const held = new Set(files.map((f) => path.basename(f, '.clas.abap')));
+  return classes.filter((c) => held.has(c));
+};
+
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const i = process.argv.indexOf('--from');
   const files = i === -1
     ? process.argv.slice(2)
     : fs.readFileSync(process.argv[i + 1], 'utf8').split('\n');
   const { all, classes } = portsToRun(files);
-  console.log(all ? 'all' : classes.join('\n'));
+  console.log(all ? 'all' : existing(classes).join('\n'));
 }

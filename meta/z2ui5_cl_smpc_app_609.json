@@ -72,7 +72,7 @@
     },
     {
       "type": "NOTE",
-      "what": "The details popover is opened on the POPOVER slot, so it is closed with popover_destroy( ) and addressed with cs_view-popover. popup_destroy( )/cs_view-popup target a different slot that this app never opens, so the close and the in-popover navigation were silent no-ops."
+      "what": "The details popover is opened on the POPOVER slot and closed with popover_destroy( ); the edit dialog uses the separate POPUP slot, its Cancel button cs_event-popup_close and its OK handler popup_destroy( )."
     },
     {
       "type": "NOTE",

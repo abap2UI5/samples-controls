@@ -34,8 +34,12 @@ const META = path.join(ROOT, 'meta');
 
 const argv = process.argv.slice(2);
 const closeAt = argv.indexOf('--close');
-const toClose = closeAt === -1 ? null : argv.slice(closeAt + 1).filter((a) => /^\d+$/.test(a));
-if (closeAt !== -1 && !toClose.length) {
+const named = closeAt === -1 ? [] : argv.slice(closeAt + 1);
+// `43` and `043` are the same port; the class names carry the padded form
+const toClose = closeAt === -1 ? null : named.map((a) => String(Number(a)).padStart(3, '0'));
+const stray = [...argv.slice(0, closeAt === -1 ? argv.length : closeAt), ...named.filter((a) => !/^\d+$/.test(a))];
+if (stray.length || (toClose && !toClose.length)) {
+  if (stray.length) console.error(`close-live-tests: unknown argument ${stray.join(' ')}`);
   console.error('usage: node scripts/close-live-tests.mjs [--close <num> [<num> …]]');
   process.exit(2);
 }
@@ -89,6 +93,11 @@ if (!toClose) {
   console.log(`\n${candidates.length} port(s) carry LIVE_TEST; ${candidates.filter((c) => c.hasInteraction).length} have an interaction.`);
   console.log('Close with: node scripts/close-live-tests.mjs --close <num> [<num> …]');
 } else {
+  for (const num of new Set(toClose)) {
+    if (candidates.some((c) => c.num === num)) continue;
+    console.error(`${num}: no open LIVE_TEST deviation (or no such port)`);
+    process.exitCode = 1;
+  }
   console.log(`\nclosed ${closed} port(s). Now run: node scripts/validate-meta.mjs && node scripts/pattern-lint.mjs`);
   console.log('(STATUS/README counts regenerate via the pre-commit hook.)');
 }

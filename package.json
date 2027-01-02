@@ -4,6 +4,7 @@
   "version": "1.0.0",
   "description": "Generated abap2UI5 ports of the official UI5 demo kit samples.",
   "scripts": {
+    "deps:post": "node scripts/generate-overview.mjs && node scripts/generate-derived.mjs --quiet",
     "setup-hooks": "git config core.hooksPath .githooks",
     "overview": "node scripts/generate-overview.mjs",
     "coverage": "node scripts/generate-coverage.mjs",

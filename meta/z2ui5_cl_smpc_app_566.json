@@ -35,7 +35,8 @@
     {
       "type": "NOTE",
       "target": [
-        "view:ColumnListItem.core:require"
+        "view:ColumnListItem.core:require",
+        "data:price"
       ],
       "what": "the four frontend formatters are computed in the ABAP backend (thin-frontend rule) and seeded into the node rows: Formatter.dimensions (join the non-empty Width/Depth/Height and append DimUnit) into DIMENSIONS, Formatter.round2DP into the two-decimal PRICE string, Formatter.weightState (<0 None, <1000 Success, <2000 Warning, else Error) into WEIGHT_STATE, and Formatter.listItemType (a row with a ProductId is Inactive, otherwise Navigation) into ROW_TYPE. Formatter.isProductSelected becomes the two-way bound SELECTED flag, which is why the row template's core:require for the Formatter module has no counterpart (attr missing ColumnListItem.core:require)."
     },

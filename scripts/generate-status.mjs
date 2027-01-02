@@ -110,8 +110,9 @@ for (const p of ports) {
 // scripts/holdout-probe.mjs regenerates the samples of ui5/holdout.json from
 // scratch in a worktree and scores the raw output once. Its results are
 // files - docs/probes/<date>.json - so the row below can print the latest
-// number instead of pointing at prose. The two probes of 2026-07 predate the
-// script and live as journal sections; they are still listed. A ported
+// number instead of pointing at prose. The numbered probes that predate the
+// script live as journal sections and are still listed - by their number, so
+// that a journal entry ABOUT the probe script is not counted as a probe. A ported
 // hold-out sample is an ordinary port whose sidecar says `holdout: true`.
 const HOLDOUT = path.join(ROOT, 'ui5', 'holdout.json');
 const holdout = fs.existsSync(HOLDOUT) ? (JSON.parse(fs.readFileSync(HOLDOUT, 'utf8')).samples || []) : [];
@@ -119,7 +120,7 @@ const spent = ports.filter((p) => holdout.includes(p.sample)).sort((a, b) => col
 const spentUnmarked = spent.filter((p) => p.holdout !== true);
 const HISTORY = path.join(ROOT, 'docs', 'history.md');
 const probeSections = fs.existsSync(HISTORY)
-  ? [...fs.readFileSync(HISTORY, 'utf8').matchAll(/^## (.*hold-?out.*probe.*)$/gim)].map((m) => m[1].trim())
+  ? [...fs.readFileSync(HISTORY, 'utf8').matchAll(/^## (Hold-?out\b.*\bprobe #\d+.*)$/gim)].map((m) => m[1].trim())
   : [];
 
 const PROBES = path.join(ROOT, 'docs', 'probes');
@@ -165,13 +166,16 @@ lines.push(`| Hold-out set (generator KPI) | **${holdout.length}** samples in \`
 // ui5/drift.json is written by scripts/check-upstream-drift.mjs from an OpenUI5
 // checkout (weekly, in generate-result); this block only prints what it found.
 // A port is gate-green against its ARCHIVED original - this row says how many
-// of those originals upstream has edited since.
+// of those originals upstream has edited since. The ports that REBUILD a
+// drifted original and the ports that FAIL because of one are different sets:
+// a shared mock (mock/products.json) is rebuilt by no port and read by many, so
+// the second number can be the larger one and the row says why.
 const DRIFT = path.join(ROOT, 'ui5', 'drift.json');
 const drift = fs.existsSync(DRIFT) ? JSON.parse(fs.readFileSync(DRIFT, 'utf8')) : null;
 const driftLine = drift
-  ? `**${drift.counts.drifted}** of ${drift.counts.units} archived originals differ from OpenUI5 \`${drift.upstream.commit.slice(0, 8)}\` (${drift.upstream.committed}) · **${drift.counts.portsRelevant}** port(s) whose original changed in a view, a fragment, a controller or its data · per file in [ui5/drift.json](ui5/drift.json), the commit each archive was taken from in [ui5/archive-lock.json](ui5/archive-lock.json) — advisory: the worklist for re-reading a port against today's original`
+  ? `**${drift.counts.drifted}** of ${drift.counts.units} archived originals differ from ${drift.upstream.commit ? `OpenUI5 \`${drift.upstream.commit.slice(0, 8)}\` (${drift.upstream.committed})` : 'an OpenUI5 checkout without git metadata'} · **${drift.counts.portsRelevant}** port(s) rebuild one of them (a changed view, fragment, controller, style or data file, or a file added or removed) · per file in [ui5/drift.json](ui5/drift.json), the commit each archive was taken from in [ui5/archive-lock.json](ui5/archive-lock.json) — advisory: the worklist for re-reading a port against today's original`
     + (drift.counts.impact
-      ? ` · against today's original **${drift.counts.impact.fail}** unit(s) (${drift.counts.impact.portsFailing} port(s)) no longer pass their gates, ${drift.counts.impact.pass} the gates cannot tell apart (\`node scripts/check-upstream-drift.mjs --list\`)`
+      ? ` · against today's original **${drift.counts.impact.fail}** unit(s) no longer pass their gates (${drift.counts.impact.portsFailing} port(s), counting those that only read a drifted shared mock), ${drift.counts.impact.pass} the gates cannot tell apart${drift.counts.impact.unjudged > 0 ? `, ${drift.counts.impact.unjudged} not judged (demo apps, or gone upstream)` : ''} (\`node scripts/check-upstream-drift.mjs --list\`)`
       : ' · impact on the ports not measured in the last run (`--impact`)')
   : 'not measured yet — run `node scripts/check-upstream-drift.mjs --openui5 <checkout>`';
 lines.push(`| Upstream drift | ${driftLine} |`);

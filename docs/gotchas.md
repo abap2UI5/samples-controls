@@ -36,8 +36,16 @@ e2e gotchas in `e2e-debugging`, generator gotchas in `regenerate-artefacts`).
   half of the pair IS a live binding the app half-works — the team calendar's
   replacement appeared and the calendar it replaced stayed on screen. The render
   gate cannot see any of it: it reconstructs the view once, and a baked-in value
-  renders perfectly. `grep -n "b = " src/**/*.abap | grep -v abap_true | grep -v
-  abap_false` is the whole audit.
+  renders perfectly. This lists every candidate (`src/**` would not: without
+  `globstar` bash reads it one level deep and skips all the ports):
+
+  ```bash
+  grep -rnE --include='*.clas.abap' '\bb = ' src | grep -vE 'abap_(true|false)|:[0-9]+: *"'
+  ```
+
+  A hit is a candidate, not a defect: `check_app_prev_stack( )` and a value that
+  is fixed for each view build (a loop that builds columns) are correct; state an
+  event changes without a re-render has to become a binding.
   **A `pressed`/`selected` that the handler INVERTS must not be two-way bound**
   — the press writes the new value into the model and the handler would flip it
   back. Bind what it is derived FROM instead: the cart buttons of demo_004 take
@@ -172,7 +180,7 @@ e2e gotchas in `e2e-debugging`, generator gotchas in `regenerate-artefacts`).
   (`node scripts/generate-overview.mjs`) and diff; the `meta_valid` CI job
   catches it on PRs, direct pushes need the manual regen.
 - **Port classes carry no ABAP Doc header** — everything (sample, entity,
-  status, checked, deviations, audit) lives in `meta/<class>.json`; edit the
+  evidence, deviations, audit) lives in `meta/<class>.json`; edit the
   sidecar, never write `"!` lines into a port (pattern-lint blocks them, and
   `validate-meta.mjs` checks the sidecars).
 - **abapGit XML files must start with the UTF-8 BOM** (`EF BB BF` before
@@ -232,14 +240,3 @@ e2e gotchas in `e2e-debugging`, generator gotchas in `regenerate-artefacts`).
   row (draft 199 kB, clicks ~4 s). This is **not** a licence to subset a
   port's mock data — the porting recipe (`port-a-sample`) still requires the
   full row set; it is about text that is never rendered from the model.
-
-<!-- The section below is SHARED. Its source is
-     abap2UI5/abap2UI5 .github/shared/agents-metadata.md - change it THERE
-     first, or the change is drift. abap2UI5's `npm run check:shared`
-     compares this section against the source, from the heading down to the
-     next `##`; anything above this comment is this repository's own.
-
-     This repository adds one subsection the others do not have,
-     `### In this repository`, declared in the gate's METADATA_EXTENSIONS.
-     It is cut out before the comparison, so it may say anything - but its
-     heading text must stay exactly that, or the gate fails by name. -->

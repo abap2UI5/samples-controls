@@ -46,7 +46,7 @@
     },
     {
       "type": "NOTE",
-      "what": "the headless e2e finding of 2026-07-30 (clicking an openBy anchor opens the popover, then Popover.onfocusin recurses off the hideInput input - Maximum call stack size exceeded) is resolved as HEADLESS-ONLY: the picker opens and works in a real browser (2026-08-02 live check). The check covered the visible behaviour; the browser console was not necessarily inspected for a silent recursion warning. The e2e interaction stays deliberately unarmed for this app - app 091 covers the hidden-picker openBy class."
+      "what": "the headless e2e finding of 2026-07-30 (clicking an openBy anchor opens the popover, then Popover.onfocusin recurses off the hideInput input - Maximum call stack size exceeded) is resolved as HEADLESS-ONLY: the picker opens and works in a real browser (2026-08-02 live check). The check covered the visible behaviour; the browser console was not necessarily inspected for a silent recursion warning. The interaction module therefore asserts the three anchors and the wired hidden picker, not the open itself - app 091 covers the hidden-picker openBy class."
     }
   ]
 }

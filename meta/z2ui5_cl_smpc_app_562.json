@@ -30,7 +30,7 @@
     },
     {
       "type": "NOTE",
-      "what": "the fragment MPDialog.fragment.xml is built in popup_dialog_display and shown with client->popup_display( ), the original's loadFragment( ) + oDialog.open( ) on the page button's press; _closeDialog becomes client->popup_destroy( ). onOpenPopoverDialog's MessageToast.show('Press \"Save\" to trigger validation.') is ported as client->message_toast_display( ) in the same handler, and Messaging.registerObject( formContainer ) has no counterpart - abap2UI5 registers handleValidation on every view slot already."
+      "what": "the fragment MPDialog.fragment.xml is built in popup_dialog_display and shown with client->popup_display( ), the original's loadFragment( ) + oDialog.open( ) on the page button's press; _closeDialog becomes cs_event-popup_close, in the browser. onOpenPopoverDialog's MessageToast.show('Press \"Save\" to trigger validation.') is ported as client->message_toast_display( ) in the same handler, and Messaging.registerObject( formContainer ) has no counterpart - abap2UI5 registers handleValidation on every view slot already."
     },
     {
       "type": "NOTE",

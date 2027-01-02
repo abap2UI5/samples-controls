@@ -27,24 +27,25 @@ jobs:
     steps:
     - name: Checkout Repository
       uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      # the scope step below diffs against the commit this push moved from
+      # the scope step below needs the history and the 702 branch
       with:
         fetch-depth: 0
 
-    # The 702 branch is rebuilt from a full checkout every time, so a run that
-    # is skipped leaves nothing half-done: the next merge that does reach the
-    # ABAP rebuilds the branch from the main it finds. Same decision as the
-    # abap-702 gate, same script - see the note there.
+    # The diff starts at the commit the 702 branch was last built from, not at
+    # the one this push moved from: GitHub keeps a single pending run per
+    # concurrency group, so a run can be replaced before it starts, and one can
+    # fail or time out. Either way its ABAP is still in the range of the next
+    # push, which catches up. Same decision as the abap-702 gate, same script -
+    # see the note there.
     - name: Does this push reach the ABAP?
       id: scope
-      env:
-        BEFORE_SHA: ${{ github.event.before }}
       run: |
         set -euo pipefail
-        if [ -n "${BEFORE_SHA:-}" ] && git cat-file -e "$BEFORE_SHA^{commit}" 2>/dev/null; then
-          files=$(git diff --name-only "$BEFORE_SHA..HEAD")
+        base=$(git merge-base origin/702 HEAD 2>/dev/null || true)
+        if [ -n "$base" ]; then
+          files=$(git diff --name-only "$base..HEAD")
         else
-          files=''   # no range to work out - abap-scope.mjs answers "run"
+          files=''   # no 702 branch to measure from - abap-scope.mjs answers "run"
         fi
         scope=$(printf '%s\n' "$files" | node scripts/abap-scope.mjs)
         printf '%s\n' "$scope"

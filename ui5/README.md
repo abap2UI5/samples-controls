@@ -46,7 +46,7 @@ one `mock/` file or one demo app:
 
 | File | What it says |
 |------|--------------|
-| [`archive-lock.json`](archive-lock.json) | per unit, the OpenUI5 **commit** whose tree the archive equals, and a **digest** of the archived text files. `differs` lists the files that match no commit (70 samples were archived from a checkout whose `manifest.json` differed from master's; their views and controllers are one upstream state exactly). A `commit: null` carries its reason |
+| [`archive-lock.json`](archive-lock.json) | per unit, the OpenUI5 **commit** whose tree the archive equals, and a **digest** of the archived text files. `differs` lists the files that match no commit (70 samples were archived from a checkout whose `manifest.json` differed from master's; their views and controllers are one upstream state exactly). A `commit: null` carries its reason. `copies` names the files that were copied here from a sibling sample (upstream never had them in this folder); they are compared with the sibling and never deleted by `--refresh` |
 | [`drift.json`](drift.json) | the units that differ from the OpenUI5 commit named under `upstream`, file by file, with the ports that rebuild them. `relevant` is false when only `manifest.json` / `Component.js` moved. `impact` (written by `--impact`) says whether the port still passes `structural_diff`, `data_fidelity` and `view_gates` against TODAY's original: `fail` names the port and the gate, `pass` means the gates read no difference and the port wants a re-read |
 
 `node scripts/check-upstream-drift.mjs` (in `npm run gates`) holds the archive

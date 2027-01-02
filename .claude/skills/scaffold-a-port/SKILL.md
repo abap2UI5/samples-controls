@@ -39,7 +39,9 @@ mapping); only children the docuindex lists as official samples count.
 Two helpers remove the mechanical boilerplate (they do **not** write the view —
 that is the actual porting work):
 
-- **`npm run scaffold <sample>`** (`scripts/scaffold.mjs`) — from an OpenUI5
+- **`npm run scaffold -- <sample> [flags]`** (`scripts/scaffold.mjs`; **the
+  `--` is not optional** — without it npm keeps every flag for itself, and a
+  `--dry-run` would write the port) — from an OpenUI5
   demo-kit sample id/name it archives the template into `ui5/<lib>/<Name>/`,
   picks the next app number, files the port into
   `src/<category>/<library>/` (AGENTS §3 — a fresh port starts in the `<= 1.71`
@@ -58,7 +60,10 @@ that is the actual porting work):
   (AGENTS §1): the scaffolder writes its `POST_171` deviation into the sidecar
   and files the port under `src/02/<lib>/` straight away. The stub is a TODO placeholder view: it passes
   abaplint / pattern-lint / view-gates immediately, and
-  `structural_diff` (correctly) fails until you rebuild the view 1:1. Needs an
+  `structural_diff` (correctly) fails until you rebuild the view 1:1. The stub
+  of a control newer than 1.71 fails view-gates as well (`declares
+  "api:<control>" but no version finding fires for it`) until the view builds
+  the control. Needs an
   OpenUI5 checkout (`OPENUI5_SRC`, default `../fork-openui5`). `--dry-run` to
   preview. **`/home/user/fork-openui5` carries only `src/<lib>/src` — no
   `test/…/demokit/sample`**, so the scaffolder finds nothing there. A blobless
@@ -75,8 +80,8 @@ that is the actual porting work):
   (`scripts/json-to-abap.mjs`) — turns a JSON array (a demo mock's
   `ProductCollection` …) into an ABAP `VALUE #( … )` literal for `model_init`
   (backtick-escaping and type inference handled; also exports `rowsToAbapValue`
-  / `rowsToAbapType` for reuse). The scaffolder prints the exact command when
-  the sample's controller loads a JSON mock. **Type inference scans all rows**
+  / `rowsToAbapType` for reuse). The scaffolder prints the command for every
+  JSON file the sample's controllers load. **Type inference scans all rows**
   (not just the first): a numeric column with any decimal value is emitted as a
   **backtick string literal** (never truncated to `i`) and the tool warns on
   stderr — declare that field `TYPE p LENGTH n DECIMALS m` for a numeric control
@@ -103,6 +108,19 @@ that is the actual porting work):
   byte-identical and `structural-diff` reports 0 differences for all of them.
   Do **not** grow it into a general XML->builder converter — the porting work
   is the judgement it refuses to make.
+
+**Once the view is built**, write the three generated header lines and run the
+gates:
+
+```bash
+npm run keywords && npm run summary && npm run origin
+npm run gates
+```
+
+Nothing else writes those `" @…` lines — not the scaffolder, not `npm run
+gates`, not the hook below — and without them `check:keywords` /
+`check:summary` / `check:origin` and the catalogue contract fail. Rerun them
+after changing the controls, the `<DESCRIPT>` or the sidecar.
 
 Artefact regeneration is automated by the tracked **`.githooks/pre-commit`**
 hook: on every commit it regenerates the overview app, the coverage docs and

@@ -40,7 +40,7 @@
     },
     {
       "type": "NOTE",
-      "what": "not yet run in a system: the anchored open of the unified Menu and the selectable item groups (single/multi select state) - NOT covered by the interaction module (scope corrected 2026-08-23). **e2e-verified 2026-08-16** (nightly e2e interaction, meta/interactions/z2ui5_cl_smpc_app_311.mjs)."
+      "what": "The anchored open of the Menu is driven by the interaction module; the single/multi select item groups are not."
     }
   ]
 }

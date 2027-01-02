@@ -7,7 +7,7 @@
  * — the port classes carry no header at all (enforced by pattern-lint). This
  * validator keeps the sidecars honest:
  *
- *   - schema: required fields, closed status/deviation-type vocabulary
+ *   - schema: required fields, closed deviation-type vocabulary
  *   - referential: file exists in a library package, class matches,
  *     the ui5/ template folder for the sample is archived
  *   - completeness: every port class has exactly one sidecar
@@ -23,7 +23,8 @@ import { portPath, catFolder, libFolder, sampleLib, CAT_CTEXT, LIB_CTEXT } from 
 import { walkFiles } from './lib/src-tree.mjs';
 import { loadDemoApps } from './lib/demoapps.mjs';
 import { TARGET_RE, TARGET_GATES, API_TYPES } from './lib/deviation-targets.mjs';
-import { EVIDENCE_KINDS, LIVE_SCOPES, evidenceOf } from './lib/evidence.mjs';
+import { EVIDENCE_KINDS, LIVE_SCOPES, evidenceOf, isCalendarDate, isFutureDate } from './lib/evidence.mjs';
+import { canFail } from './lib/module-asserts.mjs';
 import { cmpVersion, MIN_UI5 } from './lib-universe.mjs';
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -58,7 +59,7 @@ const DEV_KEYS = new Set(['type', 'since', 'target', 'what']);
  * what is pinned is that neither count GROWS. A new deviation over the limit
  * or with a date fails; shortening old ones prints the lower number to pin. */
 const PROSE_LIMIT = 300;
-const PROSE_BUDGET = { long: 1919, dated: 870 };
+const PROSE_BUDGET = { long: 1869, dated: 815 };
 const prose = { long: 0, dated: 0 };
 const undatedPost171 = [];
 
@@ -132,6 +133,7 @@ const err = (m) => { console.log(`ERROR ${m}`); errors++; };
 const liveTestClasses = [];
 /** class -> its parsed sidecar, for the checks that run after the per-file loop. */
 const metaByClass = new Map();
+const classOfSample = new Map();
 
 // port classes = every class in a library package src/<cc>/<ll>/ (the overview
 // app sits directly under src/ and is not a port)
@@ -186,6 +188,10 @@ for (const sf of sidecars.sort()) {
     scan(m, '');
   }
   metaByClass.set(name, m);
+  if (m.sample) {
+    if (classOfSample.has(m.sample)) err(`${sf}: sample "${m.sample}" is already ported as ${classOfSample.get(m.sample)} - one port per sample`);
+    else classOfSample.set(m.sample, name);
+  }
   for (const k of Object.keys(m)) {
     if (!KNOWN_KEYS.has(k)) err(`${sf}: unknown field "${k}" (known: ${[...KNOWN_KEYS].join(', ')})`);
   }
@@ -301,7 +307,8 @@ for (const sf of sidecars.sort()) {
         if (!EVIDENCE_KINDS.includes(kind)) { err(`${sf}: unknown evidence "${kind}" (known: ${EVIDENCE_KINDS.join(', ')})`); continue; }
         const e = m.evidence[kind];
         if (!e || typeof e !== 'object') { err(`${sf}: evidence.${kind} must be an object`); continue; }
-        if (!/^\d{4}-\d{2}-\d{2}$/.test(e.date || '')) err(`${sf}: evidence.${kind}.date must be YYYY-MM-DD`);
+        if (!isCalendarDate(e.date || '')) err(`${sf}: evidence.${kind}.date must be a calendar day, YYYY-MM-DD`);
+        else if (isFutureDate(e.date)) err(`${sf}: evidence.${kind}.date is in the future`);
         if (!/^[0-9a-f]{12}$/.test(e.code || '')) err(`${sf}: evidence.${kind}.code must be the 12-hex code hash of the class the evidence was taken on (node scripts/evidence.mjs stamp ${m.class || '<class>'} ${kind})`);
         const allowed = kind === 'live' ? ['date', 'code', 'scope', 'note'] : ['date', 'code'];
         for (const k of Object.keys(e)) if (!allowed.includes(k)) err(`${sf}: unknown evidence.${kind} field "${k}"`);
@@ -325,6 +332,7 @@ for (const sf of sidecars.sort()) {
   if (m.sample && !/^[\w.]+\.sample\.\w+(\.\w+)*$/.test(m.sample)) {
     err(`${sf}: sample "${m.sample}" is not <lib>.sample.<Name>`);
   }
+  const seenWhat = new Set();
   for (const d of m.deviations || []) {
     if (!DEV_TYPES.includes(d.type)) err(`${sf}: unknown deviation type "${d.type}"`);
     // SUBSET_DATA retired 2026-07-22: ports must inline the full mock row set
@@ -361,6 +369,9 @@ for (const sf of sidecars.sort()) {
     }
 
     if (typeof d.what === 'string') {
+      // the overview app and the training pairs are built from these texts, so a repeat reaches every reader twice
+      if (seenWhat.has(d.what)) err(`${sf}: deviation repeated word for word: "${d.what.slice(0, 60)}..."`);
+      seenWhat.add(d.what);
       if (d.what.length > PROSE_LIMIT) prose.long++;
       if (/\b20\d\d-\d\d-\d\d\b/.test(d.what)) prose.dated++;
     }
@@ -490,21 +501,14 @@ let interactionGaps = [];
     ? fs.readdirSync(INTERACTIONS_DIR).filter((f) => f.endsWith('.mjs')).map((f) => f.replace(/\.mjs$/, ''))
     : [];
   const validClasses = new Set([...sidecars.map((f) => f.replace(/\.json$/, '')), OVERVIEW_CLASS, ...DEMO_APP_CLASSES]);
-  /* An escape hatch keyed on free prose must be UNAMBIGUOUS (STATUS.md, the
-   * lesson two prior incidents wrote). `waitFor` was a bare substring test
-   * over the module SOURCE, so the comment `// waitFor the popover` satisfied
-   * it — a recon script with a sentence about waiting in it read as a test.
-   * Dropping it costs nothing and was measured before the change: 0 of the
-   * 334 modules rely on that branch, every one of them carries `expect(`, a
-   * `throw` or a lib-e2e import. Playwright's own waits do reject on timeout,
-   * but they reach this check through `waitForUi5` / `waitForCount`, which are
-   * lib-e2e helpers, or through an `expect` — both of which stay listed. */
-  const CAN_FAIL = /expect\(|throw\s|lib-e2e/;
+  /* Whether a module can fail is read off its code, not its text: a comment
+   * that mentions expect( ) or a wait used to satisfy a match over the source
+   * (scripts/lib/module-asserts.mjs). */
   for (const c of mods) {
     if (!validClasses.has(c)) err(`meta/interactions/${c}.mjs matches no port sidecar, the overview app or a demo app mapped in ui5/demoapps.json — orphan interaction module`);
     const src = fs.readFileSync(path.join(INTERACTIONS_DIR, `${c}.mjs`), 'utf8');
-    if (!CAN_FAIL.test(src)) {
-      err(`meta/interactions/${c}.mjs asserts nothing — it can never fail, so it counts as coverage the nightly does not actually provide. Assert what the port really does: expect(…), a throw, or a lib-e2e helper (waitForUi5 / waitForCount and friends all throw).`);
+    if (!canFail(src)) {
+      err(`meta/interactions/${c}.mjs asserts nothing — it can never fail, so it counts as coverage the nightly does not actually provide. Assert what the port really does: an awaited expect(…) with a matcher, a throw, or an awaited lib-e2e helper that throws (waitForUi5, waitForCount, …; the list is in scripts/lib/module-asserts.mjs).`);
     }
   }
   const modSet = new Set(mods);

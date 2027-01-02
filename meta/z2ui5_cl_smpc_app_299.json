@@ -60,7 +60,7 @@
     },
     {
       "type": "NOTE",
-      "what": "not yet run in a system: the TOGGLE_EXPAND round-trip (collapse/expand), the quick-create popup round-trip - NOT covered by the interaction module (scope corrected 2026-08-23) and the Create append (new row shows up in the bound NavigationList with the typed name/icon or the defaults). **e2e-verified 2026-08-16** (nightly e2e interaction, meta/interactions/z2ui5_cl_smpc_app_299.mjs)."
+      "what": "The TOGGLE_EXPAND round-trip (collapse and expand) is driven by the interaction module; the quick-create popup and the Create append are not."
     },
     {
       "type": "POST_171",

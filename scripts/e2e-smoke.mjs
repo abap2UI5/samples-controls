@@ -52,7 +52,7 @@ import { isDeepStrictEqual } from 'util';
 import { fileURLToPath, pathToFileURL } from 'url';
 import { resolveA2UI5 } from './lib-a2ui5.mjs';
 import { loadDemoApps } from './lib/demoapps.mjs';
-import { bootedPorts, isNamed, numberedPorts, readOnly, readShard } from './lib/e2e-select.mjs';
+import { bootedPorts, isNamed, numberedPorts, readOnly, readShard, unknownOnly } from './lib/e2e-select.mjs';
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const META = path.join(ROOT, 'meta');
@@ -114,6 +114,15 @@ const DEMO_APPS = Object.keys(loadDemoApps(ROOT).ports).sort();
 if (process.argv.includes('--list-demo-apps')) {
   for (const cls of DEMO_APPS) console.log(cls);
   process.exit(0);
+}
+
+/* before the interaction modules, the backend and the browser are loaded: an
+ * --only entry that names no app would boot nothing and report 0 failing */
+const PORTS = numberedPorts(META);
+const UNKNOWN = unknownOnly(ONLY, [...PORTS, OVERVIEW, ...DEMO_APPS]);
+if (UNKNOWN.length) {
+  console.error(`e2e-smoke: --only names no port, overview or demo app: ${UNKNOWN.join(', ')}`);
+  process.exit(2);
 }
 
 // richer per-port checks (optional): ONE MODULE PER PORT under
@@ -178,6 +187,7 @@ function resolveLocal(pathname) {
 // benign-noise contract shared with the MCP server — see lib-smoke.mjs
 import { benign, allowEvalForSourceUi5 } from './lib-smoke.mjs';
 import { appRendered, themeApplied } from './lib-e2e.mjs';
+import { fatalOverlay, runInteraction } from './lib/e2e-overlay.mjs';
 
 function startBackend() {
   return new Promise((resolve, reject) => {
@@ -374,25 +384,12 @@ async function checkPort(browser, cls, { theme = false } = {}) {
     if (theme) await page.waitForFunction(themeApplied, undefined, { timeout: 60000 });
     // let the render settle so a late runtime error still surfaces
     await page.waitForTimeout(600);
-    /* The framework catches a fatal error and RENDERS it, so nothing reaches
-     * `pageerror` and the port passes while the user sees an overlay saying
-     * the app terminated. This has bitten twice: the sap.tnt ports passed on
-     * their Application Error popup until an interaction exposed it
-     * (2026-07-30), and app 362 passed while dying on `"" is of type string,
-     * expected sap.ui.core.SortOrder` (2026-08-17). Per-port interactions
-     * caught both, one port at a time; this catches the class.
-     *
-     * Matched on the overlay's own heading rather than on a CSS class: the
-     * heading is the framework's text and the dialog markup is UI5's, which
-     * changes between releases. */
-    const fatal = await page.evaluate(() => {
-      const t = document.body.innerText || '';
-      const m = t.match(/(Unexpected Error Occurred[^]{0,400})/);
-      return m ? m[1].replace(/\s+/g, ' ').slice(0, 220) : null;
-    });
+    // a fatal error is rendered, not thrown (lib/e2e-overlay.mjs) - read after
+    // the boot, and again after the events the interaction fired
+    const fatal = await fatalOverlay(page);
     if (fatal) errs.push('fatal overlay: ' + fatal);
     const interaction = INTERACTIONS[cls];
-    if (interaction) await interaction(page, makeExpect(errs));
+    if (interaction) errs.push(...await runInteraction(page, () => interaction(page, makeExpect(errs)), { booted: fatal }));
   } catch (e) {
     errs.push('boot: ' + String(e.message).split('\n')[0].slice(0, 160));
   }
@@ -404,7 +401,7 @@ async function checkPort(browser, cls, { theme = false } = {}) {
 
 /* the shard is taken AFTER the sort, so the slice is a property of the corpus
  * and not of readdir order (lib/e2e-select.mjs) */
-const metas = bootedPorts({ shard: SHARD, only: ONLY, ports: numberedPorts(META) })
+const metas = bootedPorts({ shard: SHARD, only: ONLY, ports: PORTS })
   .map((c) => JSON.parse(fs.readFileSync(path.join(META, `${c}.json`), 'utf8')));
 
 console.log(`e2e-smoke: ${metas.length} port(s)${SHARD ? ` (shard ${SHARD.index}/${SHARD.total})` : ''}, backend from ${A2} on ${ORIGIN}`);

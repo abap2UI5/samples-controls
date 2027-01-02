@@ -451,14 +451,15 @@ is a fourth version and answers what a CONTROL is.
 **Run before every commit / every PR:**
 ```bash
 npm run gates        # the offline gate set, fail-fast; needs node_modules, no network
-npm run check        # gates + check:app-rules, check:keywords, check:summary + npm test
+npm run check        # gates + check:app-rules/keywords/summary/origin + npm test
 npm run gates:full   # gates + abaplint + view-gates --strict (headless render) + check:collection/apps/overview
 ```
 
 Rules:
 
-- **Every step of `npm run gates` has a CI job of the same name** — a step
-  that runs only locally is a gate nobody enforces.
+- **Every step of `npm run gates` runs in a CI job** (the sidecar, archive and
+  generator steps inside `meta-valid`) — a step that runs only locally is a
+  gate nobody enforces.
 - **One concern, one workflow, one badge.** Workflow files are
   `lower-kebab-case.yaml`, and the file name and `name:` are the same string;
   a named gate's job id keeps its snake_case (`structural_diff`, …) because
@@ -492,8 +493,9 @@ branches: [`docs/ci.md`](docs/ci.md).
 
 ### Developer tooling — starting a port
 
-`npm run scaffold <sample>` archives the template, picks the app number/batch
-and writes the class stub + sidecar; `npm run json-to-abap` turns a JSON mock
+`npm run scaffold -- <sample> [flags]` (npm swallows a flag without the `--`)
+archives the template, picks the app number/batch and writes the class stub +
+sidecar; `npm run json-to-abap` turns a JSON mock
 into a typed `VALUE #( )` literal (`scaffold-a-port` guide). `npm run
 form-family` rebuilds one sample of the sap.ui.layout Form/SimpleForm family
 (apps 312..337) — re-verify its output after any corpus-wide sweep.
@@ -513,8 +515,10 @@ Generated, never hand-edited — edit the scripts instead: the `README.md`
 coverage block, the `STATUS.md` state block, `api.md`, `SAMPLES.md`,
 `catalogue.json`, `catalogue-derived.json`, the overview app
 `src/z2ui5_cl_smpc_app_000.clas.*`, and the `" @keywords` / `" @summary` /
-`" @origin` lines of every class. They regenerate in `npm run gates` and must
-leave the tree clean (`meta_valid`). Read
+`" @origin` lines of every port. The files regenerate in `npm run gates` and
+must leave the tree clean (`meta_valid`); the three header lines do **not** —
+`npm run keywords && npm run summary && npm run origin` writes them, and
+`check:keywords` / `check:summary` / `check:origin` only check. Read
 **`.claude/skills/regenerate-artefacts/SKILL.md`** before touching a
 generator, a generated file, or the sidecar shape they read.
 
@@ -622,6 +626,17 @@ its line here in the same change.
 - Every PUBLIC attribute is persisted app state
 
 ---
+
+<!-- The section below is SHARED. Its source is
+     abap2UI5/abap2UI5 .github/shared/agents-metadata.md - change it THERE
+     first, or the change is drift. abap2UI5's `npm run check:shared`
+     compares this section against the source, from the heading down to the
+     next `##`; anything above this comment is this repository's own.
+
+     This repository adds one subsection the others do not have,
+     `### In this repository`, declared in the gate's METADATA_EXTENSIONS.
+     It is cut out before the comparison, so it may say anything - but its
+     heading text must stay exactly that, or the gate fails by name. -->
 
 ## Metadata: what goes on the class, and what goes beside it
 

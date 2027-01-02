@@ -67,7 +67,7 @@
     },
     {
       "type": "NOTE",
-      "what": "not yet run in a system: the TOGGLE_EXPAND round-trip (collapse/expand of the 20rem side navigation) and the quick-create popup round-trip - NOT covered by the interaction module (scope corrected 2026-08-23). **e2e-verified 2026-08-16** (nightly e2e interaction, meta/interactions/z2ui5_cl_smpc_app_300.mjs)."
+      "what": "The TOGGLE_EXPAND round-trip (collapse and expand) is driven by the interaction module; the quick-create popup is not."
     },
     {
       "type": "POST_171",

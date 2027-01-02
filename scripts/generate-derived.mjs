@@ -3,20 +3,19 @@
  * generate-derived — catalogue-derived.json, what the LINTER knows about each
  * port, beside what catalogue.json says the tree holds.
  *
- * Two questions this corpus is actually asked cannot be answered from the
- * sidecars, and so not from catalogue.json either:
+ * Two questions this corpus is actually asked cannot be answered from
+ * catalogue.json:
  *
  *   "my system runs UI5 1.84 — which of these 636 ports will render on it?"
  *   "which ports use sap.m.Table at all, not just the one filed under it?"
  *
  * A port's `entity` is the ONE control the demo kit sample is about, so a port
  * that merely uses a Table inside a page about something else is invisible to
- * it; and the UI5 release a port needs is written nowhere — the POST_171
- * deviations name it in prose ("exists only since UI5 1.77"), which is a
- * sentence for a human, not a filter.
+ * it; and the UI5 release a port needs is the highest of several facts, some
+ * in its view and some in its sidecar.
  *
- * Both come out of @abap2ui5/linter, which already reconstructs the view a
- * builder chain produces and resolves every control and member against the UI5
+ * Most of it comes out of @abap2ui5/linter, which already reconstructs the
+ * view a builder chain produces and resolves every control and member against the UI5
  * metadata snapshot — the same pass view-gates runs, render gate off (it needs
  * a browser and answers a different question: does the view load). It is asked
  * for two things it computes anyway:
@@ -25,10 +24,12 @@
  *   `*-too-new` findings   every control/member/aggregation/enum value/icon
  *                          newer than the 1.71 floor, each carrying `since`
  *
- * The highest of those `since` values IS the port's minimum UI5 release, and
- * the floor itself when there are none. That is the same number view-gates
- * gates on and the sidecars declare in prose, derived rather than restated, so
- * this file cannot drift from the corpus.
+ * The linter does not see everything: a binding parameter (`boundFilters`), a
+ * `core:require`, an event parameter or a member of a card manifest is known
+ * to the port's sidecar alone, as the `since` of a POST_171 deviation.
+ * So the port's minimum UI5 release is the highest `since` of BOTH sources, and
+ * the floor itself when there are none. Taking the linter's half alone
+ * published ports filed under src/02 as running on 1.71.
  *
  * WHY IT IS A SECOND FILE. Everything a port carries that is committed fact —
  * title, summary, keywords, sample, entity, library, status, deviations — is
@@ -55,6 +56,7 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 import { checkAbapSource } from '@abap2ui5/linter';
 import { walkFiles } from './lib/src-tree.mjs';
+import { clipAtWord } from './lib/clip.mjs';
 import { loadUniverseSnapshot, cmpVersion, MIN_UI5 } from './lib-universe.mjs';
 
 /* Text order from a FIXED locale: a bare localeCompare( ) collates in the
@@ -136,8 +138,24 @@ for (const file of files) {
     note = `linter: ${err.message}`;
   }
 
-  /* The port's minimum UI5 release: the highest `since` the linter reported
-   * above the floor, and the floor itself when it reported none. */
+  /* What the sidecar declares above everything the linter found - after the
+   * catch, so a port the linter could not reconstruct keeps its release. The
+   * name is the deviation's own sentence, not its `target`: the target names
+   * the difference to the original, which often is not the newer member. */
+  const found = tooNew.reduce((acc, f) => (cmpVersion(f.since, acc) > 0 ? f.since : acc), MIN_UI5);
+  for (const d of meta?.deviations || []) {
+    if (d.type !== 'POST_171' || !d.since) continue;
+    const since = shortVersion(d.since);
+    if (cmpVersion(since, found) <= 0) continue;
+    tooNew.push({
+      type: 'declared-post-171',
+      name: clipAtWord(String(d.what || '').replace(/\s+/g, ' ').trim(), 120),
+      since,
+    });
+  }
+
+  /* The port's minimum UI5 release: the highest `since` either source names
+   * above the floor, and the floor itself when neither does. */
   const minUi5 = tooNew.reduce(
     (acc, f) => (cmpVersion(f.since, acc) > 0 ? f.since : acc),
     MIN_UI5,

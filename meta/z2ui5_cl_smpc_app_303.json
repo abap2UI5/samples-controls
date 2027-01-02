@@ -51,7 +51,7 @@
     },
     {
       "type": "NOTE",
-      "what": "not yet run in a system: the IconTabHeader select -> NavContainer 'to' frontend action and the two-way bound selectedKey - NOT covered by the interaction module (scope corrected 2026-08-23). **e2e-verified 2026-08-16** (nightly e2e interaction, meta/interactions/z2ui5_cl_smpc_app_303.mjs)."
+      "what": "The tab select, the NavContainer page and the bound selectedKey are driven by the interaction module."
     },
     {
       "type": "POST_171",

@@ -23,6 +23,7 @@
  *   view:#<id>                    … an original control id the port lost
  *   asset:<file name>             data-fidelity: an asset the archive lacks
  *   data:<field>                  … a seeded field that is not the mock's value
+ *   data:<array>                  … rows of that mock array the port leaves out
  *
  * A gate asks `covers(keys)` with the keys of one finding, most specific
  * first, and gets a yes when a deviation lists one of them. Every target that

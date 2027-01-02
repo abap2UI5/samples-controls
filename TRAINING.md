@@ -37,13 +37,13 @@ not flow back as (a) a rule and (b) a reference example is wasted training signa
 
 Work happens in batches of ~10 related samples (one control family), each one
 PR. A batch is **not** a package: ports go straight into their library package
-`src/<NN>/` (flat, AGENTS §3), and the batch id lives in the `batch` field of
+`src/<category>/<library>/` (AGENTS §3), and the batch id lives in the `batch` field of
 each port's `meta/<class>.json`. Per batch:
 
 1. **Generate** — the agent picks ~10 related samples from the in-scope
    backlog (`node scripts/generate-coverage.mjs --backlog` — only controls that
    are not deprecated, see AGENTS §1) and ports them
-   under a new `b<nn>` batch id (`npm run scaffold … --new-batch`), prompt fed
+   under a new `b<nn>` batch id (`npm run scaffold -- <sample> --new-batch`), prompt fed
    with AGENTS.md, CAPABILITIES.md and
    the 2–3 nearest ports that were run live (never one whose sidecar says
    `"holdout": true`). Pick **breadth-first**: `NEW-CONTROL` rows (control
@@ -157,7 +157,8 @@ Each entry carries the date and a hash of the class as it was. A later change
 to the code does not delete the evidence and does not need anybody to reset
 it: every place that prints it — the `" @origin` line, `SAMPLES.md`,
 `STATUS.md`, the overview app — adds `code changed since`, and
-`node scripts/evidence.mjs --stale` lists those ports. Whether the nightly
+`node scripts/evidence.mjs --stale` lists those ports (`--stale live` only
+those whose live run is old). Whether the nightly
 e2e drives a port (`meta/interactions/<class>.mjs`) or only boots it is
 printed next to it.
 
@@ -180,7 +181,7 @@ hash has to be the class's). The shape:
   "class":   "z2ui5_cl_smpc_app_040",
   "sample":  "sap.m.sample.MultiInput",
   "entity":  "sap.m.MultiInput",
-  "file":    "src/01/01/z2ui5_cl_smpc_app_040.clas.abap",
+  "file":    "src/02/01/z2ui5_cl_smpc_app_040.clas.abap",  // derived: a POST_171 files it under src/02
   "batch":   "b02",
   "audit":   { "frontend_action": false, "event_t_arg": false },
   "evidence": {                        // {} while nobody has read or run it
@@ -188,7 +189,9 @@ hash has to be the class's). The shape:
     "live": { "date": "2026-07-15", "scope": "port", "code": "9a67c36f2917",
               "note": "verified in a running system - ..." } },
   "deviations": [
-    { "type": "POST_171",    "what": "showClearIcon (since UI5 1.94) kept for the 1:1 port ..." },
+    { "type": "POST_171",    "since": "1.94",
+      "target": ["api:sap.m.MultiInput.showClearIcon"],
+      "what": "showClearIcon is kept for the 1:1 port ..." },
     { "type": "IMPROVISED",  "what": "the controller's addValidator is dropped ..." },
     { "type": "LIVE_TEST",   "what": "confirm ... in a running system" }
   ]
@@ -216,7 +219,9 @@ All ports run at 0 undeclared differences (`structural-diff --strict` is part
 of `npm run gates`). Known limits:
 controller-created UI is invisible on the view.xml side (it shows as EXTRA in
 the port), and loop-built view parts (`[dynamic]`) exempt count checks for the
-looped controls. Values are not compared — that stays with review/live checks.
+looped controls. Simple `{path}` bindings are compared, and enum/boolean
+literals on controls that share an id; other literals and ABAP expressions are
+not — those stay with review/live checks.
 
 ## Measuring progress
 

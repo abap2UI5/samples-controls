@@ -25,7 +25,7 @@
     },
     {
       "type": "NOTE",
-      "what": "Dialog.fragment.xml, which onOpenPressed loads and opens, is rebuilt as a core:FragmentDefinition shown with popup_display; onClosePressed becomes popup_destroy. syncStyleClass('sapUiSizeCompact', view, dialog) has no counterpart - it copies the demo kit frame's own density class onto the dialog, which is host chrome rather than sample behaviour."
+      "what": "Dialog.fragment.xml, which onOpenPressed loads and opens, is rebuilt as a core:FragmentDefinition shown with popup_display; onClosePressed becomes cs_event-popup_close. syncStyleClass('sapUiSizeCompact', view, dialog) has no counterpart - it copies the demo kit frame's own density class onto the dialog, which is host chrome rather than sample behaviour."
     },
     {
       "type": "NOTE",

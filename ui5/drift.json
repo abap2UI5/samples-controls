@@ -7,16 +7,16 @@
  },
  "counts": {
   "units": 679,
-  "identical": 674,
-  "drifted": 5,
-  "relevant": 5,
-  "ports": 4,
-  "portsRelevant": 4,
+  "identical": 676,
+  "drifted": 3,
+  "relevant": 3,
+  "ports": 2,
+  "portsRelevant": 2,
   "impact": {
-   "fail": 3,
+   "fail": 1,
    "pass": 0,
    "unjudged": 2,
-   "portsFailing": 66
+   "portsFailing": 90
   }
  },
  "drifted": [
@@ -88,7 +88,13 @@
      "z2ui5_cl_smpc_app_009": [
       "data_fidelity"
      ],
+     "z2ui5_cl_smpc_app_012": [
+      "data_fidelity"
+     ],
      "z2ui5_cl_smpc_app_022": [
+      "data_fidelity"
+     ],
+     "z2ui5_cl_smpc_app_033": [
       "data_fidelity"
      ],
      "z2ui5_cl_smpc_app_039": [
@@ -101,6 +107,21 @@
       "data_fidelity"
      ],
      "z2ui5_cl_smpc_app_083": [
+      "data_fidelity"
+     ],
+     "z2ui5_cl_smpc_app_092": [
+      "data_fidelity"
+     ],
+     "z2ui5_cl_smpc_app_094": [
+      "data_fidelity"
+     ],
+     "z2ui5_cl_smpc_app_103": [
+      "data_fidelity"
+     ],
+     "z2ui5_cl_smpc_app_104": [
+      "data_fidelity"
+     ],
+     "z2ui5_cl_smpc_app_115": [
       "data_fidelity"
      ],
      "z2ui5_cl_smpc_app_164": [
@@ -124,6 +145,12 @@
      "z2ui5_cl_smpc_app_214": [
       "data_fidelity"
      ],
+     "z2ui5_cl_smpc_app_215": [
+      "data_fidelity"
+     ],
+     "z2ui5_cl_smpc_app_218": [
+      "data_fidelity"
+     ],
      "z2ui5_cl_smpc_app_224": [
       "data_fidelity"
      ],
@@ -140,6 +167,9 @@
       "data_fidelity"
      ],
      "z2ui5_cl_smpc_app_247": [
+      "data_fidelity"
+     ],
+     "z2ui5_cl_smpc_app_252": [
       "data_fidelity"
      ],
      "z2ui5_cl_smpc_app_276": [
@@ -160,10 +190,22 @@
      "z2ui5_cl_smpc_app_352": [
       "data_fidelity"
      ],
+     "z2ui5_cl_smpc_app_354": [
+      "data_fidelity"
+     ],
      "z2ui5_cl_smpc_app_355": [
       "data_fidelity"
      ],
      "z2ui5_cl_smpc_app_359": [
+      "data_fidelity"
+     ],
+     "z2ui5_cl_smpc_app_361": [
+      "data_fidelity"
+     ],
+     "z2ui5_cl_smpc_app_362": [
+      "data_fidelity"
+     ],
+     "z2ui5_cl_smpc_app_363": [
       "data_fidelity"
      ],
      "z2ui5_cl_smpc_app_377": [
@@ -179,6 +221,9 @@
       "data_fidelity"
      ],
      "z2ui5_cl_smpc_app_446": [
+      "data_fidelity"
+     ],
+     "z2ui5_cl_smpc_app_454": [
       "data_fidelity"
      ],
      "z2ui5_cl_smpc_app_468": [
@@ -247,6 +292,12 @@
      "z2ui5_cl_smpc_app_558": [
       "data_fidelity"
      ],
+     "z2ui5_cl_smpc_app_559": [
+      "data_fidelity"
+     ],
+     "z2ui5_cl_smpc_app_565": [
+      "data_fidelity"
+     ],
      "z2ui5_cl_smpc_app_570": [
       "data_fidelity"
      ],
@@ -256,10 +307,28 @@
      "z2ui5_cl_smpc_app_572": [
       "data_fidelity"
      ],
+     "z2ui5_cl_smpc_app_573": [
+      "data_fidelity"
+     ],
      "z2ui5_cl_smpc_app_574": [
       "data_fidelity"
      ],
+     "z2ui5_cl_smpc_app_575": [
+      "data_fidelity"
+     ],
      "z2ui5_cl_smpc_app_576": [
+      "data_fidelity"
+     ],
+     "z2ui5_cl_smpc_app_578": [
+      "data_fidelity"
+     ],
+     "z2ui5_cl_smpc_app_579": [
+      "data_fidelity"
+     ],
+     "z2ui5_cl_smpc_app_580": [
+      "data_fidelity"
+     ],
+     "z2ui5_cl_smpc_app_584": [
       "data_fidelity"
      ],
      "z2ui5_cl_smpc_app_595": [
@@ -274,53 +343,16 @@
      "z2ui5_cl_smpc_app_613": [
       "data_fidelity"
      ],
+     "z2ui5_cl_smpc_app_617": [
+      "data_fidelity"
+     ],
+     "z2ui5_cl_smpc_app_618": [
+      "data_fidelity"
+     ],
+     "z2ui5_cl_smpc_app_619": [
+      "data_fidelity"
+     ],
      "z2ui5_cl_smpc_app_621": [
-      "data_fidelity"
-     ]
-    }
-   }
-  },
-  {
-   "unit": "sap.ui.table/MultiSelectionPlugin",
-   "kind": "sample",
-   "ports": [
-    "z2ui5_cl_smpc_app_356"
-   ],
-   "relevant": true,
-   "files": [
-    {
-     "file": "ProductSet.json",
-     "kind": "data",
-     "change": "removed"
-    }
-   ],
-   "impact": {
-    "gates": "fail",
-    "failing": {
-     "z2ui5_cl_smpc_app_356": [
-      "data_fidelity"
-     ]
-    }
-   }
-  },
-  {
-   "unit": "sap.ui.table/OData2",
-   "kind": "sample",
-   "ports": [
-    "z2ui5_cl_smpc_app_358"
-   ],
-   "relevant": true,
-   "files": [
-    {
-     "file": "ProductSet.json",
-     "kind": "data",
-     "change": "removed"
-    }
-   ],
-   "impact": {
-    "gates": "fail",
-    "failing": {
-     "z2ui5_cl_smpc_app_358": [
       "data_fidelity"
      ]
     }

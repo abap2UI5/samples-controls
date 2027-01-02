@@ -5,11 +5,11 @@ description: Full spec of the generated artefacts (README coverage block, STATUS
 
 # Coverage & overview — the generated artefacts
 
-Part of the ai-demokit rulebook — AGENTS.md §7 states the rule (six generated
+Part of the ai-demokit rulebook — AGENTS.md §7 states the rule (generated
 artefacts, never hand-edit, `git diff` must stay clean); this guide is the full
 spec.
 
-Six generated, never hand-edited artefacts. **Never hand-edit them — edit the
+Seven generated artefacts. **Never hand-edit them — edit the
 scripts.**
 
 - **`README.md`** (between the `<!-- coverage:start/end -->` markers) — the
@@ -41,8 +41,10 @@ scripts.**
   top-level block identifies the repository and names the
   `Z2UI5_CL_SMPC_*`/`Z2UI5_CL_SMP_*` class-name caveat. Offline and
   dependency-free on purpose (it runs inside `npm run gates`), so it carries
-  committed facts only — the linter-derived facts stay in the uncommitted
-  Pages `apps.json`. `--check` is the freshness gate.
+  committed facts only — the linter-derived facts are `catalogue-derived.json`. `--check` is the freshness gate.
+- **`catalogue-derived.json`** — what the linter knows about each port (controls
+  built, minimum UI5 release), joined to `catalogue.json` on `class`
+  (`scripts/generate-derived.mjs`; needs node_modules). A linter bump moves it.
 - **`src/z2ui5_cl_smpc_app_000.clas.*`** — the in-system overview **app**:
   an abap2UI5 app that lists every ported app as one row of a `sap.m.Table`,
   sorted by module → control → sample. Columns (all plain text — links moved to
@@ -50,8 +52,9 @@ scripts.**
   release the control appeared in) · **Sample** · **abap2UI5** (class name) ·
   **Rating** · **Open** (three buttons — the LINKS popover with the four
   reference targets, a direct app start in a new tab, and the trailing INFO
-  popover with the port's generation notes). The **Control** name and the
-  **Since** value come from `ui5/universe.json`, with nulls filled from the
+  popover with the port's generation notes). The **Control** name comes from
+  the sidecar, the **Since** value from `ui5/universe.json` with
+  `ui5/entity-overrides.json` applied and nulls filled from the
   control-level source scan in `ui5/properties.json` (built by the linter's
   `generate-metadata.mjs`; same scope fallback as
   `generate-coverage.mjs`). **Text is never coloured**; a deprecated control's
@@ -64,15 +67,17 @@ scripts.**
   client (`binding_call` `Contains` over a per-row `filter` blob via
   `follow_up_action` — no round-trip). Each column header also carries
   client-side ascending/descending **sort** icons via the same `binding_call`
-  mechanism. **Every link opens in a new browser tab** (`target="_blank"`).
+  mechanism. The sorter compares text, so Since sorts on the zero-padded
+  `SINCE_SORT` column. **Every link of the LINKS popover opens in a new
+  browser tab** (`URLHELPER` `REDIRECT` with `NEW_WINDOW`).
   All source links point at OpenUI5; only the class + start links are local.
-  The per-row URLs are built in `view_display` (the start URL needs the
+  The per-row URLs are built in `derive` (the start URL needs the
   runtime system origin), the static facts come from `get_catalog`. Ports are
   numbered gap-free `z2ui5_cl_smpc_app_001..NNN` in this same overview order; a
   renumber is a repo-wide rename (class token, sidecar `class`/`file`, and
   every `app NNN` doc reference) followed by a regenerate.
-  Above the ports table sits a second, small table for the `src/04` **demo
-  apps**, which have no sidecar: `buildDemoApps` in
+  The `src/04` **demo apps**, which have no sidecar, are a small table in a
+  dialog behind a subheader button (`demo_display`): `buildDemoApps` in
   `scripts/lib/overview-model.mjs` reads them through `scripts/lib/demoapps.mjs`
   (the `ports` block of `ui5/demoapps.json`; an unmapped class throws), and
   the emitter writes them into `get_demo_apps( )`. Columns are only what is
@@ -86,6 +91,7 @@ node scripts/generate-overview.mjs          # the overview app (src only, from m
 node scripts/generate-status.mjs            # STATUS.md state block (from meta/)
 node scripts/generate-samples-md.mjs        # SAMPLES.md (from the classes + meta/)
 node scripts/generate-catalogue.mjs         # catalogue.json (from the classes + meta/)
+node scripts/generate-derived.mjs           # catalogue-derived.json (from the linter)
 node scripts/validate-meta.mjs              # sidecar schema + referential integrity
 node scripts/structural-diff.mjs [--strict] # port vs original view check
 node scripts/pattern-lint.mjs               # distilled-lesson gate

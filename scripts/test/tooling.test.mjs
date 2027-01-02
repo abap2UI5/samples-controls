@@ -968,7 +968,7 @@ test('validate-meta: `evidence` is required and shaped, the retired ladder keys 
     let r = check({ ...meta, evidence: { live: { date: '2026-07-20', code: 'abcdefabcdef' } } });
     assert.match(r.out, /evidence\.live\.scope must be one of port, collective/);
     r = check({ ...meta, evidence: { read: { date: 'yesterday', code: 'nope' } } });
-    assert.match(r.out, /evidence\.read\.date must be YYYY-MM-DD/);
+    assert.match(r.out, /evidence\.read\.date must be a calendar day, YYYY-MM-DD/);
     assert.match(r.out, /evidence\.read\.code must be the 12-hex code hash/);
     r = check({ ...meta, evidence: { seen: { date: '2026-07-20', code: 'abcdefabcdef' } } });
     assert.match(r.out, /unknown evidence "seen"/);

@@ -2,14 +2,13 @@
 /*
  * Generates the in-system overview app src/z2ui5_cl_smpc_app_000.clas.*
  * — an abap2UI5 app that lists every ported sample as one row of a table with
- * columns: Module, Control (-> OpenUI5 API), Sample (name -> OpenUI5 repo
- * source, ↗ -> live OpenUI5 fullscreen sample), abap2UI5 (class name ->
- * generated class on GitHub, ↗ -> starts the app) and Note (green check when
- * live-verified; orange 1.71+ badge when the port keeps members newer than
- * UI5 1.71; hint button opens the deviations popup). Every link opens in
- * a NEW browser tab (target="_blank"; the ↗ start link uses ?app_start=).
- * A second, small table lists the src/04 demo apps, which have no sidecar
- * and are read from ui5/demoapps.json instead.
+ * the columns Module, Control, Since, Sample, abap2UI5 (the class), Rating and
+ * Open. The cells are plain text; what a row leads to sits behind the three
+ * buttons of the Open column: the links popover (API reference, live sample,
+ * sample source, generated class), the start of the app in a new tab, and the
+ * generation-notes popover (live-check status, members newer than UI5 1.71,
+ * deviations). The src/04 demo apps are in a dialog behind a button of the
+ * subheader; they have no sidecar and are read from ui5/demoapps.json instead.
  * Reads everything else from the meta/ sidecars (the source of truth for sample,
  * entity, checked and deviations - the three `"` header lines a port carries,
  * @keywords / @summary / @origin, are themselves generated from the sidecar
@@ -29,7 +28,7 @@ import './lib/blocking-stdio.mjs';
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
-import { loadUniverseSnapshot, enrichFromProperties } from './lib-universe.mjs';
+import { loadUniverseSnapshot, loadEntityOverrides, enrichFromProperties } from './lib-universe.mjs';
 import { openui5Membership } from './lib/overview-openui5.mjs';
 import { buildApps, buildDemoApps } from './lib/overview-model.mjs';
 import { emitOverview } from './lib/overview-emit.mjs';
@@ -51,8 +50,16 @@ const OUT_XML = path.join(OUT_DIR, `${CLASS}.clas.xml`);
 // coverage docs): the release a control appeared in + whether it is deprecated
 const uni = loadUniverseSnapshot();
 if (!uni) { console.error('ui5/universe.json missing — the overview needs the sample-universe snapshot.'); process.exit(1); }
+// the entity corrections generate-coverage and generate-status apply as well -
+// without them the since lookup below asks for no control, or for the wrong one
+const overrides = loadEntityOverrides();
 const uniMap = new Map();
-for (const lib of uni.libs) for (const s of lib.samples) uniMap.set(`${lib.lib}|${s.name}`, s);
+for (const lib of uni.libs) {
+  for (const s of lib.samples) {
+    const entity = overrides[`${lib.lib}.sample.${s.name}`];
+    uniMap.set(`${lib.lib}|${s.name}`, entity ? { ...s, entity } : s);
+  }
+}
 
 /* The three seams this file was split along on 2026-08-28. It had grown to
  * 1477 lines mixing the src walk, an OpenUI5 entity probe, version

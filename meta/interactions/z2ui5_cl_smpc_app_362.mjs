@@ -153,4 +153,19 @@ export default async (page, expect) => {
   if (shownOn(byDate) !== 'DELIVERYDATESTR') {
     throw new Error(`the column sort left another indicator standing (shown on: "${shownOn(byDate)}")`);
   }
+
+  // ---- sortCategories on top of the column sort: the date stays the first key ----
+  const add = page.getByRole('button', { name: 'Sort Categories in addition to current sorting' }).first();
+  await revealInOverflow(page, add);
+  await add.click();
+  await waitForUi5(page, () => {
+    const live = (c) => !c.bIsDestroyed && c.getDomRef() && document.body.contains(c.getDomRef());
+    const t = ui5All().find((c) => c.getMetadata().getName() === 'sap.ui.table.Table' && live(c));
+    return !!t && t.getColumns().some((c) => c.getSortProperty() === 'CATEGORY' && live(c)
+      && c.getDomRef().classList.contains('sapUiTableColSorted'));
+  }, 'adding the Category sort to the column sort never drew its indicator');
+  const both = await snap(page);
+  if (shownOn(both) !== 'CATEGORY,DELIVERYDATESTR' || both.date !== '23/07/2026' || both.category !== 'Accessories') {
+    throw new Error(`Category was not added behind the delivery date (shown on "${shownOn(both)}", head row ${both.date} / ${both.category})`);
+  }
 };

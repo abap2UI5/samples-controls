@@ -22,9 +22,9 @@
  *        compared exactly - a binding is an attribute value.
  *   JS   comments; whitespace between tokens. String, template and regex
  *        literals are compared exactly. A line break after `return`,
- *        `throw`, `break`, `continue` or `yield` is kept (it ends the
- *        statement), and so is a space between two operator characters
- *        (`a + +b` is not `a ++ b`).
+ *        `throw`, `break`, `continue`, `yield` or `async` and one before
+ *        `++` or `--` is kept (it ends the statement), and so is a space
+ *        between two operator characters (`a + +b` is not `a ++ b`).
  */
 
 /** XML as tokens, or null when it cannot be read with certainty. */
@@ -81,10 +81,13 @@ export function xmlTokens(source) {
   return out;
 }
 
-const WORD = /[A-Za-z0-9_$\u00A0-\uFFFF]/;
+// no whitespace: a no-break space separates two words like any other blank
+const WORD = /(?!\s)[A-Za-z0-9_$\u00A0-\uFFFF]/;
 // after these a `/` begins a regular expression, and a line break ends the statement
 const REGEX_AFTER_WORD = new Set(['return', 'typeof', 'case', 'in', 'of', 'delete', 'void', 'throw', 'new', 'else', 'do', 'instanceof', 'yield', 'await']);
-const NEWLINE_ENDS = new Set(['return', 'throw', 'break', 'continue', 'yield']);
+const NEWLINE_ENDS = new Set(['return', 'throw', 'break', 'continue', 'yield', 'async']);
+// the `)` that closes one of these heads is followed by a statement, so a `/` there begins a regex
+const HEAD = new Set(['if', 'while', 'for', 'with']);
 // `}` is deliberately absent: it closes a block (a regex may follow) or an
 // object literal (a division may), and this does not know which
 const REGEX_AFTER_CHAR = new Set([...'(,=:[!&|?{;+-*%<>~^']);
@@ -92,19 +95,32 @@ const OPERATOR = new Set([...'+-/<>=!&|*%^~?:.']);
 
 /** JavaScript as tokens, or null when it cannot be read with certainty. */
 export function jsTokens(source) {
-  const s = String(source).replace(/^\uFEFF/, '');
+  const s = String(source).replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n');
+  // two more line ends: they close a comment, but stay themselves in a template
+  if (/[\u2028\u2029]/.test(s)) return null;
   const out = [];
+  const parens = [];          // per open `(`: does it open the head of an if/while/for/with?
+  let headClosed = false;     // the last token is the `)` of such a head
   const braces = [];          // per open template: brace depth inside its ${ }
   let i = 0;
   let gap = false;            // whitespace or a comment since the last token
   let newline = false;        // ... that contained a line break
   const last = () => out[out.length - 1];
+  // `x.return` is a property, `...await` is not
+  const isProperty = (k) => out[k - 1] === '.' && out[k - 2] !== '.';
+  const opensHead = () => {
+    const k = out.length - (last() === 'await' ? 2 : 1);      // for await (
+    return HEAD.has(out[k]) && !isProperty(k);
+  };
   const push = (tok) => {
     const prev = last();
     if (prev !== undefined) {
-      if (newline && NEWLINE_ENDS.has(prev)) out.push('\n');
+      const splits = NEWLINE_ENDS.has(prev) || ((tok === '+' || tok === '-') && s[i + 1] === tok);
+      if (newline && splits) out.push('\n');
       else if (gap && prev.length === 1 && tok.length === 1 && OPERATOR.has(prev) && OPERATOR.has(tok)) out.push(' ');
     }
+    if (tok === '(') parens.push(opensHead());
+    headClosed = tok === ')' ? parens.pop() === true : false;
     out.push(tok);
     gap = false;
     newline = false;
@@ -125,7 +141,7 @@ export function jsTokens(source) {
   };
   while (i < s.length) {
     const c = s[i];
-    if (c === '\n' || c === '\r') { gap = true; newline = true; i++; continue; }
+    if (c === '\n') { gap = true; newline = true; i++; continue; }
     if (/\s/.test(c)) { gap = true; i++; continue; }
     if (c === '/' && s[i + 1] === '/') {
       const end = s.indexOf('\n', i);
@@ -159,7 +175,12 @@ export function jsTokens(source) {
     }
     if (c === '/') {
       const prev = last();
-      const regex = prev === undefined || REGEX_AFTER_WORD.has(prev) || (prev.length === 1 && REGEX_AFTER_CHAR.has(prev));
+      // `a++ /` divides, `+ /` does not: two signs in a row are not read
+      if ((prev === '+' || prev === '-') && out[out.length - 2] === prev) return null;
+      const regex = prev === undefined || headClosed
+        || (REGEX_AFTER_WORD.has(prev) && !isProperty(out.length - 1))
+        || (prev.length === 1 && REGEX_AFTER_CHAR.has(prev))
+        || (prev[0] === '`' && prev.endsWith('${'));
       const division = !regex && prev !== undefined && (WORD.test(prev[prev.length - 1]) || prev === ')' || prev === ']' || /^["'`]/.test(prev));
       if (regex) {
         let j = i + 1;

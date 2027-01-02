@@ -68,7 +68,7 @@
     },
     {
       "type": "NOTE",
-      "what": "not yet verified in a running system: the FlexibleColumnLayout column changes, the master/detail fold and the ObjectPage header. **e2e-verified 2026-08-25** (nightly e2e interaction, meta/interactions/z2ui5_cl_smpc_app_575.mjs). The columnResize -> scrollToIndex wire added 2026-08-26 is NOT covered by that module and needs a fresh e2e build before it can be verified."
+      "what": "The column change, the columnResize -> scrollToIndex wire and the detail fold are driven by the interaction module."
     },
     {
       "type": "NOTE",

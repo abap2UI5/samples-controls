@@ -10,8 +10,11 @@ on:
 permissions:
   contents: read
 
+# A newer push to a pull request cancels the run before it: both diff against
+# the base branch. A push to main diffs only its own range (the scope step),
+# so cancelling it would drop its ABAP from every later run - one group per run.
 concurrency:
-  group: abap-702-${{ github.ref }}
+  group: abap-702-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
   cancel-in-progress: true
 
 jobs:

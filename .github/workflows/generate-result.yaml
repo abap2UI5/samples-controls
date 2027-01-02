@@ -27,6 +27,12 @@ jobs:
     steps:
     - name: Checkout Repository
       uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      # OpenUI5's install scripts run below: leave no write token in
+      # .git/config for them. That is all this does - they can still tamper
+      # with the later steps of this job. create-pull-request authenticates
+      # with its own token input.
+      with:
+        persist-credentials: false
 
     - name: Set up Node.js
       uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
@@ -107,7 +113,8 @@ jobs:
     # ui5/drift.json (which originals differ, file by file) - the STATUS.md
     # state block below prints its counts - and locks any archived unit that
     # has no entry in ui5/archive-lock.json yet. Advisory: drift never fails
-    # the run; it is the worklist for re-reading a port against today's
+    # the run (a hand-edited archive, an unreadable checkout or a crashed gate
+    # does); it is the worklist for re-reading a port against today's
     # original. It runs BEFORE coverage and the overview, which link every
     # ported sample at the commit the lock names.
     - name: Compare the archived originals with OpenUI5

@@ -64,3 +64,15 @@ export const FIDELITY_GATES = [
   { id: 'data_fidelity', cmd: ['node', 'scripts/data-fidelity.mjs'], find: /^ERROR / },
   { id: 'view_gates', cmd: ['node', 'scripts/view-gates.mjs', '--strict', '--no-render'], render: ['node', 'scripts/view-gates.mjs', '--strict'], find: /^FAIL\b/ },
 ];
+
+/**
+ * Did the command DIE rather than judge? A gate that dies names no class, so
+ * to attribute( ) it looks like a gate without findings. A plain exit 1 is
+ * how a gate reports findings and how Node reports an uncaught exception;
+ * only the latter ends with Node's own version line.
+ *
+ * @param {{status: number|null, output: string}} run  what capture( ) returned
+ */
+export function crashed({ status, output }) {
+  return status === null || status > 1 || (status !== 0 && /^Node\.js v\d+/m.test(output));
+}

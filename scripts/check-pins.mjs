@@ -160,7 +160,7 @@ if (!fs.existsSync(pinFile)) {
   }
 }
 
-// --- 2. the abaplint configs: no branch key on the abap2UI5 dependency -------
+// --- 2. the abaplint configs: exactly one branch key on the abap2UI5 dependency, with the value that config wants -------
 // The configs are JSONC (comments), and the whole point is catching DUPLICATE
 // keys — which JSON.parse silently collapses — so this works on the raw text:
 // strip comments, split the dependencies array into balanced {...} entries,

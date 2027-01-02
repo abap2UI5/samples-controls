@@ -28,4 +28,9 @@ jobs:
     - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
       with:
         node-version-file: .nvmrc
+        cache: 'npm'
+    # the script runs without an install too, but then it only NOTES that it
+    # could not compare the pinned UI5 runtime with the release the linter's
+    # metadata is from (policy 5) - it reads that out of node_modules
+    - run: npm ci --no-audit --no-fund
     - run: node scripts/check-pins.mjs

@@ -18,7 +18,9 @@
  *                           files. The commit is what api.md and the overview
  *                           app link, so "the original" is the one the port
  *                           was rebuilt from. The digest is what makes an
- *                           edited archive visible offline.
+ *                           edited archive visible offline. `copies` names
+ *                           the files a unit's own upstream folder never had,
+ *                           with the sibling sample each was copied from.
  *   ui5/drift.json          the units that differ from the upstream commit
  *                           the last run compared against, file by file.
  *                           STATUS.md prints its counts.
@@ -39,6 +41,8 @@
  *       otherwise at the newest commit of the checkout's history that it
  *       equals (a shallow checkout has no history - such a unit is locked
  *       without a commit, and says why). Advisory: drift never fails the run.
+ *       An archive that was edited after it was locked is NOT re-locked: the
+ *       run reports it and exits 1, unless the files equal an upstream commit.
  *
  *   node scripts/check-upstream-drift.mjs --openui5 <checkout> --refresh safe
  *   node scripts/check-upstream-drift.mjs --openui5 <checkout> --refresh <unit> [<unit> …]
@@ -51,6 +55,8 @@
  *       Naming a unit is a statement that the port has been re-read against
  *       the new original: structural_diff and data_fidelity judge structure
  *       and seeded data, not a changed label text or a controller's logic.
+ *       A file copied from a sibling sample follows the sibling's file and is
+ *       never deleted (lib/archive-units.mjs, siblingCopies).
  *
  *   node scripts/check-upstream-drift.mjs --openui5 <checkout> --impact
  *       sort the drifted units by what the drift DOES to the port. A copy of
@@ -67,7 +73,8 @@
  *       Mock data is laid over in a pass of its own, so a port that fails
  *       because products.json moved is not charged to its sample. Nothing
  *       in the working tree is touched. A run without --impact writes no
- *       `impact`, and STATUS.md says it was not measured.
+ *       `impact`, and STATUS.md says it was not measured. A gate that dies
+ *       instead of judging ends the run: its silence is not a `pass`.
  *
  * `$OPENUI5_DIR` works in place of --openui5, as it does for
  * generate-coverage.mjs. A unit key is the archive path below ui5/:
@@ -81,10 +88,11 @@ import path from 'path';
 import { execFileSync } from 'child_process';
 import { fileURLToPath } from 'url';
 import {
-  listUnits, compareUnit, checkoutReaders, isRelevantKind, carriesChange, unitDigest,
+  listUnits, compareUnit, checkoutReaders, isRelevantKind, carriesChange, unitDigest, siblingCopies,
 } from './lib/archive-units.mjs';
 import { loadDemoApps } from './lib/demoapps.mjs';
-import { attribute, capture, FIDELITY_GATES } from './lib/probe-attribute.mjs';
+import { checkoutHead } from './lib/archive-lock.mjs';
+import { attribute, capture, crashed, FIDELITY_GATES } from './lib/probe-attribute.mjs';
 import { assignImpact, judged, newFindings } from './lib/drift-impact.mjs';
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -94,19 +102,52 @@ const LOCK = path.join(UI5, 'archive-lock.json');
 const DRIFT = path.join(UI5, 'drift.json');
 const REPO_URL = 'https://github.com/SAP/openui5';
 
-const argv = process.argv.slice(2);
-const flag = (name) => {
-  const i = argv.indexOf(name);
-  return i < 0 ? null : argv[i + 1];
-};
-const CHECKOUT = flag('--openui5') || process.env.OPENUI5_DIR || null;
-const refreshAt = argv.indexOf('--refresh');
-const REFRESH = refreshAt < 0 ? null : argv.slice(refreshAt + 1).filter((a) => !a.startsWith('--'));
-const IMPACT = argv.includes('--impact');
+const USAGE = `usage: node scripts/check-upstream-drift.mjs
+       node scripts/check-upstream-drift.mjs --list [fail|pass]
+       node scripts/check-upstream-drift.mjs --openui5 <checkout> [--refresh safe|<unit> …] [--impact]`;
+function usage(why) {
+  console.error(`check-upstream-drift: ${why}\n${USAGE}`);
+  process.exit(1);
+}
+/* Strict: an argument this does not know must not end as the offline check
+ * with exit 0, which reads as "done". */
+function parseArgs(argv) {
+  const opt = { openui5: null, refresh: null, impact: false, list: false, only: null };
+  const rest = [...argv];
+  const values = () => { const v = []; while (rest.length && !rest[0].startsWith('--')) v.push(rest.shift()); return v; };
+  while (rest.length) {
+    const a = rest.shift();
+    if (a === '--openui5' || a.startsWith('--openui5=')) {
+      const v = a === '--openui5' ? (rest.length && !rest[0].startsWith('--') ? rest.shift() : '') : a.slice('--openui5='.length);
+      if (!v) usage('--openui5 needs the folder of a checkout');
+      opt.openui5 = v;
+    } else if (a === '--refresh') {
+      const v = values();
+      if (!v.length) usage('--refresh needs `safe` or the units to refresh');
+      opt.refresh = [...(opt.refresh || []), ...v];
+    } else if (a === '--impact') opt.impact = true;
+    else if (a === '--list') {
+      opt.list = true;
+      const v = values();
+      if (v.length > 1 || (v.length && !['fail', 'pass'].includes(v[0]))) usage(`--list takes \`fail\` or \`pass\`, not ${v.join(' ')}`);
+      opt.only = v[0] || null;
+    } else usage(`unknown argument ${a}`);
+  }
+  if (opt.list && (opt.openui5 || opt.refresh || opt.impact)) usage('--list only prints the last result, it does not go with another option');
+  return opt;
+}
+const ARGS = parseArgs(process.argv.slice(2));
+const CHECKOUT = ARGS.openui5 || process.env.OPENUI5_DIR || null;
+const REFRESH = ARGS.refresh;
+const IMPACT = ARGS.impact;
+if (!CHECKOUT && (REFRESH || IMPACT)) usage(`${REFRESH ? '--refresh' : '--impact'} needs a checkout: --openui5 <checkout>`);
 
 const collate = (a, b) => (a < b ? -1 : a > b ? 1 : 0);
 const readJson = (f, fallback) => (fs.existsSync(f) ? JSON.parse(fs.readFileSync(f, 'utf8')) : fallback);
 const writeJson = (f, v) => fs.writeFileSync(f, `${JSON.stringify(v, null, 1)}\n`);
+
+const against = (up) => (up.commit ? `${up.commit.slice(0, 8)} (${up.committed})` : 'a checkout without git metadata');
+const stale = (u, d, e) => `ui5/${u.key} no longer matches its lock (digest ${d}, locked ${e.digest}) — the archive is held verbatim (AGENTS §4): revert the edit, or take the files from upstream with \`--openui5 <checkout> --refresh ${u.key}\``;
 
 // --- offline consistency -------------------------------------------------------
 function offlineCheck() {
@@ -127,9 +168,7 @@ function offlineCheck() {
     if (e.commit !== null && !/^[0-9a-f]{40}$/.test(e.commit || '')) errors.push(`archive-lock.json: ${u.key} carries a commit that is not a 40-hex SHA`);
     if (e.commit === null && !e.reason) errors.push(`archive-lock.json: ${u.key} is locked without a commit and without a reason`);
     const d = unitDigest(u);
-    if (e.digest !== d) {
-      errors.push(`ui5/${u.key} no longer matches its lock (digest ${d}, locked ${e.digest}) — the archive is held verbatim (AGENTS §4): revert the edit, or take the files from upstream with \`--refresh ${u.key}\``);
-    }
+    if (e.digest !== d) errors.push(stale(u, d, e));
   }
   for (const key of Object.keys(lock.units || {})) {
     if (!byKey.has(key)) errors.push(`archive-lock.json locks ${key}, which is not archived — drop the entry (a run with --openui5 does)`);
@@ -144,17 +183,16 @@ function offlineCheck() {
   for (const e of errors) console.error(`check-upstream-drift: ${e}`);
   const n = drift ? drift.counts.drifted : 0;
   console.log(`check-upstream-drift: ${units.length} archived units, ${Object.values(lock.units).filter((e) => e.commit).length} locked to an OpenUI5 commit`
-    + (drift ? `, ${n} drifted against ${drift.upstream.commit.slice(0, 8)} (${drift.upstream.committed}; advisory)` : ', no drift.json yet')
+    + (drift ? `, ${n} drifted against ${against(drift.upstream)}, advisory` : ', no drift.json yet')
     + `, ${errors.length} error(s)`);
   process.exit(errors.length ? 1 : 0);
 }
 
 // --- the worklist, offline ------------------------------------------------------
-if (argv.includes('--list')) {
+if (ARGS.list) {
   const drift = readJson(DRIFT, null);
   if (!drift) { console.error('check-upstream-drift: no ui5/drift.json yet — run it with --openui5 <checkout> --impact'); process.exit(1); }
-  const only = flag('--list');
-  const want = ['fail', 'pass'].includes(only) ? only : null;
+  const want = ARGS.only;
   const rank = (d) => (d.impact?.gates === 'fail' ? 0 : d.impact?.gates === 'pass' ? 1 : 2);
   const rows = drift.drifted.filter((d) => !want || d.impact?.gates === want).sort((a, b) => rank(a) - rank(b) || collate(a.unit, b.unit));
   if (!drift.counts.impact) console.log('(impact not measured in the last run — every unit is listed as unjudged; rerun with --openui5 <checkout> --impact)');
@@ -165,7 +203,7 @@ if (argv.includes('--list')) {
         : `—     ${d.gone ? 'gone upstream' : d.kind}`;
     console.log(`${d.unit.padEnd(46)} ${what}  [${[...new Set(d.files.map((f) => f.kind))].sort().join(', ')}]`);
   }
-  console.log(`\n${rows.length} unit(s) against OpenUI5 ${drift.upstream.commit.slice(0, 8)} (${drift.upstream.committed}). FAIL: the port has to change or declare the difference. pass: the gates read no difference — re-read the port, then --refresh <unit>.`);
+  console.log(`\n${rows.length} unit(s) against OpenUI5 ${against(drift.upstream)}. FAIL: the port has to change or declare the difference. pass: the gates read no difference — re-read the port, then --refresh <unit>.`);
   process.exit(0);
 }
 
@@ -179,20 +217,28 @@ if (!fs.existsSync(path.join(CHECKOUT, 'src'))) {
 const run = (args, opts = {}) => execFileSync('git', ['-C', CHECKOUT, ...args], { maxBuffer: 256 * 1024 * 1024, stdio: ['ignore', 'pipe', 'ignore'], ...opts });
 const tryRun = (args) => { try { return run(args); } catch { return null; } };
 
-const HEAD = tryRun(['rev-parse', 'HEAD'])?.toString().trim() || null;
-const headDate = HEAD ? run(['log', '-1', '--format=%cs', 'HEAD']).toString().trim() : null;
+const die = (why) => { console.error(`check-upstream-drift: ${why}`); process.exit(1); };
+
+const head = checkoutHead(CHECKOUT);
+const HEAD = head?.commit || null;
+const headDate = head?.committed || null;
 
 /* Blob ids per (revision, folder), read from the TREE - which a blobless
  * partial clone has for every commit it knows. The content is only fetched
  * for a blob that differs from the one on disk, so walking the history of a
- * sample costs a handful of downloads, not one per file per commit. */
+ * sample costs a handful of downloads, not one per file per commit.
+ *
+ * Such a download can fail. That is never "the file does not exist": git
+ * answers an absent folder with an empty list, and a blob is only asked for
+ * when the tree names it - read as absent, --refresh would delete the file. */
 const treeCache = new Map();
 function tree(rev, dir) {
   const k = `${rev}\0${dir}`;
   if (!treeCache.has(k)) {
     const out = tryRun(['ls-tree', '-r', rev, '--', `${dir}/`]);
     const m = new Map();
-    for (const line of (out ? out.toString('utf8').split('\n') : [])) {
+    if (out === null) die(`cannot read the tree of ${dir} at ${rev} from the checkout — partial clone without network?`);
+    for (const line of out.toString('utf8').split('\n')) {
       const t = /^\d+ blob ([0-9a-f]{40})\t(.*)$/.exec(line);
       if (t) m.set(t[2], t[1]);
     }
@@ -201,8 +247,12 @@ function tree(rev, dir) {
   return treeCache.get(k);
 }
 const blobCache = new Map();
-const blob = (sha) => {
-  if (!blobCache.has(sha)) blobCache.set(sha, tryRun(['cat-file', 'blob', sha]));
+const blob = (sha, p) => {
+  if (!blobCache.has(sha)) {
+    const content = tryRun(['cat-file', 'blob', sha]);
+    if (content === null) die(`cannot read blob ${sha} (${p}) from the checkout — partial clone without network?`);
+    blobCache.set(sha, content);
+  }
   return blobCache.get(sha);
 };
 const git = HEAD ? {
@@ -214,7 +264,7 @@ const git = HEAD ? {
       const abs = path.join(CHECKOUT, p);
       if (fs.existsSync(abs)) return fs.readFileSync(abs);
     }
-    return blob(sha);
+    return blob(sha, p);
   },
   lsTree(rev, dir) {
     const m = tree(rev, dir);
@@ -270,7 +320,8 @@ function refresh(unit, cmp, base = ROOT) {
     const abs = at(path.join(unit.dir, f.file));
     if (f.change === 'removed') { fs.rmSync(abs); continue; }
     fs.mkdirSync(path.dirname(abs), { recursive: true });
-    fs.writeFileSync(abs, atHead.read(`${unit.upstream}/${f.file}`));
+    const from = f.copyOf ? units.find((u) => u.key === f.copyOf) : unit;
+    fs.writeFileSync(abs, atHead.read(`${from.upstream}/${f.file}`));
   }
 }
 
@@ -287,10 +338,45 @@ for (const key of wantUnits) {
   if (!units.some((u) => u.key === key)) { console.error(`check-upstream-drift: --refresh names ${key}, which is not an archived unit`); process.exit(1); }
 }
 
+/* Was this file ever in the unit's own upstream folder? false only when both
+ * the commit the unit is locked to and the history at hand say no. */
+function everHeld(u, rel) {
+  if (!git) return null;
+  const at = lock.units[u.key]?.commit;
+  if (at) {
+    if (!tryRun(['rev-parse', '--verify', '-q', `${at}^{commit}`])) return null;
+    if (tree(at, u.upstream).has(`${u.upstream}/${rel}`)) return true;
+  }
+  const log = tryRun(['log', '-1', '--format=%H', 'HEAD', '--', `${u.upstream}/${rel}`]);
+  return log === null ? null : log.toString().trim() !== '';
+}
+
+// every unit is compared before the first one is refreshed: a checkout that
+// cannot be read ends the run while the archive and its lock still agree
+const copiesOf = new Map(units.map((u) => [u.key, siblingCopies(u, units, {
+  read: atHead.read, everHeld: (rel) => everHeld(u, rel), recorded: lock.units[u.key]?.copies,
+})]));
+const compared = new Map(units.map((u) => [u.key, compareUnit(u, atHead, copiesOf.get(u.key))]));
+/* An archive edited after it was locked stays red: re-locking it would accept
+ * the edit and lose the commit its source link points at. */
+function keepStale(u) {
+  const e = lock.units[u.key];
+  console.error(`check-upstream-drift: ${stale(u, unitDigest(u), e)}. If the unit changed on purpose (a file was archived later), delete its entry in ui5/archive-lock.json and run this again with --openui5.`);
+  process.exitCode = 1;
+}
+
 for (const u of units) {
-  let cmp = compareUnit(u, atHead);
+  let cmp = compared.get(u.key);
+  const copies = copiesOf.get(u.key);
+  const recorded = Object.fromEntries([...copies].map(([rel, s]) => [rel, s.key]));
+  const newCopies = [...copies.keys()].some((rel) => !lock.units[u.key]?.copies?.[rel]);
   if (cmp.missing) {
     missing.push(u.key);
+    if (wantUnits.has(u.key)) {
+      console.error(`check-upstream-drift: ${u.key} is gone upstream — there is nothing to refresh it from, it was left as it is`);
+      process.exitCode = 1;
+    }
+    if (lock.units[u.key] && lock.units[u.key].digest !== unitDigest(u)) keepStale(u);
     if (!lock.units[u.key]) { lock.units[u.key] = lockOf(u, null, null, 'the unit has no upstream counterpart any more, so there is no commit to lock it to'); unlocked++; }
     drifted.push({ unit: u.key, kind: u.kind, ports: portsOf.get(u.key) || [], ...(usedBy.has(u.key) ? { usedBy: usedBy.get(u.key) } : {}), relevant: true, gone: true, files: [] });
     continue;
@@ -300,9 +386,10 @@ for (const u of units) {
   const safe = cmp.files.length > 0 && !cmp.files.some(carriesChange);
   if (cmp.files.length && (wantUnits.has(u.key) || (wantSafe && safe))) {
     refresh(u, cmp);
-    cmp = compareUnit(u, atHead);
-    if (cmp.files.length) { console.error(`check-upstream-drift: ${u.key} still differs after the refresh — ${cmp.files.map((f) => f.file).join(', ')}`); process.exit(1); }
+    cmp = compareUnit(u, atHead, copies);
+    if (cmp.files.length) { console.error(`check-upstream-drift: ${u.key} still differs after the refresh — ${cmp.files.map((f) => f.file).join(', ')}`); process.exitCode = 1; }
     lock.units[u.key] = lockOf(u, HEAD, headDate, 'refreshed from a checkout without git metadata');
+    if (copies.size) lock.units[u.key].copies = recorded;
     refreshed++;
   }
   if (!cmp.files.length) {
@@ -310,8 +397,10 @@ for (const u of units) {
     const e = lock.units[u.key];
     // an identical unit with a stale digest was edited back into line, or was
     // locked before a file of it was archived: the archive equals HEAD, so
-    // that is what the lock says
-    if (!e || e.digest !== unitDigest(u)) { lock.units[u.key] = lockOf(u, HEAD, headDate, 'compared with a checkout without git metadata'); locked++; }
+    // that is what the lock says - and so for one that had no commit so far
+    if (!e || e.digest !== unitDigest(u) || (HEAD && !e.commit)) { lock.units[u.key] = lockOf(u, HEAD, headDate, 'compared with a checkout without git metadata'); locked++; }
+    if (copies.size) lock.units[u.key].copies = recorded;
+    else delete lock.units[u.key].copies;
     continue;
   }
   drifted.push({
@@ -322,7 +411,14 @@ for (const u of units) {
     relevant: cmp.files.some(carriesChange),
     files: cmp.files,
   });
-  if (lock.units[u.key] && lock.units[u.key].digest === unitDigest(u)) continue;
+  const entry = lock.units[u.key];
+  const edited = entry && entry.digest !== unitDigest(u);
+  // a file that turned out to be a sibling's copy may be all that kept the
+  // unit from matching a commit, so such a unit is searched again
+  if (entry && !edited && (entry.commit || !newCopies)) {
+    if (copies.size) entry.copies = recorded;
+    continue;
+  }
 
   // not identical and not locked: find the commit the archive was taken from
   let found = null;
@@ -342,7 +438,7 @@ for (const u of units) {
      * views and controllers are one upstream state exactly. */
     for (const c of candidates) {
       if (c === HEAD) continue;
-      const r = compareUnit(u, atRev(c));
+      const r = compareUnit(u, atRev(c), copies);
       if (r.missing) continue;
       // `added` is judged against the manifest of THAT commit, so a unit that
       // was archived whole and is unchanged in what it holds is a match
@@ -355,6 +451,7 @@ for (const u of units) {
     }
     if (!found && partial) { found = partial; foundDiffers = partialDiffers; }
   }
+  if (edited && (!found || foundDiffers)) { keepStale(u); continue; }
   if (found) {
     lock.units[u.key] = lockOf(u, found, run(['log', '-1', '--format=%cs', found]).toString().trim());
     if (foundDiffers) lock.units[u.key].differs = foundDiffers;
@@ -366,11 +463,20 @@ for (const u of units) {
       : 'compared with a checkout without git metadata');
     unlocked++;
   }
+  if (copies.size) lock.units[u.key].copies = recorded;
 }
 
 for (const key of Object.keys(lock.units)) {
   if (!units.some((u) => u.key === key)) delete lock.units[key];
 }
+
+// before the impact pass, which can end the run: a refreshed archive is never
+// left without its lock
+writeJson(LOCK, {
+  note: 'Generated by scripts/check-upstream-drift.mjs — do not edit. Per archived unit: the OpenUI5 commit whose tree the archive equals (null with a reason where none is known) and a digest of the archived text files. `copies` names files that were copied from a sibling sample. api.md and the overview app link the commit; the digest fails `npm run gates` when an archived file is edited.',
+  repo: REPO_URL,
+  units: Object.fromEntries(Object.keys(lock.units).sort(collate).map((k) => [k, lock.units[k]])),
+});
 
 // --- impact: what the drift does to the port ------------------------------------
 /* The gates take their root from where the script lies, so they need a tree
@@ -387,11 +493,20 @@ function impactTree() {
   }
   return dir;
 }
+const unattributed = new Set();
 function failing(dir) {
   const out = new Map();       // class -> [gate id]
   for (const g of FIDELITY_GATES) {
     // through a file, never a pipe - a long gate report arrives cut off otherwise
-    for (const cls of attribute(capture(g.cmd[0], g.cmd.slice(1), { cwd: dir }).output, g.find).keys()) {
+    const ran = capture(g.cmd[0], g.cmd.slice(1), { cwd: dir });
+    const tail = () => ran.output.trimEnd().split('\n').slice(-12).join('\n');
+    if (crashed(ran)) throw new Error(`${g.id} died (exit ${ran.status}) instead of judging the ports:\n${tail()}`);
+    const named = attribute(ran.output, g.find);
+    if (ran.status !== 0 && !named.size && !unattributed.has(g.id)) {
+      unattributed.add(g.id);
+      console.error(`check-upstream-drift: warning — ${g.id} failed without naming a port, so the impact it saw is charged to none:\n${tail()}`);
+    }
+    for (const cls of named.keys()) {
       if (!out.has(cls)) out.set(cls, []);
       out.get(cls).push(g.id);
     }
@@ -410,14 +525,11 @@ if (IMPACT) {
       return newFindings(before, failing(dir));
     } finally { fs.rmSync(dir, { recursive: true, force: true }); }
   };
-  impactCounts = assignImpact(drifted, pass((d) => d.kind !== 'mock'), pass((d) => d.kind === 'mock'));
+  try {
+    impactCounts = assignImpact(drifted, pass((d) => d.kind !== 'mock'), pass((d) => d.kind === 'mock'));
+  } catch (e) { die(`${e.message}\nui5/drift.json was not written`); }
 }
 
-writeJson(LOCK, {
-  note: 'Generated by scripts/check-upstream-drift.mjs — do not edit. Per archived unit: the OpenUI5 commit whose tree the archive equals (null with a reason where none is known) and a digest of the archived text files. api.md and the overview app link the commit; the digest fails `npm run gates` when an archived file is edited.',
-  repo: REPO_URL,
-  units: Object.fromEntries(Object.keys(lock.units).sort(collate).map((k) => [k, lock.units[k]])),
-});
 writeJson(DRIFT, {
   note: 'Generated by scripts/check-upstream-drift.mjs --openui5 <checkout> (weekly, in generate-result) — do not edit. The archived originals that differ from the OpenUI5 commit named under `upstream`. `relevant` is false when only manifest.json / Component.js moved; `ports` rebuild the unit, `usedBy` list one of its files in their manifest. Advisory: a port is green against its ARCHIVED original, and this is the worklist for re-reading it against the current one.',
   upstream: { repo: REPO_URL, commit: HEAD, committed: headDate },
@@ -433,7 +545,7 @@ writeJson(DRIFT, {
   drifted,
 });
 
-console.log(`check-upstream-drift: ${units.length} archived units against OpenUI5 ${String(HEAD).slice(0, 8)} (${headDate}) — ${identical} identical, ${drifted.length} drifted (${drifted.filter((d) => d.relevant).length} in a file a port rebuilds)`
+console.log(`check-upstream-drift: ${units.length} archived units against OpenUI5 ${against({ commit: HEAD, committed: headDate })} — ${identical} identical, ${drifted.length} drifted (${drifted.filter((d) => d.relevant).length} in a file a port rebuilds)`
   + (missing.length ? `, ${missing.length} gone upstream (${missing.join(', ')})` : '')
   + (refreshed ? `, ${refreshed} refreshed` : '')
   + `; ${locked} newly locked, ${unlocked} without a commit`

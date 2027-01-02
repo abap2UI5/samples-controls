@@ -127,7 +127,11 @@ the ABAP on main. `abap-702` and `auto-downport` now ask
 - the **job always runs and always reports**, only its expensive steps are
   skipped. Branch protection tracks the job name, and a required check that
   never reports blocks the merge — which is why this is a guard inside the job
-  rather than a `paths:` filter on the trigger.
+  rather than a `paths:` filter on the trigger;
+- `auto-downport` measures the changed files from the commit the `702` branch
+  was last built from, not from the previous push, so a run that was replaced,
+  failed or timed out is caught up by the next one. `abap-702` measures each
+  push to `main` on its own, which is why those runs do not cancel each other.
 
 **The `core` branch.** `build-core.yaml` pushes `src/01` plus an overview app
 that lists only those ports to the branch `core` on every push to main - the
@@ -172,8 +176,8 @@ own, so a red badge names the thing that is actually broken. Seven of them
 shared `checks.yaml` until 2026-08-18, which meant the `check-abap2UI5` badge
 went red when `check_pins` failed — a reader could not tell a stale pin from a
 broken view. Splitting cost nothing: the jobs never shared a setup step (each
-one checks out and installs node for itself, and only `view_gates` runs
-`npm ci`), so they were already seven runners in parallel and still are.
+one checked out and installed node for itself, and only `view_gates` ran
+`npm ci` then), so they were already seven runners in parallel and still are.
 
 The deterministic gates run on every PR, one workflow each. The heavy
 `e2e_smoke` runs twice: `e2e-pr.yaml` boots the ports a pull request TOUCHES
@@ -188,19 +192,20 @@ up to 24 hours later:
 | Workflow | Job | What it gates |
 |----------|-----|---------------|
 | `pattern-lint.yaml` | `pattern_lint` | the distilled corpus-policy rules — method order, the three layout rules (`error` since 2026-09-12, their 382 findings cleared the day before), `types-layout` (the two-line `TYPES:` / `BEGIN OF` form), `hungarian-prefix` (§8's "prefix only `t_` and `s_`"), `xmlns-prefix` (§8's canonical prefix table), `chain-value-column` (`view-chain-layout` rule 5, the `v =` column of an attribute block — the linter's `chain-house-layout` checks rules 1-4 only; `npm run fmt:chains` fixes it through `pattern-lint.mjs --fix`), `t-arg-hang` (`view-chain-layout` rule 7, every row and comment line of a wrapped `t_arg` list in the column of its first element; fixed the same way), `statement-too-long` (a per-statement budget just above the largest live-verified statement, since the kernel limit is unmeasured — `scripts/probes/statement-length-probe.mjs` is the worksheet), plus two advisories: `unrolled-chain-repetition` (the same chain line more than 40 times in one method) and `line-headroom` (a line within 15 characters of abaplint's 255) |
-| `check-pins.yaml` | `check_pins` | the whole pin policy: `A2UI5_PIN` well-formed, no stray/duplicate `"branch"` on the abap2UI5 dependency in any abaplint config, `ui5/properties.json` and `ui5/descriptions.json` not older than `ui5/universe.json`, the `@openui5`/`@sapui5` runtime pinned exactly and to the version `@abap2ui5/linter` judges against, and **prose that cites the pin naming the pin's actual value** |
+| `check-pins.yaml` | `check_pins` | the whole pin policy: `A2UI5_PIN` well-formed, exactly one `"branch"` on the abap2UI5 dependency of every abaplint config and the right one (`main`, or `702` for the 702 build), `ui5/properties.json` and `ui5/descriptions.json` not older than `ui5/universe.json`, the `@openui5`/`@sapui5` runtime pinned exactly and to the version `@abap2ui5/linter` judges against, and **prose that cites the pin naming the pin's actual value** |
 | `chain-format.yaml` | `chain_format` | the view-chain layout (`npm run fmt:chains` fixes it) |
 | `structural-diff.yaml` | `structural_diff` | port vs. archived original, binding values included |
 | `data-fidelity.yaml` | `data_fidelity` | seeded values vs. the archived sample mocks |
 | `view-gates.yaml` | `view_gates` | properties + structure + headless render — the three former view gates, now run from [abap2UI5-linter](https://github.com/abap2UI5/linter) with only the corpus policy kept here in `scripts/view-gates.mjs`; also `npm run check:collection` for `src/03`, `npm run check:apps` for the `src/04` demo apps (`abap2ui5lint-apps.jsonc`, render ON) and `npm run check:overview` for the generated overview app (`abap2ui5lint-overview.jsonc`), and it publishes the two README badges |
-| `meta-valid.yaml` | `meta_valid` | sidecar schema + referential integrity, the archive the sidecars point at (`check-archive`, §4), and that every generated artefact (overview app, `README.md`, `api.md`, `STATUS.md`, `SAMPLES.md`, `catalogue.json`, `catalogue-derived.json`) is in sync |
+| `meta-valid.yaml` | `meta_valid` | sidecar schema + referential integrity, the archive the sidecars point at (`check-archive`, §4) held to its lock (`check-upstream-drift`, offline), that every generated artefact (overview app, `README.md`, `api.md`, `STATUS.md`, `SAMPLES.md`, `catalogue.json`, `catalogue-derived.json`) is in sync, and that `catalogue.json` keeps the key set its consumers read (`check-catalogue-contract`) |
+| `check-agents.yaml` | `check-agents` | `AGENTS.md` stays readable first: its byte budget, no new dated paragraphs, every guide it names exists, the numbered sections and the Metadata headings are there |
 | `tooling-tests.yaml` | `tooling_tests` | the gate/generator tooling's own fixture tests |
 | `check-prose-names.yaml` | `prose_names` | every `z2ui5_cl_*` class named in prose exists, here or in the repository that owns it |
 | `check-mcp-contract.yaml` | `check-mcp-contract` | the file paths and shapes abap2UI5/mcp-server reads out of this checkout (§5, the generation prompt) |
 | `e2e-pr.yaml` | `e2e_pr` | the ports and demo apps this pull request touches, booted as the real app (transpiled backend + headless Chromium) |
 | `check-app-rules.yaml`, `check-keywords.yaml`, `check-summary.yaml`, `check-origin.yaml` | same | the shared abaplint app rules, the `@keywords`, the `@summary` and the `@origin` lines |
 | `check-atc.yaml` | `check-atc` | what the extended program check (SLIN / ATC) would report on an installing system and abaplint does not model (`npm run check:atc`): a `SELECT` without `WHERE` and without `"#EC CI_NOWHERE`, `sy-subrc` read after a plain dynamic `ASSIGN` (`IS ASSIGNED` is the check that holds), and a text symbol passed to a parameter |
-| `check-rename.yaml` | `check-rename` | the namespace rename (`npm run rename`, see "Namespace rename" below) |
+| `check-rename.yaml` | `check-rename` | the namespace rename (`npm run rename`, see "Namespace rename" above) |
 
 What each gate checks, what a failure means and every legitimate escape hatch
 is in **`.claude/skills/run-the-gates/SKILL.md`** — read it the moment a gate
@@ -282,25 +287,28 @@ overview generator, and the pre-commit hook that runs it, need node_modules,
 and `meta-valid.yaml` carries the same note next to its `npm ci`. What `gates`
 does not need is the **network**: every step reads this checkout and the
 installed packages, nothing else.
-It chains: chain-format → check-prose-names → pattern-lint → check-pins →
-check-agents →
-check-archive → validate-meta → structural-diff → data-fidelity →
-check-mcp-contract →
-regenerate overview/coverage/status/SAMPLES.md/catalogue.json →
+It chains, in this order: check:chains → check:atc → check-prose-names →
+pattern-lint → check-pins → check-agents → check-archive →
+check-upstream-drift → validate-meta → structural-diff → data-fidelity →
+check-mcp-contract → generate-overview → generate-coverage →
+generate-status → generate-samples-md → generate-catalogue →
+check-catalogue-contract → generate-derived →
 `npm run check:clean` (`scripts/check-clean.mjs` over `src README.md api.md
 STATUS.md SAMPLES.md catalogue.json catalogue-derived.json` — regenerated
 artefacts must leave the tree clean, exactly as the `meta_valid` CI job checks;
 it reads `git status`, not `git diff --exit-code`, so a regenerated file that
-is untracked fails it too). **Every step here has a CI job with the same name** — the
-chain and the workflows are one list, and a step that runs only locally is a
-gate nobody enforces (chain-format was exactly that until 2026-08-18).
+is untracked fails it too). **Every step here runs in a CI job** — most in
+a workflow named after them, the sidecar, archive, generator and contract steps
+inside `meta-valid`. The chain and the workflows are one list, and a step that
+runs only locally is a gate nobody enforces (chain-format was exactly that
+until 2026-08-18).
 
 **Before every PR:**
 ```bash
 npm run check        # every CI job that runs offline, without a browser
 ```
-It is `gates` plus the three that are CI jobs but were in no local command
-until 2026-08-18 — `check:app-rules`, `check:keywords`, `check:summary` — plus
+It is `gates` plus the four that are CI jobs but no step of it —
+`check:app-rules`, `check:keywords`, `check:summary`, `check:origin` — plus
 `npm test` (the golden-file fixture tests for the gate and generator tooling
 in `scripts/test/`, also a CI job). `check` is the ecosystem-wide name for
 "what CI will say about this tree", and it means the same thing in every

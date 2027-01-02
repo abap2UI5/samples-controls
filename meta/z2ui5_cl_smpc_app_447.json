@@ -18,11 +18,11 @@
   "deviations": [
     {
       "type": "NOTE",
-      "what": "All four MessageBoxes are opened through client->message_box_display with the same title, type, details, contentWidth and styleClass the controller passes; the dependentOn: this.getView() option has no equivalent (abap2UI5 owns the view) and is dropped - it only decides which control the popup is a dependent of, not what it shows. The per-box ids (messageBoxId1..4) are dropped with it."
+      "what": "All four MessageBoxes go through cs_event-control_global MESSAGE_BOX with the title, type, details, contentWidth and styleClass the controller passes. dependentOn (UI5 1.124) is not passed, although apps 036 and 278 show it can be; it only decides which control the box depends on. The ids messageBoxId1..4 are dropped."
     },
     {
       "type": "NOTE",
-      "what": "onShowJSONInfo hands MessageBox a JavaScript object as details; the port passes the same object serialized as JSON ({\"glossary\":{\"title\":\"example glossary\"}}), which is what MessageBox renders for an object anyway."
+      "what": "onShowJSONInfo hands MessageBox a JavaScript object as details; the port passes the same object serialized as JSON. MessageBox renders an object as a tab-indented <pre> block and a string as it is, so the port shows one unindented line."
     },
     {
       "type": "IMPROVISED",
@@ -30,15 +30,15 @@
     },
     {
       "type": "NOTE",
-      "what": "All four message_box_display calls (text, markup, JSON and the formerly async details) are unverified in a running system. **e2e-verified 2026-08-22** (nightly e2e interaction, meta/interactions/z2ui5_cl_smpc_app_447.mjs)."
+      "what": "The interaction module opens the first box (text details); the markup, JSON and formerly async boxes are not driven by it."
     },
     {
       "type": "NOTE",
-      "what": "Three corrections to the details payloads, 2026-08-24. (a) The JSON details string was written as a BACKTICK literal with escaped braces, `\\{\"glossary\"...`. Backticks pass the backslash through as an ordinary character - only |...| templates treat \\{ as an escape - and this value never reaches the XMLView parser at all: message_box_display ships it as an ajson option object in a frontend-action payload. So the dialog literally displayed the backslashes. Escaping removed. (b) The two information boxes now pin actions = ( 'OK' ). The framework remaps the information type onto MessageBox.show, whose default action set WITH a details option is [OK, CANCEL], while MessageBox.information - which the original calls - pins OK; the port's boxes had grown a Cancel button the sample has not got. The two error boxes are unaffected, since type = 'error' dispatches to MessageBox.error, which pins CLOSE. (c) Still NOT reproduced, and named here rather than left quiet: MessageBox._formatDetails wraps an OBJECT in <pre> with JSON.stringify(v, null, '\\t') and returns a STRING verbatim, so the original renders a tab-indented monospace block where the port renders one unindented line; and every details string passes Lib.sanitizeMessageDetails, which - when the markup contains any <li> - returns only a <ul> of the top-level items' textContent, so the FormattedText box loses its two <p> paragraphs and its <em>."
+      "what": "The framework sanitizes the details markup before MessageBox gets it: p, ul, li, strong and em stay, the <a> around \"here\" is dropped and its text stays, so the box has no link."
     },
     {
       "type": "NOTE",
-      "what": "All four boxes moved to the whitelisted global call on 2026-09, when contentWidth left client->message_box_display( ) with the other pure sap.m.MessageBox options. Two consequences, both in the port's favour: (a) the two information boxes no longer pin actions = ( 'OK' ) - the display method IS the box type on this path, so `information` reaches MessageBox.information( ), which is what the original calls, and the framework's remap onto show( ) (defaults [OK, CANCEL] WITH details) that grew the Cancel button does not happen at all; (b) the options travel as JSON, so the details payloads are escaped before they are embedded - a payload the backend cannot parse would be embedded as a plain string and the box would open with no options, quietly. title, details, contentWidth and styleClass are unchanged in value."
+      "what": "The information boxes pin no actions, because the call reaches MessageBox.information( ) directly, as in the original. The options travel as JSON, so the details are escaped before they are embedded."
     }
   ]
 }

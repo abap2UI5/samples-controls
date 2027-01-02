@@ -130,6 +130,7 @@ CLASS z2ui5_cl_smpc_app_065 IMPLEMENTATION.
                             )->tag( `Label`
                                 )->a( n = `text` v = `Country`
                             )->ele( `Select`
+                                )->a( n = `id`          v = `country`
                                 )->a( n = `selectedKey` v = `{COUNTRY}`
                                 )->tag( n = `Item` ns = `core`
                                     )->a( n = `key`  v = `England`

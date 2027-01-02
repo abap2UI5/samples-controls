@@ -44,7 +44,7 @@
     },
     {
       "type": "NOTE",
-      "what": "Residual, recorded 2026-08-23: the Toggle button's INITIAL enablement is not reproduced. _updateToggleButtonState has two call sites upstream - handleBreakpointChanged and onAfterRendering - and only the first is wired. DynamicSideContent fires breakpointChanged from _setBreakpointFromWidth only when the new breakpoint differs from the previous one, and _currentBreakpoint is undefined on the first determination, so the event never fires for the initial layout. An app opened at breakpoint S therefore starts with the Toggle button disabled - the one breakpoint where toggle( ) does anything - until the container crosses a breakpoint and comes back. There is no declarative substitute: S is the CONTAINER's breakpoint (containerQuery), not a device media range. Same residual as app 138."
+      "what": "_updateToggleButtonState has two call sites upstream - handleBreakpointChanged and onAfterRendering. DynamicSideContent never fires breakpointChanged for the first layout, so the round trip alone left the Toggle button disabled in an app opened at breakpoint S. The enabled attribute therefore ORs the flag with ${device>/resize/width} <= 720, the control's own S_M_BREAKPOINT (as app 344 does): the container is never wider than the window, so a window that narrow is always breakpoint S, and a container the Slider shrank in a wider window is what the event reports."
     }
   ]
 }

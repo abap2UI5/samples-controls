@@ -49,7 +49,7 @@
  *
  * The one addition this repository makes to that shape is a TRAILING block per
  * row — `<br><sub>✓ live 2026-07-20 · e2e interaction · 2 deviations</sub>` — carrying the sidecar's
- * verification status, which used to live only in meta/<class>.json and
+ * `evidence`, which used to live only in meta/<class>.json and
  * STATUS.md, invisible to anybody browsing the catalogue. It is safe against
  * the shared parser BY ITS DESIGN, not by luck: mcp-server matches the blocks
  * after a row title as one group and reads the FIRST `<sub>` that does not
@@ -70,6 +70,7 @@ import { walkFiles } from './lib/src-tree.mjs';
 import { isDemoApp, demoAppOf, loadDemoApps } from './lib/demoapps.mjs';
 import { statusOf, evidenceOf, evidenceLabel } from './lib/evidence.mjs';
 import { sampleNames } from './lib/sample-names.mjs';
+import { libraryOf } from './lib/ui5-libs.mjs';
 
 /* Text order from a FIXED locale: a bare localeCompare( ) collates in the
  * locale of whoever runs the generator (sv_SE puts 'Ä' after 'z'), so the
@@ -131,12 +132,14 @@ function scan() {
       summary: (source.match(/^" @summary (.+?)\r?$/m) || [, ''])[1].trim(),
       keywords: (source.match(/^" @keywords (.+?)\r?$/m) || [, ''])[1].trim(),
       sample: meta?.sample || '',
-            // the UI5 library this port is about - the section it is filed under.
-      // From the sidecar's `entity` where there is one; src/03 has none (those
-      // controls ship with SAPUI5, not OpenUI5) and names the library in its
-      // DESCRIPT instead.
+      // the UI5 library this port is about - the section it is filed under.
+      // From the sidecar's `entity` where there is one, through the mapping
+      // catalogue.json uses: the namespace is not the library, and a section
+      // `sap.ui.layout.form` would name a library that does not exist. src/03
+      // has no sidecar (those controls ship with SAPUI5, not OpenUI5) and names
+      // the library in its DESCRIPT instead.
       lib: meta?.entity
-        ? meta.entity.split('.').slice(0, -1).join('.')
+        ? libraryOf(meta.entity)
         : header,
       sapui5: collection,
       demo: Boolean(demo),
@@ -174,7 +177,7 @@ const demoapps = all.filter((s) => s.demo);
  * `@summary` directly below it. Printing both would print the same words
  * twice, the first time broken off mid-word. The dash half a row DOES render
  * is the demo kit sample NAME from the snapshot, never the DESCRIPT tail. */
-/* The verification marker — the sidecar's status ladder, one symbol each,
+/* The verification marker — the evidence ladder, one symbol each,
  * defined in the legend at the top of the page. The SAPUI5 collection carries
  * none: those classes have no sidecar because they are not ports. */
 const MARK = { checked: '✓', reviewed: '◐', generated: '○' };
@@ -321,8 +324,9 @@ _Generated from the classes and their sidecars: the bold title is the control
 (\`entity\` in \`meta/<class>.json\`), the name after the dash is the demo
 kit's own name for the sample (\`ui5/descriptions.json\`) where it says more
 than the control does, the sentence is \`" @summary\`, the small type is
-\`" @keywords\` and the verification marker is the sidecar's \`status\`.
-Change one of those and this page moves with it — \`npm run samples:md\`._
+\`" @keywords\` and the verification marker comes from the sidecar's
+\`evidence\`. Change one of those and this page moves with it —
+\`npm run samples:md\`._
 `;
 
 if (CHECK) {

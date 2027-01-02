@@ -178,7 +178,7 @@ for (const file of walkFiles(path.join(ROOT, 'src'), '.clas.abap')) {
       from.derived += 1;
     } else {
       problems.push(`${cls}: sits in src/04 but ui5/demoapps.json names no app for it`
-        + '\n      add it to the `ports` block: "<class>": { "app": "<key from `apps`>", "status": "generated" }');
+        + '\n      add it to the `ports` block: "<class>": { "app": "<key from `apps`>", "evidence": {} }');
       continue;
     }
   } else if (!meta) {

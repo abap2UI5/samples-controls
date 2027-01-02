@@ -106,7 +106,8 @@ DSAG Leitfaden, then the samples style. Essentials:
   `check_on_init( )` true implies `check_on_navigated( )` true, so an init
   branch that only calls `view_display( )` decides nothing, and
   `IF check_on_init( ) OR check_on_navigated( ).` is the same redundancy in
-  another spelling. `pattern-lint`'s `redundant-init-display` fails both.
+  another spelling. The abap2UI5 linter's `redundant-init-display` fails both
+  (`view_gates`, `check:chains`).
 - **A mock table is a table.** In a `VALUE #( )` of three or more rows with the
   same field list, every cell is padded to the width of its column; the LAST
   cell of a row stays unpadded so no spaces pile up before the closing `)`.

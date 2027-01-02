@@ -440,9 +440,12 @@ for (const metaFile of fs.readdirSync(META).sort()) {
     }
   }
 
-  // id coverage: an original control id that occurs nowhere in the port's
-  // source as a whole word and that no deviation declares (`view:#<id>`). An id is how a
-  // controller, a test or a CSS rule reaches a control, so a dropped one is
+  // id coverage: an original control id that no element of the port SETS and
+  // that no deviation declares (`view:#<id>`). Membership in the port's `id`
+  // attributes, not a word search of its source: a field of the same name
+  // (`country TYPE string`) or the label reference the lost id left dangling
+  // would otherwise vouch for it. An id the port computes is declared. An id
+  // is how a controller, a test or a CSS rule reaches a control, so a dropped one is
   // either a deliberate simplification to declare or a control the port
   // lost. Advisory (--ids) until the list read 0 (app 065, 2026-10-08), a
   // --strict failure since. A loop-built view (`dynamic`: app 592 writes its 42 section ids as
@@ -450,15 +453,14 @@ for (const metaFile of fs.readdirSync(META).sort()) {
   // sibling variants into the original side) cannot be judged statically
   // and are left out.
   if (!port.dynamic && !declaredSkip) {
-    const portSrc = fs.readFileSync(abapPath, 'utf8');
-    const has = (id) => new RegExp(`(?<![\\w-])${id.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![\\w-])`).test(portSrc);
+    const portIds = new Set(port.instances.map((i) => i.attrs.get('id')).filter(Boolean));
     // an id on a control TYPE the port does not build at all is already the
     // `control missing` diff above (uxap block inlining, a dropped nested
     // view) — the id goes with the control and is not listed twice
     const lost = [...new Set(orig.instances
       .filter((i) => port.controls.get(i.key))
       .map((i) => i.attrs.get('id')).filter((id) => id && !/[{}]/.test(id)))]
-      .filter((id) => !has(id) && !targets.covers([`#${id}`]));
+      .filter((id) => !portIds.has(id) && !targets.covers([`#${id}`]));
     if (lost.length) idLines.push(`${meta.class} (${meta.sample}): ${lost.length} original id(s) absent from the port and undeclared: ${lost.join(', ')} — restore the id, or declare it: ${suggest('view', [`#${lost[0]}`])}`);
   }
 

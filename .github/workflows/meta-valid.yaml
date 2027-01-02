@@ -55,6 +55,9 @@ jobs:
     - run: node scripts/generate-status.mjs
     - run: node scripts/generate-samples-md.mjs
     - run: node scripts/generate-catalogue.mjs
+    # the clean check below proves only that the file matches its generator -
+    # this one, that the repositories reading it still find the keys they read
+    - run: node scripts/check-catalogue-contract.mjs
     # catalogue-derived.json - what the linter knows about each port, published
     # for the playground's catalogue page to build its index from. Seven
     # seconds over 636 ports; the install above is already paid for.

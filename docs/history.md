@@ -7,7 +7,36 @@ same-change discipline as AGENTS.md §10). The current point-in-time state
 [STATUS.md](../STATUS.md). Numbers quoted inside these sections are snapshots
 of their date and are NOT kept current._
 
-## 2027-01-02 (latest) — the drift worklist is worked off
+## 2027-01-02 (latest) — 59 findings from ten readings of the tooling
+
+Ten readers each took one area, a second one tried to refute every finding,
+and ten more fixed what held. What mattered most:
+
+- **`data_fidelity` let wrong data pass.** A mock seeded in several `VALUE`
+  blocks, a dropped value and a wrong number were never compared, and one odd
+  backtick in a comment switched the table check off. About 27,000 cells are
+  compared now that were not; none of them was wrong.
+- **`structural_diff` took any occurrence of a word for an id.** The stricter
+  check found one id really lost (`country`, app 065).
+- **The drift check could do harm.** An unreadable blob read as "removed", so
+  `--refresh` deleted the archived file; a crashed gate read as `pass`; a
+  hand-edited archive was re-locked. `ProductSet.json` of two `sap.ui.table`
+  samples, a copy from a sibling, is known as one now.
+- **`catalogue-derived.json` called 36 ports older than they are**, 18 of them
+  published as running on 1.71. The sidecar's POST_171 `since` counts now.
+- **CI skipped what the gates promise:** `tooling_tests` had no install and the
+  catalogue contract no job; a push could discard the 702 build before it.
+- **The smoke passed with no app and with a crash after the interaction.**
+- **The overview** sorts Since as versions, finds `sap.m.Title`, and says when
+  the checkboxes hide the match.
+- `scaffold` refuses a sample that is already ported and a flag npm swallowed;
+  both used to write files.
+
+Port defects found on the way: 362 sorted two columns by name, 574 showed an
+added product the search excludes, 535 kept a flag after a discard, and the
+Toggle button of 138, 267 and 269 was dead when the app opened on a phone.
+
+## 2027-01-02 — the drift worklist is worked off
 
 The 72 sample units whose originals OpenUI5 had edited were each read against
 today's original. 35 classes changed; the rest needed the archive alone, or

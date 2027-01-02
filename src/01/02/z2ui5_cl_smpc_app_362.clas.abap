@@ -250,53 +250,30 @@ CLASS z2ui5_cl_smpc_app_362 IMPLEMENTATION.
         " the original's custom Sorter.fnCompare)
         DATA(property)   = client->get_event_arg( ).
         DATA(sort_order) = client->get_event_arg( 2 ).
-        DATA(ascending)  = xsdbool( sort_order <> `Descending` ).
-        sort_clear( ).
+        IF sort_order = `None`.
+          " the menu's entry pressed a second time: the column leaves the sorted
+          " list and the rows go back to the mock's own order
+          DELETE t_sortkeys WHERE field = property.
+          model_init( ).
+        ELSE.
+          " the pressed column becomes the one active sort key, so a following
+          " "Sort Categories in addition to current sorting" has it to add to
+          sort_clear( ).
+          INSERT VALUE #( field = property descending = xsdbool( sort_order = `Descending` ) ) INTO TABLE t_sortkeys.
+        ENDIF.
 
         CASE property.
           WHEN `NAME`.
             sort_name = sort_order.
-            IF ascending = abap_true.
-              SORT t_products BY name ASCENDING.
-            ELSE.
-              SORT t_products BY name DESCENDING.
-            ENDIF.
-
           WHEN `CATEGORY`.
             sort_category = sort_order.
-            IF ascending = abap_true.
-              SORT t_products BY category ASCENDING.
-            ELSE.
-              SORT t_products BY category DESCENDING.
-            ENDIF.
-
           WHEN `QUANTITY`.
             sort_quantity = sort_order.
-            IF ascending = abap_true.
-              SORT t_products BY quantity ASCENDING.
-            ELSE.
-              SORT t_products BY quantity DESCENDING.
-            ENDIF.
-
           WHEN `DELIVERYDATESTR`.
             sort_deliverydate = sort_order.
-            IF ascending = abap_true.
-              SORT t_products BY deliverydate ASCENDING.
-            ELSE.
-              SORT t_products BY deliverydate DESCENDING.
-            ENDIF.
         ENDCASE.
 
-        " Column._sort ends in oTable.pushSortedColumn( this ), so the column
-        " just sorted becomes the active sort key. sort_clear( ) above emptied
-        " the list and nothing put the pressed column back until 2026-08-24,
-        " which left t_sortkeys empty on this path - so a following
-        " "Sort Categories in addition to current sorting" had nothing to add
-        " to and ordered by Category ALONE, while sort_name still showed
-        " Ascending. Exactly the header-lies-about-the-rows defect the
-        " SORT_CATEGORIES branch below was fixed for on 2026-08-21, still live
-        " on the menu path.
-        INSERT VALUE #( field = property descending = xsdbool( ascending = abap_false ) ) INTO TABLE t_sortkeys.
+        sort_apply( ).
 
       WHEN `SORT_CATEGORIES_AND_NAME`.
         " sortCategoriesAndName: Category ascending, then Name ascending
@@ -367,6 +344,19 @@ CLASS z2ui5_cl_smpc_app_362 IMPLEMENTATION.
             SORT t_products STABLE BY category AS TEXT DESCENDING.
           ELSE.
             SORT t_products STABLE BY category AS TEXT ASCENDING.
+          ENDIF.
+        WHEN `QUANTITY`.
+          IF s_key-descending = abap_true.
+            SORT t_products STABLE BY quantity DESCENDING.
+          ELSE.
+            SORT t_products STABLE BY quantity ASCENDING.
+          ENDIF.
+        WHEN `DELIVERYDATESTR`.
+          " the timestamp: the displayed dd/MM/yyyy string orders by day first
+          IF s_key-descending = abap_true.
+            SORT t_products STABLE BY deliverydate DESCENDING.
+          ELSE.
+            SORT t_products STABLE BY deliverydate ASCENDING.
           ENDIF.
         WHEN OTHERS.
           IF s_key-descending = abap_true.

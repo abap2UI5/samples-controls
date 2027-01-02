@@ -106,14 +106,15 @@ ENDMETHOD.
   `factory_system_startup`, `prepare_app_stack` for call and leave), so an init
   branch whose only statement is `view_display( )` decides nothing, and
   `IF check_on_init( ) OR check_on_navigated( ).` is the same redundancy in
-  another spelling. `pattern-lint`'s `redundant-init-display` fails both.
+  another spelling. The abap2UI5 linter's `redundant-init-display` fails both
+  (`view_gates`, `check:chains`).
 - `check_on_event( )` fires on every user interaction — dispatch in `on_event( )`.
 - `check_on_navigated( )` fires on the first start AND whenever the app *regains*
   the screen — it is where `view_display( )` lives, in every port.
 - Add `model_init( )` / `on_event( )` **only when the app actually has data /
   events** — never a pass-through method with a single statement. A static app
-  (like app 051) has just `view_display( )` in each of its two display
-  branches. A
+  (like app 051) has only `view_display( )`, in the single
+  `check_on_navigated( )` branch. A
   **data-less-but-stateful** app (its only "model" is one or two control-state
   flags a button toggles, e.g. `expanded`) seeds those flags **inline in `main`**
   (or `view_display`), no `model_init` — the single-statement-method rule wins
@@ -407,8 +408,8 @@ re-joins a wrapped `t_arg`.
   (`_bind_path( … )`), a slot element binding
   (`follow_up_action( val = cs_event-bind_element … t_arg = VALUE #( ( idx ) ( client->_bind( tab ) ) ) )`
   — pass `client->_bind( tab )`, never the text path), a `binding_call` target, etc.
-  `pattern-lint`'s `hardcoded-binding-path` rule flags ports still writing a
-  binding by name. The **one unavoidable exception** is a *relative
+  The abap2UI5 linter's `hardcoded-binding-path` rule (`view_gates`) flags ports
+  still writing a binding by name. The **one unavoidable exception** is a *relative
   child property* inside a bound aggregation template — `` `{TITLE}` `` /
   `` `{PRODUCT_ID}` `` referencing an upper-cased model field, which has no `_bind`
   form (see the next bullet); keep those, but never write the absolute / model-root
@@ -469,7 +470,7 @@ re-joins a wrapped `t_arg`.
   the same call repeats on many controls and even inside expression bindings
   (human decision, apps 005/053/007; pattern-lint blocks
   `DATA(x) = client->_…(`).
-- Read event parameters (declared via `_event( … t_arg = … )`) with
+- Read event parameters (declared via `_event( … arg = … )` or `t_arg = …`) with
   `client->get_event_arg( )` — the index defaults to 1; **write it only for
   position 2+** (`get_event_arg( 2 )`), never `get_event_arg( 1 )`
   (pattern-lint flags it). A **boolean** parameter (e.g. a CheckBox
@@ -484,8 +485,12 @@ re-joins a wrapped `t_arg`.
   object) before the round-trip; a bare-brace `{…}` is *not* resolved and the
   value reaches `get_event_arg( )` empty. So the same model column that is a
   correct **property** binding as `` `{NOTES}` `` in an attribute
-  (`)->a( n = \`tooltip\` v = \`{NOTES}\``) must be written `` `${NOTES}` `` in a
-  `t_arg` (`t_arg = VALUE #( ( \`${NOTES}\` ) )`). The same `$`-prefix rule
+  (`)->a( n = \`tooltip\` v = \`{NOTES}\``) must be written `` `${NOTES}` `` as an
+  event argument: `` client->_event( val = `X` arg = `${NOTES}` ) ``. **One value
+  goes in `arg =`, `t_arg = VALUE #( … )` is for two or more** — a one-row
+  table is the linter's `event-arg-single-row-table`, which only the full
+  `view-gates` run fails on. `follow_up_action` has no `arg` and always takes
+  `t_arg`. The same `$`-prefix rule
   covers the UI5 event object through its public getters: `` `$event.getSource().getId()` `` (the pressed
   control's id — app 005), `` `${$source>/text}` `` (a bound property of the
   event source — app 003), `` `$event.getParameters().selectedItems` `` (app 022).
@@ -500,7 +505,7 @@ re-joins a wrapped `t_arg`.
   the handler needs the row's data; send the position
   (`` `$event.getSource().getBindingContext().getPath().split('/').pop()` ``) only
   when it needs the position itself — `cs_event-bind_element` (app 094),
-  `_bind_tab_row( )`, a drag and drop, a round-robin by item order (app 662). A
+  a drag and drop, a round-robin by item order (app 662). A
   nested model (PlanningCalendar rows, UploadSet items) passes the whole path.
 - **A Close or Cancel that only closes** is wired roundtrip-free:
   `client->follow_up_action( val = client->cs_event-popup_close )`
@@ -612,6 +617,20 @@ the scannable summary of those.
 - A deviation with no `target` is fine: most `NOTE`s declare nothing a gate
   sees.
 
+#### Finishing a port
+
+Once the view, the events and the sidecar are done:
+
+```bash
+npm run keywords && npm run summary && npm run origin   # the three generated `" @…` header lines
+npm run gates
+npm run view-gates -- --no-render                       # the full run: --only skips the advisory ratchet
+```
+
+`npm run gates` does not write the header lines, and a port without them fails
+`check:keywords` / `check:summary` / `check:origin` and the catalogue contract.
+Never type them by hand; rerun the three after changing the controls, the
+`<DESCRIPT>` or the sidecar.
 
 #### Porting gotchas (distilled lessons — same discipline as AGENTS.md §10)
 
@@ -825,18 +844,12 @@ the scannable summary of those.
   client, so a stale or malformed value reaches `on_event` as an ordinary
   event arg. Guard with `lines( )` and return early rather than trusting the
   client (app 148).
-- **An OPTIONAL date in a bound row needs a guard in the binding** — one bound
-  template cannot omit an attribute per row, so a row whose date field is empty
-  still goes through the formatter: `Formatter.DateCreateObject('')` is
-  `new Date('')` = **Invalid Date**, which is *truthy*, so every consumer that
-  branches on the property throws and the whole view dies — the app renders
-  **zero** days, not a degraded one. Guard the conversion in the binding:
-  ``` `{= ${END} ? Formatter.DateCreateObject(${END}) : null }` ``` in a
-  **backtick** literal (a `|…|` template would eat the braces). Do **not**
-  "fix" it by seeding `end = start`: `_checkDateEnabled` compares a range
-  strictly exclusive and reaches its single-day branch only when there is no
-  `endDate` at all, so that seeds a range disabling nothing (app 220;
-  pattern-lint rule `unguarded-date-formatter`).
+- **An OPTIONAL date in a bound row needs no guard** — the curated formatters
+  return `null` for an empty or unparsable value, so a row without an end date
+  binds like any other (app 220, `Formatter.DateAbapDateToDateObject`). Do
+  **not** seed `end = start`: `_checkDateEnabled` compares a range strictly
+  exclusive and reaches its single-day branch only when there is no `endDate`
+  at all, so that seeds a range disabling nothing.
 - **A picker that binds `value` needs a `valueFormat` — unless the binding is
   typed.** Measured headless against the real OpenUI5 runtime (2026-08-26, apps
   549/609): with no `valueFormat` a `DateTimePicker` READS the model's ISO string
@@ -893,13 +906,14 @@ the scannable summary of those.
   `view_display( )` a second time without any navigation) is the
   rebuild-survival row of the `idiom-lookup` cheat-sheet.
 - **A listed control method silently drops arguments beyond its
-  declared kinds** — `castArgs` in `FrontendAction.js` maps over the
+  declared kinds** — `castArgs` in `core/actions/ControlCall.js` maps over the
   `CONTROL_METHODS` kinds list, so a `to` transition name or a
   ViewSettingsDialog `open` page key never reaches the method; the call
   "works" and the behavior is quietly wrong. Verify the method's kinds in
   the framework source BEFORE wiring a parametrized call; if the sample
-  needs the arg, that is a declared deviation **plus a pr/ request in the
-  same change** — never a LIVE_TEST for something source-decidable
+  needs the arg, that is a declared deviation **plus a backlog item in
+  abap2UI5/abap2UI5** (`backlog/items/<id>.md`, AGENTS §5) **in the same
+  change** — never a LIVE_TEST for something source-decidable
   (pr/control-method-args). An UNLISTED public method that does not match
   the deny regex runs too (plain setters/toggles) — see the cheat-sheet row.
 - **POST_171 covers event *parameters* too** — a post-1.71 event parameter

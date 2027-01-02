@@ -51,7 +51,7 @@
     },
     {
       "type": "NOTE",
-      "what": "The details popover is opened on the POPOVER slot, so it is closed with popover_destroy( ) and addressed with cs_view-popover. popup_destroy( )/cs_view-popup target a different slot that this app never opens, so the close and the in-popover navigation were silent no-ops."
+      "what": "The popover is opened on the POPOVER slot, so the in-popover navigation addresses cs_view-popover. Like the original it has no close button; UI5 closes it on a press outside."
     }
   ]
 }
