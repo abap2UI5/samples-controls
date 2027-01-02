@@ -7,7 +7,15 @@ same-change discipline as AGENTS.md §10). The current point-in-time state
 [STATUS.md](../STATUS.md). Numbers quoted inside these sections are snapshots
 of their date and are NOT kept current._
 
-## 2027-01-02 (latest) — the next linter's findings, recorded before the pin moves
+## 2027-01-02 (latest) — `generate-result` writes from a job of its own
+
+The weekly run installs OpenUI5's dependencies, whose install scripts can
+tamper with every later step of the job they run in - and the last of those
+steps held a write token. It is two jobs now, as in `bump-deps`:
+`generate-result` does the work read-only and hands over a patch, `pr` lays it
+over a fresh checkout and opens the pull request without running any script.
+
+## 2027-01-02 — the next linter's findings, recorded before the pin moves
 
 The linter's Downstream job was red for every change there, and
 abap2UI5/linter#286 adds five ports to it. No port changes: each

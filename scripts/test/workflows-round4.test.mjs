@@ -195,9 +195,50 @@ test('a linter bump regenerates what is written from the linter, and hands it ov
   }
 });
 
-test('generate-result: the checkout leaves no write token for the install scripts that follow', () => {
-  const checkout = jobsOf(workflow('generate-result.yaml')).flatMap((j) => j.steps)
-    .filter((s) => s.includes('actions/checkout@'));
-  assert.equal(checkout.length, 1);
-  assert.match(checkout[0], /persist-credentials: false/);
+test('generate-result: the install scripts run in a job that cannot write, the writing job runs none', () => {
+  const text = workflow('generate-result.yaml');
+  const jobs = jobsOf(text);
+  assert.deepEqual(jobs.map((j) => j.name), ['generate-result', 'pr']);
+  for (const s of jobs.flatMap((j) => j.steps).filter((x) => x.includes('actions/checkout@'))) {
+    assert.match(s, /persist-credentials: false/);
+  }
+  const [head, pr] = text.split(/^ {2}pr:$/m);
+  assert.doesNotMatch(head.replace(/^\s*#.*$/gm, ''), /: write\b/, 'a write permission outside `pr`');
+  assert.match(pr, /contents: write\n\s+pull-requests: write/);
+  assert.match(pr, /^ {4}needs: generate-result$/m);
+  assert.ok(jobs[0].steps.some((s) => /npm ci/.test(runOf(s))), 'the install is where the write token is not');
+  assert.ok(!jobs[0].steps.some((s) => s.includes('create-pull-request@')));
+  for (const s of jobs[1].steps) assert.doesNotMatch(runOf(s), /\b(npm|npx|node)\b/, 'the writing job runs code of the checkout');
+});
+
+test('generate-result: what the first job changed is what the second lays over its checkout', () => {
+  const [work, pr] = jobsOf(workflow('generate-result.yaml'));
+  const temp = fs.mkdtempSync(path.join(os.tmpdir(), 'handover-'));
+  try {
+    const git = (cwd, ...a) => execFileSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@example.invalid', ...a], { cwd, encoding: 'utf8' });
+    const a = path.join(temp, 'a');
+    const b = path.join(temp, 'b');
+    fs.mkdirSync(a);
+    git(a, 'init', '-q');
+    fs.writeFileSync(path.join(a, 'README.md'), 'old\n');
+    fs.writeFileSync(path.join(a, 'gone.md'), 'x\n');
+    git(a, 'add', '-A');
+    git(a, 'commit', '-qm', 'base');
+    git(temp, 'clone', '-q', a, b);
+    fs.writeFileSync(path.join(a, 'README.md'), 'new\n');
+    fs.writeFileSync(path.join(a, 'added.bin'), Buffer.from([0, 1, 2, 255]));
+    fs.rmSync(path.join(a, 'gone.md'));
+    const sh = (cwd, steps, name) => {
+      const step = steps.find((s) => s.includes(name));
+      assert.ok(step, `no step "${name}"`);
+      execFileSync('bash', ['-c', runOf(step)], { cwd, env: { ...process.env, RUNNER_TEMP: temp }, stdio: 'pipe' });
+    };
+    sh(a, work.steps, 'Hand the changes over');
+    sh(b, pr.steps, 'Lay the changes over the checkout');
+    assert.equal(fs.readFileSync(path.join(b, 'README.md'), 'utf8'), 'new\n');
+    assert.deepEqual([...fs.readFileSync(path.join(b, 'added.bin'))], [0, 1, 2, 255]);
+    assert.ok(!fs.existsSync(path.join(b, 'gone.md')));
+  } finally {
+    fs.rmSync(temp, { recursive: true, force: true });
+  }
 });

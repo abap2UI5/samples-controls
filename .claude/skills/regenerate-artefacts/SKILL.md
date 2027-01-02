@@ -136,6 +136,9 @@ the checkout (`check-upstream-drift.mjs --openui5 --impact`, writing `ui5/drift.
 with each drifted unit sorted by whether its port still passes the gates
 against today's original, and locking any unit without an entry), regenerates coverage + overview, stamps
 the `<!-- last-run -->` timestamp into `README.md`, and opens a pull request.
+The pull request comes from a second job, `pr`, the only one with a write
+token: a file the workflow newly writes has to be in its `add-paths`, or it is
+left out.
 The overview app must stay abaplint-clean (§6) — it lives in `src/` and is part
 of every CI build.
 
