@@ -20,7 +20,7 @@ CLASS z2ui5_cl_smpc_app_126 IMPLEMENTATION.
   METHOD z2ui5_if_app~main.
 
     me->client = client.
-    IF client->check_on_navigated( ).
+    IF client->check_on_navigated( ) IS NOT INITIAL.
       view_display( ).
     ENDIF.
 
@@ -29,8 +29,22 @@ CLASS z2ui5_cl_smpc_app_126 IMPLEMENTATION.
 
   METHOD view_display.
 
-    DATA(view) = z2ui5_cl_ui5_view_builder=>factory( ).
+    DATA view TYPE REF TO z2ui5_cl_ui5_view_builder.
+    DATA temp1 TYPE string_table.
+    DATA temp2 TYPE string_table.
+    DATA temp3 TYPE string_table.
+    view = z2ui5_cl_ui5_view_builder=>factory( ).
 
+    CLEAR temp1.
+    INSERT `MESSAGE_TOAST` INTO TABLE temp1.
+    INSERT `show` INTO TABLE temp1.
+    INSERT `File upload complete. Status: 200 (Upload Success)` INTO TABLE temp1.
+    CLEAR temp2.
+    INSERT `fileUploader` INTO TABLE temp2.
+    INSERT `upload` INTO TABLE temp2.
+    CLEAR temp3.
+    INSERT `fileUploader` INTO TABLE temp3.
+    INSERT `clear` INTO TABLE temp3.
     view->ele( n = `View` ns = `mvc`
         )->a( n = `xmlns:l`    v = `sap.ui.layout`
         )->a( n = `xmlns:u`    v = `sap.ui.unified`
@@ -55,7 +69,7 @@ CLASS z2ui5_cl_smpc_app_126 IMPLEMENTATION.
                 )->a( n = `name`           v = `myFileUpload`
                 )->a( n = `uploadUrl`      v = `upload/`
                 )->a( n = `tooltip`        v = `Upload your file to the local server`
-                )->a( n = `uploadComplete` v = client->follow_up_action( val = client->cs_event-control_global t_arg = VALUE #( ( `MESSAGE_TOAST` ) ( `show` ) ( `File upload complete. Status: 200 (Upload Success)` ) ) )
+                )->a( n = `uploadComplete` v = client->follow_up_action( val = client->cs_event-control_global t_arg = temp1 )
             )->tag( `Button`
                 )->a( n = `text`  v = `Upload File`
                 " handleUploadPress: upload( ), then clear( ) - both public methods of
@@ -63,9 +77,9 @@ CLASS z2ui5_cl_smpc_app_126 IMPLEMENTATION.
                 " checkFileReadable( ) guard in front of them and its error toast are
                 " not reproduced, see sidecar
                 )->a( n = `press` v = client->follow_up_action( val   = client->cs_event-control_by_id
-                                                                t_arg = VALUE #( ( `fileUploader` ) ( `upload` ) ) ) && `; ` &&
+                                                                t_arg = temp2 ) && `; ` &&
                                       client->follow_up_action( val   = client->cs_event-control_by_id
-                                                                t_arg = VALUE #( ( `fileUploader` ) ( `clear` ) ) ) ).
+                                                                t_arg = temp3 ) ).
 
     client->view_display( view->stringify( ) ).
 

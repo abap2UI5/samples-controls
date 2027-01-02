@@ -13,7 +13,7 @@ CLASS z2ui5_cl_smpc_app_194 DEFINITION PUBLIC.
         initials    TYPE string,
         description TYPE string,
       END OF ty_s_person.
-    DATA t_persons TYPE STANDARD TABLE OF ty_s_person WITH EMPTY KEY.
+    DATA t_persons TYPE STANDARD TABLE OF ty_s_person WITH DEFAULT KEY.
 
   PROTECTED SECTION.
     DATA client TYPE REF TO z2ui5_if_client.
@@ -30,10 +30,10 @@ CLASS z2ui5_cl_smpc_app_194 IMPLEMENTATION.
   METHOD z2ui5_if_app~main.
 
     me->client = client.
-    IF client->check_on_init( ).
+    IF client->check_on_init( ) IS NOT INITIAL.
       model_init( ).
       view_display( ).
-    ELSEIF client->check_on_navigated( ).
+    ELSEIF client->check_on_navigated( ) IS NOT INITIAL.
       view_display( ).
     ENDIF.
 
@@ -42,7 +42,8 @@ CLASS z2ui5_cl_smpc_app_194 IMPLEMENTATION.
 
   METHOD view_display.
 
-    DATA(view) = z2ui5_cl_ui5_view_builder=>factory( ).
+    DATA view TYPE REF TO z2ui5_cl_ui5_view_builder.
+    view = z2ui5_cl_ui5_view_builder=>factory( ).
 
     view->ele( n = `View` ns = `mvc`
         )->a( n = `xmlns`     v = `sap.m`
@@ -137,19 +138,25 @@ CLASS z2ui5_cl_smpc_app_194 IMPLEMENTATION.
   METHOD model_init.
 
     " Data of the mock model sap/ui/layout/sample/GridInfo/persons.json used by the original sample
-    t_persons = VALUE #(
-      ( firstname   = `George`
-        lastname    = `Washington`
-        initials    = `GW`
-        description = `George Washington was the first President of the United States, the commander-in-chief of the Continental Army during the American Revolutionary War, and one of the Founding Fathers of the United States.` )
-      ( firstname   = `Alexandrina`
-        lastname    = `Victoria`
-        initials    = `AV`
-        description = `Queen Victoria was the monarch of the United Kingdom of Great Britain and Ireland from 20 June 1837 until her death. From 1 May 1876, she used the additional title of Empress of India.` )
-      ( firstname   = `Sigmund`
-        lastname    = `Freud`
-        initials    = `SF`
-        description = `Sigmund Freud was an Austrian neurologist who became known as the founding father of psychoanalysis.` ) ).
+    DATA temp1 LIKE t_persons.
+    DATA temp2 LIKE LINE OF temp1.
+    CLEAR temp1.
+    temp2-firstname = `George`.
+    temp2-lastname = `Washington`.
+    temp2-initials = `GW`.
+    temp2-description = `George Washington was the first President of the United States, the commander-in-chief of the Continental Army during the American Revolutionary War, and one of the Founding Fathers of the United States.`.
+    INSERT temp2 INTO TABLE temp1.
+    temp2-firstname = `Alexandrina`.
+    temp2-lastname = `Victoria`.
+    temp2-initials = `AV`.
+    temp2-description = `Queen Victoria was the monarch of the United Kingdom of Great Britain and Ireland from 20 June 1837 until her death. From 1 May 1876, she used the additional title of Empress of India.`.
+    INSERT temp2 INTO TABLE temp1.
+    temp2-firstname = `Sigmund`.
+    temp2-lastname = `Freud`.
+    temp2-initials = `SF`.
+    temp2-description = `Sigmund Freud was an Austrian neurologist who became known as the founding father of psychoanalysis.`.
+    INSERT temp2 INTO TABLE temp1.
+    t_persons = temp1.
 
   ENDMETHOD.
 
