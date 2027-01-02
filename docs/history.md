@@ -7,7 +7,20 @@ same-change discipline as AGENTS.md §10). The current point-in-time state
 [STATUS.md](../STATUS.md). Numbers quoted inside these sections are snapshots
 of their date and are NOT kept current._
 
-## 2027-01-02 (latest) — `build-core` run dry, end to end
+## 2027-01-02 (latest) — `check-prose-names` reads the evidence notes again
+
+The shared script learned `evidence.<kind>.note` at its source (abap2UI5
+`.github/shared/check-prose-names.mjs`; `checked.note` is still read, for the
+older schema), and the copy here is that file. It checks 381 class names
+instead of 339: the 42 a live note cites, unread since the notes moved. The
+stopgap in `validate-meta` that held this repository's own names in those
+notes is gone. A name that does not exist, put into app 001's note, fails
+the gate.
+
+Order matters once: the source has to reach abap2UI5's `main` before the
+next `sync-shared` run here, or that run proposes the old copy back.
+
+## 2027-01-02 — `build-core` run dry, end to end
 
 The workflow runs on `main` only and had never run. Its steps, copied as
 they stand, were run against a throwaway bare repository: first push (the
