@@ -7,7 +7,26 @@ same-change discipline as AGENTS.md §10). The current point-in-time state
 [STATUS.md](../STATUS.md). Numbers quoted inside these sections are snapshots
 of their date and are NOT kept current._
 
-## 2027-01-02 (latest) — 59 findings from ten readings of the tooling
+## 2027-01-02 (latest) — the next linter's findings, recorded before the pin moves
+
+The linter's Downstream job was red for every change there, and
+abap2UI5/linter#286 adds five ports to it. No port changes: each
+finding is true, and each is what the original writes.
+
+- **241**: a later linter reports the event parameters of one `_event( )` call
+  as one finding, `params` listing them all. The gate read the first and called
+  the other three targets stale; `apiKeyLists` asks for each.
+- **042, 132**: the IndicationColor values 06 to 20 are reported from the next
+  release on. The pinned 0.13.2 does not, so a target would be stale today.
+- **085** (`sapUiTinyMarginStart`), **106, 107** (a sorter on a field the rows
+  do not have), **507, 613** (`ascending: false`): kept 1:1.
+
+The last two groups stand in `NEXT_LINTER_ACCEPTS`, beside
+`NEXT_LINTER_BUDGET`, and the bump that moves the pin moves them into the
+sidecars. The sidecar of 613 called the groups descending; `Sorter` reads
+`descending` only, so they are ascending, in the original as well.
+
+## 2027-01-02 — 59 findings from ten readings of the tooling
 
 Ten readers each took one area, a second one tried to refute every finding,
 and ten more fixed what held. What mattered most:

@@ -4844,7 +4844,7 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
         src_ref = `e3efbd9bf3779c0530696dcb26fe65ab4c74f973`
         checked = `LIVE 2026-11-15 (collective)`
         notes = `NOTE: onInit raises the model size limit to 100000 ("the default limit of the model is set to 100. We want to show all the entries."). Without it the bound suggestionItems and suggestionRows stop at` &&
-                 ` 100 of the 123 products, and with the declared descending SupplierName sorter the rows cut are whole supplier groups - so the grouping this sample exists to show would render 9 of its 12 groups.` ) ).
+                 ` 100 of the 123 products, and with the declared SupplierName sorter the rows cut are whole supplier groups - so the grouping this sample exists to show would render 9 of its 12 groups.` ) ).
 
     text1 = `NOTE: onValueHelpDialogClose reads the selected item's DESCRIPTION - which the fragment binds to {ProductId} - and writes it to BOTH setSelectedKey on the Input and setText on the indicator. The port` &&
             ` transports getDescription( ) and binds selectedKey rather than writing value: a property-binding update calls the control's own setSelectedKey (ManagedObjectBindingSupport), so` &&
@@ -6004,20 +6004,21 @@ CLASS z2ui5_cl_smpc_app_000 IMPLEMENTATION.
                  ` state message with a Link inside it, so it is kept 1:1. The app needs a UI5 release >= 1.78.` ) ).
 
     text1 = `NOTE: the grouping is the sample: both MultiInputs bind their suggestions with sorter { path: 'SupplierName', group: true, ascending: false }, which the port carries over verbatim as sorter { path:` &&
-            ` 'SUPPLIERNAME', group: true, ascending: false } on the backend table, so UI5 builds the descending supplier group headers on the client exactly as before. // NOTE: the controller registers a JS` &&
-            ` validator with MultiInput.addValidator( ) on productMIWithTable: picking a suggestion row builds a Token whose key is the row's first cell (Name) and whose text is 'key(price cell)'. The bundled` &&
-            ` z2ui5.cc.MultiInputExt companion installs exactly that validator, so the MultiInput carries one alongside it with TokenKeyCell 0 (Name) and TokenTextCells 3 (the Price cell), and the token is built` &&
-            ` on the client with the same key and 'Name(Price Currency)' text as the original. That companion tag is the only addition vs the original view.xml, and the tokens stay client-side exactly as they do` &&
-            ` there. productMIWithList has no validator in the sample either - a core:Item suggestion becomes a token by itself. // NOTE: the controller's oModel.setSizeLimit(1000000) has no counterpart: the port`.
-    text1 = text1 && ` ships all 123 rows of sap/ui/demo/mock/products.json /ProductCollection to the client in one model, so the 100-entry default limit the call works around never applies. // NOTE: the e2e interaction` &&
-            ` module now covers what this deviation used to name: the grouping sorter is asserted through the sap.ui.core.SeparatorItem entries it produces in both suggestion aggregations, and the` &&
-            ` z2ui5.cc.MultiInputExt companion is asserted on productMIWithTable with TokenKeyCell 0 and TokenTextCells 3, its tokenFromRow( ) building the sample's token from a real bound suggestion row with an` &&
-            ` empty, unbound tokens aggregation behind it (2026-08-23, headless). What stays unverified in a running system is the interaction a person performs: opening either suggestion popover, seeing the grey` &&
-            ` supplier group headers rendered in it, and picking a row so that MultiInput itself calls the registered validator. **e2e-verified 2026-08-26** (meta/interactions/z2ui5_cl_smpc_app_613.mjs, four` &&
-            ` consecutive green runs against a backend built from abap2UI5 main tip ddbdd13 via A2UI5_BRANCH=main - the canary path the nightly uses, not the A2UI5_PIN one, because the pinned framework of that day`.
-    text1 = text1 && ` predated the TokenKeyCell/TokenTextCells properties this port needs; the pin caught up on 2026-08-28). // NOTE: The price cell keeps the original's composite sap.ui.model.type.Currency binding rather` &&
-            ` than binding the raw field. The type is not a pass-through: NumberFormat's currency instance applies grouping and the currency's own fraction digits, so EUR renders 956.00 / 1,249.00 where the bare` &&
-            ` field renders 956 / 1249. The earlier justification - that the fold is what the formatter renders because the mock's prices are plain numbers - was wrong on both halves.`.
+            ` 'SUPPLIERNAME', group: true, ascending: false } on the backend table, so UI5 builds the supplier group headers on the client exactly as before - in ascending order, in the original too:` &&
+            ` sap.ui.model.Sorter reads descending, never ascending. // NOTE: the controller registers a JS validator with MultiInput.addValidator( ) on productMIWithTable: picking a suggestion row builds a Token` &&
+            ` whose key is the row's first cell (Name) and whose text is 'key(price cell)'. The bundled z2ui5.cc.MultiInputExt companion installs exactly that validator, so the MultiInput carries one alongside it` &&
+            ` with TokenKeyCell 0 (Name) and TokenTextCells 3 (the Price cell), and the token is built on the client with the same key and 'Name(Price Currency)' text as the original. That companion tag is the` &&
+            ` only addition vs the original view.xml, and the tokens stay client-side exactly as they do there. productMIWithList has no validator in the sample either - a core:Item suggestion becomes a token by`.
+    text1 = text1 && ` itself. // NOTE: the controller's oModel.setSizeLimit(1000000) has no counterpart: the port ships all 123 rows of sap/ui/demo/mock/products.json /ProductCollection to the client in one model, so the` &&
+            ` 100-entry default limit the call works around never applies. // NOTE: the e2e interaction module now covers what this deviation used to name: the grouping sorter is asserted through the` &&
+            ` sap.ui.core.SeparatorItem entries it produces in both suggestion aggregations, and the z2ui5.cc.MultiInputExt companion is asserted on productMIWithTable with TokenKeyCell 0 and TokenTextCells 3, its` &&
+            ` tokenFromRow( ) building the sample's token from a real bound suggestion row with an empty, unbound tokens aggregation behind it (2026-08-23, headless). What stays unverified in a running system is` &&
+            ` the interaction a person performs: opening either suggestion popover, seeing the grey supplier group headers rendered in it, and picking a row so that MultiInput itself calls the registered` &&
+            ` validator. **e2e-verified 2026-08-26** (meta/interactions/z2ui5_cl_smpc_app_613.mjs, four consecutive green runs against a backend built from abap2UI5 main tip ddbdd13 via A2UI5_BRANCH=main - the`.
+    text1 = text1 && ` canary path the nightly uses, not the A2UI5_PIN one, because the pinned framework of that day predated the TokenKeyCell/TokenTextCells properties this port needs; the pin caught up on 2026-08-28). //` &&
+            ` NOTE: The price cell keeps the original's composite sap.ui.model.type.Currency binding rather than binding the raw field. The type is not a pass-through: NumberFormat's currency instance applies` &&
+            ` grouping and the currency's own fraction digits, so EUR renders 956.00 / 1,249.00 where the bare field renders 956 / 1249. The earlier justification - that the fold is what the formatter renders` &&
+            ` because the mock's prices are plain numbers - was wrong on both halves.`.
     result = VALUE #( BASE result
       ( module = `sap.m`              control = `sap.m.MultiInput`                      name = `MultiInputGrouping`                                        class = `cl_smpc_app_613` path = `src/01/01/z2ui5_cl_smpc_app_613.clas.abap`
         score = 5

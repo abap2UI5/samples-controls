@@ -83,6 +83,14 @@ export function apiKeys(f) {
   return keys;
 }
 
+/** One key list per thing a version finding names. A linter after 0.13 reports
+ *  the event parameters of one `_event( )` call as ONE finding, `params`
+ *  listing them all and `member` the first - and each of them has to be
+ *  declared, not just the first (app 241). */
+export function apiKeyLists(f) {
+  return f.params?.length > 1 ? f.params.map((p) => apiKeys({ ...f, member: p.name })) : [apiKeys(f)];
+}
+
 /** The keys of a structural difference, most specific first. `name` is
  *  `Control` for a count difference and `Control.attr` for everything else. */
 export function viewKeys(name) {
